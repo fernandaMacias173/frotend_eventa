@@ -14,7 +14,9 @@ import '../widgets/marco_autenticacion.dart';
 enum _Vista { inicio, registro, recuperacion }
 
 class PantallaAutenticacion extends ConsumerStatefulWidget {
-  const PantallaAutenticacion({super.key});
+  const PantallaAutenticacion({super.key, this.registroInicial = false});
+
+  final bool registroInicial;
 
   @override
   ConsumerState<PantallaAutenticacion> createState() =>
@@ -37,6 +39,12 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
   bool get _registro => _vista == _Vista.registro;
   bool get _recuperacion => _vista == _Vista.recuperacion;
   bool get _aceptaciones => _terminos && _privacidad && _responsable;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.registroInicial) _vista = _Vista.registro;
+  }
 
   @override
   void dispose() {

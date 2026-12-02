@@ -66,7 +66,7 @@ class Negocio {
       umbralAmarillo: (mapa['umbralAmarillo'] as num?)?.toInt() ?? 80,
       umbralRecurrente: (mapa['umbralRecurrente'] as num?)?.toInt() ?? 1,
       umbralVip: (mapa['umbralVip'] as num?)?.toInt() ?? 5,
-      estado: mapa['estado'] as String? ?? 'activo',
+      estado: mapa['estado'] as String? ?? '',
       ultimoAcceso: mapa['ultimoAcceso'] as Timestamp? ?? Timestamp.now(),
       consentimientos: consentimientosRaw
           .map((clave, valor) => MapEntry(clave, valor as Timestamp)),

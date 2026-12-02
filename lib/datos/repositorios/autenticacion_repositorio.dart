@@ -1,6 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../modelos/negocio.dart';
@@ -110,7 +109,7 @@ class AutenticacionRepositorioFirebase implements AutenticacionRepositorio {
   }
 }
 
-/// Implementacion falsa para pruebas y entornos sin Firebase inicializado.
+/// Doble de pruebas mediante override explícito; nunca se elige en ejecución real.
 class AutenticacionRepositorioFalso implements AutenticacionRepositorio {
   @override
   Stream<User?> get cambiosEstado => Stream<User?>.value(null);
@@ -141,8 +140,5 @@ class AutenticacionRepositorioFalso implements AutenticacionRepositorio {
 
 final proveedorAutenticacionRepositorio =
     Provider<AutenticacionRepositorio>((ref) {
-  if (Firebase.apps.isEmpty) {
-    return AutenticacionRepositorioFalso();
-  }
   return AutenticacionRepositorioFirebase();
 });

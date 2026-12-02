@@ -1,10 +1,26 @@
 import 'package:eventaflex/main.dart';
+import 'package:eventaflex/datos/repositorios/autenticacion_repositorio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Compatibilidad con F0: material_ui aun no es una dependencia aprobada.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Finder campo(String clave) => find.byKey(ValueKey(clave));
+
+Future<void> abrirAcceso(WidgetTester tester) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        proveedorAutenticacionRepositorio.overrideWithValue(
+          AutenticacionRepositorioFalso(),
+        ),
+      ],
+      child: const EventaFlexApp(),
+    ),
+  );
+  await pulsar(tester, find.text('Iniciar sesión'));
+}
 
 Future<void> pulsar(WidgetTester tester, Finder control) async {
   // Esperar el desplazamiento del campo enfocado antes de buscar el boton.
@@ -32,7 +48,7 @@ void main() {
   testWidgets('Arranque sin Firebase y navegacion entre los tres formularios', (
     tester,
   ) async {
-    await tester.pumpWidget(const EventaFlexApp());
+    await abrirAcceso(tester);
     await tester.pumpAndSettle();
     expect(find.text('Inicia sesión'), findsOneWidget);
     await registro(tester);
@@ -49,7 +65,7 @@ void main() {
   testWidgets('Tres casillas desmarcadas; cada aceptacion es necesaria', (
     tester,
   ) async {
-    await tester.pumpWidget(const EventaFlexApp());
+    await abrirAcceso(tester);
     await registro(tester);
     final claves = ['terminos', 'privacidad', 'responsable'];
     for (final clave in claves) {
@@ -78,7 +94,7 @@ void main() {
   testWidgets('Registro valida campos y nunca crea una cuenta ficticia', (
     tester,
   ) async {
-    await tester.pumpWidget(const EventaFlexApp());
+    await abrirAcceso(tester);
     await registro(tester);
     await aceptarTodo(tester);
     await pulsar(tester, campo('validar'));
@@ -116,7 +132,7 @@ void main() {
   testWidgets(
     'Inicio valida vacios, formato y no autentica; contraseña ocultable',
     (tester) async {
-      await tester.pumpWidget(const EventaFlexApp());
+      await abrirAcceso(tester);
       await pulsar(tester, campo('validar'));
       expect(find.text('Escribe tu correo electrónico.'), findsOneWidget);
       expect(find.text('Escribe tu contraseña.'), findsOneWidget);
@@ -154,7 +170,7 @@ void main() {
   );
 
   testWidgets('Recuperacion no simula envio de correo', (tester) async {
-    await tester.pumpWidget(const EventaFlexApp());
+    await abrirAcceso(tester);
     await pulsar(tester, find.text('Olvidé mi contraseña'));
     await pulsar(tester, campo('validar'));
     expect(find.text('Escribe tu correo electrónico.'), findsOneWidget);
@@ -163,13 +179,16 @@ void main() {
     expect(find.textContaining('Revisa el correo:'), findsOneWidget);
     await tester.enterText(campo('correo'), 'prueba@example.com');
     await pulsar(tester, campo('validar'));
-    expect(find.text('Te enviamos un correo para restablecer tu contraseña.'), findsOneWidget);
+    expect(
+      find.text('Te enviamos un correo para restablecer tu contraseña.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets(
     'Marcadores legales visibles; no se presenta texto legal inventado',
     (tester) async {
-      await tester.pumpWidget(const EventaFlexApp());
+      await abrirAcceso(tester);
       await registro(tester);
       expect(
         find.textContaining('Textos legales provisionales'),
@@ -197,7 +216,7 @@ void main() {
           addTearDown(tester.view.resetPhysicalSize);
           addTearDown(tester.view.resetDevicePixelRatio);
           addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-          await tester.pumpWidget(const EventaFlexApp());
+          await abrirAcceso(tester);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           expect(
