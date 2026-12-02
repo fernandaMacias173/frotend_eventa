@@ -1,0 +1,244 @@
+// Compatibilidad con F0: material_ui aun no es una dependencia aprobada.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/tema/colores.dart';
+import '../../../core/utilidades/errores.dart';
+import '../../../datos/repositorios/autenticacion_repositorio.dart';
+import '../../../logica/validacion_autenticacion.dart';
+import '../widgets/campo_contrasena.dart';
+import '../widgets/consentimientos_registro.dart';
+import '../widgets/marco_autenticacion.dart';
+
+enum _Vista { inicio, registro, recuperacion }
+
+class PantallaAutenticacion extends ConsumerStatefulWidget {
+  const PantallaAutenticacion({super.key});
+
+  @override
+  ConsumerState<PantallaAutenticacion> createState() =>
+      _PantallaAutenticacionState();
+}
+
+class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
+  _Vista _vista = _Vista.inicio;
+  GlobalKey<FormState> _formulario = GlobalKey<FormState>();
+  final _nombre = TextEditingController();
+  final _correo = TextEditingController();
+  final _telefono = TextEditingController();
+  final _contrasena = TextEditingController();
+  bool _terminos = false;
+  bool _privacidad = false;
+  bool _responsable = false;
+  bool _cargando = false;
+  String? _error;
+
+  bool get _registro => _vista == _Vista.registro;
+  bool get _recuperacion => _vista == _Vista.recuperacion;
+  bool get _aceptaciones => _terminos && _privacidad && _responsable;
+
+  @override
+  void dispose() {
+    for (final campo in [_nombre, _correo, _telefono, _contrasena]) {
+      campo.dispose();
+    }
+    super.dispose();
+  }
+
+  void _cambiar(_Vista vista) {
+    FocusScope.of(context).unfocus();
+    // No conservar los datos al navegar entre formularios.
+    for (final campo in [_nombre, _correo, _telefono, _contrasena]) {
+      campo.clear();
+    }
+    setState(() {
+      _vista = vista;
+      _formulario = GlobalKey<FormState>();
+      _terminos = _privacidad = _responsable = false;
+      _error = null;
+    });
+  }
+
+  Future<void> _enviar() async {
+    if (_registro && !_aceptaciones) return;
+    if (!_formulario.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _cargando = true;
+      _error = null;
+    });
+    final repositorio = ref.read(proveedorAutenticacionRepositorio);
+    try {
+      if (_registro) {
+        await repositorio.registrar(
+          nombre: _nombre.text,
+          correo: _correo.text,
+          telefono: _telefono.text,
+          contrasena: _contrasena.text,
+        );
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Cuenta creada. Inicia sesión.')),
+        );
+        _cambiar(_Vista.inicio);
+      } else if (_recuperacion) {
+        await repositorio.recuperarContrasena(_correo.text);
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Te enviamos un correo para restablecer tu contraseña.'),
+          ),
+        );
+      } else {
+        await repositorio.iniciarSesion(
+          correo: _correo.text,
+          contrasena: _contrasena.text,
+        );
+      }
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = ErroresApp.mensajeFirebase(error));
+    } finally {
+      if (mounted) setState(() => _cargando = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final titulo = _registro
+        ? 'Crea tu cuenta'
+        : _recuperacion
+            ? 'Recupera tu contraseña'
+            : 'Inicia sesión';
+    return MarcoAutenticacion(
+      titulo: titulo,
+      descripcion: _registro
+          ? 'Comienza con los datos de tu negocio.'
+          : _recuperacion
+              ? 'Ingresa el correo asociado a tu cuenta.'
+              : 'Ingresa con el correo de tu negocio.',
+      child: Form(
+        key: _formulario,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_registro) ...[
+              TextFormField(
+                key: const ValueKey('nombre'),
+                controller: _nombre,
+                validator: ValidacionAutenticacion.nombre,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+                decoration: const InputDecoration(
+                  labelText: 'Nombre del negocio',
+                ),
+              ),
+              const SizedBox(height: 24),
+            ],
+            TextFormField(
+              key: const ValueKey('correo'),
+              controller: _correo,
+              validator: ValidacionAutenticacion.correo,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              autocorrect: false,
+              decoration: const InputDecoration(
+                labelText: 'Correo electrónico',
+              ),
+            ),
+            if (_registro) ...[
+              const SizedBox(height: 24),
+              TextFormField(
+                key: const ValueKey('telefono'),
+                controller: _telefono,
+                validator: ValidacionAutenticacion.telefono,
+                keyboardType: TextInputType.phone,
+                textInputAction: TextInputAction.next,
+                decoration: const InputDecoration(
+                  labelText: 'Teléfono del negocio',
+                ),
+              ),
+            ],
+            if (!_recuperacion) ...[
+              const SizedBox(height: 24),
+              CampoContrasena(
+                key: ValueKey(_vista),
+                controller: _contrasena,
+                validator: _registro
+                    ? ValidacionAutenticacion.contrasenaRegistro
+                    : ValidacionAutenticacion.contrasena,
+              ),
+              if (_registro) ...[
+                const SizedBox(height: 8),
+                const Text(
+                  'Al menos 6 caracteres.',
+                ),
+              ],
+            ],
+            if (_registro) ...[
+              const SizedBox(height: 24),
+              ConsentimientosRegistro(
+                terminos: _terminos,
+                privacidad: _privacidad,
+                responsable: _responsable,
+                onTerminos: (v) => setState(() => _terminos = v),
+                onPrivacidad: (v) => setState(() => _privacidad = v),
+                onResponsable: (v) => setState(() => _responsable = v),
+              ),
+            ],
+            if (_error != null) ...[
+              const SizedBox(height: 16),
+              Text(
+                _error!,
+                style: const TextStyle(color: ColoresEventa.coral),
+              ),
+            ],
+            const SizedBox(height: 24),
+            ElevatedButton(
+              key: const ValueKey('validar'),
+              onPressed: (_registro && !_aceptaciones) || _cargando
+                  ? null
+                  : _enviar,
+              child: _cargando
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(
+                      _registro
+                          ? 'Validar registro'
+                          : _recuperacion
+                              ? 'Validar correo'
+                              : 'Validar acceso',
+                    ),
+            ),
+            if (_vista == _Vista.inicio) ...[
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: _cargando
+                    ? null
+                    : () => _cambiar(_Vista.recuperacion),
+                child: const Text('Olvidé mi contraseña'),
+              ),
+              const SizedBox(height: 16),
+              const Text('¿Aún no tienes cuenta?', textAlign: TextAlign.center),
+              TextButton(
+                onPressed:
+                    _cargando ? null : () => _cambiar(_Vista.registro),
+                child: const Text('Crear cuenta'),
+              ),
+            ] else ...[
+              const SizedBox(height: 16),
+              TextButton(
+                onPressed: _cargando ? null : () => _cambiar(_Vista.inicio),
+                child: const Text('Volver a iniciar sesión'),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
