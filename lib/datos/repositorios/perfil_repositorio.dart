@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../logica/acceso_offline.dart';
 import '../../logica/validacion_perfil.dart';
 import '../modelos/negocio.dart';
 
@@ -42,19 +43,48 @@ class PerfilRepositorioFirebase implements PerfilRepositorio {
   Stream<Negocio?> observar() async* {
     final uid = _uid;
     final referencia = _firestore.collection('Negocios').doc(uid);
-    final inicial = await referencia.get(
-      const GetOptions(source: Source.server),
-    );
+    Negocio? inicial;
+    try {
+      final servidor = await referencia.get(
+        const GetOptions(source: Source.server),
+      );
+      inicial = servidor.exists ? Negocio.desdeMapa(servidor.data()!) : null;
+    } on FirebaseException catch (error) {
+      // Sin red (DERCAS 16): se usa la caché solo si el último estado
+      // conocido fue 'activo'; sin caché útil se informa la falta de conexión.
+      if (error.code != 'unavailable') rethrow;
+      final datos = await _estadoEnCache(referencia);
+      if (datos == null) rethrow;
+      inicial = Negocio.desdeMapa(datos);
+    }
     if (_uid != uid) throw FirebaseAuthException(code: 'user-token-expired');
-    yield inicial.exists ? Negocio.desdeMapa(inicial.data()!) : null;
-    // No habilitar el shell con un estado activo procedente solo de caché.
+    yield inicial;
+    // Revalidación en segundo plano: al volver la red llega el snapshot del
+    // servidor; si el negocio fue suspendido, el acceso se bloquea de inmediato.
     await for (final documento in referencia.snapshots(
       includeMetadataChanges: true,
     )) {
       if (_uid != uid) throw FirebaseAuthException(code: 'user-token-expired');
-      if (documento.metadata.isFromCache) continue;
       final datos = documento.data();
+      if (!accesoPermitidoDesdeCache(
+        desdeCache: documento.metadata.isFromCache,
+        estado: datos?['estado'] as String?,
+      )) {
+        continue;
+      }
       yield datos == null ? null : Negocio.desdeMapa(datos);
+    }
+  }
+
+  /// Último documento conocido en caché, o null si no existe o no hay caché.
+  Future<Map<String, dynamic>?> _estadoEnCache(
+    DocumentReference<Map<String, dynamic>> referencia,
+  ) async {
+    try {
+      final cache = await referencia.get(const GetOptions(source: Source.cache));
+      return cache.data();
+    } on FirebaseException {
+      return null;
     }
   }
 

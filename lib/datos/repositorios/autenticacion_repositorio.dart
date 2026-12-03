@@ -55,22 +55,15 @@ class AutenticacionRepositorioFirebase implements AutenticacionRepositorio {
       password: contrasena,
     );
     final uid = credencial.user!.uid;
-    final ahora = Timestamp.now();
-    final negocio = Negocio(
-      nombre: nombre.trim(),
-      correo: correo.trim(),
-      telefono: telefono.trim(),
-      ultimoAcceso: ahora,
-      consentimientos: <String, Timestamp>{
-        'terminos': ahora,
-        'privacidad': ahora,
-        'responsable': ahora,
-      },
-      creadoEn: ahora,
-      actualizadoEn: ahora,
-    );
     try {
-      await _firestore.collection('Negocios').doc(uid).set(negocio.aMapa());
+      // Marcas de tiempo con la hora del servidor (evidencia LOPDP, DERCAS 18).
+      await _firestore.collection('Negocios').doc(uid).set(
+        Negocio.mapaRegistro(
+          nombre: nombre.trim(),
+          correo: correo.trim(),
+          telefono: telefono.trim(),
+        ),
+      );
     } catch (error) {
       // Evitar usuario huerfano si falla la creacion del documento.
       try {
@@ -92,10 +85,17 @@ class AutenticacionRepositorioFirebase implements AutenticacionRepositorio {
       password: contrasena,
     );
     final uid = credencial.user!.uid;
-    await _firestore.collection('Negocios').doc(uid).set(
-      <String, dynamic>{'ultimoAcceso': Timestamp.now()},
-      SetOptions(merge: true),
-    );
+    // El último acceso es informativo: si falla (negocio suspendido, sin red
+    // o sin documento) no debe impedir la sesión; AccesoNegocio muestra el
+    // estado real del negocio.
+    try {
+      await _firestore.collection('Negocios').doc(uid).set(
+        <String, dynamic>{'ultimoAcceso': FieldValue.serverTimestamp()},
+        SetOptions(merge: true),
+      );
+    } catch (_) {
+      // Ignorado a propósito.
+    }
   }
 
   @override

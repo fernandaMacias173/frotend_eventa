@@ -1,4 +1,4 @@
-﻿/// Constantes generales de la app.
+/// Constantes generales de la app.
 class ConstantesApp {
   ConstantesApp._();
 
