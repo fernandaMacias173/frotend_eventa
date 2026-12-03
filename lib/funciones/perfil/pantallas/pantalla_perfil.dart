@@ -112,11 +112,26 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
                     'Actualiza tus datos y las condiciones de tus servicios.',
                   ),
                   const SizedBox(height: 24),
-                  // No se lee ni sobrescribe logoPath en esta etapa sin imágenes.
-                  Text(
-                    negocio.logoPath.isEmpty
-                        ? 'Sin logo comercial.'
-                        : 'Logo comercial conservado.',
+                  // No se lee ni sobrescribe logoPath: la subida y el recorte
+                  // dependen del Worker de imágenes (B3), aún sin desplegar.
+                  Card(
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.all(16),
+                      leading: const Icon(Icons.image_outlined, size: 40),
+                      title: Text(
+                        negocio.logoPath.isEmpty
+                            ? 'Sin logo comercial.'
+                            : 'Logo comercial conservado.',
+                      ),
+                      subtitle: const Padding(
+                        padding: EdgeInsets.only(top: 8),
+                        child: Text(
+                          'Podrás subir y recortar tu logo cuando se active el '
+                          'servicio de imágenes. Mientras tanto, tus proformas '
+                          'mostrarán el nombre de tu negocio.',
+                        ),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 24),
                   TextFormField(

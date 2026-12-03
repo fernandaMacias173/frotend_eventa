@@ -14,6 +14,7 @@ import 'package:eventaflex/funciones/autenticacion/pantallas/pantalla_bienvenida
 import 'package:eventaflex/funciones/autenticacion/widgets/logo_interactivo.dart';
 import 'package:eventaflex/funciones/dashboard/pantallas/pantalla_principal.dart';
 import 'package:eventaflex/funciones/dashboard/widgets/barra_destinos.dart';
+import 'package:eventaflex/funciones/dashboard/widgets/estado_modulo.dart';
 import 'package:eventaflex/funciones/perfil/pantallas/pantalla_perfil.dart';
 import 'package:eventaflex/main.dart';
 import 'package:eventaflex/datos/modelos/negocio.dart';
@@ -296,6 +297,9 @@ void main() {
           await pulsar(tester, destino);
           expect(tester.getSize(destino).height, greaterThanOrEqualTo(48));
           expect(find.text(titulosDestinos[i]), findsWidgets);
+          // Estado vacío limpio por módulo, sin datos inventados.
+          expect(find.text(descripcionesModulos[i].titulo), findsOneWidget);
+          expect(find.text('Módulo en preparación'), findsOneWidget);
           expect(tester.takeException(), isNull);
         }
         await pulsar(tester, find.byTooltip('Menú de perfil'));

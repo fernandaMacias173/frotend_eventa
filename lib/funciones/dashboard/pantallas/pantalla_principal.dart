@@ -8,6 +8,7 @@ import '../../../core/utilidades/errores.dart';
 import '../../../datos/repositorios/autenticacion_repositorio.dart';
 import '../../perfil/pantallas/pantalla_perfil.dart';
 import '../widgets/barra_destinos.dart';
+import '../widgets/estado_modulo.dart';
 
 class PantallaPrincipal extends ConsumerStatefulWidget {
   const PantallaPrincipal({super.key});
@@ -108,37 +109,15 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
     ),
   );
 
-  Widget _contenido(BuildContext context) => Center(
-    child: SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(iconosDestinos[_indice], size: 48),
-            const SizedBox(height: 24),
-            Text(
-              titulosDestinos[_indice],
-              style: Theme.of(context).textTheme.headlineSmall,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Este módulo está pendiente de implementación. No hay datos operativos disponibles en esta etapa.',
-              textAlign: TextAlign.center,
-            ),
-            if (_indice == 0) ...[
-              const SizedBox(height: 24),
-              TextButton.icon(
-                onPressed: () => setState(() => _perfil = true),
-                icon: const Icon(Icons.storefront_outlined),
-                label: const Text('Perfil del negocio'),
-              ),
-            ],
-          ],
-        ),
-      ),
-    ),
+  Widget _contenido(BuildContext context) => EstadoModulo(
+    key: ValueKey('modulo-$_indice'),
+    modulo: descripcionesModulos[_indice],
+    accion: _indice == 0
+        ? OutlinedButton.icon(
+            onPressed: () => setState(() => _perfil = true),
+            icon: const Icon(Icons.storefront_outlined),
+            label: const Text('Perfil del negocio'),
+          )
+        : null,
   );
 }
