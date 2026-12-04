@@ -1,0 +1,124 @@
+import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
+// Compatibilidad con F0: material_ui no es una dependencia aprobada.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/utilidades/errores.dart';
+import '../../datos/modelos/evento.dart';
+import '../../datos/repositorios/catalogo_repositorio.dart';
+import '../../datos/repositorios/eventos_repositorio.dart';
+import '../../logica/cotizacion.dart';
+import 'datos_operacion.dart';
+import 'proforma_pdf.dart';
+
+void avisar(BuildContext context, String mensaje) {
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(mensaje)));
+}
+
+String mensajeEscritura(ResultadoEscritura r, String ok) => r == ResultadoEscritura.pendiente
+    ? 'Guardado en el dispositivo. Se sincronizará al volver la conexión.'
+    : ok;
+
+/// Genera la proforma y la comparte o previsualiza (DERCAS 13, < 3 s).
+Future<void> abrirProforma(
+  BuildContext context,
+  WidgetRef ref,
+  DatosOperacion datos,
+  Evento evento, {
+  required bool compartir,
+}) async {
+  final salida = ref.read(proveedorSalidaPdf);
+  if (datos.negocio.clausulas.isEmpty) {
+    avisar(context, 'Aún no configuraste cláusulas de garantía: la página 2 saldrá sin ellas.');
+  }
+  try {
+    final logo = await salida.logo(datos.negocio.logoPath);
+    final bytes = await ProformaPdf.generar(
+      negocio: datos.negocio,
+      evento: evento,
+      cliente: datos.cliente(evento.clienteId),
+      logo: logo,
+    );
+    final nombre = 'proforma_${evento.clienteNombre.replaceAll(RegExp(r'[^A-Za-z0-9]+'), '_')}_${evento.fechaClave}.pdf';
+    compartir ? await salida.compartir(bytes, nombre) : await salida.previsualizar(bytes, nombre);
+  } catch (fallo) {
+    if (context.mounted) avisar(context, 'No se pudo generar el PDF. Inténtalo de nuevo.');
+  }
+}
+
+/// Cambia el estado manualmente (Enviada, Finalizada, Cancelada) y ajusta
+/// al cliente si deja de contar o pasa a contar (DERCAS 10 y 15).
+Future<void> cambiarEstado(
+  BuildContext context,
+  WidgetRef ref,
+  DatosOperacion datos,
+  Evento evento,
+  String nuevo,
+) async {
+  try {
+    final r = await ref.read(proveedorEventosRepositorio).cambiar(
+      evento.copiar(estado: nuevo),
+      ajuste: datos.ajuste(evento, nuevo),
+    );
+    if (context.mounted) {
+      avisar(context, mensajeEscritura(r, 'Estado: ${EstadosEvento.etiquetas[nuevo]}.'));
+    }
+  } catch (fallo) {
+    if (context.mounted) avisar(context, ErroresApp.mensajeFirebase(fallo));
+  }
+}
+
+/// Registra un pago; el estado cambia solo según lo pagado (DERCAS 15).
+/// Si el pago hace que el evento empiece a ocupar agenda, revalida capacidad.
+Future<bool> registrarPago(
+  BuildContext context,
+  WidgetRef ref,
+  DatosOperacion datos,
+  Evento evento,
+  int montoCentavos, {
+  String nota = '',
+}) async {
+  final pagado = evento.totalPagadoCentavos + montoCentavos;
+  final nuevo = estadoTrasPagos(evento, pagado);
+  if (EstadosEvento.bloqueaCapacidad(nuevo) && !EstadosEvento.bloqueaCapacidad(evento.estado)) {
+    final alerta = alertaCapacidad(datos.capacidad(
+      fechaClave: evento.fechaClave,
+      lineas: evento.items,
+      excluirId: evento.id,
+    ));
+    if (alerta != null) {
+      await showDialog<void>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('Capacidad superada'),
+          content: Text('$alerta\n\nNo se registró el pago para no sobrevender la fecha.'),
+          actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Entendido'))],
+        ),
+      );
+      return false;
+    }
+  }
+  final pago = Pago(
+    id: DateTime.now().microsecondsSinceEpoch.toString(),
+    montoCentavos: montoCentavos,
+    fecha: Timestamp.now(),
+    nota: nota,
+  );
+  try {
+    final r = await ref.read(proveedorEventosRepositorio).cambiar(
+      evento.copiar(estado: nuevo, pagos: [...evento.pagos, pago], totalPagadoCentavos: pagado),
+      ajuste: datos.ajuste(evento, nuevo),
+    );
+    if (context.mounted) {
+      avisar(context, mensajeEscritura(r, 'Pago registrado. Estado: ${EstadosEvento.etiquetas[nuevo]}.'));
+    }
+    return true;
+  } catch (fallo) {
+    if (context.mounted) avisar(context, ErroresApp.mensajeFirebase(fallo));
+    return false;
+  }
+}

@@ -1,0 +1,518 @@
+import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
+// Compatibilidad con F0: material_ui no es una dependencia aprobada.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/tema/colores.dart';
+import '../../../core/utilidades/dinero.dart';
+import '../../../core/utilidades/errores.dart';
+import '../../../core/utilidades/fechas.dart';
+import '../../../datos/modelos/cliente.dart';
+import '../../../datos/modelos/evento.dart';
+import '../../../datos/repositorios/eventos_repositorio.dart';
+import '../../../logica/cotizacion.dart';
+import '../../catalogo/widgets/filtro_categorias.dart';
+import '../../clientes_finanzas/widgets/insignia_categoria.dart';
+import '../acciones_evento.dart';
+import '../cotizacion_pendiente.dart';
+import '../datos_operacion.dart';
+import '../widgets/lista_articulos.dart';
+import '../widgets/selector_cliente.dart';
+
+/// Cotizador One-Touch (DERCAS 13 y 14). Como pestaña crea cotizaciones;
+/// con [evento] edita un Borrador o una Enviada y vuelve atrás al guardar.
+class PantallaCotizador extends StatelessWidget {
+  const PantallaCotizador({super.key, this.evento});
+  final Evento? evento;
+
+  @override
+  Widget build(BuildContext context) {
+    final cuerpo = ConDatos(
+      builder: (_, datos) => _Formulario(datos: datos, evento: evento),
+    );
+    return evento == null
+        ? cuerpo
+        : Scaffold(
+            appBar: AppBar(title: const Text('Editar cotización')),
+            body: cuerpo,
+          );
+  }
+}
+
+class _Formulario extends ConsumerStatefulWidget {
+  const _Formulario({required this.datos, this.evento});
+  final DatosOperacion datos;
+  final Evento? evento;
+
+  @override
+  ConsumerState<_Formulario> createState() => _FormularioState();
+}
+
+class _FormularioState extends ConsumerState<_Formulario> {
+  String? _clienteId;
+  String _clienteNombre = '';
+  String? _fechaClave;
+  final _direccion = TextEditingController();
+  final _notas = TextEditingController();
+  final _descuento = TextEditingController();
+  final _lineas = <String, LineaCotizacion>{};
+  String? _categoria;
+  bool _guardando = false;
+  String? _error;
+  String? _guardadoId;
+
+  DatosOperacion get _datos => widget.datos;
+
+  @override
+  void initState() {
+    super.initState();
+    final e = widget.evento;
+    if (e != null) {
+      _clienteId = e.clienteId;
+      _clienteNombre = e.clienteNombre;
+      _fechaClave = e.fechaClave;
+      _direccion.text = e.direccionReferencia;
+      _notas.text = e.notas;
+      if (e.descuentoCentavos > 0) {
+        _descuento.text = Dinero.aTextoEditable(e.descuentoCentavos);
+      }
+      for (final l in e.items) {
+        _lineas[l.inventarioId] = l;
+      }
+    } else {
+      final pendiente = ref.read(proveedorCotizacionPendiente);
+      if (pendiente != null) {
+        final c = _datos.cliente(pendiente.id);
+        if (c != null) _usarCliente(c);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final c in [_direccion, _notas, _descuento]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _usarCliente(Cliente c) {
+    _clienteId = c.id;
+    _clienteNombre = c.nombre;
+    // Autocompleta la dirección del cliente; editable solo para este evento (14.1).
+    if (_direccion.text.trim().isEmpty) _direccion.text = c.direccionReferencia;
+  }
+
+  Future<void> _elegirCliente() async {
+    final c = await elegirCliente(context, _datos.clientes);
+    if (c != null) setState(() => _usarCliente(c));
+  }
+
+  void _quitarCliente() {
+    ref.read(proveedorCotizacionPendiente.notifier).limpiar();
+    setState(() {
+      _clienteId = null;
+      _clienteNombre = '';
+    });
+  }
+
+  Future<void> _elegirFecha() async {
+    final hoy = DateTime.now();
+    final actual = _fechaClave == null ? hoy : DateTime.parse(_fechaClave!);
+    final dia = await showDatePicker(
+      context: context,
+      initialDate: actual.isBefore(hoy) ? hoy : actual,
+      firstDate: DateTime(hoy.year, hoy.month, hoy.day),
+      lastDate: DateTime(hoy.year + 3),
+      helpText: 'Fecha del evento',
+    );
+    if (dia != null) {
+      setState(
+        () => _fechaClave = Fechas.fechaClave(Fechas.mediodiaEcuador(dia)),
+      );
+    }
+  }
+
+  int get _descuentoCentavos => Dinero.aCentavos(_descuento.text) ?? 0;
+  Totales get _totales =>
+      Totales.de(_lineas.values.toList(), _descuentoCentavos);
+
+  String? get _alerta => _fechaClave == null || _lineas.isEmpty
+      ? null
+      : alertaCapacidad(
+          _datos.capacidad(
+            fechaClave: _fechaClave!,
+            lineas: _lineas.values.toList(),
+            excluirId: widget.evento?.id ?? _guardadoId,
+          ),
+        );
+
+  String? _validar() {
+    if (_clienteId == null) return 'Elige el cliente.';
+    if (_fechaClave == null) return 'Elige la fecha del evento.';
+    if (_lineas.isEmpty) return 'Agrega al menos un artículo.';
+    if (_descuento.text.trim().isNotEmpty &&
+        Dinero.aCentavos(_descuento.text) == null) {
+      return 'Revisa el descuento (ej.: 10,50).';
+    }
+    // Un Borrador se valida contra el disponible actual (DERCAS 14).
+    return _alerta;
+  }
+
+  Future<void> _guardar() async {
+    final problema = _validar();
+    if (problema != null) {
+      setState(() => _error = problema);
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _guardando = true;
+      _error = null;
+    });
+    final repo = ref.read(proveedorEventosRepositorio);
+    final previo = widget.evento;
+    final t = _totales;
+    final evento = Evento(
+      id: previo?.id ?? _guardadoId ?? repo.nuevoId(),
+      clienteId: _clienteId!,
+      clienteNombre: _clienteNombre,
+      fecha: Timestamp.fromDate(DateTime.parse('${_fechaClave!}T17:00:00Z')),
+      fechaClave: _fechaClave!,
+      estado: previo?.estado ?? EstadosEvento.borrador,
+      items: _lineas.values.toList(),
+      descuentoCentavos: t.descuento,
+      descuentoMotivo: t.descuento > 0 ? 'Descuento general' : '',
+      totalCentavos: t.total,
+      pagos: previo?.pagos ?? const [],
+      totalPagadoCentavos: previo?.totalPagadoCentavos ?? 0,
+      notas: _notas.text.trim(),
+      direccionReferencia: _direccion.text.trim(),
+    );
+    try {
+      final existe = previo != null || _guardadoId != null;
+      final r = existe
+          ? await repo.actualizar(evento)
+          : await repo.crear(evento);
+      if (!mounted) return;
+      final mensaje = mensajeEscritura(
+        r,
+        existe
+            ? 'Cotización actualizada.'
+            : 'Cotización guardada como Borrador.',
+      );
+      if (previo != null) {
+        Navigator.of(context).pop(mensaje);
+        return;
+      }
+      ref.read(proveedorCotizacionPendiente.notifier).limpiar();
+      setState(() => _guardadoId = evento.id);
+      avisar(context, mensaje);
+    } catch (fallo) {
+      setState(() => _error = ErroresApp.mensajeFirebase(fallo));
+    } finally {
+      if (mounted) setState(() => _guardando = false);
+    }
+  }
+
+  void _nueva() => setState(() {
+    _guardadoId = null;
+    _clienteId = null;
+    _clienteNombre = '';
+    _fechaClave = null;
+    _lineas.clear();
+    for (final c in [_direccion, _notas, _descuento]) {
+      c.clear();
+    }
+    _error = null;
+  });
+
+  Evento? get _guardado {
+    for (final e in _datos.eventos) {
+      if (e.id == _guardadoId) return e;
+    }
+    return null;
+  }
+
+  Widget _seccion(String titulo, List<Widget> hijos) => Padding(
+    padding: const EdgeInsets.only(bottom: 16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(titulo, style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 8),
+        ...hijos,
+      ],
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final cliente = _clienteId == null ? null : _datos.cliente(_clienteId!);
+    final items =
+        _datos.items
+            .where(
+              (i) =>
+                  i.activo && (_categoria == null || i.categoria == _categoria),
+            )
+            .toList()
+          ..sort(
+            (a, b) => a.nombre.toLowerCase().compareTo(b.nombre.toLowerCase()),
+          );
+    final t = _totales;
+    final alerta = _alerta;
+    final guardado = _guardado;
+    // Formulario corto: Column (no perezoso) para que Guardar exista siempre.
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _seccion('1. Cliente', [
+            if (_clienteId == null)
+              OutlinedButton.icon(
+                key: const ValueKey('elegir-cliente'),
+                onPressed: _elegirCliente,
+                icon: const Icon(Icons.person_search_outlined),
+                label: const Text('Elegir o crear cliente'),
+              )
+            else
+              Card(
+                child: ListTile(
+                  key: const ValueKey('cliente-preseleccionado'),
+                  title: Text('Cotización para: $_clienteNombre'),
+                  subtitle: cliente == null ? null : Text(cliente.whatsapp),
+                  leading: cliente == null
+                      ? null
+                      : InsigniaCategoria(
+                          categoria: _datos.categoriaDe(cliente),
+                        ),
+                  trailing: IconButton(
+                    tooltip: 'Quitar cliente',
+                    onPressed: widget.evento == null
+                        ? _quitarCliente
+                        : _elegirCliente,
+                    icon: Icon(
+                      widget.evento == null ? Icons.close : Icons.swap_horiz,
+                    ),
+                  ),
+                ),
+              ),
+          ]),
+          _seccion('2. Fecha y lugar', [
+            OutlinedButton.icon(
+              key: const ValueKey('elegir-fecha'),
+              onPressed: _elegirFecha,
+              icon: const Icon(Icons.event_outlined),
+              label: Text(
+                _fechaClave == null
+                    ? 'Elegir fecha del evento'
+                    : Fechas.larga(_fechaClave!),
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              key: const ValueKey('cotizacion-direccion'),
+              controller: _direccion,
+              maxLength: 200,
+              decoration: const InputDecoration(
+                labelText: 'Dirección del evento',
+              ),
+            ),
+          ]),
+          _seccion('3. Artículos del catálogo', [
+            FiltroCategorias(
+              categorias: _datos.negocio.categorias,
+              seleccionada: _categoria,
+              alSeleccionar: (c) => setState(() => _categoria = c),
+            ),
+            ListaArticulos(
+              items: items,
+              lineas: _lineas,
+              alCambiar: (item, l) => setState(
+                () =>
+                    l == null ? _lineas.remove(item.id) : _lineas[item.id] = l,
+              ),
+            ),
+          ]),
+          _seccion('4. Resumen', [
+            TextField(
+              key: const ValueKey('cotizacion-descuento'),
+              controller: _descuento,
+              onChanged: (_) => setState(() {}),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(
+                labelText: 'Descuento general (opcional)',
+                prefixText: '\$ ',
+              ),
+            ),
+            const SizedBox(height: 8),
+            _Linea('Subtotal', t.subtotal),
+            if (t.descuento > 0) _Linea('Descuento', -t.descuento),
+            _Linea('Total', t.total, clave: 'cotizacion-total', fuerte: true),
+            const SizedBox(height: 8),
+            TextField(
+              key: const ValueKey('cotizacion-notas'),
+              controller: _notas,
+              maxLength: 500,
+              decoration: const InputDecoration(labelText: 'Notas (opcional)'),
+            ),
+          ]),
+          if (alerta != null)
+            Card(
+              key: const ValueKey('alerta-capacidad'),
+              color: ColoresEventa.coral,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    const Icon(Icons.block, color: ColoresEventa.primario),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        alerta,
+                        style: const TextStyle(color: ColoresEventa.primario),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(_error!, key: const ValueKey('error-cotizacion')),
+              ),
+            ),
+          ElevatedButton.icon(
+            key: const ValueKey('guardar-cotizacion'),
+            onPressed: _guardando ? null : _guardar,
+            icon: const Icon(Icons.save_outlined),
+            label: Text(
+              _guardando
+                  ? 'Guardando…'
+                  : (widget.evento != null || _guardadoId != null
+                        ? 'Guardar cambios'
+                        : 'Guardar cotización'),
+            ),
+          ),
+          if (guardado != null) ...[
+            const SizedBox(height: 16),
+            _Acciones(datos: _datos, evento: guardado, alNueva: _nueva),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Linea extends StatelessWidget {
+  const _Linea(this.texto, this.centavos, {this.clave, this.fuerte = false});
+  final String texto;
+  final int centavos;
+  final String? clave;
+  final bool fuerte;
+
+  @override
+  Widget build(BuildContext context) {
+    final estilo = fuerte
+        ? Theme.of(context).textTheme.titleLarge
+        : Theme.of(context).textTheme.bodyLarge;
+    return Row(
+      children: [
+        Expanded(child: Text(texto, style: estilo)),
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Text(
+              Dinero.formatear(centavos),
+              key: clave == null ? null : ValueKey<String>(clave!),
+              style: estilo,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Acciones tras guardar: PDF, marcar como Enviada y empezar otra.
+class _Acciones extends ConsumerWidget {
+  const _Acciones({
+    required this.datos,
+    required this.evento,
+    required this.alNueva,
+  });
+  final DatosOperacion datos;
+  final Evento evento;
+  final VoidCallback alNueva;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Card(
+    color: ColoresEventa.terciario,
+    child: Padding(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Cotización guardada · ${EstadosEvento.etiquetas[evento.estado]}',
+            style: const TextStyle(
+              color: ColoresEventa.primario,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          Wrap(
+            spacing: 8,
+            children: [
+              TextButton.icon(
+                key: const ValueKey('ver-pdf'),
+                onPressed: () => abrirProforma(
+                  context,
+                  ref,
+                  datos,
+                  evento,
+                  compartir: false,
+                ),
+                icon: const Icon(Icons.picture_as_pdf_outlined),
+                label: const Text('Ver PDF'),
+              ),
+              TextButton.icon(
+                key: const ValueKey('compartir-pdf'),
+                onPressed: () =>
+                    abrirProforma(context, ref, datos, evento, compartir: true),
+                icon: const Icon(Icons.share_outlined),
+                label: const Text('Compartir PDF'),
+              ),
+              if (evento.estado == EstadosEvento.borrador)
+                TextButton.icon(
+                  key: const ValueKey('marcar-enviada'),
+                  onPressed: () => cambiarEstado(
+                    context,
+                    ref,
+                    datos,
+                    evento,
+                    EstadosEvento.enviado,
+                  ),
+                  icon: const Icon(Icons.send_outlined),
+                  label: const Text('Marcar como enviada'),
+                ),
+              TextButton.icon(
+                key: const ValueKey('nueva-cotizacion'),
+                onPressed: alNueva,
+                icon: const Icon(Icons.add),
+                label: const Text('Nueva cotización'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}

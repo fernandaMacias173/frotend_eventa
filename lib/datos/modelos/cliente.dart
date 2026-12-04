@@ -33,6 +33,18 @@ class Cliente {
     'notas': notas.trim(),
   };
 
+  Cliente conEventos(int total, String categoria) => Cliente(
+    id: id,
+    nombre: nombre,
+    whatsapp: whatsapp,
+    correo: correo,
+    identificacion: identificacion,
+    direccionReferencia: direccionReferencia,
+    notas: notas,
+    categoria: categoria,
+    totalEventos: total,
+  );
+
   factory Cliente.desdeMapa(String id, Map<String, dynamic> mapa) => Cliente(
     id: id,
     nombre: mapa['nombre'] as String? ?? '',

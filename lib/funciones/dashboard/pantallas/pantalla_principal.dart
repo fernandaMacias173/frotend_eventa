@@ -6,13 +6,14 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/utilidades/errores.dart';
 import '../../../datos/repositorios/autenticacion_repositorio.dart';
-import '../../../core/tema/colores.dart';
+import '../../agenda/pantallas/pantalla_agenda.dart';
 import '../../catalogo/pantallas/pantalla_catalogo.dart';
 import '../../clientes_finanzas/pantallas/pantalla_clientes.dart';
 import '../../cotizador/cotizacion_pendiente.dart';
+import '../../cotizador/pantallas/pantalla_cotizador.dart';
 import '../../perfil/pantallas/pantalla_perfil.dart';
 import '../widgets/barra_destinos.dart';
-import '../widgets/estado_modulo.dart';
+import 'pantalla_dashboard.dart';
 
 class PantallaPrincipal extends ConsumerStatefulWidget {
   const PantallaPrincipal({super.key});
@@ -114,6 +115,13 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
   );
 
   Widget _contenido(BuildContext context) => switch (_indice) {
+    0 => PantallaDashboard(
+      key: const ValueKey('modulo-0'),
+      alNuevaCotizacion: () => setState(() => _indice = 2),
+      alAbrirPerfil: () => setState(() => _perfil = true),
+    ),
+    1 => const PantallaAgenda(key: ValueKey('modulo-1')),
+    2 => const PantallaCotizador(key: ValueKey('modulo-2')),
     3 => PantallaCatalogo(
       key: const ValueKey('modulo-3'),
       alAbrirPerfil: () => setState(() => _perfil = true),
@@ -128,39 +136,6 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
         setState(() => _indice = 2);
       },
     ),
-    _ => EstadoModulo(
-      key: ValueKey('modulo-$_indice'),
-      modulo: descripcionesModulos[_indice],
-      accion: switch (_indice) {
-        0 => OutlinedButton.icon(
-          onPressed: () => setState(() => _perfil = true),
-          icon: const Icon(Icons.storefront_outlined),
-          label: const Text('Perfil del negocio'),
-        ),
-        2 => const _ClientePreseleccionado(),
-        _ => null,
-      },
-    ),
+    _ => const SizedBox.shrink(),
   };
-}
-
-/// Muestra en el Cotizador el cliente elegido desde Clientes.
-class _ClientePreseleccionado extends ConsumerWidget {
-  const _ClientePreseleccionado();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final cliente = ref.watch(proveedorCotizacionPendiente);
-    if (cliente == null) return const SizedBox.shrink();
-    return InputChip(
-      key: const ValueKey('cliente-preseleccionado'),
-      avatar: const Icon(Icons.person, color: ColoresEventa.primario),
-      label: Text('Cotización para: ${cliente.nombre}'),
-      labelStyle: const TextStyle(color: ColoresEventa.primario),
-      backgroundColor: ColoresEventa.terciario,
-      deleteIconColor: ColoresEventa.primario,
-      deleteButtonTooltipMessage: 'Quitar cliente',
-      onDeleted: () => ref.read(proveedorCotizacionPendiente.notifier).limpiar(),
-    );
-  }
 }
