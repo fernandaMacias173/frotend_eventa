@@ -51,6 +51,36 @@ class Negocio {
         'actualizadoEn': actualizadoEn,
       };
 
+  /// Mapa de alta (DERCAS 22.1 y 23): las marcas de tiempo usan la hora del
+  /// servidor, nunca el reloj del dispositivo; las reglas exigen `request.time`.
+  static Map<String, dynamic> mapaRegistro({
+    required String nombre,
+    required String correo,
+    required String telefono,
+  }) {
+    final ahora = FieldValue.serverTimestamp();
+    return <String, dynamic>{
+      'nombre': nombre,
+      'correo': correo,
+      'telefono': telefono,
+      'logoPath': '',
+      'clausulas': const <String>[],
+      'limiteProduccionDiario': 0,
+      'umbralAmarillo': 80,
+      'umbralRecurrente': 1,
+      'umbralVip': 5,
+      'estado': 'activo',
+      'ultimoAcceso': ahora,
+      'consentimientos': <String, Object>{
+        'terminos': ahora,
+        'privacidad': ahora,
+        'responsable': ahora,
+      },
+      'creadoEn': ahora,
+      'actualizadoEn': ahora,
+    };
+  }
+
   factory Negocio.desdeMapa(Map<String, dynamic> mapa) {
     final consentimientosRaw =
         (mapa['consentimientos'] as Map<String, dynamic>?) ?? <String, dynamic>{};
@@ -66,7 +96,7 @@ class Negocio {
       umbralAmarillo: (mapa['umbralAmarillo'] as num?)?.toInt() ?? 80,
       umbralRecurrente: (mapa['umbralRecurrente'] as num?)?.toInt() ?? 1,
       umbralVip: (mapa['umbralVip'] as num?)?.toInt() ?? 5,
-      estado: mapa['estado'] as String? ?? 'activo',
+      estado: mapa['estado'] as String? ?? '',
       ultimoAcceso: mapa['ultimoAcceso'] as Timestamp? ?? Timestamp.now(),
       consentimientos: consentimientosRaw
           .map((clave, valor) => MapEntry(clave, valor as Timestamp)),

@@ -34,6 +34,8 @@ Thumbs.db
 build/
 coverage/
 doc/api/
+# Caché de compilación de Kotlin (Android)
+android/.kotlin/
 *.g.dart
 *.freezed.dart
 # Firebase generado (preguntar antes de versionar)

@@ -1,4 +1,6 @@
-﻿/// Utilidad unica de formato de dinero (centavos enteros).
+/// Utilidad única de formato de dinero (centavos enteros, DERCAS 22.2).
+///
+/// Formato de Ecuador: coma decimal y punto para miles ($25,50 / $1.234,56).
 class Dinero {
   Dinero._();
 
@@ -8,22 +10,16 @@ class Dinero {
     final absoluto = centavos.abs();
     final entero = absoluto ~/ 100;
     final decimales = (absoluto % 100).toString().padLeft(2, '0');
-    final conSeparador = _separarMiles(entero);
-    return '${negativo ? '-' : ''}\$$conSeparador.$decimales';
+    return '${negativo ? '-' : ''}\$${_separarMiles(entero)},$decimales';
   }
 
   static String _separarMiles(int numero) {
     final texto = numero.toString();
     final buffer = StringBuffer();
-    int contador = 0;
-    for (int i = texto.length - 1; i >= 0; i--) {
+    for (var i = 0; i < texto.length; i++) {
+      if (i > 0 && (texto.length - i) % 3 == 0) buffer.write('.');
       buffer.write(texto[i]);
-      contador++;
-      if (contador == 3 && i != 0) {
-        buffer.write(',');
-        contador = 0;
-      }
     }
-    return buffer.toString().split('').reversed.join();
+    return buffer.toString();
   }
 }

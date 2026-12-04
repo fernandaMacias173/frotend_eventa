@@ -7,8 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/tema/tema_app.dart';
 import 'datos/repositorios/autenticacion_repositorio.dart';
 import 'firebase_options.dart';
-import 'funciones/autenticacion/pantallas/pantalla_autenticacion.dart';
-import 'funciones/autenticacion/pantallas/pantalla_sesion_activa.dart';
+import 'funciones/autenticacion/pantallas/acceso_negocio.dart';
+import 'funciones/autenticacion/pantallas/pantalla_bienvenida.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,42 +17,65 @@ Future<void> main() async {
       options: DefaultFirebaseOptions.currentPlatform,
     );
   } catch (_) {
-    // Se continua sin Firebase; la UI usa el repositorio falso.
+    runApp(
+      MaterialApp(
+        theme: TemaEventa.claro,
+        home: const Scaffold(
+          body: Center(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Text(
+                'No se pudo conectar con Firebase. Revisa la configuración y vuelve a abrir la aplicación.',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return;
   }
   runApp(const ProviderScope(child: EventaFlexApp()));
 }
 
-class EventaFlexApp extends StatelessWidget {
+class EventaFlexApp extends ConsumerStatefulWidget {
   const EventaFlexApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return const ProviderScope(child: _EventaFlexAppInterno());
-  }
+  ConsumerState<EventaFlexApp> createState() => _EventaFlexAppState();
 }
 
-class _EventaFlexAppInterno extends ConsumerWidget {
-  const _EventaFlexAppInterno();
+class _EventaFlexAppState extends ConsumerState<EventaFlexApp> {
+  late final _sesion = ref
+      .read(proveedorAutenticacionRepositorio)
+      .cambiosEstado;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final repositorio = ref.watch(proveedorAutenticacionRepositorio);
+  Widget build(BuildContext context) {
     return MaterialApp(
       title: 'EventaFlex',
       debugShowCheckedModeBanner: false,
       theme: TemaEventa.claro,
       home: StreamBuilder(
-        stream: repositorio.cambiosEstado,
+        stream: _sesion,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Scaffold(
               body: Center(child: CircularProgressIndicator()),
             );
           }
-          if (snapshot.data != null) {
-            return const PantallaSesionActiva();
+          if (snapshot.hasError) {
+            return const Scaffold(
+              body: Center(
+                child: Text(
+                  'No se pudo verificar tu sesión. Vuelve a abrir la aplicación.',
+                ),
+              ),
+            );
           }
-          return const PantallaAutenticacion();
+          if (snapshot.data != null) {
+            return AccesoNegocio(key: ValueKey(snapshot.data!.uid));
+          }
+          return const PantallaBienvenida();
         },
       ),
     );

@@ -1,6 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../modelos/negocio.dart';
@@ -56,22 +55,15 @@ class AutenticacionRepositorioFirebase implements AutenticacionRepositorio {
       password: contrasena,
     );
     final uid = credencial.user!.uid;
-    final ahora = Timestamp.now();
-    final negocio = Negocio(
-      nombre: nombre.trim(),
-      correo: correo.trim(),
-      telefono: telefono.trim(),
-      ultimoAcceso: ahora,
-      consentimientos: <String, Timestamp>{
-        'terminos': ahora,
-        'privacidad': ahora,
-        'responsable': ahora,
-      },
-      creadoEn: ahora,
-      actualizadoEn: ahora,
-    );
     try {
-      await _firestore.collection('Negocios').doc(uid).set(negocio.aMapa());
+      // Marcas de tiempo con la hora del servidor (evidencia LOPDP, DERCAS 18).
+      await _firestore.collection('Negocios').doc(uid).set(
+        Negocio.mapaRegistro(
+          nombre: nombre.trim(),
+          correo: correo.trim(),
+          telefono: telefono.trim(),
+        ),
+      );
     } catch (error) {
       // Evitar usuario huerfano si falla la creacion del documento.
       try {
@@ -93,10 +85,17 @@ class AutenticacionRepositorioFirebase implements AutenticacionRepositorio {
       password: contrasena,
     );
     final uid = credencial.user!.uid;
-    await _firestore.collection('Negocios').doc(uid).set(
-      <String, dynamic>{'ultimoAcceso': Timestamp.now()},
-      SetOptions(merge: true),
-    );
+    // El último acceso es informativo: si falla (negocio suspendido, sin red
+    // o sin documento) no debe impedir la sesión; AccesoNegocio muestra el
+    // estado real del negocio.
+    try {
+      await _firestore.collection('Negocios').doc(uid).set(
+        <String, dynamic>{'ultimoAcceso': FieldValue.serverTimestamp()},
+        SetOptions(merge: true),
+      );
+    } catch (_) {
+      // Ignorado a propósito.
+    }
   }
 
   @override
@@ -110,7 +109,7 @@ class AutenticacionRepositorioFirebase implements AutenticacionRepositorio {
   }
 }
 
-/// Implementacion falsa para pruebas y entornos sin Firebase inicializado.
+/// Doble de pruebas mediante override explícito; nunca se elige en ejecución real.
 class AutenticacionRepositorioFalso implements AutenticacionRepositorio {
   @override
   Stream<User?> get cambiosEstado => Stream<User?>.value(null);
@@ -141,8 +140,5 @@ class AutenticacionRepositorioFalso implements AutenticacionRepositorio {
 
 final proveedorAutenticacionRepositorio =
     Provider<AutenticacionRepositorio>((ref) {
-  if (Firebase.apps.isEmpty) {
-    return AutenticacionRepositorioFalso();
-  }
   return AutenticacionRepositorioFirebase();
 });

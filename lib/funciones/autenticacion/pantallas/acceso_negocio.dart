@@ -1,0 +1,84 @@
+// Compatibilidad con F0: material_ui no es una dependencia aprobada.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/utilidades/errores.dart';
+import '../../../datos/modelos/negocio.dart';
+import '../../../datos/repositorios/autenticacion_repositorio.dart';
+import '../../../datos/repositorios/perfil_repositorio.dart';
+import '../../dashboard/pantallas/pantalla_principal.dart';
+import '../../perfil/widgets/estado_perfil.dart';
+
+/// No monta navegación ni perfil sin sesión y negocio activo verificado.
+class AccesoNegocio extends ConsumerStatefulWidget {
+  const AccesoNegocio({super.key});
+
+  @override
+  ConsumerState<AccesoNegocio> createState() => _AccesoNegocioState();
+}
+
+class _AccesoNegocioState extends ConsumerState<AccesoNegocio> {
+  late Stream<Negocio?> _negocio;
+
+  @override
+  void initState() {
+    super.initState();
+    _negocio = ref.read(proveedorPerfilRepositorio).observar();
+  }
+
+  Future<void> _salir() async {
+    try {
+      await ref.read(proveedorAutenticacionRepositorio).cerrarSesion();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(ErroresApp.mensajeFirebase(error))),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<Negocio?>(
+    stream: _negocio,
+    builder: (context, estado) {
+      if (!estado.hasError &&
+          estado.connectionState != ConnectionState.waiting &&
+          estado.data?.estado == 'activo') {
+        return const PantallaPrincipal();
+      }
+      return Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: _salir,
+                  child: const Text('Cerrar sesión'),
+                ),
+              ),
+              Expanded(
+                child: estado.connectionState == ConnectionState.waiting
+                    ? const Center(child: CircularProgressIndicator())
+                    : EstadoPerfil(
+                        mensaje: estado.hasError
+                            ? ErroresApp.mensajeFirebase(estado.error!)
+                            : estado.data == null
+                            ? 'No encontramos el perfil de tu negocio.'
+                            : 'Tu negocio está suspendido. No puedes acceder a sus datos.',
+                        reintentar: () => setState(
+                          () => _negocio = ref
+                              .read(proveedorPerfilRepositorio)
+                              .observar(),
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}

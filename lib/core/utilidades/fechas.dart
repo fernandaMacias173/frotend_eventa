@@ -1,4 +1,4 @@
-﻿/// Utilidad de fechas por fechaClave (zona horaria de Ecuador).
+/// Utilidad de fechas por fechaClave (zona horaria de Ecuador).
 class Fechas {
   Fechas._();
 
