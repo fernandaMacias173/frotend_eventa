@@ -2,11 +2,17 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
-import '../../../logica/validacion_perfil.dart';
+import '../../../datos/repositorios/logo_repositorio.dart';
 import '../../../datos/repositorios/perfil_repositorio.dart';
+import '../../../logica/rubros.dart';
+import '../../../logica/validacion_perfil.dart';
 import '../controlador_perfil.dart';
+import '../widgets/editor_categorias.dart';
 import '../widgets/estado_perfil.dart';
+import '../widgets/selector_rubro.dart';
+import '../widgets/tarjeta_logo.dart';
 
 class PantallaPerfil extends ConsumerStatefulWidget {
   const PantallaPerfil({super.key});
@@ -22,12 +28,42 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
   final _telefono = TextEditingController();
   final _limite = TextEditingController();
   final List<TextEditingController> _clausulas = [];
+  final _rubroPersonalizado = TextEditingController();
+  String? _rubro;
+  final List<String> _categorias = [];
 
   @override
   void initState() {
     super.initState();
-    _controlador = ControladorPerfil(ref.read(proveedorPerfilRepositorio));
+    _controlador = ControladorPerfil(
+      ref.read(proveedorPerfilRepositorio),
+      logos: ref.read(proveedorLogoRepositorio),
+    );
     _cargar();
+  }
+
+  Future<void> _elegirLogo() async {
+    try {
+      // Redimensionado en el dispositivo para respetar el límite de 500 KB.
+      final archivo = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 512,
+        maxHeight: 512,
+        imageQuality: 85,
+      );
+      if (archivo == null) return;
+      final bytes = await archivo.readAsBytes();
+      final correcto = await _controlador.subirLogo(bytes, archivo.name);
+      if (!mounted || !correcto) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Logo actualizado.')),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No se pudo abrir la galería.')),
+      );
+    }
   }
 
   Future<void> _cargar() async {
@@ -38,6 +74,11 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
       _nombre.text = negocio.nombre;
       _telefono.text = negocio.telefono;
       _limite.text = negocio.limiteProduccionDiario.toString();
+      _rubro = Rubros.opcionDe(negocio.rubro);
+      _rubroPersonalizado.text = _rubro == Rubros.otro ? negocio.rubro : '';
+      _categorias
+        ..clear()
+        ..addAll(negocio.categorias);
       for (final campo in _clausulas) {
         campo.dispose();
       }
@@ -52,6 +93,7 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
   @override
   void dispose() {
     _controlador.dispose();
+    _rubroPersonalizado.dispose();
     for (final campo in [_nombre, _telefono, _limite, ..._clausulas]) {
       campo.dispose();
     }
@@ -67,6 +109,8 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
         telefono: _telefono.text,
         clausulas: _clausulas.map((campo) => campo.text).toList(),
         limiteProduccionDiario: int.parse(_limite.text.trim()),
+        rubro: SelectorRubro.resolver(_rubro, _rubroPersonalizado),
+        categorias: _categorias,
       ),
     );
     if (!mounted || !correcto) return;
@@ -112,26 +156,13 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
                     'Actualiza tus datos y las condiciones de tus servicios.',
                   ),
                   const SizedBox(height: 24),
-                  // No se lee ni sobrescribe logoPath: la subida y el recorte
-                  // dependen del Worker de imágenes (B3), aún sin desplegar.
-                  Card(
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.all(16),
-                      leading: const Icon(Icons.image_outlined, size: 40),
-                      title: Text(
-                        negocio.logoPath.isEmpty
-                            ? 'Sin logo comercial.'
-                            : 'Logo comercial conservado.',
-                      ),
-                      subtitle: const Padding(
-                        padding: EdgeInsets.only(top: 8),
-                        child: Text(
-                          'Podrás subir y recortar tu logo cuando se active el '
-                          'servicio de imágenes. Mientras tanto, tus proformas '
-                          'mostrarán el nombre de tu negocio.',
-                        ),
-                      ),
-                    ),
+                  // Logo comercial del negocio (marca blanca); el logo de
+                  // EventaFlex de la cabecera no cambia nunca.
+                  TarjetaLogo(
+                    logoPath: negocio.logoPath,
+                    subiendo: _controlador.subiendoLogo,
+                    error: _controlador.errorLogo,
+                    alElegir: _controlador.guardando ? null : _elegirLogo,
                   ),
                   const SizedBox(height: 24),
                   TextFormField(
@@ -167,6 +198,20 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
                   ),
                   const SizedBox(height: 8),
                   const Text('0 si no aplica un límite de producción.'),
+                  const SizedBox(height: 24),
+                  SelectorRubro(
+                    opcion: _rubro,
+                    personalizado: _rubroPersonalizado,
+                    habilitado: !_controlador.guardando,
+                    alCambiar: (valor) => setState(() => _rubro = valor),
+                  ),
+                  const SizedBox(height: 24),
+                  EditorCategorias(
+                    categorias: _categorias,
+                    rubro: SelectorRubro.resolver(_rubro, _rubroPersonalizado),
+                    habilitado: !_controlador.guardando,
+                    alCambiar: () => setState(() {}),
+                  ),
                   const SizedBox(height: 24),
                   Text(
                     'Cláusulas de garantía',

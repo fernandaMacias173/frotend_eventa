@@ -1,3 +1,5 @@
+import 'rubros.dart';
+
 /// Datos editables del perfil; no contienen identidad ni campos protegidos.
 class CambiosPerfil {
   CambiosPerfil({
@@ -5,18 +7,25 @@ class CambiosPerfil {
     required this.telefono,
     required List<String> clausulas,
     required this.limiteProduccionDiario,
-  }) : clausulas = List.unmodifiable(clausulas);
+    this.rubro = '',
+    List<String> categorias = const <String>[],
+  }) : clausulas = List.unmodifiable(clausulas),
+       categorias = List.unmodifiable(categorias);
 
   final String nombre;
   final String telefono;
   final List<String> clausulas;
   final int limiteProduccionDiario;
+  final String rubro;
+  final List<String> categorias;
 
   bool get valido =>
       nombre.trim().isNotEmpty &&
       telefono.trim().isNotEmpty &&
       limiteProduccionDiario >= 0 &&
-      clausulas.every((texto) => texto.trim().isNotEmpty);
+      clausulas.every((texto) => texto.trim().isNotEmpty) &&
+      Rubros.validarRubro(rubro) == null &&
+      Rubros.categoriasValidas(categorias);
 }
 
 class ValidacionPerfil {

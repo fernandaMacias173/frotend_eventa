@@ -7,6 +7,8 @@ class Negocio {
     required this.correo,
     required this.telefono,
     this.logoPath = '',
+    this.rubro = '',
+    this.categorias = const <String>[],
     this.clausulas = const <String>[],
     this.limiteProduccionDiario = 0,
     this.umbralAmarillo = 80,
@@ -23,6 +25,8 @@ class Negocio {
   final String correo;
   final String telefono;
   final String logoPath;
+  final String rubro;
+  final List<String> categorias;
   final List<String> clausulas;
   final int limiteProduccionDiario;
   final int umbralAmarillo;
@@ -39,6 +43,8 @@ class Negocio {
         'correo': correo,
         'telefono': telefono,
         'logoPath': logoPath,
+        'rubro': rubro,
+        'categorias': categorias,
         'clausulas': clausulas,
         'limiteProduccionDiario': limiteProduccionDiario,
         'umbralAmarillo': umbralAmarillo,
@@ -57,6 +63,8 @@ class Negocio {
     required String nombre,
     required String correo,
     required String telefono,
+    required String rubro,
+    required List<String> categorias,
   }) {
     final ahora = FieldValue.serverTimestamp();
     return <String, dynamic>{
@@ -64,6 +72,8 @@ class Negocio {
       'correo': correo,
       'telefono': telefono,
       'logoPath': '',
+      'rubro': rubro,
+      'categorias': categorias,
       'clausulas': const <String>[],
       'limiteProduccionDiario': 0,
       'umbralAmarillo': 80,
@@ -81,6 +91,26 @@ class Negocio {
     };
   }
 
+  /// Copia con el logo comercial actualizado (tras subirlo a Cloudinary).
+  Negocio conLogo(String nuevoLogo) => Negocio(
+        nombre: nombre,
+        correo: correo,
+        telefono: telefono,
+        logoPath: nuevoLogo,
+        rubro: rubro,
+        categorias: categorias,
+        clausulas: clausulas,
+        limiteProduccionDiario: limiteProduccionDiario,
+        umbralAmarillo: umbralAmarillo,
+        umbralRecurrente: umbralRecurrente,
+        umbralVip: umbralVip,
+        estado: estado,
+        ultimoAcceso: ultimoAcceso,
+        consentimientos: consentimientos,
+        creadoEn: creadoEn,
+        actualizadoEn: actualizadoEn,
+      );
+
   factory Negocio.desdeMapa(Map<String, dynamic> mapa) {
     final consentimientosRaw =
         (mapa['consentimientos'] as Map<String, dynamic>?) ?? <String, dynamic>{};
@@ -89,6 +119,9 @@ class Negocio {
       correo: mapa['correo'] as String? ?? '',
       telefono: mapa['telefono'] as String? ?? '',
       logoPath: mapa['logoPath'] as String? ?? '',
+      rubro: mapa['rubro'] as String? ?? '',
+      categorias: (mapa['categorias'] as List?)?.cast<String>() ??
+          const <String>[],
       clausulas: (mapa['clausulas'] as List?)?.cast<String>() ??
           const <String>[],
       limiteProduccionDiario:

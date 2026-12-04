@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:eventaflex/datos/repositorios/logo_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/perfil_repositorio.dart';
 import 'package:eventaflex/funciones/perfil/controlador_perfil.dart';
 import 'package:eventaflex/logica/validacion_perfil.dart';
@@ -14,6 +16,8 @@ CambiosPerfil cambios({String nombre = 'Nuevo nombre', int limite = 0}) =>
       telefono: ' 0000000000 ',
       clausulas: [' Primera ', 'Segunda'],
       limiteProduccionDiario: limite,
+      rubro: 'Decoración',
+      categorias: [' Globos ', 'Arcos'],
     );
 
 void main() {
@@ -34,15 +38,19 @@ void main() {
     },
   );
 
-  test('Serializador real produce solo cuatro campos más actualizadoEn', () {
+  test('Serializador real produce solo los campos editables más actualizadoEn', () {
     final mapa = camposActualizacionPerfil(cambios());
     expect(mapa.keys.toSet(), {
       'nombre',
       'telefono',
       'clausulas',
       'limiteProduccionDiario',
+      'rubro',
+      'categorias',
       'actualizadoEn',
     });
+    expect(mapa['rubro'], 'Decoración');
+    expect(mapa['categorias'], ['Globos', 'Arcos']);
     expect(mapa['nombre'], 'Nuevo nombre');
     expect(mapa['telefono'], '0000000000');
     expect(mapa['clausulas'], ['Primera', 'Segunda']);
@@ -93,6 +101,47 @@ void main() {
       expect(await controlador.guardar(cambios()), isTrue);
     },
   );
+
+  test('Logo: sube, guarda secure_url en logoPath y actualiza la vista', () async {
+    const url =
+        'https://res.cloudinary.com/gfbufvrk/image/upload/v1/eventaflex/logos/uid_1.png';
+    final repo = PerfilFalso(negocio: negocioPrueba());
+    final logos = LogoFalso(url: url);
+    final controlador = ControladorPerfil(repo, logos: logos);
+    addTearDown(controlador.dispose);
+    await controlador.cargar();
+    expect(await controlador.subirLogo(Uint8List(10), 'logo.png'), isTrue);
+    expect(repo.logoGuardado, url);
+    expect(controlador.negocio!.logoPath, url);
+    expect(controlador.negocio!.rubro, 'Repostería y Postres');
+    expect(controlador.subiendoLogo, isFalse);
+  });
+
+  test('Logo: error de subida se muestra y no toca logoPath', () async {
+    final repo = PerfilFalso(negocio: negocioPrueba());
+    final controlador = ControladorPerfil(
+      repo,
+      logos: LogoFalso(error: const LogoException('Sin conexión.')),
+    );
+    addTearDown(controlador.dispose);
+    await controlador.cargar();
+    expect(await controlador.subirLogo(Uint8List(10), 'logo.png'), isFalse);
+    expect(controlador.errorLogo, 'Sin conexión.');
+    expect(repo.logoGuardado, isNull);
+    expect(controlador.negocio!.logoPath, '');
+  });
+
+  test('Logo: negocio suspendido no sube nada', () async {
+    final logos = LogoFalso(url: 'x');
+    final controlador = ControladorPerfil(
+      PerfilFalso(negocio: negocioPrueba(estado: 'suspendido')),
+      logos: logos,
+    );
+    addTearDown(controlador.dispose);
+    await controlador.cargar();
+    expect(await controlador.subirLogo(Uint8List(10), 'logo.png'), isFalse);
+    expect(logos.subidas, 0);
+  });
 
   test('Contrato: inexistente o suspendido no permite guardar', () async {
     for (final negocio in [null, negocioPrueba(estado: 'suspendido')]) {

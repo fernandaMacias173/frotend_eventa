@@ -102,10 +102,16 @@ void main() {
     expect(find.text('Escribe tu correo electrónico.'), findsOneWidget);
     expect(find.text('Escribe el teléfono de tu negocio.'), findsOneWidget);
     expect(find.text('Escribe tu contraseña.'), findsOneWidget);
+    expect(find.text('Elige el rubro de tu negocio.'), findsOneWidget);
     expect(find.text('Firebase pendiente'), findsNothing);
     await tester.enterText(campo('nombre'), 'Negocio de prueba');
     await tester.enterText(campo('correo'), 'incorrecto');
     await tester.enterText(campo('telefono'), '0000000000');
+    // Rubro personalizado: muestra el campo libre y lo exige.
+    await pulsar(tester, campo('rubro'));
+    await tester.tap(find.text('Otro personalizado').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(campo('rubro-personalizado'), 'Floristería');
     await tester.enterText(campo('contrasena'), '123');
     await pulsar(tester, campo('validar'));
     expect(find.textContaining('Revisa el correo:'), findsOneWidget);

@@ -7,6 +7,7 @@ import '../../../core/tema/colores.dart';
 import '../../../core/utilidades/errores.dart';
 import '../../../datos/repositorios/autenticacion_repositorio.dart';
 import '../../../logica/validacion_autenticacion.dart';
+import '../../perfil/widgets/selector_rubro.dart';
 import '../widgets/campo_contrasena.dart';
 import '../widgets/consentimientos_registro.dart';
 import '../widgets/marco_autenticacion.dart';
@@ -30,6 +31,8 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
   final _correo = TextEditingController();
   final _telefono = TextEditingController();
   final _contrasena = TextEditingController();
+  final _rubroPersonalizado = TextEditingController();
+  String? _rubro;
   bool _terminos = false;
   bool _privacidad = false;
   bool _responsable = false;
@@ -48,6 +51,7 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
 
   @override
   void dispose() {
+    _rubroPersonalizado.dispose();
     for (final campo in [_nombre, _correo, _telefono, _contrasena]) {
       campo.dispose();
     }
@@ -60,7 +64,9 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
     for (final campo in [_nombre, _correo, _telefono, _contrasena]) {
       campo.clear();
     }
+    _rubroPersonalizado.clear();
     setState(() {
+      _rubro = null;
       _vista = vista;
       _formulario = GlobalKey<FormState>();
       _terminos = _privacidad = _responsable = false;
@@ -83,6 +89,7 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
           nombre: _nombre.text,
           correo: _correo.text,
           telefono: _telefono.text,
+          rubro: SelectorRubro.resolver(_rubro, _rubroPersonalizado),
           contrasena: _contrasena.text,
         );
         if (!mounted) return;
@@ -166,6 +173,14 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
                 decoration: const InputDecoration(
                   labelText: 'Teléfono del negocio',
                 ),
+              ),
+              const SizedBox(height: 24),
+              SelectorRubro(
+                key: ValueKey('selector-rubro-$_vista'),
+                opcion: _rubro,
+                personalizado: _rubroPersonalizado,
+                habilitado: !_cargando,
+                alCambiar: (valor) => setState(() => _rubro = valor),
               ),
             ],
             if (!_recuperacion) ...[

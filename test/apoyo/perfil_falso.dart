@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:eventaflex/datos/modelos/negocio.dart';
+import 'package:eventaflex/datos/repositorios/logo_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/perfil_repositorio.dart';
 import 'package:eventaflex/logica/validacion_perfil.dart';
 
@@ -13,6 +15,8 @@ Negocio negocioPrueba({String estado = 'activo', String logoPath = ''}) {
     telefono: '0000000000',
     estado: estado,
     logoPath: logoPath,
+    rubro: 'Repostería y Postres',
+    categorias: ['Tortas'],
     clausulas: ['Condición de prueba'],
     limiteProduccionDiario: 3,
     ultimoAcceso: fecha,
@@ -52,5 +56,32 @@ class PerfilFalso implements PerfilRepositorio {
     escrituras++;
     if (esperaGuardado != null) await esperaGuardado!.future;
     if (errorGuardado != null) throw errorGuardado!;
+  }
+
+  String? logoGuardado;
+
+  @override
+  Future<void> guardarLogo(String url) async {
+    escrituras++;
+    if (errorGuardado != null) throw errorGuardado!;
+    logoGuardado = url;
+  }
+}
+
+/// Doble del servicio de imágenes: no hace red.
+class LogoFalso implements LogoRepositorio {
+  LogoFalso({this.url, this.error});
+  String? url;
+  Object? error;
+  int subidas = 0;
+
+  @override
+  Future<String> subir({
+    required Uint8List bytes,
+    required String nombre,
+  }) async {
+    subidas++;
+    if (error != null) throw error!;
+    return url!;
   }
 }

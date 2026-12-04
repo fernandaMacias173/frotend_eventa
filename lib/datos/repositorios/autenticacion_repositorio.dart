@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../logica/rubros.dart';
 import '../modelos/negocio.dart';
 
 /// Contrato de autenticacion usado por la UI (F1).
@@ -13,6 +14,7 @@ abstract class AutenticacionRepositorio {
     required String nombre,
     required String correo,
     required String telefono,
+    required String rubro,
     required String contrasena,
   });
 
@@ -48,6 +50,7 @@ class AutenticacionRepositorioFirebase implements AutenticacionRepositorio {
     required String nombre,
     required String correo,
     required String telefono,
+    required String rubro,
     required String contrasena,
   }) async {
     final credencial = await _auth.createUserWithEmailAndPassword(
@@ -62,6 +65,9 @@ class AutenticacionRepositorioFirebase implements AutenticacionRepositorio {
           nombre: nombre.trim(),
           correo: correo.trim(),
           telefono: telefono.trim(),
+          rubro: rubro.trim(),
+          // Punto de partida editable desde el perfil (RN-01).
+          categorias: Rubros.categoriasSugeridas(rubro.trim()),
         ),
       );
     } catch (error) {
@@ -122,8 +128,14 @@ class AutenticacionRepositorioFalso implements AutenticacionRepositorio {
     required String nombre,
     required String correo,
     required String telefono,
+    required String rubro,
     required String contrasena,
-  }) async {}
+  }) async {
+    ultimoRubro = rubro;
+  }
+
+  /// Rubro recibido en el último registro (solo para pruebas).
+  String? ultimoRubro;
 
   @override
   Future<void> iniciarSesion({

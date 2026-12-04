@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:eventaflex/core/tema/tema_app.dart';
 import 'package:eventaflex/datos/repositorios/autenticacion_repositorio.dart';
+import 'package:eventaflex/datos/repositorios/logo_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/perfil_repositorio.dart';
 import 'package:eventaflex/funciones/autenticacion/pantallas/pantalla_bienvenida.dart';
 import 'package:eventaflex/funciones/autenticacion/widgets/logo_interactivo.dart';
@@ -41,6 +42,7 @@ Widget marco(
 }) => ProviderScope(
   overrides: [
     proveedorPerfilRepositorio.overrideWithValue(repo),
+    proveedorLogoRepositorio.overrideWithValue(LogoFalso()),
     proveedorAutenticacionRepositorio.overrideWithValue(_Sesion(sesion)),
   ],
   child: app
@@ -54,6 +56,10 @@ Widget marco(
 );
 
 Future<void> pulsar(WidgetTester tester, Finder finder) async {
+  // Un campo con foco vuelve a desplazar la vista hacia sí mismo; se quita
+  // el foco para que el control buscado quede realmente visible.
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pumpAndSettle();
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
   await tester.tap(finder);
@@ -119,13 +125,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Perfil guardado.'), findsOneWidget);
     await pulsar(tester, find.byKey(const ValueKey('destino-0')));
-    repo.negocio = negocioPrueba(logoPath: 'ruta-conservada');
+    repo.negocio = negocioPrueba(
+      logoPath:
+          'https://res.cloudinary.com/gfbufvrk/image/upload/v1/eventaflex/logos/uid_1.png',
+    );
     await pulsar(tester, find.byTooltip('Menú de perfil'));
     await pulsar(
       tester,
       find.widgetWithText(PopupMenuItem<String>, 'Perfil del negocio'),
     );
-    expect(find.text('Logo comercial conservado.'), findsOneWidget);
+    // Al reabrir se lee de nuevo: ya hay logo comercial guardado.
+    expect(find.text('Cambiar logo'), findsOneWidget);
+    expect(find.text('Repostería y Postres'), findsOneWidget);
+    expect(find.text('Tortas'), findsOneWidget);
   });
   testWidgets('Sin sesión bienvenida; con sesión activa Dashboard directo', (
     tester,
@@ -249,7 +261,12 @@ void main() {
       await tester.pumpAndSettle();
       final nombre = find.byKey(const ValueKey('perfil-nombre'));
       final limite = find.byKey(const ValueKey('perfil-limite'));
+      // El perfil es más alto (logo, rubro, categorías): llevar campos a la vista.
+      await tester.ensureVisible(nombre);
+      await tester.pumpAndSettle();
       await tester.enterText(nombre, '');
+      await tester.ensureVisible(limite);
+      await tester.pumpAndSettle();
       await tester.enterText(limite, '-2');
       await pulsar(tester, find.byKey(const ValueKey('guardar-perfil')));
       expect(repo.escrituras, 0);

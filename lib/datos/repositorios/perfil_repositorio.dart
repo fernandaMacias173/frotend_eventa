@@ -3,12 +3,16 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../logica/acceso_offline.dart';
+import '../../logica/logo_negocio.dart';
 import '../../logica/validacion_perfil.dart';
 import '../modelos/negocio.dart';
 
 abstract class PerfilRepositorio {
   Stream<Negocio?> observar();
   Future<void> guardar(CambiosPerfil cambios);
+
+  /// Guarda la URL segura del logo comercial en `logoPath`.
+  Future<void> guardarLogo(String url);
 }
 
 /// Lista cerrada: nunca serializar todo Negocio para editar el perfil.
@@ -19,6 +23,8 @@ Map<String, Object> camposActualizacionPerfil(CambiosPerfil cambios) {
     'telefono': cambios.telefono.trim(),
     'clausulas': cambios.clausulas.map((texto) => texto.trim()).toList(),
     'limiteProduccionDiario': cambios.limiteProduccionDiario,
+    'rubro': cambios.rubro.trim(),
+    'categorias': cambios.categorias.map((texto) => texto.trim()).toList(),
     'actualizadoEn': FieldValue.serverTimestamp(),
   };
 }
@@ -89,10 +95,23 @@ class PerfilRepositorioFirebase implements PerfilRepositorio {
   }
 
   @override
-  Future<void> guardar(CambiosPerfil cambios) async {
+  Future<void> guardar(CambiosPerfil cambios) =>
+      _actualizar(camposActualizacionPerfil(cambios));
+
+  @override
+  Future<void> guardarLogo(String url) {
+    if (!LogoNegocio.urlValida(url, _uid)) {
+      throw ArgumentError('La dirección del logo no es válida.');
+    }
+    return _actualizar({
+      'logoPath': url,
+      'actualizadoEn': FieldValue.serverTimestamp(),
+    });
+  }
+
+  Future<void> _actualizar(Map<String, Object> campos) async {
     final uid = _uid;
     final referencia = _firestore.collection('Negocios').doc(uid);
-    final campos = camposActualizacionPerfil(cambios);
     // Transacción: no crea documentos, no confirma sin servidor y valida estado.
     await _firestore.runTransaction((transaccion) async {
       final documento = await transaccion.get(referencia);
