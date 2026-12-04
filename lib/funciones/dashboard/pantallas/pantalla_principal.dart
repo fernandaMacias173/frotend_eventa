@@ -6,7 +6,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/utilidades/errores.dart';
 import '../../../datos/repositorios/autenticacion_repositorio.dart';
+import '../../../core/tema/colores.dart';
 import '../../catalogo/pantallas/pantalla_catalogo.dart';
+import '../../clientes_finanzas/pantallas/pantalla_clientes.dart';
+import '../../cotizador/cotizacion_pendiente.dart';
 import '../../perfil/pantallas/pantalla_perfil.dart';
 import '../widgets/barra_destinos.dart';
 import '../widgets/estado_modulo.dart';
@@ -110,20 +113,54 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
     ),
   );
 
-  Widget _contenido(BuildContext context) => _indice == 3
-      ? PantallaCatalogo(
-          key: const ValueKey('modulo-3'),
-          alAbrirPerfil: () => setState(() => _perfil = true),
-        )
-      : EstadoModulo(
-    key: ValueKey('modulo-$_indice'),
-    modulo: descripcionesModulos[_indice],
-    accion: _indice == 0
-        ? OutlinedButton.icon(
-            onPressed: () => setState(() => _perfil = true),
-            icon: const Icon(Icons.storefront_outlined),
-            label: const Text('Perfil del negocio'),
-          )
-        : null,
-  );
+  Widget _contenido(BuildContext context) => switch (_indice) {
+    3 => PantallaCatalogo(
+      key: const ValueKey('modulo-3'),
+      alAbrirPerfil: () => setState(() => _perfil = true),
+    ),
+    4 => PantallaClientes(
+      key: const ValueKey('modulo-4'),
+      // Puente al Cotizador (Módulo 4): deja el cliente preseleccionado.
+      alCotizar: (cliente) {
+        ref
+            .read(proveedorCotizacionPendiente.notifier)
+            .preseleccionar(ClienteCotizacion(id: cliente.id, nombre: cliente.nombre));
+        setState(() => _indice = 2);
+      },
+    ),
+    _ => EstadoModulo(
+      key: ValueKey('modulo-$_indice'),
+      modulo: descripcionesModulos[_indice],
+      accion: switch (_indice) {
+        0 => OutlinedButton.icon(
+          onPressed: () => setState(() => _perfil = true),
+          icon: const Icon(Icons.storefront_outlined),
+          label: const Text('Perfil del negocio'),
+        ),
+        2 => const _ClientePreseleccionado(),
+        _ => null,
+      },
+    ),
+  };
+}
+
+/// Muestra en el Cotizador el cliente elegido desde Clientes.
+class _ClientePreseleccionado extends ConsumerWidget {
+  const _ClientePreseleccionado();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cliente = ref.watch(proveedorCotizacionPendiente);
+    if (cliente == null) return const SizedBox.shrink();
+    return InputChip(
+      key: const ValueKey('cliente-preseleccionado'),
+      avatar: const Icon(Icons.person, color: ColoresEventa.primario),
+      label: Text('Cotización para: ${cliente.nombre}'),
+      labelStyle: const TextStyle(color: ColoresEventa.primario),
+      backgroundColor: ColoresEventa.terciario,
+      deleteIconColor: ColoresEventa.primario,
+      deleteButtonTooltipMessage: 'Quitar cliente',
+      onDeleted: () => ref.read(proveedorCotizacionPendiente.notifier).limpiar(),
+    );
+  }
 }

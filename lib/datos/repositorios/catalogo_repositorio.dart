@@ -81,16 +81,19 @@ class CatalogoRepositorioFirebase implements CatalogoRepositorio {
   Future<ResultadoEscritura> eliminar(String id) =>
       _esperar(_coleccion.doc(id).delete());
 
-  /// Sin red, el Future del SDK no termina hasta sincronizar; la escritura ya
-  /// está en caché local, así que tras unos segundos se informa "pendiente".
-  /// Un rechazo del servidor (reglas) sí llega como error.
-  Future<ResultadoEscritura> _esperar(Future<void> escritura) async {
-    try {
-      await escritura.timeout(const Duration(seconds: 8));
-      return ResultadoEscritura.sincronizado;
-    } on TimeoutException {
-      return ResultadoEscritura.pendiente;
-    }
+  Future<ResultadoEscritura> _esperar(Future<void> escritura) =>
+      esperarEscritura(escritura);
+}
+
+/// Sin red, el Future del SDK no termina hasta sincronizar; la escritura ya
+/// está en caché local, así que tras unos segundos se informa "pendiente".
+/// Un rechazo del servidor (reglas) sí llega como error.
+Future<ResultadoEscritura> esperarEscritura(Future<void> escritura) async {
+  try {
+    await escritura.timeout(const Duration(seconds: 8));
+    return ResultadoEscritura.sincronizado;
+  } on TimeoutException {
+    return ResultadoEscritura.pendiente;
   }
 }
 

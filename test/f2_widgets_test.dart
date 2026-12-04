@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:eventaflex/core/tema/tema_app.dart';
 import 'package:eventaflex/datos/repositorios/autenticacion_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/catalogo_repositorio.dart';
+import 'package:eventaflex/datos/repositorios/clientes_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/logo_repositorio.dart';
 import 'package:eventaflex/funciones/catalogo/widgets/encabezado_negocio.dart';
 import 'package:eventaflex/datos/repositorios/perfil_repositorio.dart';
@@ -20,9 +21,11 @@ import 'package:eventaflex/funciones/dashboard/widgets/barra_destinos.dart';
 import 'package:eventaflex/funciones/dashboard/widgets/estado_modulo.dart';
 import 'package:eventaflex/funciones/perfil/pantallas/pantalla_perfil.dart';
 import 'package:eventaflex/main.dart';
+import 'package:eventaflex/datos/modelos/cliente.dart';
 import 'package:eventaflex/datos/modelos/negocio.dart';
 
 import 'apoyo/catalogo_falso.dart';
+import 'apoyo/clientes_falso.dart';
 import 'apoyo/perfil_falso.dart';
 
 class _Usuario extends Fake implements User {
@@ -42,11 +45,13 @@ Widget marco(
   PerfilFalso repo, {
   bool app = false,
   bool sesion = false,
+  ClientesFalso? clientes,
 }) => ProviderScope(
   overrides: [
     proveedorPerfilRepositorio.overrideWithValue(repo),
     proveedorLogoRepositorio.overrideWithValue(LogoFalso()),
     proveedorCatalogoRepositorio.overrideWithValue(CatalogoFalso()),
+    proveedorClientesRepositorio.overrideWithValue(clientes ?? ClientesFalso()),
     proveedorAutenticacionRepositorio.overrideWithValue(_Sesion(sesion)),
   ],
   child: app
@@ -295,6 +300,27 @@ void main() {
     },
   );
 
+  testWidgets('Clientes → Cotizar abre el Cotizador con el cliente preseleccionado', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      marco(
+        const PantallaPrincipal(),
+        PerfilFalso(negocio: negocioPrueba()),
+        clientes: ClientesFalso([
+          const Cliente(id: 'k1', nombre: 'Ana Vera', whatsapp: '+593991111111'),
+        ]),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await pulsar(tester, find.byKey(const ValueKey('destino-4')));
+    await pulsar(tester, find.byKey(const ValueKey('cotizar-k1')));
+    expect(find.text(descripcionesModulos[2].titulo), findsOneWidget);
+    expect(find.text('Cotización para: Ana Vera'), findsOneWidget);
+    await pulsar(tester, find.byTooltip('Quitar cliente'));
+    expect(find.byKey(const ValueKey('cliente-preseleccionado')), findsNothing);
+  });
+
   for (final ancho in [320.0, 1440.0]) {
     testWidgets(
       'Cinco destinos y perfil desde cabecera, ancho $ancho y fuente 2x',
@@ -321,6 +347,9 @@ void main() {
           if (i == 3) {
             // Catálogo real: encabezado con la identidad del negocio.
             expect(find.byType(EncabezadoNegocio), findsOneWidget);
+          } else if (i == 4) {
+            // Clientes real: buscador y filtros.
+            expect(find.byKey(const ValueKey('buscar-cliente')), findsOneWidget);
           } else {
             // Estado vacío limpio por módulo, sin datos inventados.
             expect(find.text(descripcionesModulos[i].titulo), findsOneWidget);
