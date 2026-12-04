@@ -10,7 +10,11 @@ import '../../logica/logo_negocio.dart';
 /// Sube el logo comercial del negocio a Cloudinary (DERCAS 22.2, v2.5).
 abstract class LogoRepositorio {
   /// Devuelve la `secure_url` de la imagen subida.
-  Future<String> subir({required Uint8List bytes, required String nombre});
+  Future<String> subir({
+    required Uint8List bytes,
+    required String nombre,
+    DestinoImagen destino = LogoNegocio.logo,
+  });
 }
 
 class LogoRepositorioCloudinary implements LogoRepositorio {
@@ -28,17 +32,23 @@ class LogoRepositorioCloudinary implements LogoRepositorio {
   Future<String> subir({
     required Uint8List bytes,
     required String nombre,
+    DestinoImagen destino = LogoNegocio.logo,
   }) async {
     final uid = _auth.currentUser?.uid;
     if (uid == null) throw FirebaseAuthException(code: 'user-token-expired');
-    final error = LogoNegocio.validarArchivo(bytes: bytes.length, nombre: nombre);
+    final error = LogoNegocio.validarArchivo(
+      bytes: bytes.length,
+      nombre: nombre,
+      limite: destino.maxBytes,
+    );
     if (error != null) throw LogoException(error);
 
     final solicitud =
         http.MultipartRequest('POST', Uri.parse(LogoNegocio.endpoint))
           ..fields['upload_preset'] = LogoNegocio.preset
-          ..fields['folder'] = LogoNegocio.carpeta
-          ..fields['public_id'] = LogoNegocio.publicId(uid, DateTime.now())
+          ..fields['folder'] = destino.carpeta
+          ..fields['public_id'] =
+              LogoNegocio.publicId(uid, DateTime.now(), destino)
           ..files.add(
             http.MultipartFile.fromBytes('file', bytes, filename: nombre),
           );

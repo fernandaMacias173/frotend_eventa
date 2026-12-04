@@ -15,10 +15,25 @@ class LogoNegocio {
   static const maxBytes = 500000;
   static const extensiones = ['png', 'jpg', 'jpeg', 'webp'];
 
+  /// Destinos de subida con el mismo preset (DERCAS 22.2, v2.6).
+  static const logo = DestinoImagen(
+    carpeta: carpeta,
+    prefijo: '',
+    maxBytes: maxBytes,
+  );
+  static const catalogo = DestinoImagen(
+    carpeta: 'eventaflex/catalogo',
+    prefijo: 'cat_',
+    maxBytes: 1000000,
+  );
+
   /// `public_id` sin carpeta: empieza por el uid para que las reglas puedan
-  /// comprobar que el logo pertenece a ese negocio.
-  static String publicId(String uid, DateTime momento) =>
-      '${uid}_${momento.millisecondsSinceEpoch}';
+  /// comprobar que la imagen pertenece a ese negocio.
+  static String publicId(
+    String uid,
+    DateTime momento, [
+    DestinoImagen destino = logo,
+  ]) => '${uid}_${destino.prefijo}${momento.millisecondsSinceEpoch}';
 
   /// Misma forma que validan las reglas de Firestore: HTTPS de Cloudinary,
   /// esta cuenta, sin consulta ni fragmento, y archivo que empieza por el uid.
@@ -31,16 +46,32 @@ class LogoNegocio {
     return patron.hasMatch(url);
   }
 
-  static String? validarArchivo({required int bytes, required String nombre}) {
+  static String? validarArchivo({
+    required int bytes,
+    required String nombre,
+    int limite = maxBytes,
+  }) {
     final punto = nombre.lastIndexOf('.');
     final extension = punto < 0 ? '' : nombre.substring(punto + 1).toLowerCase();
     if (!extensiones.contains(extension)) {
       return 'Elige una imagen PNG, JPG o WEBP.';
     }
-    if (bytes > maxBytes) {
-      return 'La imagen pesa más de 500 KB. Elige una más liviana.';
+    if (bytes > limite) {
+      return 'La imagen pesa más de ${limite ~/ 1000} KB. Elige una más liviana.';
     }
     if (bytes == 0) return 'La imagen está vacía.';
     return null;
   }
+}
+
+/// Carpeta, prefijo del `public_id` y límite de bytes de una subida.
+class DestinoImagen {
+  const DestinoImagen({
+    required this.carpeta,
+    required this.prefijo,
+    required this.maxBytes,
+  });
+  final String carpeta;
+  final String prefijo;
+  final int maxBytes;
 }

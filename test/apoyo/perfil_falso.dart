@@ -5,9 +5,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:eventaflex/datos/modelos/negocio.dart';
 import 'package:eventaflex/datos/repositorios/logo_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/perfil_repositorio.dart';
+import 'package:eventaflex/logica/logo_negocio.dart';
 import 'package:eventaflex/logica/validacion_perfil.dart';
 
-Negocio negocioPrueba({String estado = 'activo', String logoPath = ''}) {
+Negocio negocioPrueba({
+  String estado = 'activo',
+  String logoPath = '',
+  List<String> categorias = const ['Tortas'],
+}) {
   final fecha = Timestamp.fromMillisecondsSinceEpoch(1000);
   return Negocio(
     nombre: 'Negocio de prueba',
@@ -16,7 +21,7 @@ Negocio negocioPrueba({String estado = 'activo', String logoPath = ''}) {
     estado: estado,
     logoPath: logoPath,
     rubro: 'Repostería y Postres',
-    categorias: ['Tortas'],
+    categorias: categorias,
     clausulas: ['Condición de prueba'],
     limiteProduccionDiario: 3,
     ultimoAcceso: fecha,
@@ -74,13 +79,16 @@ class LogoFalso implements LogoRepositorio {
   String? url;
   Object? error;
   int subidas = 0;
+  DestinoImagen? ultimoDestino;
 
   @override
   Future<String> subir({
     required Uint8List bytes,
     required String nombre,
+    DestinoImagen destino = LogoNegocio.logo,
   }) async {
     subidas++;
+    ultimoDestino = destino;
     if (error != null) throw error!;
     return url!;
   }

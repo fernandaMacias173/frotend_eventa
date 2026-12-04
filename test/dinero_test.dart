@@ -18,6 +18,21 @@ void main() {
       expect(Dinero.formatear(123456789), r'$1.234.567,89');
     });
 
+    test('aCentavos: formato Ecuador a centavos enteros, sin double', () {
+      expect(Dinero.aCentavos('25'), 2500);
+      expect(Dinero.aCentavos('25,5'), 2550);
+      expect(Dinero.aCentavos('25,50'), 2550);
+      expect(Dinero.aCentavos('0,05'), 5);
+      expect(Dinero.aCentavos('1.234,56'), 123456);
+      expect(Dinero.aCentavos(r'$ 1.234.567,89'), 123456789);
+      expect(Dinero.aCentavos('1234,56'), 123456);
+      for (final malo in ['', 'abc', '-5', '25,555', '1.23,45', '25.50', ',5', '1,2,3']) {
+        expect(Dinero.aCentavos(malo), isNull, reason: malo);
+      }
+      expect(Dinero.aTextoEditable(123456), '1.234,56');
+      expect(Dinero.aCentavos(Dinero.aTextoEditable(98765)), 98765);
+    });
+
     test('maneja negativos (ajustes de pagos, RN-06)', () {
       expect(Dinero.formatear(-2550), r'-$25,50');
       expect(Dinero.formatear(-123456), r'-$1.234,56');

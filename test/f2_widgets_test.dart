@@ -9,7 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:eventaflex/core/tema/tema_app.dart';
 import 'package:eventaflex/datos/repositorios/autenticacion_repositorio.dart';
+import 'package:eventaflex/datos/repositorios/catalogo_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/logo_repositorio.dart';
+import 'package:eventaflex/funciones/catalogo/widgets/encabezado_negocio.dart';
 import 'package:eventaflex/datos/repositorios/perfil_repositorio.dart';
 import 'package:eventaflex/funciones/autenticacion/pantallas/pantalla_bienvenida.dart';
 import 'package:eventaflex/funciones/autenticacion/widgets/logo_interactivo.dart';
@@ -20,6 +22,7 @@ import 'package:eventaflex/funciones/perfil/pantallas/pantalla_perfil.dart';
 import 'package:eventaflex/main.dart';
 import 'package:eventaflex/datos/modelos/negocio.dart';
 
+import 'apoyo/catalogo_falso.dart';
 import 'apoyo/perfil_falso.dart';
 
 class _Usuario extends Fake implements User {
@@ -43,6 +46,7 @@ Widget marco(
   overrides: [
     proveedorPerfilRepositorio.overrideWithValue(repo),
     proveedorLogoRepositorio.overrideWithValue(LogoFalso()),
+    proveedorCatalogoRepositorio.overrideWithValue(CatalogoFalso()),
     proveedorAutenticacionRepositorio.overrideWithValue(_Sesion(sesion)),
   ],
   child: app
@@ -314,9 +318,14 @@ void main() {
           await pulsar(tester, destino);
           expect(tester.getSize(destino).height, greaterThanOrEqualTo(48));
           expect(find.text(titulosDestinos[i]), findsWidgets);
-          // Estado vacío limpio por módulo, sin datos inventados.
-          expect(find.text(descripcionesModulos[i].titulo), findsOneWidget);
-          expect(find.text('Módulo en preparación'), findsOneWidget);
+          if (i == 3) {
+            // Catálogo real: encabezado con la identidad del negocio.
+            expect(find.byType(EncabezadoNegocio), findsOneWidget);
+          } else {
+            // Estado vacío limpio por módulo, sin datos inventados.
+            expect(find.text(descripcionesModulos[i].titulo), findsOneWidget);
+            expect(find.text('Módulo en preparación'), findsOneWidget);
+          }
           expect(tester.takeException(), isNull);
         }
         await pulsar(tester, find.byTooltip('Menú de perfil'));

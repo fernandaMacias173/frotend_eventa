@@ -14,6 +14,14 @@ void main() {
         Rubros.categoriasSugeridas('Repostería y Postres'),
         ['Tortas', 'Bocaditos', 'Postres fríos', 'Mesas dulces'],
       );
+      expect(
+        Rubros.categoriasSugeridas('Catering y Banquetes'),
+        ['Menús', 'Pasabocas', 'Bebidas', 'Menaje'],
+      );
+      expect(
+        Rubros.categoriasSugeridas('Decoración'),
+        ['Arcos', 'Centros de mesa', 'Iluminación', 'Temáticos'],
+      );
       expect(Rubros.categoriasSugeridas('Floristería'), isEmpty);
     });
 

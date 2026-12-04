@@ -1,0 +1,219 @@
+// Compatibilidad con F0: material_ui no es una dependencia aprobada.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/utilidades/errores.dart';
+import '../../../datos/modelos/item_inventario.dart';
+import '../../../datos/modelos/negocio.dart';
+import '../../../datos/repositorios/catalogo_repositorio.dart';
+import '../../../datos/repositorios/perfil_repositorio.dart';
+import '../../../logica/catalogo.dart';
+import '../../perfil/widgets/estado_perfil.dart';
+import '../widgets/encabezado_negocio.dart';
+import '../widgets/filtro_categorias.dart';
+import '../widgets/tarjeta_item.dart';
+import 'pantalla_item.dart';
+
+/// Catálogo del negocio autenticado (DERCAS 12.1, F3).
+class PantallaCatalogo extends ConsumerStatefulWidget {
+  const PantallaCatalogo({super.key, required this.alAbrirPerfil});
+  final VoidCallback alAbrirPerfil;
+
+  @override
+  ConsumerState<PantallaCatalogo> createState() => _PantallaCatalogoState();
+}
+
+class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
+  late Stream<Negocio?> _negocio;
+  late Stream<List<ItemInventario>> _items;
+  String? _categoria;
+
+  CatalogoRepositorio get _repo => ref.read(proveedorCatalogoRepositorio);
+
+  @override
+  void initState() {
+    super.initState();
+    _suscribir();
+  }
+
+  void _suscribir() {
+    _negocio = ref.read(proveedorPerfilRepositorio).observar();
+    _items = _repo.observar();
+  }
+
+  void _avisar(String mensaje) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(mensaje)));
+  }
+
+  Future<void> _abrirFormulario(Negocio negocio, [ItemInventario? item]) async {
+    final mensaje = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => PantallaItem(categorias: negocio.categorias, item: item),
+      ),
+    );
+    if (mensaje != null) _avisar(mensaje);
+  }
+
+  Future<void> _ejecutar(Future<ResultadoEscritura> accion, String exito) async {
+    try {
+      final r = await accion;
+      _avisar(
+        r == ResultadoEscritura.pendiente
+            ? 'Guardado en el dispositivo. Se sincronizará al volver la conexión.'
+            : exito,
+      );
+    } catch (fallo) {
+      _avisar(ErroresApp.mensajeFirebase(fallo));
+    }
+  }
+
+  Future<void> _eliminar(ItemInventario item) async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (contexto) => AlertDialog(
+        title: const Text('¿Eliminar artículo?'),
+        content: Text('Se eliminará "${item.nombre}" de tu catálogo.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(contexto, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(contexto, true),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmar == true) {
+      await _ejecutar(_repo.eliminar(item.id), 'Artículo eliminado.');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<Negocio?>(
+    stream: _negocio,
+    builder: (context, perfil) {
+      if (perfil.hasError) return _error(perfil.error!);
+      final negocio = perfil.data;
+      if (negocio == null) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      return Scaffold(
+        floatingActionButton: negocio.categorias.isEmpty
+            ? null
+            : FloatingActionButton.extended(
+                key: const ValueKey('nuevo-item'),
+                onPressed: () => _abrirFormulario(negocio),
+                icon: const Icon(Icons.add),
+                label: const Text('Nuevo'),
+              ),
+        body: StreamBuilder<List<ItemInventario>>(
+          stream: _items,
+          builder: (context, consulta) => ListView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+            children: [
+              EncabezadoNegocio(
+                nombre: negocio.nombre,
+                logoPath: negocio.logoPath,
+                rubro: negocio.rubro,
+              ),
+              const SizedBox(height: 16),
+              if (negocio.categorias.isNotEmpty) ...[
+                FiltroCategorias(
+                  categorias: negocio.categorias,
+                  seleccionada: negocio.categorias.contains(_categoria) ? _categoria : null,
+                  alSeleccionar: (c) => setState(() => _categoria = c),
+                ),
+                const SizedBox(height: 16),
+              ],
+              ..._contenido(negocio, consulta),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+
+  List<Widget> _contenido(
+    Negocio negocio,
+    AsyncSnapshot<List<ItemInventario>> consulta,
+  ) {
+    if (negocio.categorias.isEmpty) {
+      return [
+        _Aviso(
+          texto: 'Para crear artículos, primero define las categorías de tu '
+              'negocio en tu perfil.',
+          accion: OutlinedButton.icon(
+            onPressed: widget.alAbrirPerfil,
+            icon: const Icon(Icons.storefront_outlined),
+            label: const Text('Ir al perfil'),
+          ),
+        ),
+      ];
+    }
+    if (consulta.hasError) return [_error(consulta.error!)];
+    if (!consulta.hasData) {
+      return const [Center(child: CircularProgressIndicator())];
+    }
+    final categoria = negocio.categorias.contains(_categoria) ? _categoria : null;
+    final items = Catalogo.filtrar<ItemInventario>(
+      consulta.data!,
+      categoria: categoria,
+      categoriaDe: (i) => i.categoria,
+      nombreDe: (i) => i.nombre,
+    );
+    if (items.isEmpty) {
+      return [
+        _Aviso(
+          texto: consulta.data!.isEmpty
+              ? 'Aún no tienes artículos. Toca "Nuevo" para crear el primero.'
+              : 'No hay artículos en "$categoria".',
+        ),
+      ];
+    }
+    return [
+      for (final item in items)
+        TarjetaItem(
+          key: ValueKey('item-${item.id}'),
+          item: item,
+          alEditar: () => _abrirFormulario(negocio, item),
+          alCambiarActivo: (activo) => _ejecutar(
+            _repo.cambiarActivo(item.id, activo),
+            activo ? 'Artículo activado.' : 'Artículo desactivado.',
+          ),
+          alEliminar: () => _eliminar(item),
+        ),
+    ];
+  }
+
+  Widget _error(Object fallo) => EstadoPerfil(
+    mensaje: ErroresApp.mensajeFirebase(fallo),
+    reintentar: () => setState(_suscribir),
+  );
+}
+
+class _Aviso extends StatelessWidget {
+  const _Aviso({required this.texto, this.accion});
+  final String texto;
+  final Widget? accion;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        children: [
+          const Icon(Icons.inventory_2_outlined, size: 40),
+          const SizedBox(height: 12),
+          Text(texto, textAlign: TextAlign.center),
+          if (accion != null) ...[const SizedBox(height: 16), accion!],
+        ],
+      ),
+    ),
+  );
+}

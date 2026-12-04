@@ -1,7 +1,7 @@
 /// Rubros y categorías propias del negocio (DERCAS 22.1: `rubro`, `categorias`).
 ///
 /// Las categorías sugeridas son solo un punto de partida: el dueño las edita
-/// libremente (RN-01). Los rubros sin sugerencias empiezan con la lista vacía.
+/// libremente (RN-01). "Otro personalizado" empieza con la lista vacía.
 class Rubros {
   Rubros._();
 
@@ -23,8 +23,8 @@ class Rubros {
       'Postres fríos',
       'Mesas dulces',
     ],
-    'Catering y Banquetes': [],
-    'Decoración': [],
+    'Catering y Banquetes': ['Menús', 'Pasabocas', 'Bebidas', 'Menaje'],
+    'Decoración': ['Arcos', 'Centros de mesa', 'Iluminación', 'Temáticos'],
   };
 
   /// Opciones del selector, con "Otro personalizado" al final.

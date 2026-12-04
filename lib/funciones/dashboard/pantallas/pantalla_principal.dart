@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/utilidades/errores.dart';
 import '../../../datos/repositorios/autenticacion_repositorio.dart';
+import '../../catalogo/pantallas/pantalla_catalogo.dart';
 import '../../perfil/pantallas/pantalla_perfil.dart';
 import '../widgets/barra_destinos.dart';
 import '../widgets/estado_modulo.dart';
@@ -109,7 +110,12 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
     ),
   );
 
-  Widget _contenido(BuildContext context) => EstadoModulo(
+  Widget _contenido(BuildContext context) => _indice == 3
+      ? PantallaCatalogo(
+          key: const ValueKey('modulo-3'),
+          alAbrirPerfil: () => setState(() => _perfil = true),
+        )
+      : EstadoModulo(
     key: ValueKey('modulo-$_indice'),
     modulo: descripcionesModulos[_indice],
     accion: _indice == 0
