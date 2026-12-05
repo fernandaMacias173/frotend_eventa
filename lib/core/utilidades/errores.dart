@@ -12,13 +12,16 @@ class ErroresApp {
       if (error.code == 'permission-denied') {
         return 'No tienes permiso para realizar esta acción.';
       }
-      if (error.code == 'unavailable') {
+      if (error.code == 'unavailable' || error.code == 'deadline-exceeded') {
         return 'Sin conexión a internet. Verifica tu red e inténtalo de nuevo.';
       }
       return 'Ocurrió un error al guardar los datos. Inténtalo de nuevo.';
     }
     final texto = error.toString().toLowerCase();
-    if (texto.contains('network') || texto.contains('socket')) {
+    if (texto.contains('network') ||
+        texto.contains('socket') ||
+        texto.contains('timeout') ||
+        texto.contains('clientexception')) {
       return 'Sin conexión a internet. Verifica tu red e inténtalo de nuevo.';
     }
     return 'Ocurrió un error. Inténtalo de nuevo.';
