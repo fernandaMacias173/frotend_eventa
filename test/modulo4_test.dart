@@ -163,4 +163,58 @@ void main() {
     await pulsar(tester, find.byKey(const ValueKey('destino-1')));
     expect(find.text('Producción 3/3 · Lleno'), findsOneWidget);
   });
+
+  testWidgets('calendario: semáforo con texto, filtra por día y agenda ese día', (tester) async {
+    final hoy = DateTime.parse(hoyElegido);
+    // Otro día del mismo mes para que su celda esté en la vista mensual.
+    final otro = Fechas.fechaClave(Fechas.mediodiaEcuador(
+      hoy.day < 28 ? hoy.add(const Duration(days: 1)) : hoy.subtract(const Duration(days: 1)),
+    ));
+    LineaCotizacion tortaL() => const LineaCotizacion(
+      inventarioId: 'torta', nombre: 'Torta', precioUnitarioCentavos: 2500, control: 'produccion');
+    eventos = EventosFalso([
+      for (var i = 0; i < 3; i++)
+        Evento(
+          id: 'h$i', clienteId: 'k1', clienteNombre: 'Cliente $i',
+          fecha: Timestamp.now(), fechaClave: hoyElegido, estado: EstadosEvento.confirmado,
+          totalCentavos: 2500, totalPagadoCentavos: 2500, items: [tortaL()],
+        ),
+      Evento(
+        id: 'o1', clienteId: 'k1', clienteNombre: 'Ana Vera',
+        fecha: Timestamp.now(), fechaClave: otro, estado: EstadosEvento.borrador,
+        totalCentavos: 2500, items: [tortaL()],
+      ),
+    ]);
+    await tester.pumpWidget(marco());
+    await tester.pumpAndSettle();
+    await pulsar(tester, find.byKey(const ValueKey('destino-1')));
+
+    // Hoy: producción llena, con ícono y texto además del color.
+    expect(find.byKey(const ValueKey('calendario-agenda')), findsOneWidget);
+    expect(find.text('Lleno · 100 %'), findsOneWidget);
+    expect(find.text('Producción 3/3 · Lleno'), findsOneWidget);
+    expect(find.byKey(const ValueKey('evento-h0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('evento-o1')), findsNothing);
+
+    // Otro día: solo su Borrador, que no ocupa capacidad (RN-02).
+    // Sin ensureVisible sobre la celda: desplazaría también las páginas del calendario.
+    await tester.tap(find.byKey(ValueKey('dia-$otro')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('evento-o1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('evento-h0')), findsNothing);
+    expect(find.text('Disponible'), findsWidgets);
+
+    // Vista semanal y regreso a hoy.
+    await tester.tap(find.byKey(const ValueKey('formato-semana')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('ir-hoy')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('evento-h0')), findsOneWidget);
+
+    // Agendar en el día elegido abre el Cotizador con esa fecha.
+    await pulsar(tester, find.byKey(const ValueKey('agendar-dia')));
+    expect(find.text('Nueva cotización'), findsOneWidget);
+    expect(find.text(Fechas.larga(hoyElegido)), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

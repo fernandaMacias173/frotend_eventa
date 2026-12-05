@@ -355,7 +355,7 @@ void main() {
           // Cada pestaña muestra su módulo real.
           final marcas = [
             find.byKey(const ValueKey('metrica-ingresos')),
-            find.byKey(const ValueKey('solo-proximos')),
+            find.byKey(const ValueKey('calendario-agenda')),
             find.byKey(const ValueKey('guardar-cotizacion')),
             find.byType(EncabezadoNegocio),
             find.byKey(const ValueKey('buscar-cliente')),
