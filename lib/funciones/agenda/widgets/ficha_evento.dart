@@ -8,6 +8,7 @@ import '../../../core/utilidades/fechas.dart';
 import '../../../datos/modelos/evento.dart';
 import '../../../logica/cotizacion.dart';
 import '../../../logica/modalidad_cobro.dart';
+import '../../clientes_finanzas/widgets/rentabilidad_evento.dart';
 import '../../cotizador/acciones_evento.dart';
 import '../../cotizador/datos_operacion.dart';
 import '../../cotizador/pantallas/pantalla_cotizador.dart';
@@ -143,6 +144,11 @@ class _Ficha extends StatelessWidget {
             const Divider(),
             Text('Total: ${Dinero.formatear(e.totalCentavos)}', style: textos.titleMedium),
             Text('Pagado: ${Dinero.formatear(e.totalPagadoCentavos)} · Saldo: ${Dinero.formatear(e.saldoCentavos)}'),
+            // Gastos y Ganancia Neta Real solo en eventos reales (DERCAS 11).
+            if (e.estado != EstadosEvento.borrador && e.estado != EstadosEvento.enviado) ...[
+              const SizedBox(height: 12),
+              RentabilidadEvento(evento: e),
+            ],
             const Divider(),
             boton(AccionFicha.verPdf, Icons.picture_as_pdf_outlined, 'Ver proforma PDF'),
             boton(AccionFicha.compartirPdf, Icons.share_outlined, 'Compartir proforma PDF'),
