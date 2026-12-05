@@ -51,7 +51,7 @@ class _Menta {
         ]),
       ),
       footer: (c) => d.pie(c, texto: _primario, linea: _terciario),
-      build: (_) => d.fichas.isEmpty ? [d.sinProductos()] : d.cuadricula(_tarjeta),
+      build: (_) => [...d.productos(() => d.cuadricula(_tarjeta)), ...d.portafolio(acento: _terciario)],
     ));
   }
 

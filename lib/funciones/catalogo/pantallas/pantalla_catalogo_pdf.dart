@@ -8,7 +8,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/utilidades/fechas.dart';
 import '../../../datos/modelos/item_inventario.dart';
 import '../../../datos/modelos/negocio.dart';
+import '../../../datos/repositorios/portafolio_repositorio.dart';
+import '../../../datos/servicios/apariencia_servicio.dart';
 import '../../../logica/catalogo_pdf.dart';
+import '../../../logica/portafolio.dart';
 import '../../cotizador/proforma_pdf.dart';
 import '../pdf/catalogo_pdf.dart';
 import '../widgets/selector_plantilla.dart';
@@ -47,7 +50,28 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
   final _marcados = <String>{};
   var _generando = false;
 
+  /// v2.15: trabajos del Portafolio (vacío si no hay o no se pueden leer).
+  List<TrabajoPortafolio> _trabajos = const [];
+  var _incluirPortafolio = false;
+
   int get _cantidad => _personalizada ? _marcados.length : _activos.length;
+
+  bool get _conTrabajos => _incluirPortafolio && _trabajos.isNotEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    _cargarTrabajos();
+  }
+
+  Future<void> _cargarTrabajos() async {
+    try {
+      final t = await ref.read(proveedorPortafolioRepositorio).observar().first;
+      if (mounted) setState(() => _trabajos = t);
+    } catch (_) {
+      // Sin portafolio legible: el catálogo sale solo con productos.
+    }
+  }
 
   @override
   void dispose() {
@@ -70,7 +94,13 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
         mostrarPrecios: _mostrarPrecios,
         titulo: _titulo.text,
         seleccion: _personalizada ? {..._marcados} : null,
+        incluirPortafolio: _conTrabajos,
+        temporada: ref.read(proveedorApariencia).temporadaPara(Fechas.ahora()),
       );
+      final trabajos = _conTrabajos ? TrabajoPdf.de(_trabajos) : const <TrabajoPdf>[];
+      final fotosTrabajos = <String, Uint8List>{};
+      final repo = ref.read(proveedorPortafolioRepositorio);
+      final porId = {for (final t in _trabajos) t.id: t};
       final fichas = FichasCatalogo.fichas(_activos, opciones);
       final fotos = <String, Uint8List>{};
       final logo = salida.logo(widget.negocio.logoPath);
@@ -79,6 +109,11 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
           salida.foto(f.fotoPath).then((b) {
             if (b != null) fotos[f.id] = b;
           }),
+        // Las fotos del portafolio están en el teléfono: funcionan sin red.
+        for (final t in trabajos)
+          repo.foto(porId[t.id]!).then((b) {
+            if (b != null) fotosTrabajos[t.id] = b;
+          }, onError: (_) {}),
       ]);
       return await CatalogoPdf.generar(
         negocio: widget.negocio,
@@ -87,6 +122,8 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
         hoy: Fechas.ahora(),
         logo: await logo,
         fotos: fotos,
+        trabajos: trabajos,
+        fotosTrabajos: fotosTrabajos,
       );
     } catch (_) {
       if (mounted) _avisar('No se pudo generar el catálogo. Intenta de nuevo.');
@@ -115,7 +152,7 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
-    final listo = _cantidad > 0 && !_generando;
+    final listo = (_cantidad > 0 || _conTrabajos) && !_generando;
     return Scaffold(
       appBar: AppBar(title: const Text('Catálogo PDF')),
       body: ListView(
@@ -148,6 +185,19 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
             value: _mostrarPrecios,
             onChanged: (v) => setState(() => _mostrarPrecios = v),
           ),
+          if (_trabajos.isNotEmpty)
+            SwitchListTile(
+              key: const ValueKey('incluir-portafolio'),
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Incluir trabajos del Portafolio'),
+              subtitle: Text(
+                'Agrega la sección "Trabajos realizados" con tus '
+                '${_trabajos.length > CatalogoPdfReglas.maxTrabajos ? '${CatalogoPdfReglas.maxTrabajos} primeros' : '${_trabajos.length}'} '
+                '${_trabajos.length == 1 ? 'trabajo' : 'trabajos'} (en tu orden).',
+              ),
+              value: _incluirPortafolio,
+              onChanged: (v) => setState(() => _incluirPortafolio = v),
+            ),
           const SizedBox(height: 8),
           TextFormField(
             key: const ValueKey('titulo-portada'),

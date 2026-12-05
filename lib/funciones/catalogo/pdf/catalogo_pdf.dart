@@ -9,8 +9,10 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../../../core/tema/colores.dart';
+import '../../../core/tema/medidas.dart';
 import '../../../core/utilidades/fechas.dart';
 import '../../../datos/modelos/negocio.dart';
+import '../../../logica/apariencia.dart' show Temporada;
 import '../../../logica/catalogo.dart' show iniciales;
 import '../../../logica/catalogo_pdf.dart';
 
@@ -18,6 +20,7 @@ part 'marcadores_pdf.dart';
 part 'plantilla_festiva.dart';
 part 'plantilla_gala.dart';
 part 'plantilla_menta.dart';
+part 'plantilla_temporada.dart';
 
 /// Paleta oficial para el PDF (DERCAS 19.3). Coral y Ámbar solo como acento
 /// decorativo de la plantilla Festiva (excepción v2.13).
@@ -37,9 +40,12 @@ class _Fuentes {
   final pw.Font bold;
 }
 
-/// Lo que comparten las tres plantillas.
+/// Lo que comparten las cuatro plantillas.
 class _Datos {
   _Datos({
+    this.trabajos = const [],
+    this.fotosTrabajos = const {},
+    this.temporada,
     required this.negocio,
     required this.titulo,
     required this.fichas,
@@ -57,6 +63,14 @@ class _Datos {
   final pw.ImageProvider? logo;
   final Map<String, pw.ImageProvider> fotos;
 
+  /// v2.15: trabajos del Portafolio (vacío si no se incluyen).
+  final List<TrabajoPdf> trabajos;
+  final Map<String, pw.ImageProvider> fotosTrabajos;
+  final Temporada? temporada;
+
+  /// Sin productos ni trabajos que mostrar.
+  bool get vacio => fichas.isEmpty && trabajos.isEmpty;
+
   String get contacto => [
         negocio.nombre,
         if (negocio.telefono.isNotEmpty) 'WhatsApp ${negocio.telefono}',
@@ -65,13 +79,19 @@ class _Datos {
   pw.TextStyle estilo(double tam, {PdfColor? color, pw.Font? fuente, double espaciado = 0}) =>
       pw.TextStyle(fontSize: tam, color: color ?? _primario, font: fuente ?? fuentes.regular, letterSpacing: espaciado);
 
-  /// Pie de todas las hojas: negocio, WhatsApp y número de página.
+  /// Pie de todas las hojas: negocio, WhatsApp, número de página y, muy
+  /// discreta, la firma "Creado con EventaFlex" (texto, nunca el logo).
   pw.Widget pie(pw.Context c, {required PdfColor texto, required PdfColor linea}) => pw.Container(
         margin: const pw.EdgeInsets.only(top: 12),
         padding: const pw.EdgeInsets.only(top: 6),
         decoration: pw.BoxDecoration(border: pw.Border(top: pw.BorderSide(color: linea, width: 0.6))),
         child: pw.Row(children: [
           pw.Expanded(child: pw.Text(contacto, style: estilo(8, color: texto))),
+          pw.Opacity(
+            opacity: 0.5,
+            child: pw.Text(CatalogoPdfReglas.firma, style: estilo(6.5, color: texto)),
+          ),
+          pw.SizedBox(width: 12),
           pw.Text('Página ${c.pageNumber} de ${c.pagesCount}', style: estilo(8, color: texto)),
         ]),
       );
@@ -128,6 +148,73 @@ class _Datos {
       ];
 
   pw.Widget sinProductos() => pw.Text('No hay productos seleccionados.', style: estilo(11));
+
+  /// Productos de la plantilla o, si no hay ninguno ni trabajos, el aviso.
+  List<pw.Widget> productos(List<pw.Widget> Function() contenido) =>
+      vacio ? [sinProductos()] : (fichas.isEmpty ? const [] : contenido());
+
+  /// v2.15: sección "Trabajos realizados" del Portafolio, en 2 columnas y
+  /// con los bordes y espacios uniformes de [Medidas]. Sin precios.
+  List<pw.Widget> portafolio({
+    required PdfColor acento,
+    PdfColor? tituloColor,
+    PdfColor? tarjeta,
+    PdfColor? borde,
+  }) {
+    if (trabajos.isEmpty) return const [];
+    pw.Widget ficha(TrabajoPdf t) {
+      final img = fotosTrabajos[t.id];
+      return pw.Container(
+        decoration: pw.BoxDecoration(
+          color: tarjeta ?? _superficie,
+          borderRadius: pw.BorderRadius.circular(Medidas.radioControl),
+          border: borde == null ? null : pw.Border.all(color: borde, width: 0.6),
+        ),
+        padding: const pw.EdgeInsets.all(Medidas.espacioS),
+        child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
+          pw.ClipRRect(
+            horizontalRadius: Medidas.espacioS,
+            verticalRadius: Medidas.espacioS,
+            child: img != null
+                ? pw.SizedBox(height: 150, child: pw.Image(img, fit: pw.BoxFit.cover))
+                : pw.Container(
+                    height: 150,
+                    color: _fondo,
+                    alignment: pw.Alignment.center,
+                    child: pw.SvgImage(svg: _Marcadores.svg(TipoMarcador.foto), width: 40, height: 40, colorFilter: _primario),
+                  ),
+          ),
+          pw.SizedBox(height: Medidas.espacioS),
+          pw.Text(t.titulo, style: estilo(11, fuente: fuentes.bold), maxLines: 2),
+          if (t.detalle.isNotEmpty) ...[
+            pw.SizedBox(height: Medidas.espacioXs),
+            pw.Text(t.detalle, style: estilo(8.5), maxLines: 1),
+          ],
+        ]),
+      );
+    }
+
+    return [
+      pw.Container(
+        margin: const pw.EdgeInsets.only(top: Medidas.espacioM, bottom: Medidas.espacioM),
+        padding: const pw.EdgeInsets.only(bottom: Medidas.espacioXs),
+        decoration: pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide(color: acento, width: 1.5))),
+        child: pw.Row(children: [
+          pw.Expanded(child: pw.Text('Trabajos realizados', style: estilo(16, color: tituloColor, fuente: fuentes.bold))),
+          pw.Text('Portafolio', style: estilo(9, color: tituloColor)),
+        ]),
+      ),
+      for (var i = 0; i < trabajos.length; i += 2)
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(bottom: Medidas.espacioM),
+          child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+            pw.Expanded(child: ficha(trabajos[i])),
+            pw.SizedBox(width: Medidas.espacioM),
+            pw.Expanded(child: i + 1 < trabajos.length ? ficha(trabajos[i + 1]) : pw.SizedBox()),
+          ]),
+        ),
+    ];
+  }
 }
 
 /// Catálogo PDF de varias páginas con plantillas cerradas (F10, DERCAS 12.3
@@ -150,22 +237,25 @@ class CatalogoPdf {
     required String hoy,
     Uint8List? logo,
     Map<String, Uint8List> fotos = const {},
+    List<TrabajoPdf> trabajos = const [],
+    Map<String, Uint8List> fotosTrabajos = const {},
   }) async {
     // Una imagen dañada no impide el catálogo: primero se quitan las fotos
     // (quedan los marcadores) y, si aún falla, también el logo (iniciales).
+    final hayFotos = fotos.isNotEmpty || fotosTrabajos.isNotEmpty;
     try {
-      return await _construir(negocio, fichas, opciones, hoy, logo, fotos);
+      return await _construir(negocio, fichas, opciones, hoy, logo, fotos, trabajos, fotosTrabajos);
     } catch (_) {
-      if (logo == null && fotos.isEmpty) rethrow;
+      if (logo == null && !hayFotos) rethrow;
     }
-    if (fotos.isNotEmpty) {
+    if (hayFotos) {
       try {
-        return await _construir(negocio, fichas, opciones, hoy, logo, const {});
+        return await _construir(negocio, fichas, opciones, hoy, logo, const {}, trabajos, const {});
       } catch (_) {
         if (logo == null) rethrow;
       }
     }
-    return _construir(negocio, fichas, opciones, hoy, null, const {});
+    return _construir(negocio, fichas, opciones, hoy, null, const {}, trabajos, const {});
   }
 
   static Future<Uint8List> _construir(
@@ -175,6 +265,8 @@ class CatalogoPdf {
     String hoy,
     Uint8List? logo,
     Map<String, Uint8List> fotos,
+    List<TrabajoPdf> trabajos,
+    Map<String, Uint8List> fotosTrabajos,
   ) async {
     final f = await _fuentes();
     final d = _Datos(
@@ -188,6 +280,12 @@ class CatalogoPdf {
         for (final e in fotos.entries)
           e.key: ?_imagen(e.value),
       },
+      trabajos: opciones.incluirPortafolio ? trabajos : const [],
+      fotosTrabajos: {
+        for (final e in fotosTrabajos.entries)
+          e.key: ?_imagen(e.value),
+      },
+      temporada: opciones.temporada,
     );
     final doc = pw.Document(
       title: d.titulo,
@@ -202,6 +300,8 @@ class CatalogoPdf {
         _Gala(d).agregar(doc);
       case PlantillaCatalogo.festivaCoral:
         _Festiva(d).agregar(doc);
+      case PlantillaCatalogo.temporadaFestividades:
+        _Temporada(d).agregar(doc);
     }
     return doc.save();
   }
