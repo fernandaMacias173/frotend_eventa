@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' show BoxDecoration, Widget;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -15,6 +17,7 @@ import '../../datos/modelos/cliente.dart';
 import '../../datos/modelos/evento.dart';
 import '../../datos/modelos/negocio.dart';
 import '../../logica/catalogo.dart' show iniciales;
+import '../catalogo/pdf/catalogo_pdf.dart' show FotosPdf;
 import '../../logica/cotizacion.dart';
 import '../../logica/modalidad_cobro.dart';
 
@@ -322,6 +325,21 @@ class SalidaPdf {
   const SalidaPdf();
 
   Future<Uint8List?> logo(String url) => LogoPdf.obtener(url);
+
+  /// Foto de un producto para el catálogo PDF (F10); null sin red.
+  Future<Uint8List?> foto(String url) => FotosPdf.obtener(url);
+
+  /// Vista previa dentro de la app, sin acciones propias del paquete.
+  Widget vista(Uint8List bytes) => PdfPreview(
+        build: (_) async => bytes,
+        useActions: false,
+        canDebug: false,
+        canChangeOrientation: false,
+        canChangePageFormat: false,
+        allowPrinting: false,
+        allowSharing: false,
+        pdfPreviewPageDecoration: const BoxDecoration(color: ColoresEventa.superficie),
+      );
 
   /// Menú nativo de compartir (Android) o descarga (Web).
   Future<void> compartir(Uint8List bytes, String nombre) =>
