@@ -8,6 +8,7 @@ import 'package:eventaflex/datos/modelos/item_inventario.dart';
 import 'package:eventaflex/datos/repositorios/catalogo_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/clientes_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/eventos_repositorio.dart';
+import 'package:eventaflex/datos/repositorios/gastos_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/perfil_repositorio.dart';
 import 'package:eventaflex/funciones/cotizador/proforma_pdf.dart';
 import 'package:eventaflex/funciones/dashboard/pantallas/pantalla_principal.dart';
@@ -20,6 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'apoyo/catalogo_falso.dart';
 import 'apoyo/clientes_falso.dart';
 import 'apoyo/eventos_falso.dart';
+import 'apoyo/gastos_falso.dart';
 import 'apoyo/perfil_falso.dart';
 
 Future<void> pulsar(WidgetTester tester, Finder f) async {
@@ -60,6 +62,7 @@ void main() {
       proveedorCatalogoRepositorio.overrideWithValue(CatalogoFalso([torta, sillas, carpaDia])),
       proveedorClientesRepositorio.overrideWithValue(clientes),
       proveedorEventosRepositorio.overrideWithValue(eventos),
+      proveedorGastosRepositorio.overrideWithValue(GastosFalso()),
       proveedorSalidaPdf.overrideWithValue(salida),
     ],
     child: MaterialApp(theme: TemaEventa.claro, home: const PantallaPrincipal()),
@@ -124,8 +127,10 @@ void main() {
     expect(clientes.clientes.single.categoria, 'recurrente');
 
     await pulsar(tester, find.byKey(const ValueKey('destino-0')));
-    expect(tester.widget<Text>(find.byKey(const ValueKey('metrica-ingresos'))).data, '\$27,00');
+    expect(tester.widget<Text>(find.byKey(const ValueKey('finanzas-cobrado'))).data, '\$27,00');
+    await tester.dragUntilVisible(find.byKey(const ValueKey('metrica-clientes')), find.byType(ListView).first, const Offset(0, -200));
     expect(tester.widget<Text>(find.byKey(const ValueKey('metrica-clientes'))).data, '1 · 0');
+    await tester.dragUntilVisible(find.text('Ana Vera'), find.byType(ListView).first, const Offset(0, -200));
     expect(find.text('Ana Vera'), findsOneWidget); // próximo evento
 
     await pulsar(tester, find.byKey(const ValueKey('destino-4')));

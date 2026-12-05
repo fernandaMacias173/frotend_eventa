@@ -11,6 +11,7 @@ import '../../catalogo/pantallas/pantalla_item.dart';
 import '../../clientes_finanzas/pantallas/pantalla_cliente.dart';
 import '../../cotizador/acciones_evento.dart';
 import '../../cotizador/datos_operacion.dart';
+import '../widgets/resumen_financiero.dart';
 
 /// Resumen en tiempo real (DERCAS 9 y 11) y accesos directos.
 class PantallaDashboard extends StatelessWidget {
@@ -75,9 +76,11 @@ class PantallaDashboard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
+          ResumenFinanciero(eventos: datos.eventos, hoy: hoy),
+          const SizedBox(height: 8),
           LayoutBuilder(
             builder: (context, c) {
-              final ancho = c.maxWidth >= 600 ? (c.maxWidth - 24) / 4 : (c.maxWidth - 8) / 2;
+              final ancho = c.maxWidth >= 600 ? (c.maxWidth - 16) / 3 : (c.maxWidth - 8) / 2;
               Widget tarjeta(String clave, IconData icono, String titulo, String valor, Color fondo) => SizedBox(
                 width: ancho,
                 child: Card(
@@ -102,8 +105,6 @@ class PantallaDashboard extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  tarjeta('metrica-ingresos', Icons.trending_up, 'Ingresos del mes (confirmados)',
-                      Dinero.formatear(m.ingresosMes), ColoresEventa.terciario),
                   tarjeta('metrica-por-cobrar', Icons.account_balance_wallet_outlined, 'Por cobrar (reservas)',
                       Dinero.formatear(m.porCobrar), ColoresEventa.ambar),
                   tarjeta('metrica-pendientes', Icons.pending_actions_outlined, 'Cotizaciones pendientes',

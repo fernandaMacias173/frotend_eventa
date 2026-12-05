@@ -19,6 +19,7 @@ import 'package:eventaflex/funciones/autenticacion/widgets/logo_interactivo.dart
 import 'package:eventaflex/funciones/dashboard/pantallas/pantalla_principal.dart';
 import 'package:eventaflex/funciones/dashboard/widgets/barra_destinos.dart';
 import 'package:eventaflex/datos/repositorios/eventos_repositorio.dart';
+import 'package:eventaflex/datos/repositorios/gastos_repositorio.dart';
 import 'package:eventaflex/funciones/cotizador/proforma_pdf.dart';
 import 'package:eventaflex/funciones/perfil/pantallas/pantalla_perfil.dart';
 import 'package:eventaflex/main.dart';
@@ -28,6 +29,7 @@ import 'package:eventaflex/datos/modelos/negocio.dart';
 import 'apoyo/catalogo_falso.dart';
 import 'apoyo/clientes_falso.dart';
 import 'apoyo/eventos_falso.dart';
+import 'apoyo/gastos_falso.dart';
 import 'apoyo/perfil_falso.dart';
 
 class _Usuario extends Fake implements User {
@@ -55,6 +57,7 @@ Widget marco(
     proveedorCatalogoRepositorio.overrideWithValue(CatalogoFalso()),
     proveedorClientesRepositorio.overrideWithValue(clientes ?? ClientesFalso()),
     proveedorEventosRepositorio.overrideWithValue(EventosFalso()),
+    proveedorGastosRepositorio.overrideWithValue(GastosFalso()),
     proveedorSalidaPdf.overrideWithValue(SalidaPdfFalsa()),
     proveedorAutenticacionRepositorio.overrideWithValue(_Sesion(sesion)),
   ],
@@ -354,7 +357,7 @@ void main() {
           expect(find.text(titulosDestinos[i]), findsWidgets);
           // Cada pestaña muestra su módulo real.
           final marcas = [
-            find.byKey(const ValueKey('metrica-ingresos')),
+            find.byKey(const ValueKey('finanzas-ganancia')),
             find.byKey(const ValueKey('calendario-agenda')),
             find.byKey(const ValueKey('guardar-cotizacion')),
             find.byType(EncabezadoNegocio),
