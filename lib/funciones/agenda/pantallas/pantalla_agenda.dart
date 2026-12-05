@@ -2,144 +2,304 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:table_calendar/table_calendar.dart';
 
 import '../../../core/tema/colores.dart';
-import '../../../core/utilidades/dinero.dart';
 import '../../../core/utilidades/fechas.dart';
-import '../../../datos/modelos/evento.dart';
 import '../../../logica/cotizacion.dart';
+import '../../../logica/ocupacion_dia.dart';
 import '../../cotizador/datos_operacion.dart';
+import '../../cotizador/pantallas/pantalla_cotizador.dart';
+import '../widgets/calendario_ocupacion.dart';
 import '../widgets/ficha_evento.dart';
-import '../widgets/insignia_estado.dart';
+import '../widgets/senal_dia.dart';
+import '../widgets/tarjeta_evento.dart';
 
-/// Agenda cronológica por `fechaClave` con estados y filtros (DERCAS 14 y 15).
+/// Agenda con calendario Verde/Amarillo/Rojo y los eventos del día elegido
+/// (DERCAS 14 y 15). Todo se agrupa por `fechaClave`.
 class PantallaAgenda extends StatelessWidget {
   const PantallaAgenda({super.key});
 
   @override
-  Widget build(BuildContext context) => ConDatos(builder: (_, datos) => _Lista(datos: datos));
+  Widget build(BuildContext context) =>
+      ConDatos(builder: (_, datos) => _Agenda(datos: datos));
 }
 
-class _Lista extends ConsumerStatefulWidget {
-  const _Lista({required this.datos});
+class _Agenda extends ConsumerStatefulWidget {
+  const _Agenda({required this.datos});
   final DatosOperacion datos;
 
   @override
-  ConsumerState<_Lista> createState() => _ListaState();
+  ConsumerState<_Agenda> createState() => _AgendaState();
 }
 
-class _ListaState extends ConsumerState<_Lista> {
+class _AgendaState extends ConsumerState<_Agenda> {
+  late final DateTime _hoy = _diaDe(Fechas.ahora());
+  late DateTime _seleccionado = _hoy;
+  late DateTime _foco = _hoy;
+  CalendarFormat _formato = CalendarFormat.month;
   String? _estado;
-  bool _soloProximos = true;
+
+  static DateTime _diaDe(String clave) {
+    final p = clave.split('-').map(int.parse).toList();
+    return DateTime.utc(p[0], p[1], p[2]);
+  }
+
+  void _elegir(DateTime dia) => setState(() {
+    _seleccionado = DateTime.utc(dia.year, dia.month, dia.day);
+    _foco = _seleccionado;
+  });
+
+  Future<void> _agendar(String clave) async {
+    final mensaje = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => PantallaCotizador(fechaInicial: clave),
+      ),
+    );
+    if (mensaje != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensaje)));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final hoy = Fechas.ahora();
-    final eventos = widget.datos.eventos
-        .where((e) => _estado == null || e.estado == _estado)
-        .where((e) => !_soloProximos || e.fechaClave.compareTo(hoy) >= 0)
-        .toList()
-      ..sort((a, b) => a.fechaClave.compareTo(b.fechaClave));
-    final porDia = <String, List<Evento>>{};
-    for (final e in eventos) {
-      porDia.putIfAbsent(e.fechaClave, () => []).add(e);
-    }
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-      children: [
-        SwitchListTile(
-          key: const ValueKey('solo-proximos'),
-          contentPadding: EdgeInsets.zero,
-          title: const Text('Solo desde hoy'),
-          value: _soloProximos,
-          onChanged: (v) => setState(() => _soloProximos = v),
-        ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
+    final datos = widget.datos;
+    final ocupacion = OcupacionDia.calcular(
+      eventos: datos.eventos.map((e) => e.ocupacion),
+      stockTotales: datos.stockTotales,
+      limiteProduccionDiario: datos.negocio.limiteProduccionDiario,
+      umbralAmarillo: datos.negocio.umbralAmarillo,
+    );
+    final calendario = CalendarioOcupacion(
+      ocupacion: ocupacion,
+      seleccionado: _seleccionado,
+      foco: _foco,
+      formato: _formato,
+      hoy: _hoy,
+      alSeleccionar: _elegir,
+      alCambiarPagina: (f) => setState(() => _foco = f),
+      alCambiarFormato: (f) => setState(() => _formato = f),
+    );
+    final dia = _DelDia(
+      datos: datos,
+      clave: Fechas.claveDeDia(_seleccionado),
+      ocupacion: ocupacion[Fechas.claveDeDia(_seleccionado)],
+      pasado: _seleccionado.isBefore(_hoy),
+      estado: _estado,
+      alFiltrar: (e) => setState(() => _estado = e),
+      alAgendar: _agendar,
+    );
+    return LayoutBuilder(
+      builder: (context, limites) {
+        // En tabletas o web ancha, calendario y lista van lado a lado.
+        if (limites.maxWidth >= 900) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final f in <String?>[null, ...EstadosEvento.etiquetas.keys])
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    key: ValueKey('filtro-estado-${f ?? 'todos'}'),
-                    label: Text(f == null ? 'Todos' : EstadosEvento.etiquetas[f]!),
-                    selected: _estado == f,
-                    onSelected: (_) => setState(() => _estado = f),
-                    selectedColor: ColoresEventa.secundario,
-                    labelStyle: const TextStyle(color: ColoresEventa.primario),
-                    checkmarkColor: ColoresEventa.primario,
-                  ),
+              SizedBox(
+                width: 440,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 8, 32),
+                  child: calendario,
                 ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(8, 8, 16, 32),
+                  child: dia,
+                ),
+              ),
             ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        if (porDia.isEmpty)
-          const Card(
-            child: Padding(
-              padding: EdgeInsets.all(24),
+          );
+        }
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [calendario, const SizedBox(height: 20), dia],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Cabecera del día elegido, filtro por estado y tarjetas de sus eventos.
+class _DelDia extends ConsumerWidget {
+  const _DelDia({
+    required this.datos,
+    required this.clave,
+    required this.ocupacion,
+    required this.pasado,
+    required this.estado,
+    required this.alFiltrar,
+    required this.alAgendar,
+  });
+
+  final DatosOperacion datos;
+  final String clave;
+  final OcupacionDia? ocupacion;
+  final bool pasado;
+  final String? estado;
+  final ValueChanged<String?> alFiltrar;
+  final ValueChanged<String> alAgendar;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texto = Theme.of(context).textTheme;
+    final delDia = datos.eventos.where((e) => e.fechaClave == clave).toList()
+      ..sort((a, b) => a.clienteNombre.compareTo(b.clienteNombre));
+    final visibles =
+        delDia.where((e) => estado == null || e.estado == estado).toList();
+    final limite = datos.negocio.limiteProduccionDiario;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.event_available_outlined, size: 40),
-                  SizedBox(height: 12),
-                  Text(
-                    'No hay eventos con este filtro. Crea una cotización en la pestaña Cotizador.',
-                    textAlign: TextAlign.center,
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      Fechas.conDiaSemana(clave),
+                      key: const ValueKey('dia-seleccionado'),
+                      style: texto.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      ChipNivel(dia: ocupacion),
+                      if (limite > 0)
+                        ChipProduccion(
+                          pedidos: ocupacion?.pedidosProduccion ?? 0,
+                          limite: limite,
+                        ),
+                    ],
                   ),
                 ],
               ),
             ),
-          )
-        else
-          for (final dia in porDia.entries) ...[
-            _CabeceraDia(fechaClave: dia.key, datos: widget.datos),
-            for (final e in dia.value)
-              Card(
-                key: ValueKey('evento-${e.id}'),
-                child: ListTile(
-                  onTap: () => abrirFicha(context, ref, widget.datos, e),
-                  title: Text(e.clienteNombre),
-                  subtitle: Text(
-                    'Total ${Dinero.formatear(e.totalCentavos)} · Saldo ${Dinero.formatear(e.saldoCentavos)}',
+          ],
+        ),
+        if (ocupacion?.conflicto ?? false) ...[
+          const SizedBox(height: 12),
+          const _AvisoConflicto(),
+        ],
+        const SizedBox(height: 14),
+        FilledButton.icon(
+          key: const ValueKey('agendar-dia'),
+          onPressed: pasado ? null : () => alAgendar(clave),
+          icon: const Icon(Icons.add),
+          label: Text(pasado ? 'Fecha pasada' : 'Agendar en este día'),
+        ),
+        if (delDia.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final f in <String?>[null, ...EstadosEvento.etiquetas.keys])
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      key: ValueKey('filtro-estado-${f ?? 'todos'}'),
+                      label: Text(
+                        f == null ? 'Todos' : EstadosEvento.etiquetas[f]!,
+                      ),
+                      selected: estado == f,
+                      onSelected: (_) => alFiltrar(f),
+                      selectedColor: ColoresEventa.secundario,
+                      labelStyle: const TextStyle(color: ColoresEventa.primario),
+                      checkmarkColor: ColoresEventa.primario,
+                    ),
                   ),
-                  trailing: InsigniaEstado(estado: e.estado),
-                ),
-              ),
-            const SizedBox(height: 8),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 12),
+        if (visibles.isEmpty)
+          _Vacio(hayEventos: delDia.isNotEmpty, pasado: pasado)
+        else
+          for (final e in visibles) ...[
+            TarjetaEvento(
+              evento: e,
+              alAbrir: () => abrirFicha(context, ref, datos, e),
+            ),
+            const SizedBox(height: 12),
           ],
       ],
     );
   }
 }
 
-/// Fecha con su ocupación de producción (texto, no solo color).
-class _CabeceraDia extends StatelessWidget {
-  const _CabeceraDia({required this.fechaClave, required this.datos});
-  final String fechaClave;
-  final DatosOperacion datos;
+class _AvisoConflicto extends StatelessWidget {
+  const _AvisoConflicto();
 
   @override
   Widget build(BuildContext context) {
-    final limite = datos.negocio.limiteProduccionDiario;
-    final pedidos = datos.eventos
-        .where((e) => e.fechaClave == fechaClave && EstadosEvento.bloqueaCapacidad(e.estado))
-        .where((e) => e.ocupacion.tieneProduccion)
-        .length;
-    final lleno = limite > 0 && pedidos >= limite;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
+    return Container(
+      key: const ValueKey('aviso-conflicto'),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: ColoresEventa.coral.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: ColoresEventa.coral),
+      ),
+      child: const Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: Text(Fechas.larga(fechaClave), style: Theme.of(context).textTheme.titleMedium)),
-          if (limite > 0)
-            Chip(
-              avatar: Icon(lleno ? Icons.block : Icons.check, size: 16, color: ColoresEventa.primario),
-              label: Text('Producción $pedidos/$limite${lleno ? ' · Lleno' : ''}'),
-              labelStyle: const TextStyle(color: ColoresEventa.primario),
-              backgroundColor: lleno ? ColoresEventa.coral : ColoresEventa.terciario,
-              side: BorderSide.none,
+          Icon(Icons.priority_high, color: ColoresEventa.primario),
+          SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Este día supera tu capacidad. Revisa las reservas y cancela o '
+              'cambia de fecha alguna para resolverlo.',
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Vacio extends StatelessWidget {
+  const _Vacio({required this.hayEventos, required this.pasado});
+  final bool hayEventos;
+  final bool pasado;
+
+  @override
+  Widget build(BuildContext context) {
+    final mensaje = hayEventos
+        ? 'Ningún evento de este día tiene ese estado.'
+        : pasado
+        ? 'No hubo eventos este día.'
+        : 'Día libre. Agenda un evento para empezar a cotizar.';
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: ColoresEventa.superficie,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        children: [
+          const Icon(Icons.event_available_outlined, size: 36),
+          const SizedBox(height: 10),
+          Text(mensaje, textAlign: TextAlign.center),
         ],
       ),
     );
