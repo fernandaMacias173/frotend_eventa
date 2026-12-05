@@ -1,0 +1,164 @@
+// Compatibilidad con F0: material_ui no es una dependencia aprobada.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/utilidades/dinero.dart';
+import '../../../core/utilidades/fechas.dart';
+import '../../../datos/modelos/evento.dart';
+import '../../../logica/cotizacion.dart';
+import '../../cotizador/acciones_evento.dart';
+import '../../cotizador/datos_operacion.dart';
+import '../../cotizador/pantallas/pantalla_cotizador.dart';
+import 'insignia_estado.dart';
+
+/// Acciones elegibles en la ficha (la ficha se cierra antes de ejecutarlas).
+enum AccionFicha { verPdf, compartirPdf, enviada, abono, saldo, finalizar, cancelar, editar }
+
+/// Ficha logística del evento con sus acciones (DERCAS 14.1 y 15).
+Future<void> abrirFicha(
+  BuildContext context,
+  WidgetRef ref,
+  DatosOperacion datos,
+  Evento e,
+) async {
+  final accion = await showModalBottomSheet<AccionFicha>(
+    context: context,
+    isScrollControlled: true,
+    builder: (c) => _Ficha(evento: e),
+  );
+  if (accion == null || !context.mounted) return;
+  switch (accion) {
+    case AccionFicha.verPdf:
+      await abrirProforma(context, ref, datos, e, compartir: false);
+    case AccionFicha.compartirPdf:
+      await abrirProforma(context, ref, datos, e, compartir: true);
+    case AccionFicha.enviada:
+      await cambiarEstado(context, ref, datos, e, EstadosEvento.enviado);
+    case AccionFicha.finalizar:
+      await cambiarEstado(context, ref, datos, e, EstadosEvento.finalizado);
+    case AccionFicha.cancelar:
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('¿Cancelar este evento?'),
+          content: const Text('Se libera la fecha y el stock. Los pagos quedan como historial.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Volver')),
+            TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Cancelar evento')),
+          ],
+        ),
+      );
+      if (ok == true && context.mounted) {
+        await cambiarEstado(context, ref, datos, e, EstadosEvento.cancelado);
+      }
+    case AccionFicha.saldo:
+      await registrarPago(context, ref, datos, e, e.saldoCentavos, nota: 'Saldo');
+    case AccionFicha.abono:
+      final monto = await _pedirMonto(context, e.saldoCentavos);
+      if (monto != null && context.mounted) {
+        await registrarPago(context, ref, datos, e, monto, nota: 'Abono');
+      }
+    case AccionFicha.editar:
+      final mensaje = await Navigator.of(context).push<String>(
+        MaterialPageRoute(builder: (_) => PantallaCotizador(evento: e)),
+      );
+      if (mensaje != null && context.mounted) avisar(context, mensaje);
+  }
+}
+
+Future<int?> _pedirMonto(BuildContext context, int saldo) {
+  final campo = TextEditingController();
+  String? error;
+  return showDialog<int>(
+    context: context,
+    builder: (c) => StatefulBuilder(
+      builder: (c, actualizar) => AlertDialog(
+        title: const Text('Registrar abono'),
+        content: TextField(
+          key: const ValueKey('monto-abono'),
+          controller: campo,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+            labelText: 'Monto',
+            prefixText: '\$ ',
+            helperText: 'Saldo pendiente: ${Dinero.formatear(saldo)}',
+            errorText: error,
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancelar')),
+          TextButton(
+            key: const ValueKey('confirmar-abono'),
+            onPressed: () {
+              final v = Dinero.aCentavos(campo.text);
+              if (v == null || v <= 0) {
+                actualizar(() => error = 'Escribe un monto mayor que 0.');
+                return;
+              }
+              Navigator.pop(c, v);
+            },
+            child: const Text('Registrar'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _Ficha extends StatelessWidget {
+  const _Ficha({required this.evento});
+  final Evento evento;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = evento;
+    final textos = Theme.of(context).textTheme;
+    final abierto = !EstadosEvento.cerrado(e.estado);
+    Widget boton(AccionFicha a, IconData icono, String texto) => ListTile(
+      key: ValueKey('accion-${a.name}'),
+      leading: Icon(icono),
+      title: Text(texto),
+      onTap: () => Navigator.pop(context, a),
+    );
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text(e.clienteNombre, style: textos.titleLarge)),
+                InsigniaEstado(estado: e.estado),
+              ],
+            ),
+            Text(Fechas.larga(e.fechaClave)),
+            if (e.direccionReferencia.isNotEmpty) Text('Dirección: ${e.direccionReferencia}'),
+            const SizedBox(height: 8),
+            for (final l in e.items)
+              Text('${l.cantidad} × ${l.nombre}${l.reglaCobro == 'hora' ? ' (${l.horas} h)' : ''} · ${Dinero.formatear(l.subtotalCentavos)}'),
+            const Divider(),
+            Text('Total: ${Dinero.formatear(e.totalCentavos)}', style: textos.titleMedium),
+            Text('Pagado: ${Dinero.formatear(e.totalPagadoCentavos)} · Saldo: ${Dinero.formatear(e.saldoCentavos)}'),
+            const Divider(),
+            boton(AccionFicha.verPdf, Icons.picture_as_pdf_outlined, 'Ver proforma PDF'),
+            boton(AccionFicha.compartirPdf, Icons.share_outlined, 'Compartir proforma PDF'),
+            if (e.estado == EstadosEvento.borrador)
+              boton(AccionFicha.enviada, Icons.send_outlined, 'Marcar como enviada'),
+            if (abierto && e.saldoCentavos > 0) ...[
+              boton(AccionFicha.abono, Icons.payments_outlined, 'Registrar abono'),
+              boton(AccionFicha.saldo, Icons.verified_outlined, 'Registrar saldo y confirmar (${Dinero.formatear(e.saldoCentavos)})'),
+            ],
+            if (e.estado == EstadosEvento.confirmado)
+              boton(AccionFicha.finalizar, Icons.flag_outlined, 'Marcar como finalizado'),
+            if (e.estado == EstadosEvento.borrador || e.estado == EstadosEvento.enviado)
+              boton(AccionFicha.editar, Icons.edit_outlined, 'Editar cotización'),
+            if (abierto) boton(AccionFicha.cancelar, Icons.cancel_outlined, 'Cancelar evento'),
+          ],
+        ),
+      ),
+    );
+  }
+}

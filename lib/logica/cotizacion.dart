@@ -1,0 +1,271 @@
+/// Reglas puras del cotizador, estados, capacidad y métricas
+/// (DERCAS 11, 13, 14 y 15). Sin Flutter ni Firebase.
+library;
+
+/// Estados guardados en `Eventos.estado` (DERCAS 22.1, v2.8 añade `enviado`).
+class EstadosEvento {
+  EstadosEvento._();
+  static const borrador = 'borrador';
+  static const enviado = 'enviado';
+  static const reservaParcial = 'reservaParcial';
+  static const confirmado = 'confirmado';
+  static const finalizado = 'finalizado';
+  static const cancelado = 'cancelado';
+
+  static const etiquetas = <String, String>{
+    borrador: 'Borrador',
+    enviado: 'Enviada',
+    reservaParcial: 'Reserva parcial',
+    confirmado: 'Confirmada',
+    finalizado: 'Finalizada',
+    cancelado: 'Cancelada',
+  };
+
+  /// Solo Reserva parcial y Confirmado ocupan agenda y stock (RN-02).
+  static bool bloqueaCapacidad(String estado) =>
+      estado == reservaParcial || estado == confirmado;
+
+  /// Eventos que suman para la categoría del cliente (DERCAS 10).
+  static bool cuentaParaCliente(String estado) =>
+      estado == confirmado || estado == finalizado;
+
+  /// Finalizado y Cancelado no se editan (DERCAS 15).
+  static bool cerrado(String estado) => estado == finalizado || estado == cancelado;
+
+  /// Cambio que se aplica a `Clientes.totalEventos` al pasar de un estado a otro.
+  static int deltaCliente(String anterior, String nuevo) =>
+      (cuentaParaCliente(nuevo) ? 1 : 0) - (cuentaParaCliente(anterior) ? 1 : 0);
+
+  /// Transición automática por pagos (DERCAS 15): pagado ≥ total → Confirmado;
+  /// 0 < pagado < total → Reserva parcial; sin pagos se queda en Borrador/Enviada.
+  static String porPagos({
+    required String actual,
+    required int totalCentavos,
+    required int pagadoCentavos,
+  }) {
+    if (cerrado(actual)) return actual;
+    if (pagadoCentavos <= 0) {
+      return actual == enviado ? enviado : borrador;
+    }
+    return pagadoCentavos >= totalCentavos ? confirmado : reservaParcial;
+  }
+}
+
+/// Línea del cotizador (copia del ítem del catálogo al cotizar).
+class LineaCotizacion {
+  const LineaCotizacion({
+    required this.inventarioId,
+    required this.nombre,
+    required this.precioUnitarioCentavos,
+    this.cantidad = 1,
+    this.horas = 1,
+    this.reglaCobro = 'unidad',
+    this.control = 'ninguno',
+    this.descuentosVolumen = const [],
+  });
+
+  final String inventarioId;
+  final String nombre;
+  final int precioUnitarioCentavos;
+  final int cantidad;
+  final int horas;
+  final String reglaCobro;
+  final String control;
+
+  /// `{desdeCantidad: int, porcentaje: number}` (DERCAS 22.1).
+  final List<Map<String, dynamic>> descuentosVolumen;
+
+  LineaCotizacion con({int? cantidad, int? horas}) => LineaCotizacion(
+    inventarioId: inventarioId,
+    nombre: nombre,
+    precioUnitarioCentavos: precioUnitarioCentavos,
+    cantidad: cantidad ?? this.cantidad,
+    horas: horas ?? this.horas,
+    reglaCobro: reglaCobro,
+    control: control,
+    descuentosVolumen: descuentosVolumen,
+  );
+
+  int get brutoCentavos =>
+      precioUnitarioCentavos * cantidad * (reglaCobro == 'hora' ? horas : 1);
+
+  /// Mayor porcentaje cuyo `desdeCantidad` alcanza la cantidad.
+  double get porcentajeVolumen {
+    double mejor = 0;
+    for (final d in descuentosVolumen) {
+      final desde = (d['desdeCantidad'] as num?)?.toInt() ?? 0;
+      final p = (d['porcentaje'] as num?)?.toDouble() ?? 0;
+      if (desde > 0 && cantidad >= desde && p > mejor) mejor = p;
+    }
+    return mejor.clamp(0, 100).toDouble();
+  }
+
+  /// Subtotal con descuento por volumen, redondeado al centavo (mitad hacia arriba).
+  int get subtotalCentavos {
+    final basisPoints = (porcentajeVolumen * 100).round(); // 12,5 % → 1250
+    return (brutoCentavos * (10000 - basisPoints) + 5000) ~/ 10000;
+  }
+
+  Map<String, Object> aMapa() => {
+    'inventarioId': inventarioId,
+    'nombre': nombre,
+    'cantidad': cantidad,
+    'horas': reglaCobro == 'hora' ? horas : 0,
+    'precioUnitarioCentavos': precioUnitarioCentavos,
+    'reglaCobro': reglaCobro,
+    'control': control,
+    'subtotalCentavos': subtotalCentavos,
+  };
+
+  factory LineaCotizacion.desdeMapa(Map<String, dynamic> m) => LineaCotizacion(
+    inventarioId: m['inventarioId'] as String? ?? '',
+    nombre: m['nombre'] as String? ?? '',
+    precioUnitarioCentavos: (m['precioUnitarioCentavos'] as num?)?.toInt() ?? 0,
+    cantidad: (m['cantidad'] as num?)?.toInt() ?? 1,
+    horas: ((m['horas'] as num?)?.toInt() ?? 1).clamp(1, 1 << 30),
+    reglaCobro: m['reglaCobro'] as String? ?? 'unidad',
+    control: m['control'] as String? ?? 'ninguno',
+  );
+}
+
+class Totales {
+  const Totales({required this.subtotal, required this.descuento, required this.total});
+  final int subtotal;
+  final int descuento;
+  final int total;
+
+  /// Descuento general sobre la suma de subtotales (DERCAS 13), sin pasar de ella.
+  factory Totales.de(List<LineaCotizacion> lineas, int descuentoCentavos) {
+    final subtotal = lineas.fold<int>(0, (s, l) => s + l.subtotalCentavos);
+    final descuento = descuentoCentavos.clamp(0, subtotal);
+    return Totales(subtotal: subtotal, descuento: descuento, total: subtotal - descuento);
+  }
+}
+
+/// Lo mínimo de un evento para calcular capacidad.
+class OcupacionEvento {
+  const OcupacionEvento({
+    required this.id,
+    required this.fechaClave,
+    required this.estado,
+    required this.lineas,
+  });
+  final String id;
+  final String fechaClave;
+  final String estado;
+  final List<LineaCotizacion> lineas;
+
+  bool get tieneProduccion => lineas.any((l) => l.control == 'produccion');
+}
+
+class ResultadoCapacidad {
+  const ResultadoCapacidad({
+    required this.pedidosProduccion,
+    required this.limiteProduccion,
+    required this.faltantesStock,
+  });
+
+  /// Pedidos de producción que ya cuentan ese día (sin el actual).
+  final int pedidosProduccion;
+  final int limiteProduccion;
+
+  /// Nombre del ítem → unidades disponibles cuando se piden más.
+  final Map<String, int> faltantesStock;
+
+  bool get superaProduccion =>
+      limiteProduccion > 0 && pedidosProduccion >= limiteProduccion;
+}
+
+class Capacidad {
+  Capacidad._();
+
+  /// Valida una cotización contra el disponible del día (DERCAS 14).
+  /// [stockTotales]: inventarioId → stockTotal de los ítems `stock`.
+  static ResultadoCapacidad validar({
+    required String fechaClave,
+    required List<LineaCotizacion> lineas,
+    required Iterable<OcupacionEvento> eventos,
+    required Map<String, int> stockTotales,
+    required int limiteProduccionDiario,
+    String? excluirId,
+  }) {
+    final delDia = eventos.where(
+      (e) =>
+          e.id != excluirId &&
+          e.fechaClave == fechaClave &&
+          EstadosEvento.bloqueaCapacidad(e.estado),
+    );
+    var pedidos = 0;
+    final usado = <String, int>{};
+    for (final e in delDia) {
+      if (e.tieneProduccion) pedidos++;
+      for (final l in e.lineas.where((l) => l.control == 'stock')) {
+        usado[l.inventarioId] = (usado[l.inventarioId] ?? 0) + l.cantidad;
+      }
+    }
+    final faltantes = <String, int>{};
+    for (final l in lineas.where((l) => l.control == 'stock')) {
+      final disponible = (stockTotales[l.inventarioId] ?? 0) - (usado[l.inventarioId] ?? 0);
+      if (l.cantidad > disponible) faltantes[l.nombre] = disponible < 0 ? 0 : disponible;
+    }
+    final incluyeProduccion = lineas.any((l) => l.control == 'produccion');
+    return ResultadoCapacidad(
+      pedidosProduccion: incluyeProduccion ? pedidos : 0,
+      limiteProduccion: incluyeProduccion ? limiteProduccionDiario : 0,
+      faltantesStock: faltantes,
+    );
+  }
+}
+
+/// Lo mínimo de un evento para el Dashboard.
+class ResumenEvento {
+  const ResumenEvento({
+    required this.fechaClave,
+    required this.estado,
+    required this.totalCentavos,
+    required this.pagadoCentavos,
+  });
+  final String fechaClave;
+  final String estado;
+  final int totalCentavos;
+  final int pagadoCentavos;
+}
+
+class Metricas {
+  const Metricas({
+    required this.ingresosMes,
+    required this.porCobrar,
+    required this.pendientes,
+    required this.proximos,
+  });
+  final int ingresosMes;
+  final int porCobrar;
+  final int pendientes;
+  final int proximos;
+
+  /// [hoy] es la fechaClave de hoy (AAAA-MM-DD, Ecuador).
+  factory Metricas.calcular(Iterable<ResumenEvento> eventos, String hoy) {
+    final mes = hoy.substring(0, 7);
+    var ingresos = 0, porCobrar = 0, pendientes = 0, proximos = 0;
+    for (final e in eventos) {
+      if (EstadosEvento.cuentaParaCliente(e.estado) && e.fechaClave.startsWith(mes)) {
+        ingresos += e.pagadoCentavos;
+      }
+      if (e.estado == EstadosEvento.reservaParcial) {
+        porCobrar += (e.totalCentavos - e.pagadoCentavos).clamp(0, e.totalCentavos);
+      }
+      if (e.estado == EstadosEvento.borrador || e.estado == EstadosEvento.enviado) {
+        pendientes++;
+      }
+      if (EstadosEvento.bloqueaCapacidad(e.estado) && e.fechaClave.compareTo(hoy) >= 0) {
+        proximos++;
+      }
+    }
+    return Metricas(
+      ingresosMes: ingresos,
+      porCobrar: porCobrar,
+      pendientes: pendientes,
+      proximos: proximos,
+    );
+  }
+}

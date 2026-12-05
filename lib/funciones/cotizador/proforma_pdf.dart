@@ -1,0 +1,331 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
+
+import '../../core/tema/colores.dart';
+import '../../core/utilidades/dinero.dart';
+import '../../core/utilidades/fechas.dart';
+import '../../datos/modelos/cliente.dart';
+import '../../datos/modelos/evento.dart';
+import '../../datos/modelos/negocio.dart';
+import '../../logica/catalogo.dart' show iniciales;
+import '../../logica/cotizacion.dart';
+
+/// Aviso de privacidad del pie (DERCAS 13 y 18). Texto provisional: debe
+/// validarlo la responsable del proyecto antes de producción.
+const avisoPrivacidadPdf =
+    'Aviso de privacidad (texto provisional): los datos personales de esta '
+    'proforma se usan únicamente para gestionar su evento y no se comparten '
+    'con terceros. Puede solicitar su actualización o eliminación al negocio emisor.';
+
+/// Paleta oficial convertida para el PDF (sin colores sueltos, DERCAS 19.3).
+PdfColor _c(int argb) => PdfColor.fromInt(argb);
+final _primario = _c(ColoresEventa.primario.toARGB32());
+final _secundario = _c(ColoresEventa.secundario.toARGB32());
+final _fondo = _c(ColoresEventa.fondo.toARGB32());
+
+/// Proforma de 2 páginas: cotización + cláusulas (DERCAS 13). Marca blanca:
+/// logo del negocio o sus iniciales, nunca el logo de EventaFlex.
+class ProformaPdf {
+  ProformaPdf._();
+
+  static pw.ThemeData? _tema;
+
+  static Future<pw.ThemeData> _cargarTema() async => _tema ??= pw.ThemeData.withFont(
+    base: pw.Font.ttf(await rootBundle.load('assets/fonts/Montserrat-Regular.ttf')),
+    bold: pw.Font.ttf(await rootBundle.load('assets/fonts/Montserrat-Bold.ttf')),
+  );
+
+  static Future<Uint8List> generar({
+    required Negocio negocio,
+    required Evento evento,
+    Cliente? cliente,
+    Uint8List? logo,
+  }) async {
+    final tema = await _cargarTema();
+    try {
+      return await _construir(tema, negocio, evento, cliente, logo);
+    } catch (_) {
+      // Si la imagen del logo no se puede decodificar, se usan iniciales.
+      if (logo == null) rethrow;
+      return _construir(tema, negocio, evento, cliente, null);
+    }
+  }
+
+  static Future<Uint8List> _construir(
+    pw.ThemeData tema,
+    Negocio negocio,
+    Evento evento,
+    Cliente? cliente,
+    Uint8List? logo,
+  ) async {
+    final doc = pw.Document(title: 'Proforma ${negocio.nombre}', author: negocio.nombre);
+    final pie = _pie();
+    doc.addPage(
+      pw.MultiPage(
+        theme: tema,
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(32),
+        footer: (_) => pie,
+        build: (_) => [
+          _cabecera(negocio, logo),
+          pw.SizedBox(height: 16),
+          _titulo(evento),
+          pw.SizedBox(height: 12),
+          _datos(evento, cliente),
+          pw.SizedBox(height: 16),
+          _tabla(evento),
+          pw.SizedBox(height: 12),
+          _totales(evento),
+          if (evento.notas.isNotEmpty) ...[
+            pw.SizedBox(height: 12),
+            pw.Text('Notas: ${evento.notas}', style: const pw.TextStyle(fontSize: 9)),
+          ],
+        ],
+      ),
+    );
+    doc.addPage(
+      pw.Page(
+        theme: tema,
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(32),
+        build: (_) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            _cabecera(negocio, logo),
+            pw.SizedBox(height: 20),
+            pw.Text(
+              'Cláusulas de garantía',
+              style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold, color: _primario),
+            ),
+            pw.SizedBox(height: 8),
+            if (negocio.clausulas.isEmpty)
+              pw.Text('El negocio no ha configurado cláusulas de garantía.')
+            else
+              for (final (i, c) in negocio.clausulas.indexed)
+                pw.Padding(
+                  padding: const pw.EdgeInsets.only(bottom: 6),
+                  child: pw.Text('${i + 1}. $c', style: const pw.TextStyle(fontSize: 10)),
+                ),
+            pw.Spacer(),
+            pie,
+          ],
+        ),
+      ),
+    );
+    return doc.save();
+  }
+
+  static pw.Widget _cabecera(Negocio n, Uint8List? logo) => pw.Container(
+    padding: const pw.EdgeInsets.only(bottom: 10),
+    decoration: pw.BoxDecoration(
+      border: pw.Border(bottom: pw.BorderSide(color: _secundario, width: 2)),
+    ),
+    child: pw.Row(
+      children: [
+        if (logo != null)
+          pw.SizedBox(width: 64, height: 64, child: pw.Image(pw.MemoryImage(logo), fit: pw.BoxFit.contain))
+        else
+          pw.Container(
+            width: 64,
+            height: 64,
+            alignment: pw.Alignment.center,
+            decoration: pw.BoxDecoration(color: _secundario, shape: pw.BoxShape.circle),
+            child: pw.Text(
+              iniciales(n.nombre),
+              style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold, color: _primario),
+            ),
+          ),
+        pw.SizedBox(width: 14),
+        pw.Expanded(
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Text(n.nombre, style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold, color: _primario)),
+              if (n.rubro.isNotEmpty) pw.Text(n.rubro, style: const pw.TextStyle(fontSize: 9)),
+              pw.Text('Tel.: ${n.telefono}   ·   ${n.correo}', style: const pw.TextStyle(fontSize: 9)),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  static pw.Widget _titulo(Evento e) => pw.Row(
+    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+    children: [
+      pw.Text('PROFORMA', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold, color: _primario)),
+      pw.Text(
+        'N.º ${e.id.length > 6 ? e.id.substring(0, 6).toUpperCase() : e.id.toUpperCase()}'
+        '   ·   ${EstadosEvento.etiquetas[e.estado] ?? e.estado}',
+        style: const pw.TextStyle(fontSize: 10),
+      ),
+    ],
+  );
+
+  static pw.Widget _campo(String etiqueta, String valor) => pw.Padding(
+    padding: const pw.EdgeInsets.only(bottom: 2),
+    child: pw.RichText(
+      text: pw.TextSpan(
+        children: [
+          pw.TextSpan(text: '$etiqueta: ', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+          pw.TextSpan(text: valor),
+        ],
+        style: const pw.TextStyle(fontSize: 10),
+      ),
+    ),
+  );
+
+  static pw.Widget _datos(Evento e, Cliente? c) => pw.Container(
+    padding: const pw.EdgeInsets.all(10),
+    color: _fondo,
+    child: pw.Row(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Expanded(
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              _campo('Cliente', e.clienteNombre),
+              if (c != null) _campo('WhatsApp', c.whatsapp),
+              if (c != null && c.identificacion.isNotEmpty) _campo('Cédula/RUC', c.identificacion),
+              if (c != null && c.correo.isNotEmpty) _campo('Correo', c.correo),
+            ],
+          ),
+        ),
+        pw.Expanded(
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              _campo('Fecha del evento', Fechas.larga(e.fechaClave)),
+              if (e.direccionReferencia.isNotEmpty) _campo('Dirección', e.direccionReferencia),
+              _campo('Emitida', Fechas.legible(Fechas.ahora())),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  static pw.Widget _tabla(Evento e) => pw.TableHelper.fromTextArray(
+    headers: ['Cant.', 'Descripción', 'P. unitario', 'Subtotal'],
+    data: [
+      for (final l in e.items)
+        [
+          '${l.cantidad}',
+          [
+            l.nombre,
+            if (l.reglaCobro == 'hora') '(${l.horas} h)',
+            if (l.subtotalCentavos < l.brutoCentavos) '(desc. por volumen)',
+          ].join(' '),
+          Dinero.formatear(l.precioUnitarioCentavos),
+          Dinero.formatear(l.subtotalCentavos),
+        ],
+    ],
+    headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: _primario, fontSize: 10),
+    headerDecoration: pw.BoxDecoration(color: _secundario),
+    cellStyle: const pw.TextStyle(fontSize: 10),
+    cellAlignments: {
+      0: pw.Alignment.center,
+      1: pw.Alignment.centerLeft,
+      2: pw.Alignment.centerRight,
+      3: pw.Alignment.centerRight,
+    },
+    columnWidths: {
+      0: const pw.FixedColumnWidth(40),
+      1: const pw.FlexColumnWidth(),
+      2: const pw.FixedColumnWidth(80),
+      3: const pw.FixedColumnWidth(80),
+    },
+    border: pw.TableBorder(horizontalInside: pw.BorderSide(color: _fondo)),
+  );
+
+  static pw.Widget _totales(Evento e) {
+    final subtotal = e.items.fold<int>(0, (s, l) => s + l.subtotalCentavos);
+    pw.Widget fila(String t, int v, {bool fuerte = false}) => pw.Row(
+      mainAxisAlignment: pw.MainAxisAlignment.end,
+      children: [
+        pw.SizedBox(
+          width: 120,
+          child: pw.Text(t, style: pw.TextStyle(fontWeight: fuerte ? pw.FontWeight.bold : null)),
+        ),
+        pw.SizedBox(
+          width: 90,
+          child: pw.Text(
+            Dinero.formatear(v),
+            textAlign: pw.TextAlign.right,
+            style: pw.TextStyle(fontWeight: fuerte ? pw.FontWeight.bold : null, color: fuerte ? _primario : null),
+          ),
+        ),
+      ],
+    );
+    return pw.Column(
+      children: [
+        fila('Subtotal', subtotal),
+        if (e.descuentoCentavos > 0) fila('Descuento', -e.descuentoCentavos),
+        fila('TOTAL', e.totalCentavos, fuerte: true),
+        fila('Anticipo / pagado', e.totalPagadoCentavos),
+        fila('Saldo', e.saldoCentavos, fuerte: true),
+      ],
+    );
+  }
+
+  static pw.Widget _pie() => pw.Column(
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: [
+      pw.Divider(color: _secundario),
+      pw.Text(avisoPrivacidadPdf, style: const pw.TextStyle(fontSize: 7)),
+      pw.SizedBox(height: 2),
+      pw.Align(
+        alignment: pw.Alignment.centerRight,
+        child: pw.Text('Generado con EventaFlex', style: const pw.TextStyle(fontSize: 6)),
+      ),
+    ],
+  );
+}
+
+/// Descarga el logo comercial como PNG (Cloudinary convierte con `f_png`,
+/// porque el motor PDF no lee WEBP). Copia en memoria para reutilizarlo.
+class LogoPdf {
+  LogoPdf._();
+  static final _cache = <String, Uint8List>{};
+
+  static Future<Uint8List?> obtener(String url) async {
+    if (url.isEmpty) return null;
+    final enCache = _cache[url];
+    if (enCache != null) return enCache;
+    final png = url.contains('res.cloudinary.com')
+        ? url.replaceFirst('/image/upload/', '/image/upload/f_png,w_300/')
+        : url;
+    try {
+      final r = await http.get(Uri.parse(png)).timeout(const Duration(seconds: 4));
+      if (r.statusCode != 200 || r.bodyBytes.isEmpty) return null;
+      return _cache[url] = r.bodyBytes;
+    } catch (_) {
+      return null; // Sin red: el PDF sale con las iniciales.
+    }
+  }
+}
+
+/// Acciones del sistema sobre el PDF; reemplazables en pruebas.
+class SalidaPdf {
+  const SalidaPdf();
+
+  Future<Uint8List?> logo(String url) => LogoPdf.obtener(url);
+
+  /// Menú nativo de compartir (Android) o descarga (Web).
+  Future<void> compartir(Uint8List bytes, String nombre) =>
+      Printing.sharePdf(bytes: bytes, filename: nombre);
+
+  /// Vista previa / impresión del sistema.
+  Future<void> previsualizar(Uint8List bytes, String nombre) =>
+      Printing.layoutPdf(onLayout: (_) async => bytes, name: nombre);
+}
+
+final proveedorSalidaPdf = Provider<SalidaPdf>((ref) => const SalidaPdf());

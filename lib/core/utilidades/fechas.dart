@@ -13,4 +13,29 @@ class Fechas {
 
   /// fechaClave del momento actual.
   static String ahora() => fechaClave(DateTime.now());
+
+  /// Día elegido en el calendario (año/mes/día) → instante a las 12:00 de
+  /// Ecuador, para que `fechaClave` sea ese mismo día en cualquier zona.
+  static DateTime mediodiaEcuador(DateTime dia) =>
+      DateTime.utc(dia.year, dia.month, dia.day, 17);
+
+  /// `AAAA-MM-DD` → `DD/MM/AAAA`.
+  static String legible(String clave) {
+    final p = clave.split('-');
+    return p.length == 3 ? '${p[2]}/${p[1]}/${p[0]}' : clave;
+  }
+
+  static const _meses = [
+    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
+    'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+  ];
+
+  /// `AAAA-MM-DD` → `15 de marzo de 2027`.
+  static String larga(String clave) {
+    final p = clave.split('-');
+    if (p.length != 3) return clave;
+    final mes = int.tryParse(p[1]) ?? 0;
+    if (mes < 1 || mes > 12) return clave;
+    return '${int.parse(p[2])} de ${_meses[mes - 1]} de ${p[0]}';
+  }
 }

@@ -1,0 +1,190 @@
+// Compatibilidad con F0: material_ui no es una dependencia aprobada.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/utilidades/errores.dart';
+import '../../../datos/modelos/cliente.dart';
+import '../../../datos/repositorios/catalogo_repositorio.dart';
+import '../../../datos/repositorios/clientes_repositorio.dart';
+import '../../../logica/clientes.dart';
+
+/// Crear o editar un cliente. Devuelve un mensaje al cerrar.
+class PantallaCliente extends ConsumerStatefulWidget {
+  const PantallaCliente({super.key, this.cliente});
+  final Cliente? cliente;
+
+  @override
+  ConsumerState<PantallaCliente> createState() => _PantallaClienteState();
+}
+
+class _PantallaClienteState extends ConsumerState<PantallaCliente> {
+  final _formulario = GlobalKey<FormState>();
+  late final _nombre = TextEditingController(text: widget.cliente?.nombre);
+  late final _whatsapp = TextEditingController(text: widget.cliente?.whatsapp);
+  late final _correo = TextEditingController(text: widget.cliente?.correo);
+  late final _identificacion = TextEditingController(
+    text: widget.cliente?.identificacion,
+  );
+  late final _direccion = TextEditingController(
+    text: widget.cliente?.direccionReferencia,
+  );
+  late final _notas = TextEditingController(text: widget.cliente?.notas);
+  bool _guardando = false;
+  String? _error;
+
+  bool get _editando => widget.cliente != null;
+
+  @override
+  void dispose() {
+    for (final c in [_nombre, _whatsapp, _correo, _identificacion, _direccion, _notas]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _guardar() async {
+    if (!_formulario.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _guardando = true;
+      _error = null;
+    });
+    final repositorio = ref.read(proveedorClientesRepositorio);
+    final cliente = Cliente(
+      id: widget.cliente?.id ?? repositorio.nuevoId(),
+      nombre: _nombre.text,
+      whatsapp: ReglasClientes.normalizarWhatsapp(_whatsapp.text)!,
+      correo: _correo.text,
+      identificacion: _identificacion.text,
+      direccionReferencia: _direccion.text,
+      notas: _notas.text,
+      categoria: widget.cliente?.categoria ?? 'nuevo',
+      totalEventos: widget.cliente?.totalEventos ?? 0,
+    );
+    try {
+      final resultado = _editando
+          ? await repositorio.actualizar(cliente)
+          : await repositorio.crear(cliente);
+      if (!mounted) return;
+      Navigator.of(context).pop(
+        resultado == ResultadoEscritura.pendiente
+            ? 'Guardado en el dispositivo. Se sincronizará al volver la conexión.'
+            : _editando
+            ? 'Cliente actualizado.'
+            : 'Cliente creado.',
+      );
+    } catch (fallo) {
+      setState(() => _error = ErroresApp.mensajeFirebase(fallo));
+    } finally {
+      if (mounted) setState(() => _guardando = false);
+    }
+  }
+
+  Widget _campo(
+    String clave,
+    TextEditingController controlador,
+    String etiqueta, {
+    String? Function(String?)? validar,
+    TextInputType? teclado,
+    int? maximo,
+    int lineas = 1,
+    String? ayuda,
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 16),
+    child: TextFormField(
+      key: ValueKey(clave),
+      controller: controlador,
+      enabled: !_guardando,
+      keyboardType: teclado,
+      maxLength: maximo,
+      minLines: lineas,
+      maxLines: lineas == 1 ? 1 : lineas + 2,
+      validator: validar,
+      decoration: InputDecoration(labelText: etiqueta, helperText: ayuda),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(_editando ? 'Editar cliente' : 'Nuevo cliente')),
+    body: SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Form(
+              key: _formulario,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _campo(
+                    'cliente-nombre',
+                    _nombre,
+                    'Nombre completo',
+                    validar: ReglasClientes.validarNombre,
+                    maximo: ReglasClientes.maxNombre,
+                  ),
+                  _campo(
+                    'cliente-whatsapp',
+                    _whatsapp,
+                    'Teléfono / WhatsApp',
+                    validar: ReglasClientes.validarWhatsapp,
+                    teclado: TextInputType.phone,
+                    ayuda: 'Ej.: 0991234567 (se guarda como +593991234567)',
+                  ),
+                  _campo(
+                    'cliente-correo',
+                    _correo,
+                    'Correo (opcional)',
+                    validar: ReglasClientes.validarCorreo,
+                    teclado: TextInputType.emailAddress,
+                  ),
+                  _campo(
+                    'cliente-identificacion',
+                    _identificacion,
+                    'Cédula o RUC (opcional)',
+                    validar: ReglasClientes.validarIdentificacion,
+                    teclado: TextInputType.number,
+                  ),
+                  _campo(
+                    'cliente-direccion',
+                    _direccion,
+                    'Dirección o referencia (opcional)',
+                    validar: (v) =>
+                        ReglasClientes.validarLargo(v, ReglasClientes.maxDireccion),
+                    maximo: ReglasClientes.maxDireccion,
+                  ),
+                  _campo(
+                    'cliente-notas',
+                    _notas,
+                    'Notas (opcional)',
+                    validar: (v) =>
+                        ReglasClientes.validarLargo(v, ReglasClientes.maxNotas),
+                    maximo: ReglasClientes.maxNotas,
+                    lineas: 2,
+                  ),
+                  // Aviso LOPDP: datos personales bajo responsabilidad del dueño (DERCAS 18).
+                  const Text(
+                    'Registra solo los datos que tu cliente te autorizó a guardar.',
+                  ),
+                  if (_error != null) ...[
+                    const SizedBox(height: 16),
+                    Semantics(liveRegion: true, child: Text(_error!)),
+                  ],
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    key: const ValueKey('guardar-cliente'),
+                    onPressed: _guardando ? null : _guardar,
+                    child: Text(_guardando ? 'Guardando…' : 'Guardar'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}

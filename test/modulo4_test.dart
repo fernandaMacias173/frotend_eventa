@@ -1,0 +1,162 @@
+import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
+import 'package:eventaflex/core/tema/tema_app.dart';
+import 'package:eventaflex/core/utilidades/dinero.dart';
+import 'package:eventaflex/core/utilidades/fechas.dart';
+import 'package:eventaflex/datos/modelos/cliente.dart';
+import 'package:eventaflex/datos/modelos/evento.dart';
+import 'package:eventaflex/datos/modelos/item_inventario.dart';
+import 'package:eventaflex/datos/repositorios/catalogo_repositorio.dart';
+import 'package:eventaflex/datos/repositorios/clientes_repositorio.dart';
+import 'package:eventaflex/datos/repositorios/eventos_repositorio.dart';
+import 'package:eventaflex/datos/repositorios/perfil_repositorio.dart';
+import 'package:eventaflex/funciones/cotizador/proforma_pdf.dart';
+import 'package:eventaflex/funciones/dashboard/pantallas/pantalla_principal.dart';
+import 'package:eventaflex/logica/cotizacion.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'apoyo/catalogo_falso.dart';
+import 'apoyo/clientes_falso.dart';
+import 'apoyo/eventos_falso.dart';
+import 'apoyo/perfil_falso.dart';
+
+Future<void> pulsar(WidgetTester tester, Finder f) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+const torta = ItemInventario(
+  id: 'torta', nombre: 'Torta de chocolate', categoria: 'Tortas',
+  precioCentavos: 2500, control: 'produccion',
+);
+const sillas = ItemInventario(
+  id: 'silla', nombre: 'Silla Tiffany', categoria: 'Tortas', precioCentavos: 150,
+  control: 'stock', stockTotal: 100,
+  descuentosVolumen: [{'desdeCantidad': 2, 'porcentaje': 10}],
+);
+
+/// fechaClave que produce "OK" en el selector de fecha (hoy).
+String get hoyElegido => Fechas.fechaClave(Fechas.mediodiaEcuador(DateTime.now()));
+
+void main() {
+  late ClientesFalso clientes;
+  late EventosFalso eventos;
+  late SalidaPdfFalsa salida;
+
+  Widget marco() => ProviderScope(
+    overrides: [
+      proveedorPerfilRepositorio.overrideWithValue(PerfilFalso(negocio: negocioPrueba())),
+      proveedorCatalogoRepositorio.overrideWithValue(CatalogoFalso([torta, sillas])),
+      proveedorClientesRepositorio.overrideWithValue(clientes),
+      proveedorEventosRepositorio.overrideWithValue(eventos),
+      proveedorSalidaPdf.overrideWithValue(salida),
+    ],
+    child: MaterialApp(theme: TemaEventa.claro, home: const PantallaPrincipal()),
+  );
+
+  setUp(() {
+    clientes = ClientesFalso([const Cliente(id: 'k1', nombre: 'Ana Vera', whatsapp: '+593991111111')]);
+    salida = SalidaPdfFalsa();
+  });
+
+  testWidgets('cotizar → PDF → enviada → saldo confirma y el cliente sube a Recurrente', (tester) async {
+    eventos = EventosFalso(null, clientes);
+    await tester.pumpWidget(marco());
+    await tester.pumpAndSettle();
+    await pulsar(tester, find.byKey(const ValueKey('destino-2')));
+
+    await pulsar(tester, find.byKey(const ValueKey('guardar-cotizacion')));
+    expect(find.text('Elige el cliente.'), findsOneWidget);
+
+    await pulsar(tester, find.byKey(const ValueKey('elegir-cliente')));
+    await pulsar(tester, find.byKey(const ValueKey('elegir-k1')));
+    expect(find.text('Cotización para: Ana Vera'), findsOneWidget);
+    await pulsar(tester, find.byKey(const ValueKey('elegir-fecha')));
+    await pulsar(tester, find.text('OK'));
+    await pulsar(tester, find.byKey(const ValueKey('agregar-torta')));
+    await pulsar(tester, find.byKey(const ValueKey('agregar-silla')));
+    await pulsar(tester, find.byKey(const ValueKey('mas-silla')));
+    // 2500 + (150 × 2 − 10 %) = 2500 + 270.
+    expect(tester.widget<Text>(find.byKey(const ValueKey('cotizacion-total'))).data, Dinero.formatear(2770));
+    await tester.enterText(find.byKey(const ValueKey('cotizacion-descuento')), '0,70');
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(find.byKey(const ValueKey('cotizacion-total'))).data, '\$27,00');
+
+    await pulsar(tester, find.byKey(const ValueKey('guardar-cotizacion')));
+    final e = eventos.eventos.single;
+    expect(e.estado, EstadosEvento.borrador);
+    expect(e.totalCentavos, 2700);
+    expect(e.fechaClave, hoyElegido);
+    expect(e.items.map((l) => l.subtotalCentavos), [2500, 270]);
+
+    await pulsar(tester, find.byKey(const ValueKey('ver-pdf')));
+    expect(salida.generados.single.$1, contains('proforma_Ana_Vera'));
+    expect(String.fromCharCodes(salida.generados.single.$2.take(5)), '%PDF-');
+    await pulsar(tester, find.byKey(const ValueKey('marcar-enviada')));
+    expect(eventos.eventos.single.estado, EstadosEvento.enviado);
+
+    await pulsar(tester, find.byKey(const ValueKey('destino-1')));
+    await pulsar(tester, find.byKey(const ValueKey('evento-e0')));
+    await pulsar(tester, find.byKey(const ValueKey('accion-abono')));
+    await tester.enterText(find.byKey(const ValueKey('monto-abono')), '10');
+    await pulsar(tester, find.byKey(const ValueKey('confirmar-abono')));
+    expect(eventos.eventos.single.estado, EstadosEvento.reservaParcial);
+    expect(clientes.clientes.single.totalEventos, 0);
+
+    await pulsar(tester, find.byKey(const ValueKey('evento-e0')));
+    await pulsar(tester, find.byKey(const ValueKey('accion-saldo')));
+    expect(eventos.eventos.single.estado, EstadosEvento.confirmado);
+    expect(eventos.eventos.single.totalPagadoCentavos, 2700);
+    expect(eventos.eventos.single.pagos, hasLength(2));
+    expect(clientes.clientes.single.totalEventos, 1);
+    expect(clientes.clientes.single.categoria, 'recurrente');
+
+    await pulsar(tester, find.byKey(const ValueKey('destino-0')));
+    expect(tester.widget<Text>(find.byKey(const ValueKey('metrica-ingresos'))).data, '\$27,00');
+    expect(tester.widget<Text>(find.byKey(const ValueKey('metrica-clientes'))).data, '1 · 0');
+    expect(find.text('Ana Vera'), findsOneWidget); // próximo evento
+
+    await pulsar(tester, find.byKey(const ValueKey('destino-4')));
+    expect(find.text('Recurrente'), findsWidgets);
+  });
+
+  testWidgets('límite diario de producción: alerta y no guarda', (tester) async {
+    eventos = EventosFalso([
+      for (var i = 0; i < 3; i++)
+        Evento(
+          id: 'p$i', clienteId: 'k1', clienteNombre: 'Ana Vera',
+          fecha: Timestamp.now(), fechaClave: hoyElegido, estado: EstadosEvento.confirmado,
+          items: [const LineaCotizacion(inventarioId: 'torta', nombre: 'Torta', precioUnitarioCentavos: 1, control: 'produccion')],
+        ),
+    ]);
+    await tester.pumpWidget(marco());
+    await tester.pumpAndSettle();
+    await pulsar(tester, find.byKey(const ValueKey('destino-2')));
+    await pulsar(tester, find.byKey(const ValueKey('elegir-cliente')));
+    await pulsar(tester, find.byKey(const ValueKey('elegir-k1')));
+    await pulsar(tester, find.byKey(const ValueKey('elegir-fecha')));
+    await pulsar(tester, find.text('OK'));
+    await pulsar(tester, find.byKey(const ValueKey('agregar-torta')));
+    expect(find.byKey(const ValueKey('alerta-capacidad')), findsOneWidget);
+    expect(find.textContaining('ya hay 3 de 3 pedidos'), findsWidgets);
+    await pulsar(tester, find.byKey(const ValueKey('guardar-cotizacion')));
+    expect(eventos.eventos, hasLength(3));
+
+    // Las sillas sí se pueden cotizar ese día (bloqueo por ítem, DERCAS 14).
+    await pulsar(tester, find.byKey(const ValueKey('menos-torta')));
+    await pulsar(tester, find.byKey(const ValueKey('agregar-silla')));
+    expect(find.byKey(const ValueKey('alerta-capacidad')), findsNothing);
+    await pulsar(tester, find.byKey(const ValueKey('guardar-cotizacion')));
+    expect(eventos.eventos, hasLength(4));
+
+    // Agenda: el día muestra la producción llena con texto.
+    await pulsar(tester, find.byKey(const ValueKey('destino-1')));
+    expect(find.text('Producción 3/3 · Lleno'), findsOneWidget);
+  });
+}

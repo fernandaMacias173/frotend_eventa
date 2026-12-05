@@ -50,6 +50,8 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
   }
 
   Future<void> _abrirFormulario(Negocio negocio, [ItemInventario? item]) async {
+    // Un aviso anterior no debe tapar el botón Guardar del formulario.
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
     final mensaje = await Navigator.of(context).push<String>(
       MaterialPageRoute(
         builder: (_) => PantallaItem(categorias: negocio.categorias, item: item),
