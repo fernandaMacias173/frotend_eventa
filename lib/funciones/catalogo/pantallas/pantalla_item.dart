@@ -13,12 +13,21 @@ import '../../../datos/repositorios/catalogo_repositorio.dart';
 import '../../../datos/repositorios/logo_repositorio.dart';
 import '../../../logica/catalogo.dart';
 import '../../../logica/logo_negocio.dart';
+import '../../../logica/modalidad_cobro.dart';
 
 /// Crear o editar un artículo/servicio. Devuelve un mensaje al cerrar.
 class PantallaItem extends ConsumerStatefulWidget {
-  const PantallaItem({super.key, required this.categorias, this.item});
+  const PantallaItem({
+    super.key,
+    required this.categorias,
+    this.item,
+    this.rubro = '',
+  });
   final List<String> categorias;
   final ItemInventario? item;
+
+  /// `Negocios/{uid}.rubro`: decide qué modalidades de cobro se ofrecen.
+  final String rubro;
 
   @override
   ConsumerState<PantallaItem> createState() => _PantallaItemState();
@@ -35,7 +44,9 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
     text: widget.item?.stockTotal?.toString() ?? '',
   );
   late String? _categoria = widget.item?.categoria;
-  late String _reglaCobro = widget.item?.reglaCobro ?? 'unidad';
+  late String _reglaCobro =
+      widget.item?.reglaCobro ?? ModalidadCobro.porDefecto;
+  late final PerfilCobro _perfil = ModalidadCobro.perfilDe(widget.rubro);
   late String _control = widget.item?.control ?? 'ninguno';
   late bool _activo = widget.item?.activo ?? true;
   late String _fotoPath = widget.item?.fotoPath ?? '';
@@ -236,11 +247,9 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
                       ),
                     ),
                     espacio,
-                    _Lista(
-                      clave: 'item-regla',
-                      etiqueta: 'Regla de cobro',
+                    _SelectorCobro(
+                      perfil: _perfil,
                       valor: _reglaCobro,
-                      opciones: Catalogo.reglasCobro,
                       habilitado: !_guardando,
                       alCambiar: (v) => setState(() => _reglaCobro = v),
                     ),
@@ -291,6 +300,63 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Modalidad de cobro según el rubro (DERCAS v2.9): consumo ve solo
+/// unidad/paquete; alquiler elige por evento, por día o por hora.
+class _SelectorCobro extends StatelessWidget {
+  const _SelectorCobro({
+    required this.perfil,
+    required this.valor,
+    required this.habilitado,
+    required this.alCambiar,
+  });
+  final PerfilCobro perfil;
+  final String valor;
+  final bool habilitado;
+  final ValueChanged<String> alCambiar;
+
+  static IconData _icono(String regla) => switch (regla) {
+    'dia' => Icons.date_range_outlined,
+    'hora' => Icons.schedule,
+    'paquete' => Icons.inventory_2_outlined,
+    _ => Icons.sell_outlined,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+    final ayuda = perfil == PerfilCobro.alquiler
+        ? 'Por día o por hora: al cotizar indicarás la duración.'
+        : 'Precio fijo: al cotizar solo indicas la cantidad.';
+    return Column(
+      key: const ValueKey('item-regla'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('¿Cómo cobras este artículo?', style: textos.titleSmall),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final r in ModalidadCobro.opciones(perfil, actual: valor))
+              ChoiceChip(
+                key: ValueKey('regla-$r'),
+                avatar: Icon(_icono(r), size: 18, color: ColoresEventa.primario),
+                showCheckmark: false,
+                label: Text(ModalidadCobro.etiqueta(r, perfil)),
+                selected: valor == r,
+                onSelected: habilitado ? (_) => alCambiar(r) : null,
+                selectedColor: ColoresEventa.secundario,
+                labelStyle: const TextStyle(color: ColoresEventa.primario),
+              ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(ayuda, style: textos.bodyMedium),
+      ],
     );
   }
 }

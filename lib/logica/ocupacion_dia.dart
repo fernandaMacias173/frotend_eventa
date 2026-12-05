@@ -37,7 +37,8 @@ class OcupacionDia {
   final int limiteProduccion;
 
   /// Eventos que no están cancelados (Borrador y Enviada incluidos), para
-  /// marcar en el calendario que el día tiene actividad.
+  /// marcar en el calendario que el día tiene actividad. Puede ser 0 en los
+  /// días siguientes de un alquiler por días.
   final int eventosActivos;
 
   /// Capacidad superada (por ejemplo, reservas offline desde dos
@@ -56,7 +57,8 @@ class OcupacionDia {
           NivelDia.rojo => 'Lleno',
         };
 
-  /// Calcula la ocupación de cada día que tenga eventos no cancelados.
+  /// Calcula la ocupación de cada día con eventos no cancelados o con stock
+  /// alquilado por días que sigue en uso.
   /// Solo Reserva parcial y Confirmado consumen capacidad (RN-02); los demás
   /// días quedan en Verde. El nivel del día es el mayor entre producción y el
   /// stock de cada ítem; el bloqueo real sigue siendo por ítem (DERCAS 14).
@@ -68,27 +70,23 @@ class OcupacionDia {
   }) {
     final activos = <String, int>{};
     final pedidos = <String, int>{};
-    final usado = <String, Map<String, int>>{};
+    final bloquean = <OcupacionEvento>[];
     for (final e in eventos) {
       if (e.estado == EstadosEvento.cancelado) continue;
       activos.update(e.fechaClave, (n) => n + 1, ifAbsent: () => 1);
       if (!EstadosEvento.bloqueaCapacidad(e.estado)) continue;
+      bloquean.add(e);
       if (e.tieneProduccion) {
         pedidos.update(e.fechaClave, (n) => n + 1, ifAbsent: () => 1);
       }
-      final delDia = usado.putIfAbsent(e.fechaClave, () => {});
-      for (final l in e.lineas.where((l) => l.control == 'stock')) {
-        delDia.update(
-          l.inventarioId,
-          (n) => n + l.cantidad,
-          ifAbsent: () => l.cantidad,
-        );
-      }
     }
+    // Los alquileres por días ocupan stock también en los días siguientes
+    // al evento, aunque ese día no tenga eventos propios (DERCAS v2.9).
+    final usado = UsoStock.de(bloquean);
 
     final umbral = umbralAmarillo.clamp(1, 100);
     final resultado = <String, OcupacionDia>{};
-    for (final dia in activos.keys) {
+    for (final dia in {...activos.keys, ...usado.dias}) {
       var nivel = NivelDia.verde;
       var porcentaje = 0;
       var conflicto = false;
@@ -108,7 +106,7 @@ class OcupacionDia {
 
       final pedidosDia = pedidos[dia] ?? 0;
       if (limiteProduccionDiario > 0) medir(pedidosDia, limiteProduccionDiario);
-      for (final item in (usado[dia] ?? const <String, int>{}).entries) {
+      for (final item in usado.delDia(dia).entries) {
         medir(item.value, stockTotales[item.key] ?? 0);
       }
       resultado[dia] = OcupacionDia(
@@ -117,7 +115,7 @@ class OcupacionDia {
         porcentaje: porcentaje,
         pedidosProduccion: pedidosDia,
         limiteProduccion: limiteProduccionDiario,
-        eventosActivos: activos[dia]!,
+        eventosActivos: activos[dia] ?? 0,
         conflicto: conflicto,
       );
     }

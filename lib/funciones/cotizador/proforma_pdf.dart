@@ -16,6 +16,7 @@ import '../../datos/modelos/evento.dart';
 import '../../datos/modelos/negocio.dart';
 import '../../logica/catalogo.dart' show iniciales;
 import '../../logica/cotizacion.dart';
+import '../../logica/modalidad_cobro.dart';
 
 /// Aviso de privacidad del pie (DERCAS 13 y 18). Texto provisional: debe
 /// validarlo la responsable del proyecto antes de producción.
@@ -219,12 +220,15 @@ class ProformaPdf {
       for (final l in e.items)
         [
           '${l.cantidad}',
+          // "Carpas × 2 días" y precio "$15,00 / día" (DERCAS v2.9).
           [
-            l.nombre,
-            if (l.reglaCobro == 'hora') '(${l.horas} h)',
+            l.usaDuracion
+                ? '${l.nombre} × ${ModalidadCobro.duracion(l.reglaCobro, l.duracion)}'
+                : l.nombre,
             if (l.subtotalCentavos < l.brutoCentavos) '(desc. por volumen)',
           ].join(' '),
-          Dinero.formatear(l.precioUnitarioCentavos),
+          '${Dinero.formatear(l.precioUnitarioCentavos)}'
+              '${l.usaDuracion ? ModalidadCobro.sufijo(l.reglaCobro) : ''}',
           Dinero.formatear(l.subtotalCentavos),
         ],
     ],
@@ -240,7 +244,7 @@ class ProformaPdf {
     columnWidths: {
       0: const pw.FixedColumnWidth(40),
       1: const pw.FlexColumnWidth(),
-      2: const pw.FixedColumnWidth(80),
+      2: const pw.FixedColumnWidth(96),
       3: const pw.FixedColumnWidth(80),
     },
     border: pw.TableBorder(horizontalInside: pw.BorderSide(color: _fondo)),
