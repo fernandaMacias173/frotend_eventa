@@ -54,7 +54,7 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     final mensaje = await Navigator.of(context).push<String>(
       MaterialPageRoute(
-        builder: (_) => PantallaItem(categorias: negocio.categorias, item: item),
+        builder: (_) => PantallaItem(categorias: negocio.categorias, item: item, rubro: negocio.rubro),
       ),
     );
     if (mensaje != null) _avisar(mensaje);

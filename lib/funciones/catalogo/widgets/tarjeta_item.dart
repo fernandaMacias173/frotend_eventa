@@ -6,6 +6,7 @@ import '../../../core/tema/colores.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../datos/modelos/item_inventario.dart';
 import '../../../logica/catalogo.dart';
+import '../../../logica/modalidad_cobro.dart';
 
 class TarjetaItem extends StatelessWidget {
   const TarjetaItem({
@@ -24,11 +25,6 @@ class TarjetaItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
-    final sufijo = switch (item.reglaCobro) {
-      'hora' => ' / hora',
-      'paquete' => ' / paquete',
-      _ => '',
-    };
     return Card(
       child: InkWell(
         onTap: alEditar,
@@ -63,10 +59,7 @@ class TarjetaItem extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    '${Dinero.formatear(item.precioCentavos)}$sufijo',
-                    style: textos.titleMedium,
-                  ),
+                  Flexible(child: InsigniaPrecio(item: item)),
                 ],
               ),
               const Divider(height: 24),
@@ -105,6 +98,48 @@ class TarjetaItem extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Precio con su modalidad: `$15,00 / día`, `$25,00 / hora`, `$1,50 c/u`
+/// (DERCAS v2.9). Lila suave con texto Azul noche (DERCAS 19.3).
+class InsigniaPrecio extends StatelessWidget {
+  const InsigniaPrecio({super.key, required this.item});
+  final ItemInventario item;
+
+  @override
+  Widget build(BuildContext context) {
+    final icono = switch (item.reglaCobro) {
+      'dia' => Icons.date_range_outlined,
+      'hora' => Icons.schedule,
+      'paquete' => Icons.inventory_2_outlined,
+      _ => Icons.sell_outlined,
+    };
+    return Container(
+      key: ValueKey('precio-${item.id}'),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: ColoresEventa.secundario,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icono, size: 16, color: ColoresEventa.primario),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              '${Dinero.formatear(item.precioCentavos)}'
+              '${ModalidadCobro.sufijo(item.reglaCobro)}',
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: ColoresEventa.primario,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

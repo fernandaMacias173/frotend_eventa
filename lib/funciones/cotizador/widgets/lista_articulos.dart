@@ -2,13 +2,14 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../../core/tema/colores.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../datos/modelos/item_inventario.dart';
 import '../../../logica/cotizacion.dart';
+import '../../../logica/modalidad_cobro.dart';
 
-const _sufijos = {'unidad': 'c/u', 'hora': 'por hora', 'paquete': 'paquete'};
-
-/// Artículos activos del catálogo con controles de cantidad (y horas).
+/// Artículos activos del catálogo con controles de cantidad y, si se cobran
+/// por día u hora, de duración (DERCAS v2.9).
 class ListaArticulos extends StatelessWidget {
   const ListaArticulos({
     super.key,
@@ -97,7 +98,7 @@ class _Fila extends StatelessWidget {
                     children: [
                       Text(item.nombre, style: textos.titleSmall),
                       Text(
-                        '${Dinero.formatear(item.precioCentavos)} ${_sufijos[item.reglaCobro] ?? ''}'
+                        '${Dinero.formatear(item.precioCentavos)}${ModalidadCobro.sufijo(item.reglaCobro)}'
                         '${item.control == 'stock' ? ' · stock ${item.stockTotal ?? 0}' : ''}',
                         style: textos.bodySmall,
                       ),
@@ -115,13 +116,36 @@ class _Fila extends StatelessWidget {
                   _contador(item.id, 'cantidad', l.cantidad, (v) => alCambiar(v <= 0 ? null : l.con(cantidad: v))),
               ],
             ),
-            if (l != null && l.reglaCobro == 'hora')
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  const Text('Horas'),
-                  _contador('h-${item.id}', 'horas', l.horas, (v) => alCambiar(l.con(horas: v < 1 ? 1 : v))),
-                ],
+            // Por evento/unidad no muestra duración: se cotiza solo con cantidad.
+            if (l != null && l.usaDuracion)
+              Align(
+                alignment: Alignment.centerRight,
+                child: Container(
+                  margin: const EdgeInsets.only(top: 4),
+                  padding: const EdgeInsets.only(left: 12),
+                  decoration: BoxDecoration(
+                    color: ColoresEventa.fondo,
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        l.reglaCobro == 'dia' ? Icons.date_range_outlined : Icons.schedule,
+                        size: 18,
+                        color: ColoresEventa.primario,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(l.reglaCobro == 'dia' ? 'Días' : 'Horas'),
+                      _contador(
+                        'd-${item.id}',
+                        l.reglaCobro == 'dia' ? 'días' : 'horas',
+                        l.duracion,
+                        (v) => alCambiar(l.con(duracion: v < 1 ? 1 : v)),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             if (l != null)
               Text(

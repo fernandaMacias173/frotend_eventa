@@ -154,6 +154,15 @@ class _DelDia extends ConsumerWidget {
     final texto = Theme.of(context).textTheme;
     final delDia = datos.eventos.where((e) => e.fechaClave == clave).toList()
       ..sort((a, b) => a.clienteNombre.compareTo(b.clienteNombre));
+    // Alquileres por días que empezaron antes y siguen ocupando stock hoy
+    // (DERCAS v2.9).
+    final enCurso = [
+      for (final e in datos.eventos)
+        if (e.fechaClave != clave &&
+            e.estado != EstadosEvento.cancelado &&
+            e.items.any((l) => l.diasOcupados(e.fechaClave).contains(clave)))
+          e,
+    ];
     final visibles =
         delDia.where((e) => estado == null || e.estado == estado).toList();
     final limite = datos.negocio.limiteProduccionDiario;
@@ -232,7 +241,7 @@ class _DelDia extends ConsumerWidget {
           ),
         ],
         const SizedBox(height: 12),
-        if (visibles.isEmpty)
+        if (visibles.isEmpty && enCurso.isEmpty)
           _Vacio(hayEventos: delDia.isNotEmpty, pasado: pasado)
         else
           for (final e in visibles) ...[
@@ -242,6 +251,22 @@ class _DelDia extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
           ],
+        if (enCurso.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(
+            'Alquileres en curso',
+            style: texto.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 8),
+          for (final e in enCurso) ...[
+            TarjetaEvento(
+              evento: e,
+              nota: 'Desde ${Fechas.conDiaSemana(e.fechaClave)}',
+              alAbrir: () => abrirFicha(context, ref, datos, e),
+            ),
+            const SizedBox(height: 12),
+          ],
+        ],
       ],
     );
   }

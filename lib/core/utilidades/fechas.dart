@@ -57,6 +57,15 @@ class Fechas {
   static String claveDeDia(DateTime dia) =>
       fechaClave(mediodiaEcuador(dia));
 
+  /// `AAAA-MM-DD` + [dias] → `AAAA-MM-DD` (calendario, sin horas ni zonas).
+  static String sumarDias(String clave, int dias) {
+    final p = clave.split('-').map(int.parse).toList();
+    final d = DateTime.utc(p[0], p[1], p[2] + dias);
+    return '${d.year.toString().padLeft(4, '0')}-'
+        '${d.month.toString().padLeft(2, '0')}-'
+        '${d.day.toString().padLeft(2, '0')}';
+  }
+
   /// `AAAA-MM-DD` → `Sábado 12 de diciembre`.
   static String conDiaSemana(String clave) {
     final p = clave.split('-');

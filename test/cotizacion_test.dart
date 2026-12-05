@@ -14,7 +14,7 @@ LineaCotizacion linea(
   String id, {
   int precio = 1000,
   int cantidad = 1,
-  int horas = 1,
+  int duracion = 1,
   String regla = 'unidad',
   String control = 'ninguno',
   List<Map<String, dynamic>> volumen = const [],
@@ -23,7 +23,7 @@ LineaCotizacion linea(
   nombre: 'Ítem $id',
   precioUnitarioCentavos: precio,
   cantidad: cantidad,
-  horas: horas,
+  duracion: duracion,
   reglaCobro: regla,
   control: control,
   descuentosVolumen: volumen,
@@ -33,9 +33,9 @@ void main() {
   group('Cálculo de la cotización (DERCAS 13)', () {
     test('unidad, hora y descuento por volumen al centavo', () {
       expect(linea('a', precio: 2550, cantidad: 3).subtotalCentavos, 7650);
-      expect(linea('b', precio: 1500, cantidad: 2, horas: 3, regla: 'hora').subtotalCentavos, 9000);
+      expect(linea('b', precio: 1500, cantidad: 2, duracion: 3, regla: 'hora').subtotalCentavos, 9000);
       // Paquete no multiplica horas.
-      expect(linea('c', precio: 1500, cantidad: 2, horas: 3, regla: 'paquete').subtotalCentavos, 3000);
+      expect(linea('c', precio: 1500, cantidad: 2, duracion: 3, regla: 'paquete').subtotalCentavos, 3000);
       final vol = [
         {'desdeCantidad': 10, 'porcentaje': 5},
         {'desdeCantidad': 50, 'porcentaje': 12.5},
@@ -149,7 +149,7 @@ void main() {
         clienteNombre: 'María Ñúñez',
         fecha: Timestamp.fromDate(DateTime.utc(2027, 3, 15, 17)),
         fechaClave: '2027-03-15',
-        items: [linea('a', precio: 2550, cantidad: 3), linea('b', precio: 1500, cantidad: 2, horas: 3, regla: 'hora')],
+        items: [linea('a', precio: 2550, cantidad: 3), linea('b', precio: 1500, cantidad: 2, duracion: 3, regla: 'hora')],
         totalCentavos: 16650,
         totalPagadoCentavos: 5000,
         direccionReferencia: 'Av. Malecón y Olmedo',

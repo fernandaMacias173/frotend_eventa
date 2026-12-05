@@ -57,7 +57,7 @@ class PantallaDashboard extends StatelessWidget {
               ),
               OutlinedButton.icon(
                 key: const ValueKey('atajo-articulo'),
-                onPressed: () => _abrir(context, PantallaItem(categorias: datos.negocio.categorias)),
+                onPressed: () => _abrir(context, PantallaItem(categorias: datos.negocio.categorias, rubro: datos.negocio.rubro)),
                 icon: const Icon(Icons.add_box_outlined),
                 label: const Text('Agregar artículo'),
               ),

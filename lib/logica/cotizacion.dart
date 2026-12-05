@@ -2,6 +2,8 @@
 /// (DERCAS 11, 13, 14 y 15). Sin Flutter ni Firebase.
 library;
 
+import '../core/utilidades/fechas.dart';
+
 /// Estados guardados en `Eventos.estado` (DERCAS 22.1, v2.8 añade `enviado`).
 class EstadosEvento {
   EstadosEvento._();
@@ -58,7 +60,7 @@ class LineaCotizacion {
     required this.nombre,
     required this.precioUnitarioCentavos,
     this.cantidad = 1,
-    this.horas = 1,
+    this.duracion = 1,
     this.reglaCobro = 'unidad',
     this.control = 'ninguno',
     this.descuentosVolumen = const [],
@@ -68,26 +70,40 @@ class LineaCotizacion {
   final String nombre;
   final int precioUnitarioCentavos;
   final int cantidad;
-  final int horas;
+
+  /// Horas (regla `hora`) o días (regla `dia`) cobrados; 1 en las demás
+  /// reglas (DERCAS v2.9, 13 y 22.1).
+  final int duracion;
   final String reglaCobro;
   final String control;
 
   /// `{desdeCantidad: int, porcentaje: number}` (DERCAS 22.1).
   final List<Map<String, dynamic>> descuentosVolumen;
 
-  LineaCotizacion con({int? cantidad, int? horas}) => LineaCotizacion(
+  /// Solo `hora` y `dia` multiplican por la duración.
+  bool get usaDuracion => reglaCobro == 'hora' || reglaCobro == 'dia';
+
+  LineaCotizacion con({int? cantidad, int? duracion}) => LineaCotizacion(
     inventarioId: inventarioId,
     nombre: nombre,
     precioUnitarioCentavos: precioUnitarioCentavos,
     cantidad: cantidad ?? this.cantidad,
-    horas: horas ?? this.horas,
+    duracion: duracion ?? this.duracion,
     reglaCobro: reglaCobro,
     control: control,
     descuentosVolumen: descuentosVolumen,
   );
 
   int get brutoCentavos =>
-      precioUnitarioCentavos * cantidad * (reglaCobro == 'hora' ? horas : 1);
+      precioUnitarioCentavos * cantidad * (usaDuracion ? duracion : 1);
+
+  /// Días que este ítem ocupa stock desde [fechaClave] (DERCAS v2.9, 14):
+  /// un ítem `stock` alquilado por días bloquea `duracion` días seguidos;
+  /// todo lo demás ocupa solo el día del evento.
+  List<String> diasOcupados(String fechaClave) =>
+      control == 'stock' && reglaCobro == 'dia' && duracion > 1
+      ? [for (var i = 0; i < duracion; i++) Fechas.sumarDias(fechaClave, i)]
+      : [fechaClave];
 
   /// Mayor porcentaje cuyo `desdeCantidad` alcanza la cantidad.
   double get porcentajeVolumen {
@@ -110,7 +126,7 @@ class LineaCotizacion {
     'inventarioId': inventarioId,
     'nombre': nombre,
     'cantidad': cantidad,
-    'horas': reglaCobro == 'hora' ? horas : 0,
+    'duracion': usaDuracion ? duracion : 1,
     'precioUnitarioCentavos': precioUnitarioCentavos,
     'reglaCobro': reglaCobro,
     'control': control,
@@ -122,7 +138,11 @@ class LineaCotizacion {
     nombre: m['nombre'] as String? ?? '',
     precioUnitarioCentavos: (m['precioUnitarioCentavos'] as num?)?.toInt() ?? 0,
     cantidad: (m['cantidad'] as num?)?.toInt() ?? 1,
-    horas: ((m['horas'] as num?)?.toInt() ?? 1).clamp(1, 1 << 30),
+    // Eventos anteriores a v2.9 guardaban `horas` (0 si no era por hora).
+    duracion: ((m['duracion'] ?? m['horas']) as num? ?? 1).toInt().clamp(
+      1,
+      1 << 30,
+    ),
     reglaCobro: m['reglaCobro'] as String? ?? 'unidad',
     control: m['control'] as String? ?? 'ninguno',
   );
@@ -176,6 +196,31 @@ class ResultadoCapacidad {
       limiteProduccion > 0 && pedidosProduccion >= limiteProduccion;
 }
 
+/// Unidades de stock ocupadas por día e ítem, contando alquileres por días.
+class UsoStock {
+  UsoStock._(this._uso);
+  final Map<String, Map<String, int>> _uso;
+
+  /// Solo recibe eventos que ya bloquean capacidad (RN-02).
+  factory UsoStock.de(Iterable<OcupacionEvento> eventos) {
+    final uso = <String, Map<String, int>>{};
+    for (final e in eventos) {
+      for (final l in e.lineas.where((l) => l.control == 'stock')) {
+        for (final dia in l.diasOcupados(e.fechaClave)) {
+          uso
+              .putIfAbsent(dia, () => {})
+              .update(l.inventarioId, (n) => n + l.cantidad, ifAbsent: () => l.cantidad);
+        }
+      }
+    }
+    return UsoStock._(uso);
+  }
+
+  int en(String dia, String inventarioId) => _uso[dia]?[inventarioId] ?? 0;
+  Iterable<String> get dias => _uso.keys;
+  Map<String, int> delDia(String dia) => _uso[dia] ?? const {};
+}
+
 class Capacidad {
   Capacidad._();
 
@@ -189,24 +234,27 @@ class Capacidad {
     required int limiteProduccionDiario,
     String? excluirId,
   }) {
-    final delDia = eventos.where(
-      (e) =>
-          e.id != excluirId &&
-          e.fechaClave == fechaClave &&
-          EstadosEvento.bloqueaCapacidad(e.estado),
+    final cuentan = eventos.where(
+      (e) => e.id != excluirId && EstadosEvento.bloqueaCapacidad(e.estado),
     );
+    // Producción: solo el día del evento. Stock: cada día que cubre el
+    // alquiler, propio o de otros eventos (DERCAS v2.9, 14).
     var pedidos = 0;
-    final usado = <String, int>{};
-    for (final e in delDia) {
-      if (e.tieneProduccion) pedidos++;
-      for (final l in e.lineas.where((l) => l.control == 'stock')) {
-        usado[l.inventarioId] = (usado[l.inventarioId] ?? 0) + l.cantidad;
-      }
+    final usado = UsoStock.de(cuentan);
+    for (final e in cuentan) {
+      if (e.fechaClave == fechaClave && e.tieneProduccion) pedidos++;
     }
     final faltantes = <String, int>{};
     for (final l in lineas.where((l) => l.control == 'stock')) {
-      final disponible = (stockTotales[l.inventarioId] ?? 0) - (usado[l.inventarioId] ?? 0);
-      if (l.cantidad > disponible) faltantes[l.nombre] = disponible < 0 ? 0 : disponible;
+      for (final dia in l.diasOcupados(fechaClave)) {
+        final disponible =
+            (stockTotales[l.inventarioId] ?? 0) - usado.en(dia, l.inventarioId);
+        if (l.cantidad > disponible) {
+          final previo = faltantes[l.nombre];
+          final libre = disponible < 0 ? 0 : disponible;
+          faltantes[l.nombre] = previo == null || libre < previo ? libre : previo;
+        }
+      }
     }
     final incluyeProduccion = lineas.any((l) => l.control == 'produccion');
     return ResultadoCapacidad(
