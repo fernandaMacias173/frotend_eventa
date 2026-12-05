@@ -8,6 +8,8 @@ import 'package:eventaflex/datos/repositorios/catalogo_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/clientes_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/eventos_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/gastos_repositorio.dart';
+import 'package:eventaflex/datos/repositorios/recordatorios_repositorio.dart';
+import 'package:eventaflex/datos/servicios/notificaciones_servicio.dart';
 import 'package:eventaflex/datos/repositorios/perfil_repositorio.dart';
 import 'package:eventaflex/funciones/cotizador/proforma_pdf.dart';
 import 'package:eventaflex/funciones/dashboard/pantallas/pantalla_principal.dart';
@@ -22,6 +24,7 @@ import 'apoyo/catalogo_falso.dart';
 import 'apoyo/clientes_falso.dart';
 import 'apoyo/eventos_falso.dart';
 import 'apoyo/gastos_falso.dart';
+import 'apoyo/recordatorios_falso.dart';
 import 'apoyo/perfil_falso.dart';
 import 'modulo4_test.dart' show pulsar;
 
@@ -142,6 +145,8 @@ void main() {
           proveedorClientesRepositorio.overrideWithValue(clientes),
           proveedorEventosRepositorio.overrideWithValue(eventos),
           proveedorGastosRepositorio.overrideWithValue(gastos),
+          proveedorRecordatoriosRepositorio.overrideWithValue(RecordatoriosFalso()),
+          proveedorServicioNotificaciones.overrideWithValue(NotificacionesFalsas()),
           proveedorSalidaPdf.overrideWithValue(SalidaPdfFalsa()),
         ],
         child: MaterialApp(theme: TemaEventa.claro, home: const PantallaPrincipal()),

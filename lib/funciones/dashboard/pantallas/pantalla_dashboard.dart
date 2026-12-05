@@ -12,6 +12,7 @@ import '../../clientes_finanzas/pantallas/pantalla_cliente.dart';
 import '../../cotizador/acciones_evento.dart';
 import '../../cotizador/datos_operacion.dart';
 import '../widgets/resumen_financiero.dart';
+import '../widgets/tablero_avisos.dart';
 
 /// Resumen en tiempo real (DERCAS 9 y 11) y accesos directos.
 class PantallaDashboard extends StatelessWidget {
@@ -75,6 +76,8 @@ class PantallaDashboard extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 16),
+          TableroAvisos(datos: datos, hoy: hoy),
           const SizedBox(height: 16),
           ResumenFinanciero(eventos: datos.eventos, hoy: hoy),
           const SizedBox(height: 8),

@@ -12,10 +12,11 @@ import '../../clientes_finanzas/widgets/rentabilidad_evento.dart';
 import '../../cotizador/acciones_evento.dart';
 import '../../cotizador/datos_operacion.dart';
 import '../../cotizador/pantallas/pantalla_cotizador.dart';
+import '../../dashboard/widgets/formulario_recordatorio.dart';
 import 'insignia_estado.dart';
 
 /// Acciones elegibles en la ficha (la ficha se cierra antes de ejecutarlas).
-enum AccionFicha { verPdf, compartirPdf, enviada, abono, saldo, finalizar, cancelar, editar }
+enum AccionFicha { verPdf, compartirPdf, enviada, abono, saldo, finalizar, cancelar, editar, recordatorio }
 
 /// Ficha logística del evento con sus acciones (DERCAS 14.1 y 15).
 Future<void> abrirFicha(
@@ -61,6 +62,8 @@ Future<void> abrirFicha(
       if (monto != null && context.mounted) {
         await registrarPago(context, ref, datos, e, monto, nota: 'Abono');
       }
+    case AccionFicha.recordatorio:
+      await crearRecordatorio(context, ref, datos.eventos, eventoId: e.id);
     case AccionFicha.editar:
       final mensaje = await Navigator.of(context).push<String>(
         MaterialPageRoute(builder: (_) => PantallaCotizador(evento: e)),
@@ -162,6 +165,7 @@ class _Ficha extends StatelessWidget {
               boton(AccionFicha.finalizar, Icons.flag_outlined, 'Marcar como finalizado'),
             if (e.estado == EstadosEvento.borrador || e.estado == EstadosEvento.enviado)
               boton(AccionFicha.editar, Icons.edit_outlined, 'Editar cotización'),
+            if (abierto) boton(AccionFicha.recordatorio, Icons.add_alarm_outlined, 'Agregar recordatorio'),
             if (abierto) boton(AccionFicha.cancelar, Icons.cancel_outlined, 'Cancelar evento'),
           ],
         ),
