@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' show Text, Widget;
+
 import 'package:eventaflex/funciones/cotizador/proforma_pdf.dart';
 
 import 'package:eventaflex/datos/modelos/evento.dart';
@@ -15,6 +18,12 @@ class SalidaPdfFalsa extends SalidaPdf {
 
   @override
   Future<Uint8List?> logo(String url) async => null;
+
+  @override
+  Future<Uint8List?> foto(String url) async => null;
+
+  @override
+  Widget vista(Uint8List bytes) => Text('Vista previa (${bytes.length} bytes)');
 
   @override
   Future<void> compartir(Uint8List bytes, String nombre) async => generados.add((nombre, bytes, true));
