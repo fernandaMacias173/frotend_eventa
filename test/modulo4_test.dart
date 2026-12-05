@@ -132,7 +132,7 @@ void main() {
     expect(clientes.clientes.single.categoria, 'recurrente');
 
     await pulsar(tester, find.byKey(const ValueKey('destino-0')));
-    expect(tester.widget<Text>(find.byKey(const ValueKey('finanzas-cobrado'))).data, '\$27,00');
+    expect(tester.widget<Text>(find.byKey(const ValueKey('finanzas-cobrado'), skipOffstage: false)).data, '\$27,00');
     await tester.dragUntilVisible(find.byKey(const ValueKey('metrica-clientes')), find.byType(ListView).first, const Offset(0, -200));
     expect(tester.widget<Text>(find.byKey(const ValueKey('metrica-clientes'))).data, '1 · 0');
     await tester.dragUntilVisible(find.text('Ana Vera'), find.byType(ListView).first, const Offset(0, -200));

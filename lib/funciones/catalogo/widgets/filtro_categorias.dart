@@ -32,8 +32,6 @@ class FiltroCategorias extends StatelessWidget {
               onSelected: (_) => alSeleccionar(categoria),
               // Texto Azul noche sobre Lila suave (DERCAS 19.3).
               selectedColor: ColoresEventa.secundario,
-              backgroundColor: ColoresEventa.superficie,
-              labelStyle: const TextStyle(color: ColoresEventa.primario),
               checkmarkColor: ColoresEventa.primario,
             ),
           ),

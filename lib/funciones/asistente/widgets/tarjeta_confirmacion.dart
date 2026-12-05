@@ -2,7 +2,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
 import '../../../logica/asistente/asistente.dart';
 
 /// Tarjeta de confirmación del asistente (RN-07): muestra lo interpretado
@@ -28,7 +28,7 @@ class TarjetaConfirmacion extends StatelessWidget {
       key: const ValueKey('tarjeta-confirmacion'),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: ColoresEventa.primario, width: 1.5),
+        side: BorderSide(color: context.colorTexto, width: 1.5),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -36,7 +36,7 @@ class TarjetaConfirmacion extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(children: [
-              const Icon(Icons.fact_check_outlined, color: ColoresEventa.primario),
+              Icon(Icons.fact_check_outlined, color: context.colorTexto),
               const SizedBox(width: 8),
               Expanded(child: Text('Confirma antes de guardar', style: textos.titleMedium)),
             ]),

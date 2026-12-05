@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/fechas.dart';
 import '../../../logica/cotizacion.dart';
 import '../../../logica/ocupacion_dia.dart';
 import '../../cotizador/datos_operacion.dart';
 import '../../cotizador/pantallas/pantalla_cotizador.dart';
+import '../../apariencia/widgets/estado_vacio.dart';
 import '../widgets/calendario_ocupacion.dart';
 import '../widgets/ficha_evento.dart';
 import '../widgets/senal_dia.dart';
@@ -232,7 +234,6 @@ class _DelDia extends ConsumerWidget {
                       selected: estado == f,
                       onSelected: (_) => alFiltrar(f),
                       selectedColor: ColoresEventa.secundario,
-                      labelStyle: const TextStyle(color: ColoresEventa.primario),
                       checkmarkColor: ColoresEventa.primario,
                     ),
                   ),
@@ -285,12 +286,12 @@ class _AvisoConflicto extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: ColoresEventa.coral),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.priority_high, color: ColoresEventa.primario),
-          SizedBox(width: 10),
-          Expanded(
+          Icon(Icons.priority_high, color: context.colorTexto),
+          const SizedBox(width: 10),
+          const Expanded(
             child: Text(
               'Este día supera tu capacidad. Revisa las reservas y cancela o '
               'cambia de fecha alguna para resolverlo.',
@@ -314,19 +315,6 @@ class _Vacio extends StatelessWidget {
         : pasado
         ? 'No hubo eventos este día.'
         : 'Día libre. Agenda un evento para empezar a cotizar.';
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: ColoresEventa.superficie,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        children: [
-          const Icon(Icons.event_available_outlined, size: 36),
-          const SizedBox(height: 10),
-          Text(mensaje, textAlign: TextAlign.center),
-        ],
-      ),
-    );
+    return EstadoVacio(icono: Icons.event_available_outlined, mensaje: mensaje);
   }
 }

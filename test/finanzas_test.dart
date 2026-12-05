@@ -153,7 +153,7 @@ void main() {
       );
     }
 
-    String texto(WidgetTester t, String clave) => t.widget<Text>(find.byKey(ValueKey(clave))).data!;
+    String texto(WidgetTester t, String clave) => t.widget<Text>(find.byKey(ValueKey(clave), skipOffstage: false)).data!;
 
     testWidgets('Dashboard: cobrado, gastos y Ganancia Neta del mes con margen', (tester) async {
       await tester.pumpWidget(marco(EventosFalso([evento('e1', EstadosEvento.confirmado)]), GastosFalso({'e1': [harina]})));
@@ -161,7 +161,7 @@ void main() {
       expect(texto(tester, 'finanzas-cobrado'), '\$100,00');
       expect(texto(tester, 'finanzas-gastos'), '− \$25,50');
       expect(texto(tester, 'finanzas-ganancia'), '\$74,50');
-      expect(find.text('Margen 75 %'), findsOneWidget);
+      expect(find.text('Margen 75 %', skipOffstage: false), findsOneWidget);
     });
 
     testWidgets('ficha: registra un pago a ayudante y recalcula la ganancia', (tester) async {

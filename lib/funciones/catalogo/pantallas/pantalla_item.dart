@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../core/utilidades/errores.dart';
 import '../../../datos/modelos/item_inventario.dart';
@@ -344,13 +345,12 @@ class _SelectorCobro extends StatelessWidget {
             for (final r in ModalidadCobro.opciones(perfil, actual: valor))
               ChoiceChip(
                 key: ValueKey('regla-$r'),
-                avatar: Icon(_icono(r), size: 18, color: ColoresEventa.primario),
+                avatar: Icon(_icono(r), size: 18),
                 showCheckmark: false,
                 label: Text(ModalidadCobro.etiqueta(r, perfil)),
                 selected: valor == r,
                 onSelected: habilitado ? (_) => alCambiar(r) : null,
                 selectedColor: ColoresEventa.secundario,
-                labelStyle: const TextStyle(color: ColoresEventa.primario),
               ),
           ],
         ),
@@ -398,13 +398,13 @@ class _VistaFoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const icono = Icon(Icons.inventory_2_outlined, size: 48, color: ColoresEventa.primario);
+    final icono = Icon(Icons.inventory_2_outlined, size: 48, color: context.colorTexto);
     return Center(
       child: Container(
         width: 160,
         height: 160,
         decoration: BoxDecoration(
-          color: ColoresEventa.fondo,
+          color: context.colorSuave,
           borderRadius: BorderRadius.circular(16),
         ),
         clipBehavior: Clip.antiAlias,

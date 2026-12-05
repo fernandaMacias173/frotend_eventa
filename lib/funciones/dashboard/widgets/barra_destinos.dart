@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
 
 const etiquetasDestinos = [
   'Dashboard',
@@ -37,7 +38,7 @@ class BarraDestinos extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: ColoresEventa.superficie,
+    color: context.colorTarjeta,
     child: LayoutBuilder(
       builder: (context, limites) {
         final estilo = Theme.of(context).textTheme.bodyMedium!;
@@ -69,12 +70,13 @@ class BarraDestinos extends StatelessWidget {
                       child: TextButton(
                         key: ValueKey('destino-$i'),
                         style: TextButton.styleFrom(
+                          // Activo: Azul noche (Lila en modo oscuro).
                           backgroundColor: indice == i
-                              ? ColoresEventa.primario
-                              : ColoresEventa.superficie,
+                              ? (context.modoOscuro ? ColoresEventa.secundario : ColoresEventa.primario)
+                              : context.colorTarjeta,
                           foregroundColor: indice == i
-                              ? ColoresEventa.superficie
-                              : ColoresEventa.primario,
+                              ? (context.modoOscuro ? ColoresEventa.primario : ColoresEventa.superficie)
+                              : context.colorTexto,
                           padding: const EdgeInsets.symmetric(
                             vertical: 16,
                             horizontal: 8,

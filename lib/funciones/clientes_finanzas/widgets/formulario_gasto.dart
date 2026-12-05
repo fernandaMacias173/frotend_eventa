@@ -3,7 +3,6 @@ import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-import '../../../core/tema/colores.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../core/utilidades/fechas.dart';
 import '../../../datos/modelos/gasto.dart';
@@ -124,7 +123,7 @@ class _FormularioGastoState extends State<_FormularioGasto> {
                       for (final t in TiposGasto.operativos)
                         ChoiceChip(
                           key: ValueKey('gasto-tipo-$t'),
-                          avatar: Icon(iconoGasto(t), size: 18, color: ColoresEventa.primario),
+                          avatar: Icon(iconoGasto(t), size: 18),
                           label: Text(TiposGasto.etiquetas[t]!),
                           selected: _tipo == t,
                           onSelected: (_) => setState(() => _tipo = t),

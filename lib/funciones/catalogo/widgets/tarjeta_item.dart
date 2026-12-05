@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../datos/modelos/item_inventario.dart';
 import '../../../logica/catalogo.dart';
@@ -151,12 +152,12 @@ class _Foto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const icono = Icon(Icons.inventory_2_outlined, color: ColoresEventa.primario);
+    final icono = Icon(Icons.inventory_2_outlined, color: context.colorTexto);
     return Container(
       width: 64,
       height: 64,
       decoration: BoxDecoration(
-        color: ColoresEventa.fondo,
+        color: context.colorSuave,
         borderRadius: BorderRadius.circular(12),
       ),
       clipBehavior: Clip.antiAlias,
