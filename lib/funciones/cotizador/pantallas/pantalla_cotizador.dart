@@ -23,27 +23,33 @@ import '../widgets/selector_cliente.dart';
 /// Cotizador One-Touch (DERCAS 13 y 14). Como pestaña crea cotizaciones;
 /// con [evento] edita un Borrador o una Enviada y vuelve atrás al guardar.
 class PantallaCotizador extends StatelessWidget {
-  const PantallaCotizador({super.key, this.evento});
+  const PantallaCotizador({super.key, this.evento, this.fechaInicial});
   final Evento? evento;
+
+  /// `fechaClave` propuesta al agendar desde un día del calendario.
+  final String? fechaInicial;
 
   @override
   Widget build(BuildContext context) {
     final cuerpo = ConDatos(
-      builder: (_, datos) => _Formulario(datos: datos, evento: evento),
+      builder: (_, datos) =>
+          _Formulario(datos: datos, evento: evento, fechaInicial: fechaInicial),
     );
-    return evento == null
-        ? cuerpo
-        : Scaffold(
-            appBar: AppBar(title: const Text('Editar cotización')),
-            body: cuerpo,
-          );
+    if (evento == null && fechaInicial == null) return cuerpo;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(evento == null ? 'Nueva cotización' : 'Editar cotización'),
+      ),
+      body: cuerpo,
+    );
   }
 }
 
 class _Formulario extends ConsumerStatefulWidget {
-  const _Formulario({required this.datos, this.evento});
+  const _Formulario({required this.datos, this.evento, this.fechaInicial});
   final DatosOperacion datos;
   final Evento? evento;
+  final String? fechaInicial;
 
   @override
   ConsumerState<_Formulario> createState() => _FormularioState();
@@ -81,6 +87,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
         _lineas[l.inventarioId] = l;
       }
     } else {
+      _fechaClave = widget.fechaInicial;
       final pendiente = ref.read(proveedorCotizacionPendiente);
       if (pendiente != null) {
         final c = _datos.cliente(pendiente.id);

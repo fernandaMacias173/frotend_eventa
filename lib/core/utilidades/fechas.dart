@@ -38,4 +38,32 @@ class Fechas {
     if (mes < 1 || mes > 12) return clave;
     return '${int.parse(p[2])} de ${_meses[mes - 1]} de ${p[0]}';
   }
+
+  static const _dias = [
+    'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo',
+  ];
+
+  /// Nombre del mes (1–12) con mayúscula inicial: `Diciembre`.
+  static String nombreMes(int mes) {
+    final m = _meses[(mes - 1).clamp(0, 11)];
+    return '${m[0].toUpperCase()}${m.substring(1)}';
+  }
+
+  /// Inicial del día de la semana (`DateTime.monday` = 1 → `L`).
+  static String inicialDia(int diaSemana) =>
+      const ['L', 'M', 'X', 'J', 'V', 'S', 'D'][(diaSemana - 1).clamp(0, 6)];
+
+  /// Día del calendario (sin hora) → `AAAA-MM-DD` del mismo día.
+  static String claveDeDia(DateTime dia) =>
+      fechaClave(mediodiaEcuador(dia));
+
+  /// `AAAA-MM-DD` → `Sábado 12 de diciembre`.
+  static String conDiaSemana(String clave) {
+    final p = clave.split('-');
+    if (p.length != 3) return clave;
+    final d = DateTime.utc(int.parse(p[0]), int.parse(p[1]), int.parse(p[2]));
+    final nombre = _dias[d.weekday - 1];
+    return '${nombre[0].toUpperCase()}${nombre.substring(1)} '
+        '${d.day} de ${_meses[d.month - 1]}';
+  }
 }
