@@ -2,15 +2,21 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import 'decoracion_acceso.dart';
+
 class CampoContrasena extends StatefulWidget {
   const CampoContrasena({
     super.key,
     required this.controller,
     required this.validator,
+    this.alEnviar,
   });
 
   final TextEditingController controller;
   final FormFieldValidator<String> validator;
+
+  /// Envía el formulario desde la tecla "Listo" del teclado.
+  final VoidCallback? alEnviar;
 
   @override
   State<CampoContrasena> createState() => _CampoContrasenaState();
@@ -28,9 +34,14 @@ class _CampoContrasenaState extends State<CampoContrasena> {
       obscureText: _oculta,
       enableSuggestions: false,
       autocorrect: false,
-      decoration: InputDecoration(
-        labelText: 'Contraseña',
-        suffixIcon: IconButton(
+      textInputAction: widget.alEnviar == null ? null : TextInputAction.done,
+      onFieldSubmitted: widget.alEnviar == null
+          ? null
+          : (_) => widget.alEnviar!(),
+      decoration: decoracionAcceso(
+        etiqueta: 'Contraseña',
+        icono: Icons.lock_outline,
+        sufijo: IconButton(
           tooltip: _oculta ? 'Mostrar contraseña' : 'Ocultar contraseña',
           onPressed: () => setState(() => _oculta = !_oculta),
           icon: Icon(

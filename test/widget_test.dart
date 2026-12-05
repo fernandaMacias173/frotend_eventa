@@ -54,7 +54,7 @@ void main() {
     await registro(tester);
     expect(find.text('Crea tu cuenta'), findsOneWidget);
     await pulsar(tester, find.text('Volver a iniciar sesión'));
-    await pulsar(tester, find.text('Olvidé mi contraseña'));
+    await pulsar(tester, find.text('¿Olvidaste tu contraseña?'));
     expect(find.text('Recupera tu contraseña'), findsOneWidget);
     expect(find.byType(TextFormField), findsOneWidget);
     await pulsar(tester, find.text('Volver a iniciar sesión'));
@@ -177,7 +177,7 @@ void main() {
 
   testWidgets('Recuperacion no simula envio de correo', (tester) async {
     await abrirAcceso(tester);
-    await pulsar(tester, find.text('Olvidé mi contraseña'));
+    await pulsar(tester, find.text('¿Olvidaste tu contraseña?'));
     await pulsar(tester, campo('validar'));
     expect(find.text('Escribe tu correo electrónico.'), findsOneWidget);
     await tester.enterText(campo('correo'), 'incorrecto');
@@ -237,11 +237,26 @@ void main() {
           expect(tester.takeException(), isNull);
           await pulsar(tester, find.text('Cerrar'));
           await pulsar(tester, find.text('Volver a iniciar sesión'));
-          await pulsar(tester, find.text('Olvidé mi contraseña'));
+          await pulsar(tester, find.text('¿Olvidaste tu contraseña?'));
           await pulsar(tester, campo('validar'));
           expect(tester.takeException(), isNull);
         },
       );
     }
   }
+
+  testWidgets('Login valida el correo en vivo, sin pulsar el botón', (
+    tester,
+  ) async {
+    await abrirAcceso(tester);
+    const aviso =
+        'Revisa el correo: debe tener un formato como nombre@dominio.com.';
+    await tester.enterText(campo('correo'), 'ana@');
+    await tester.pumpAndSettle();
+    expect(find.text(aviso), findsOneWidget);
+    await tester.enterText(campo('correo'), 'ana@negocio.com');
+    await tester.pumpAndSettle();
+    expect(find.text(aviso), findsNothing);
+    expect(campo('olvide-contrasena'), findsOneWidget);
+  });
 }

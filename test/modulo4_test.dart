@@ -72,7 +72,8 @@ void main() {
     await pulsar(tester, find.byKey(const ValueKey('destino-2')));
 
     await pulsar(tester, find.byKey(const ValueKey('guardar-cotizacion')));
-    expect(find.text('Elige el cliente.'), findsOneWidget);
+    // En el formulario y en el SnackBar.
+    expect(find.text('Elige el cliente.'), findsNWidgets(2));
 
     await pulsar(tester, find.byKey(const ValueKey('elegir-cliente')));
     await pulsar(tester, find.byKey(const ValueKey('elegir-k1')));
@@ -147,6 +148,9 @@ void main() {
     expect(find.textContaining('ya hay 3 de 3 pedidos'), findsWidgets);
     await pulsar(tester, find.byKey(const ValueKey('guardar-cotizacion')));
     expect(eventos.eventos, hasLength(3));
+    // Esperar a que se cierre el SnackBar del aviso antes de seguir.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
 
     // Las sillas sí se pueden cotizar ese día (bloqueo por ítem, DERCAS 14).
     await pulsar(tester, find.byKey(const ValueKey('menos-torta')));

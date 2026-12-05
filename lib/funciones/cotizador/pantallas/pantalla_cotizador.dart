@@ -164,6 +164,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
     final problema = _validar();
     if (problema != null) {
       setState(() => _error = problema);
+      avisar(context, problema);
       return;
     }
     FocusScope.of(context).unfocus();
@@ -210,7 +211,11 @@ class _FormularioState extends ConsumerState<_Formulario> {
       setState(() => _guardadoId = evento.id);
       avisar(context, mensaje);
     } catch (fallo) {
-      setState(() => _error = ErroresApp.mensajeFirebase(fallo));
+      // Sin red o sin permiso: mensaje claro en el formulario y en SnackBar.
+      if (!mounted) return;
+      final mensaje = ErroresApp.mensajeFirebase(fallo);
+      setState(() => _error = mensaje);
+      avisar(context, mensaje);
     } finally {
       if (mounted) setState(() => _guardando = false);
     }

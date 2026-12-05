@@ -76,8 +76,17 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
         _error = null;
       });
     } catch (_) {
-      setState(() => _error = 'No se pudo abrir la galería.');
+      _mostrarError('No se pudo abrir la galería.');
     }
+  }
+
+  /// Error visible en el formulario y en un SnackBar.
+  void _mostrarError(String mensaje) {
+    if (!mounted) return;
+    setState(() => _error = mensaje);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(mensaje)));
   }
 
   Future<void> _guardar() async {
@@ -123,9 +132,9 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
             : 'Artículo creado.',
       );
     } on LogoException catch (fallo) {
-      setState(() => _error = fallo.mensaje);
+      _mostrarError(fallo.mensaje);
     } catch (fallo) {
-      setState(() => _error = ErroresApp.mensajeFirebase(fallo));
+      _mostrarError(ErroresApp.mensajeFirebase(fallo));
     } finally {
       if (mounted) setState(() => _guardando = false);
     }

@@ -47,8 +47,11 @@ class LogoRepositorioCloudinary implements LogoRepositorio {
         http.MultipartRequest('POST', Uri.parse(LogoNegocio.endpoint))
           ..fields['upload_preset'] = LogoNegocio.preset
           ..fields['folder'] = destino.carpeta
-          ..fields['public_id'] =
-              LogoNegocio.publicId(uid, DateTime.now(), destino)
+          ..fields['public_id'] = LogoNegocio.publicId(
+            uid,
+            DateTime.now(),
+            destino,
+          )
           ..files.add(
             http.MultipartFile.fromBytes('file', bytes, filename: nombre),
           );
@@ -60,15 +63,26 @@ class LogoRepositorioCloudinary implements LogoRepositorio {
       );
     } catch (_) {
       throw const LogoException(
-        'No se pudo subir el logo. Revisa tu conexión a internet.',
+        'No se pudo subir la imagen. Revisa tu conexión a internet e '
+        'inténtalo de nuevo.',
+      );
+    }
+    if (respuesta.statusCode == 400) {
+      throw const LogoException(
+        'La imagen no es válida. Elige otra en formato JPG o PNG.',
       );
     }
     if (respuesta.statusCode != 200) {
       throw const LogoException(
-        'El servicio de imágenes rechazó el logo. Inténtalo más tarde.',
+        'El servicio de imágenes no respondió. Inténtalo más tarde.',
       );
     }
-    final url = (jsonDecode(respuesta.body) as Map<String, dynamic>)['secure_url'];
+    Object? url;
+    try {
+      url = (jsonDecode(respuesta.body) as Map<String, dynamic>)['secure_url'];
+    } catch (_) {
+      url = null;
+    }
     if (url is! String || !LogoNegocio.urlValida(url, uid)) {
       throw const LogoException(
         'El servicio de imágenes devolvió una dirección no válida.',

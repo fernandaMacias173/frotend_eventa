@@ -10,6 +10,7 @@ import '../../../logica/validacion_autenticacion.dart';
 import '../../perfil/widgets/selector_rubro.dart';
 import '../widgets/campo_contrasena.dart';
 import '../widgets/consentimientos_registro.dart';
+import '../widgets/decoracion_acceso.dart';
 import '../widgets/marco_autenticacion.dart';
 
 enum _Vista { inicio, registro, recuperacion }
@@ -102,7 +103,9 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Te enviamos un correo para restablecer tu contraseña.'),
+            content: Text(
+              'Te enviamos un correo para restablecer tu contraseña.',
+            ),
           ),
         );
       } else {
@@ -124,17 +127,19 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
     final titulo = _registro
         ? 'Crea tu cuenta'
         : _recuperacion
-            ? 'Recupera tu contraseña'
-            : 'Inicia sesión';
+        ? 'Recupera tu contraseña'
+        : 'Inicia sesión';
     return MarcoAutenticacion(
       titulo: titulo,
       descripcion: _registro
           ? 'Comienza con los datos de tu negocio.'
           : _recuperacion
-              ? 'Ingresa el correo asociado a tu cuenta.'
-              : 'Ingresa con el correo de tu negocio.',
+          ? 'Ingresa el correo asociado a tu cuenta.'
+          : 'Ingresa con el correo de tu negocio.',
       child: Form(
         key: _formulario,
+        // Validación en vivo: cada campo se revisa en cuanto la persona escribe.
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -145,8 +150,9 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
                 validator: ValidacionAutenticacion.nombre,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Nombre del negocio',
+                decoration: decoracionAcceso(
+                  etiqueta: 'Nombre del negocio',
+                  icono: Icons.storefront_outlined,
                 ),
               ),
               const SizedBox(height: 24),
@@ -156,10 +162,14 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
               controller: _correo,
               validator: ValidacionAutenticacion.correo,
               keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.next,
               autocorrect: false,
-              decoration: const InputDecoration(
-                labelText: 'Correo electrónico',
+              textInputAction: _recuperacion
+                  ? TextInputAction.done
+                  : TextInputAction.next,
+              onFieldSubmitted: _recuperacion ? (_) => _enviar() : null,
+              decoration: decoracionAcceso(
+                etiqueta: 'Correo electrónico',
+                icono: Icons.alternate_email,
               ),
             ),
             if (_registro) ...[
@@ -170,8 +180,9 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
                 validator: ValidacionAutenticacion.telefono,
                 keyboardType: TextInputType.phone,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Teléfono del negocio',
+                decoration: decoracionAcceso(
+                  etiqueta: 'Teléfono del negocio',
+                  icono: Icons.phone_outlined,
                 ),
               ),
               const SizedBox(height: 24),
@@ -191,12 +202,22 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
                 validator: _registro
                     ? ValidacionAutenticacion.contrasenaRegistro
                     : ValidacionAutenticacion.contrasena,
+                alEnviar: _vista == _Vista.inicio ? _enviar : null,
               ),
+              if (_vista == _Vista.inicio)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    key: const ValueKey('olvide-contrasena'),
+                    onPressed: _cargando
+                        ? null
+                        : () => _cambiar(_Vista.recuperacion),
+                    child: const Text('¿Olvidaste tu contraseña?'),
+                  ),
+                ),
               if (_registro) ...[
                 const SizedBox(height: 8),
-                const Text(
-                  'Al menos 6 caracteres.',
-                ),
+                const Text('Al menos 6 caracteres.'),
               ],
             ],
             if (_registro) ...[
@@ -212,10 +233,7 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
             ],
             if (_error != null) ...[
               const SizedBox(height: 16),
-              Text(
-                _error!,
-                style: const TextStyle(color: ColoresEventa.coral),
-              ),
+              _AvisoError(mensaje: _error!),
             ],
             const SizedBox(height: 24),
             ElevatedButton(
@@ -233,23 +251,15 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
                       _registro
                           ? 'Validar registro'
                           : _recuperacion
-                              ? 'Validar correo'
-                              : 'Validar acceso',
+                          ? 'Validar correo'
+                          : 'Validar acceso',
                     ),
             ),
             if (_vista == _Vista.inicio) ...[
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: _cargando
-                    ? null
-                    : () => _cambiar(_Vista.recuperacion),
-                child: const Text('Olvidé mi contraseña'),
-              ),
               const SizedBox(height: 16),
               const Text('¿Aún no tienes cuenta?', textAlign: TextAlign.center),
               TextButton(
-                onPressed:
-                    _cargando ? null : () => _cambiar(_Vista.registro),
+                onPressed: _cargando ? null : () => _cambiar(_Vista.registro),
                 child: const Text('Crear cuenta'),
               ),
             ] else ...[
@@ -259,6 +269,42 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
                 child: const Text('Volver a iniciar sesión'),
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Error de Firebase dentro de la tarjeta: fondo Coral suave, ícono Coral y
+/// texto Azul noche (legibilidad DERCAS 19.3).
+class _AvisoError extends StatelessWidget {
+  const _AvisoError({required this.mensaje});
+
+  final String mensaje;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: ColoresEventa.coral.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: ColoresEventa.coral),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.error_outline, color: ColoresEventa.coral),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                mensaje,
+                style: const TextStyle(color: ColoresEventa.primario),
+              ),
+            ),
           ],
         ),
       ),
