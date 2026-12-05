@@ -1,11 +1,17 @@
 import 'package:eventaflex/datos/repositorios/autenticacion_repositorio.dart';
+import 'package:eventaflex/core/tema/tema_app.dart';
 import 'package:eventaflex/datos/repositorios/catalogo_repositorio.dart';
+import 'package:eventaflex/datos/repositorios/perfil_repositorio.dart';
+import 'package:eventaflex/funciones/perfil/pantallas/pantalla_soporte_negocio.dart';
 import 'package:eventaflex/datos/repositorios/soporte_repositorio.dart';
 import 'package:eventaflex/logica/soporte.dart';
 import 'package:eventaflex/main.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'apoyo/perfil_falso.dart';
 import 'widget_test.dart' show campo, pulsar;
 
 class SoporteFalso implements SoporteRepositorio {
@@ -15,12 +21,25 @@ class SoporteFalso implements SoporteRepositorio {
   final bool falla;
   final enviadas = <Map<String, Object>>[];
 
+  final internas = <Map<String, Object>>[];
+  final tickets = <TicketSoporte>[];
+
   @override
   Future<EnvioSoporte> enviarPublico(SolicitudPublica s) async {
     if (falla) throw Exception('sin permiso');
     enviadas.add(s.aMapa());
     return (id: 'abc12XyZ9', resultado: resultado);
   }
+
+  @override
+  Future<EnvioSoporte> enviarDelNegocio(SolicitudNegocio s) async {
+    if (falla) throw Exception('sin permiso');
+    internas.add(s.aMapa('uid-a'));
+    return (id: 'int777qq', resultado: resultado);
+  }
+
+  @override
+  Stream<List<TicketSoporte>> observarPropias() => Stream.value(tickets);
 }
 
 void main() {
@@ -125,6 +144,77 @@ void main() {
       await pulsar(tester, campo('soporte-enviar'));
       expect(campo('soporte-error'), findsOneWidget);
       expect(find.text('Ayuda de acceso'), findsOneWidget);
+    });
+  });
+
+  group('Soporte interno con sesión (F8)', () {
+    Future<void> abrir(WidgetTester tester, SoporteFalso soporte) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          proveedorPerfilRepositorio.overrideWithValue(PerfilFalso(negocio: negocioPrueba())),
+          proveedorSoporteRepositorio.overrideWithValue(soporte),
+        ],
+        child: MaterialApp(theme: TemaEventa.claro, home: const PantallaSoporteNegocio()),
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    test('el mapa del negocio lleva negocioId, origen autenticado y omite contacto vacío', () {
+      final m = const SolicitudNegocio(
+        nombreNegocio: 'N', categoria: 'cobro', prioridad: 'critica', mensaje: ' No cuadra el saldo ',
+      ).aMapa('uid-a');
+      expect(m.keys.toSet(), {'negocioId', 'nombreNegocio', 'categoria', 'prioridad', 'origen', 'mensaje', 'estado'});
+      expect((m['negocioId'], m['origen'], m['mensaje']), ('uid-a', 'app_autenticada', 'No cuadra el saldo'));
+      expect(CategoriaSoporte.prioridadSugerida('consulta'), 'baja');
+      expect(CategoriaSoporte.prioridadSugerida('tecnico'), 'media');
+    });
+
+    testWidgets('elige emergencia Crítica y envía con los datos del negocio', (tester) async {
+      final soporte = SoporteFalso();
+      await abrir(tester, soporte);
+      expect(find.text('Aún no has enviado solicitudes.'), findsOneWidget);
+      expect(find.text('Algo falla, pero puedo seguir trabajando.'), findsOneWidget);
+      await pulsar(tester, campo('soporte-enviar'));
+      expect(soporte.internas, isEmpty);
+      await pulsar(tester, campo('emergencia-critica'));
+      expect(find.text('No puedo trabajar o tengo un evento hoy.'), findsOneWidget);
+      await tester.enterText(campo('soporte-mensaje'), 'La agenda no carga y tengo un evento hoy.');
+      await pulsar(tester, campo('soporte-enviar'));
+      final m = soporte.internas.single;
+      expect((m['prioridad'], m['categoria'], m['nombreNegocio'], m['correoContacto'], m['telefonoContacto']),
+          ('critica', 'tecnico', 'Negocio de prueba', 'prueba@example.com', '0000000000'));
+      expect(find.textContaining('Solicitud INT777 enviada'), findsOneWidget);
+    });
+
+    testWidgets('la categoría sugiere prioridad hasta que el dueño elige otra', (tester) async {
+      final soporte = SoporteFalso();
+      await abrir(tester, soporte);
+      await pulsar(tester, campo('soporte-categoria'));
+      await pulsar(tester, find.text('Consulta general').last);
+      expect(find.text('Duda o sugerencia, sin apuro.'), findsOneWidget);
+      await pulsar(tester, campo('emergencia-media'));
+      await pulsar(tester, campo('soporte-categoria'));
+      await pulsar(tester, find.text('Cobros o pagos').last);
+      await tester.enterText(campo('soporte-mensaje'), '¿Cómo registro un abono parcial?');
+      await tester.enterText(campo('soporte-telefono'), '');
+      await pulsar(tester, campo('soporte-enviar'));
+      expect((soporte.internas.single['categoria'], soporte.internas.single['prioridad']), ('cobro', 'media'));
+      expect(soporte.internas.single.containsKey('telefonoContacto'), isFalse);
+    });
+
+    testWidgets('muestra sus solicitudes con prioridad y la respuesta', (tester) async {
+      final soporte = SoporteFalso()
+        ..tickets.add(const TicketSoporte(
+          id: 'tk1abcdef', mensaje: 'No puedo subir el logo', estado: 'respondido',
+          prioridad: 'critica', categoria: 'tecnico', respuesta: 'Ya quedó resuelto.',
+        ));
+      await abrir(tester, soporte);
+      expect(find.text('No puedo subir el logo'), findsOneWidget);
+      expect(find.text('Crítica'), findsWidgets);
+      expect(find.text('Respuesta: Ya quedó resuelto.'), findsOneWidget);
+      expect(find.textContaining('Ref. TK1ABC'), findsOneWidget);
     });
   });
 }

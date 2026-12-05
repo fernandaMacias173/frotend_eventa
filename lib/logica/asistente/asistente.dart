@@ -1,0 +1,487 @@
+import '../../core/utilidades/dinero.dart';
+import '../../core/utilidades/fechas.dart';
+import '../cotizacion.dart';
+import '../finanzas.dart';
+import '../plan_notificaciones.dart' show ValidacionRecordatorio;
+import 'fechas_voz.dart';
+import 'intenciones.dart';
+import 'presupuesto_voz.dart';
+import 'texto_voz.dart';
+
+part 'acciones_voz.dart';
+part 'consultas_voz.dart';
+
+class ClienteVoz {
+  const ClienteVoz({required this.id, required this.nombre, this.whatsapp = '', this.correo = ''});
+
+  final String id;
+  final String nombre;
+  final String whatsapp;
+  final String correo;
+}
+
+class EventoVoz {
+  const EventoVoz({
+    required this.id,
+    required this.clienteId,
+    required this.clienteNombre,
+    required this.fechaClave,
+    required this.estado,
+    this.totalCentavos = 0,
+    this.pagadoCentavos = 0,
+  });
+
+  final String id;
+  final String clienteId;
+  final String clienteNombre;
+  final String fechaClave;
+  final String estado;
+  final int totalCentavos;
+  final int pagadoCentavos;
+
+  int get saldoCentavos => (totalCentavos - pagadoCentavos).clamp(0, totalCentavos);
+  String get etiqueta => '$clienteNombre · ${Fechas.legible(fechaClave)}';
+}
+
+/// Datos del negocio que el asistente puede consultar (solo lectura).
+class ContextoVoz {
+  const ContextoVoz({
+    required this.hoy,
+    required this.ahora,
+    this.clientes = const [],
+    this.eventos = const [],
+    this.productos = const [],
+    this.resumenMes,
+  });
+
+  final String hoy;
+  final DateTime ahora;
+  final List<ClienteVoz> clientes;
+  final List<EventoVoz> eventos;
+  final List<ProductoVoz> productos;
+
+  /// Ganancia del mes (F6); null mientras se cargan los gastos.
+  final ResumenMes? resumenMes;
+}
+
+enum _Campo { ninguno, cliente, fecha, hora, aclararHora, titulo, monto, ayudante, presupuesto }
+
+enum _Eleccion { ninguna, cliente, evento, producto }
+
+/// Conversación en curso: los datos ya entendidos y lo que falta.
+class _Tramite {
+  _Tramite(this.tipo);
+
+  final TipoIntencion tipo;
+  String sujeto = '';
+  String? clienteId;
+  String clienteNombre = '';
+  String? fecha;
+  int? hora;
+  int minuto = 0;
+  bool horaAmbigua = false;
+  String concepto = '';
+  int? monto;
+  String tipoGasto = TiposGasto.otro;
+  String nombreAyudante = '';
+  String? eventoId;
+  String eventoEtiqueta = '';
+  final lineas = <LineaCotizacion>[];
+  final porAsociar = <LineaDictada>[];
+  bool esBorrador = false;
+  _Campo esperando = _Campo.ninguno;
+  _Eleccion eligiendo = _Eleccion.ninguna;
+  List<OpcionVoz> opciones = const [];
+
+  void tomarFecha(FechaHoraVoz f) {
+    fecha = f.fechaClave ?? fecha;
+    if (f.hora != null) {
+      hora = f.hora;
+      minuto = f.minuto;
+      horaAmbigua = f.horaAmbigua;
+    }
+  }
+}
+
+/// Asistente operativo por voz y texto (F13, DERCAS 19.6, RN-07 y v2.12).
+/// Interpreta, pregunta lo que falta y arma una tarjeta de confirmación.
+/// **Nunca escribe**: solo entrega una [AccionConfirmada] cuando el dueño
+/// confirma, y la interfaz es la que guarda con ella.
+class Asistente {
+  Asistente(this._contexto);
+
+  final ContextoVoz Function() _contexto;
+  _Tramite? _tramite;
+  AccionPendiente? _pendiente;
+  List<LineaDictada> _ultimoPresupuesto = const [];
+  String _clientePresupuesto = '';
+  String? _fechaPresupuesto;
+
+  /// Acción esperando "Confirmar y guardar".
+  AccionPendiente? get pendiente => _pendiente;
+
+  RespuestaAsistente procesar(String frase) {
+    final ctx = _contexto();
+    final t = TextoVoz.normalizar(frase);
+    if (t.isEmpty) return const RespuestaPregunta('No te escuché. ¿Puedes repetirlo?');
+    final tipo = AnalizadorIntenciones.clasificar(t);
+
+    if (_pendiente != null) {
+      if (tipo == TipoIntencion.confirmar) return RespuestaEjecutar('Guardando…', confirmar()!);
+      if (tipo == TipoIntencion.cancelar) return cancelar();
+      // Cualquier otra frase es una corrección: la tarjeta anterior se descarta.
+      _pendiente = null;
+    }
+    if (tipo == TipoIntencion.cancelar) return cancelar();
+
+    final tr = _tramite;
+    if (tr != null && tr.eligiendo != _Eleccion.ninguna) {
+      final id = _opcionDicha(t, tr.opciones);
+      if (id != null) return elegir(id);
+      if (tipo == TipoIntencion.desconocido || tipo == TipoIntencion.confirmar) {
+        return RespuestaEleccion('No reconocí esa opción. Elige una de la lista o dime su nombre.', tr.opciones);
+      }
+    } else if (tr != null && tr.esperando != _Campo.ninguno) {
+      final rellena = tr.esperando == _Campo.titulo ||
+          tipo == TipoIntencion.desconocido ||
+          tipo == TipoIntencion.confirmar ||
+          (tr.esperando == _Campo.presupuesto && tipo == TipoIntencion.presupuesto);
+      if (rellena) return _llenar(tr, t, ctx);
+    }
+    _tramite = null;
+    return _nueva(frase, ctx);
+  }
+
+  /// "Confirmar y guardar" (botón o voz). Sin tarjeta pendiente: null.
+  AccionConfirmada? confirmar() {
+    final p = _pendiente;
+    if (p == null) return null;
+    _pendiente = null;
+    _tramite = null;
+    return AccionConfirmada._(p);
+  }
+
+  /// "Corregir / Cancelar": descarta todo sin guardar.
+  RespuestaAsistente cancelar() {
+    final habia = _pendiente != null || _tramite != null;
+    _pendiente = null;
+    _tramite = null;
+    return RespuestaInfo(habia ? 'Listo, no guardé nada. Dime de nuevo lo que necesitas.' : 'No hay nada pendiente.');
+  }
+
+  /// Elección tocada en la lista (o dicha por nombre o posición).
+  RespuestaAsistente elegir(String id) {
+    final ctx = _contexto();
+    final tr = _tramite;
+    if (tr == null || tr.eligiendo == _Eleccion.ninguna) return const RespuestaInfo('Esa opción ya no está disponible.');
+    switch (tr.eligiendo) {
+      case _Eleccion.cliente:
+        final c = ctx.clientes.where((c) => c.id == id).firstOrNull;
+        if (c == null) return RespuestaEleccion('Ese cliente ya no existe. Elige otro.', tr.opciones);
+        tr
+          ..clienteId = c.id
+          ..clienteNombre = c.nombre;
+      case _Eleccion.evento:
+        final e = ctx.eventos.where((e) => e.id == id).firstOrNull;
+        if (e == null) return RespuestaEleccion('Ese evento ya no existe. Elige otro.', tr.opciones);
+        tr
+          ..eventoId = e.id
+          ..eventoEtiqueta = e.etiqueta;
+      case _Eleccion.producto:
+        final p = ctx.productos.where((p) => p.id == id).firstOrNull;
+        if (p == null || tr.porAsociar.isEmpty) return RespuestaEleccion('Ese producto ya no existe. Elige otro.', tr.opciones);
+        tr.lineas.add(p.plantilla.con(cantidad: tr.porAsociar.removeAt(0).cantidad));
+      case _Eleccion.ninguna:
+        break;
+    }
+    tr
+      ..eligiendo = _Eleccion.ninguna
+      ..opciones = const [];
+    return _avanzar(tr, ctx);
+  }
+
+  /// Convierte el último presupuesto en un borrador de cotización. Solo con
+  /// productos del catálogo y sus precios (decisión v2.12).
+  RespuestaAsistente crearBorrador() {
+    final ctx = _contexto();
+    if (_ultimoPresupuesto.isEmpty) return const RespuestaInfo('Primero dime un presupuesto, por ejemplo "20 sillas y 2 mesas".');
+    final faltan = [
+      for (final l in _ultimoPresupuesto)
+        if (BuscadorVoz.buscar(l.producto, ctx.productos, (p) => p.nombre).isEmpty) l.producto,
+    ];
+    if (faltan.isNotEmpty) {
+      return RespuestaInfo(
+        'No están en tu catálogo: ${faltan.join(', ')}. Agrégalos en Catálogo o dicta el presupuesto sin ellos para crear el borrador.',
+      );
+    }
+    final tr = _Tramite(TipoIntencion.agendarEvento)
+      ..esBorrador = true
+      ..sujeto = _clientePresupuesto
+      ..fecha = _fechaPresupuesto;
+    tr.porAsociar.addAll(_ultimoPresupuesto);
+    _tramite = tr;
+    _pendiente = null;
+    return _avanzar(tr, ctx);
+  }
+
+  String? _opcionDicha(String t, List<OpcionVoz> opciones) {
+    const posiciones = {'primero': 0, 'primera': 0, '1': 0, 'segundo': 1, 'segunda': 1, '2': 1, 'tercero': 2, 'tercera': 2, '3': 2, 'cuarto': 3, 'cuarta': 3, '4': 3};
+    final pos = posiciones[TextoVoz.recortar(t.replaceAll(RegExp(r'\b(?:opcion|numero)\b'), ' ').trim())];
+    if (pos != null && pos < opciones.length) return opciones[pos].id;
+    final m = BuscadorVoz.buscar(t, opciones, (o) => o.etiqueta);
+    return m.length == 1 ? m.first.id : null;
+  }
+
+  RespuestaAsistente _nueva(String frase, ContextoVoz ctx) {
+    final i = AnalizadorIntenciones.analizar(frase, ctx.hoy);
+    switch (i.tipo) {
+      case TipoIntencion.agendarEvento:
+      case TipoIntencion.crearRecordatorio:
+        final tr = _Tramite(i.tipo)
+          ..sujeto = i.sujeto
+          ..concepto = i.concepto
+          ..tomarFecha(i.fecha);
+        _tramite = tr;
+        return _avanzar(tr, ctx);
+      case TipoIntencion.registrarGasto:
+        final tr = _Tramite(i.tipo)
+          ..sujeto = i.sujeto
+          ..concepto = i.concepto
+          ..monto = i.montoCentavos
+          ..nombreAyudante = i.nombreAyudante
+          ..tipoGasto = AnalizadorIntenciones.tipoGasto(i.texto, hayAyudante: i.nombreAyudante.isNotEmpty);
+        _tramite = tr;
+        return _avanzar(tr, ctx);
+      case TipoIntencion.consultarDeudaCliente:
+      case TipoIntencion.buscarContacto:
+        final tr = _Tramite(i.tipo)..sujeto = i.sujeto;
+        _tramite = tr;
+        return _avanzar(tr, ctx);
+      case TipoIntencion.presupuesto:
+        return _presupuesto(i, ctx);
+      case TipoIntencion.consultarProximos:
+        return _proximos(ctx);
+      case TipoIntencion.consultarPorCobrar:
+        return _porCobrar(ctx);
+      case TipoIntencion.consultarGanancia:
+        return _ganancia(ctx);
+      case TipoIntencion.confirmar:
+        return const RespuestaInfo('No hay nada pendiente por confirmar.');
+      case TipoIntencion.cancelar:
+        return cancelar();
+      case TipoIntencion.ayuda:
+        return _ayuda(null);
+      case TipoIntencion.desconocido:
+        return _ayuda(frase.trim());
+    }
+  }
+
+  RespuestaAsistente _llenar(_Tramite tr, String t, ContextoVoz ctx) {
+    switch (tr.esperando) {
+      case _Campo.cliente:
+        tr
+          ..sujeto = TextoVoz.recortar(t)
+          ..clienteId = null;
+      case _Campo.fecha:
+        final f = FechasVoz.extraer(t, ctx.hoy);
+        if (f.fechaClave == null) {
+          return const RespuestaPregunta('No entendí la fecha. Dime, por ejemplo, "el sábado", "mañana" o "15 de diciembre".');
+        }
+        tr.tomarFecha(f);
+      case _Campo.hora:
+        final f = FechasVoz.extraer(RegExp(r'^\d').hasMatch(t) ? 'a las $t' : t, ctx.hoy);
+        if (f.hora == null) return const RespuestaPregunta('No entendí la hora. Dime, por ejemplo, "a las 9 de la mañana".');
+        tr.tomarFecha(f);
+      case _Campo.aclararHora:
+        final h = FechasVoz.aclararHora(tr.hora!, t);
+        if (h == null) return RespuestaPregunta('¿A las ${tr.hora} de la mañana o de la tarde?');
+        tr
+          ..hora = h
+          ..horaAmbigua = false;
+      case _Campo.titulo:
+        tr.concepto = TextoVoz.capitalizar(TextoVoz.recortar(t));
+      case _Campo.monto:
+        final m = AnalizadorIntenciones.monto(t);
+        if (m == null) return const RespuestaPregunta('No entendí el monto. Dime, por ejemplo, "20 dólares con 50".');
+        tr.monto = m.$1;
+      case _Campo.ayudante:
+        tr.nombreAyudante = TextoVoz.capitalizar(TextoVoz.recortar(t));
+      case _Campo.presupuesto:
+        _tramite = null;
+        return _presupuesto(AnalizadorIntenciones.comoPresupuesto(t, ctx.hoy), ctx);
+      case _Campo.ninguno:
+        break;
+    }
+    tr.esperando = _Campo.ninguno;
+    return _avanzar(tr, ctx);
+  }
+
+  RespuestaPregunta _preguntar(_Tramite tr, _Campo campo, String texto) {
+    tr.esperando = campo;
+    return RespuestaPregunta(texto);
+  }
+
+  /// Resuelve el cliente dicho; null si ya está elegido.
+  RespuestaAsistente? _cliente(_Tramite tr, ContextoVoz ctx, String pregunta) {
+    if (tr.clienteId != null) return null;
+    if (tr.sujeto.isEmpty) return _preguntar(tr, _Campo.cliente, pregunta);
+    final halladas = BuscadorVoz.buscar(tr.sujeto, ctx.clientes, (c) => c.nombre);
+    if (halladas.isEmpty) {
+      final dicho = tr.sujeto;
+      tr.sujeto = '';
+      return _preguntar(tr, _Campo.cliente, 'No encontré a "$dicho" en tus clientes. Dime otro nombre o regístralo primero en Clientes.');
+    }
+    if (halladas.length > 1) {
+      tr
+        ..eligiendo = _Eleccion.cliente
+        ..opciones = [for (final c in halladas.take(6)) OpcionVoz(c.id, c.nombre)];
+      return RespuestaEleccion('Encontré varios clientes. ¿Cuál es?', tr.opciones);
+    }
+    tr
+      ..clienteId = halladas.first.id
+      ..clienteNombre = halladas.first.nombre;
+    return null;
+  }
+
+  RespuestaAsistente _avanzar(_Tramite tr, ContextoVoz ctx) => switch (tr.tipo) {
+        TipoIntencion.agendarEvento => _avanzarEvento(tr, ctx),
+        TipoIntencion.crearRecordatorio => _avanzarRecordatorio(tr, ctx),
+        TipoIntencion.registrarGasto => _avanzarGasto(tr, ctx),
+        TipoIntencion.consultarDeudaCliente || TipoIntencion.buscarContacto => _avanzarConsultaCliente(tr, ctx),
+        _ => cancelar(),
+      };
+
+  RespuestaAsistente _confirmacion(AccionPendiente a, String texto) {
+    _pendiente = a;
+    _tramite = null;
+    return RespuestaConfirmacion(texto, a);
+  }
+
+  RespuestaAsistente _avanzarEvento(_Tramite tr, ContextoVoz ctx) {
+    // Borrador: cada producto dictado debe corresponder a uno del catálogo.
+    while (tr.porAsociar.isNotEmpty) {
+      final l = tr.porAsociar.first;
+      final halladas = BuscadorVoz.buscar(l.producto, ctx.productos, (p) => p.nombre);
+      if (halladas.length == 1) {
+        tr.lineas.add(halladas.first.plantilla.con(cantidad: l.cantidad));
+        tr.porAsociar.removeAt(0);
+        continue;
+      }
+      if (halladas.isEmpty) {
+        _tramite = null;
+        return RespuestaInfo('"${l.producto}" ya no está en tu catálogo. Vuelve a dictar el presupuesto.');
+      }
+      tr
+        ..eligiendo = _Eleccion.producto
+        ..opciones = [for (final p in halladas.take(6)) OpcionVoz(p.id, '${p.nombre} · ${Dinero.formatear(p.precioCentavos)}')];
+      return RespuestaEleccion('¿Cuál "${l.producto}" de tu catálogo?', tr.opciones);
+    }
+    final r = _cliente(tr, ctx, tr.esBorrador ? '¿Para qué cliente es la cotización?' : '¿Para qué cliente es el evento?');
+    if (r != null) return r;
+    if (tr.fecha == null) return _preguntar(tr, _Campo.fecha, '¿Para qué fecha es el evento de ${tr.clienteNombre}?');
+    if (tr.fecha!.compareTo(ctx.hoy) < 0) {
+      tr.fecha = null;
+      return _preguntar(tr, _Campo.fecha, 'Esa fecha ya pasó. ¿Para qué fecha es el evento?');
+    }
+    if (tr.horaAmbigua) return _preguntar(tr, _Campo.aclararHora, '¿A las ${tr.hora} de la mañana o de la tarde?');
+    return _confirmacion(
+      NuevoEvento(
+        clienteId: tr.clienteId!,
+        clienteNombre: tr.clienteNombre,
+        fechaClave: tr.fecha!,
+        hora: tr.hora,
+        minuto: tr.minuto,
+        titulo: tr.concepto,
+        lineas: List.of(tr.lineas),
+      ),
+      tr.esBorrador
+          ? 'Revisa la cotización. Se usan los precios de tu catálogo y queda como Borrador (no bloquea la agenda).'
+          : 'Revisa el evento. Queda como Borrador hasta que agregues productos y un anticipo.',
+    );
+  }
+
+  RespuestaAsistente _avanzarRecordatorio(_Tramite tr, ContextoVoz ctx) {
+    if (tr.concepto.isEmpty) return _preguntar(tr, _Campo.titulo, '¿Qué quieres que te recuerde?');
+    if (tr.concepto.length > ValidacionRecordatorio.maxTitulo) {
+      tr.concepto = '';
+      return _preguntar(tr, _Campo.titulo, 'Es muy largo (máximo ${ValidacionRecordatorio.maxTitulo} caracteres). Dímelo más corto.');
+    }
+    if (tr.fecha == null) return _preguntar(tr, _Campo.fecha, '¿Qué día te lo recuerdo?');
+    if (tr.hora == null) return _preguntar(tr, _Campo.hora, '¿A qué hora te lo recuerdo?');
+    if (tr.horaAmbigua) return _preguntar(tr, _Campo.aclararHora, '¿A las ${tr.hora} de la mañana o de la tarde?');
+    final cuando = Fechas.instanteEcuador(tr.fecha!, tr.hora!, tr.minuto);
+    if (!cuando.isAfter(ctx.ahora)) {
+      tr
+        ..fecha = null
+        ..hora = null;
+      return _preguntar(tr, _Campo.fecha, 'Esa fecha y hora ya pasaron. ¿Qué día te lo recuerdo?');
+    }
+    return _confirmacion(NuevoRecordatorio(titulo: tr.concepto, fechaHora: cuando), 'Revisa el recordatorio antes de guardarlo.');
+  }
+
+  RespuestaAsistente _avanzarGasto(_Tramite tr, ContextoVoz ctx) {
+    if (tr.eventoId == null) {
+      var candidatos = ctx.eventos.where((e) => ValidacionGasto.admiteGastos(e.estado)).toList();
+      if (candidatos.isEmpty) {
+        _tramite = null;
+        return const RespuestaInfo('No tienes eventos en Reserva parcial o Confirmado. Los gastos se anotan en esos eventos.');
+      }
+      var aviso = '';
+      if (tr.sujeto.isNotEmpty) {
+        final filtrados = candidatos.where((e) => BuscadorVoz.parecido(tr.sujeto, e.clienteNombre) >= 0.5).toList();
+        if (filtrados.isEmpty) {
+          aviso = 'No encontré un evento abierto de "${tr.sujeto}". ';
+        } else {
+          candidatos = filtrados;
+        }
+        tr.sujeto = '';
+      }
+      if (candidatos.length == 1 && aviso.isEmpty) {
+        tr
+          ..eventoId = candidatos.first.id
+          ..eventoEtiqueta = candidatos.first.etiqueta;
+      } else {
+        // Primero los próximos (del más cercano), luego los pasados.
+        candidatos.sort((a, b) {
+          final fa = a.fechaClave.compareTo(ctx.hoy) >= 0, fb = b.fechaClave.compareTo(ctx.hoy) >= 0;
+          if (fa != fb) return fa ? -1 : 1;
+          return fa ? a.fechaClave.compareTo(b.fechaClave) : b.fechaClave.compareTo(a.fechaClave);
+        });
+        tr
+          ..eligiendo = _Eleccion.evento
+          ..opciones = [for (final e in candidatos.take(6)) OpcionVoz(e.id, e.etiqueta)];
+        return RespuestaEleccion('$aviso¿A qué evento corresponde el gasto?', tr.opciones);
+      }
+    }
+    final errorMonto = tr.monto == null ? null : ValidacionGasto.monto(tr.monto);
+    if (tr.monto == null || errorMonto != null) {
+      tr.monto = null;
+      return _preguntar(tr, _Campo.monto, errorMonto ?? '¿De cuánto fue el gasto?');
+    }
+    if (tr.tipoGasto == TiposGasto.ayudante) {
+      if (tr.nombreAyudante.isEmpty) return _preguntar(tr, _Campo.ayudante, '¿Cómo se llama el ayudante?');
+      if (ValidacionGasto.nombreAyudante(tr.nombreAyudante) != null) {
+        tr.nombreAyudante = '';
+        return _preguntar(tr, _Campo.ayudante, 'El nombre es muy largo. ¿Cómo se llama el ayudante?');
+      }
+      if (tr.concepto.isEmpty) tr.concepto = 'Pago a ${tr.nombreAyudante}';
+    }
+    if (tr.concepto.isEmpty) return _preguntar(tr, _Campo.titulo, '¿En qué fue el gasto?');
+    final errorConcepto = ValidacionGasto.concepto(tr.concepto);
+    if (errorConcepto != null) {
+      tr.concepto = '';
+      return _preguntar(tr, _Campo.titulo, '$errorConcepto ¿En qué fue el gasto?');
+    }
+    return _confirmacion(
+      NuevoGasto(
+        eventoId: tr.eventoId!,
+        eventoEtiqueta: tr.eventoEtiqueta,
+        concepto: tr.concepto,
+        tipo: tr.tipoGasto,
+        montoCentavos: tr.monto!,
+        nombreAyudante: tr.tipoGasto == TiposGasto.ayudante ? tr.nombreAyudante : '',
+      ),
+      'Revisa el gasto antes de guardarlo.',
+    );
+  }
+}

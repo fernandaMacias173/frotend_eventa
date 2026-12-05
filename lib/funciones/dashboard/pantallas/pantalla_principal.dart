@@ -7,11 +7,13 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/utilidades/errores.dart';
 import '../../../datos/repositorios/autenticacion_repositorio.dart';
 import '../../agenda/pantallas/pantalla_agenda.dart';
+import '../../asistente/panel_asistente.dart';
 import '../../catalogo/pantallas/pantalla_catalogo.dart';
 import '../../clientes_finanzas/pantallas/pantalla_clientes.dart';
 import '../../cotizador/cotizacion_pendiente.dart';
 import '../../cotizador/pantallas/pantalla_cotizador.dart';
 import '../../perfil/pantallas/pantalla_perfil.dart';
+import '../../perfil/pantallas/pantalla_soporte_negocio.dart';
 import '../widgets/barra_destinos.dart';
 import 'pantalla_dashboard.dart';
 
@@ -32,6 +34,12 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
       setState(() => _perfil = true);
       return;
     }
+    if (opcion == 'soporte') {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const PantallaSoporteNegocio()),
+      );
+      return;
+    }
     setState(() => _cerrando = true);
     try {
       await ref.read(proveedorAutenticacionRepositorio).cerrarSesion();
@@ -46,8 +54,23 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
     }
   }
 
+  /// Pestañas con el micrófono del asistente (DERCAS 19.6): Dashboard,
+  /// Agenda, Cotizador y Clientes. A la izquierda, para no tapar los botones
+  /// de Catálogo y Clientes.
+  static const _conAsistente = {0, 1, 2, 4};
+
   @override
   Widget build(BuildContext context) => Scaffold(
+    floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
+    floatingActionButton: !_perfil && _conAsistente.contains(_indice)
+        ? FloatingActionButton(
+            key: const ValueKey('abrir-asistente'),
+            heroTag: 'asistente',
+            tooltip: 'Asistente por voz',
+            onPressed: () => abrirAsistente(context),
+            child: const Icon(Icons.mic_none),
+          )
+        : null,
     bottomNavigationBar: SafeArea(
       top: false,
       child: BarraDestinos(
@@ -96,6 +119,11 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
                     const PopupMenuItem(
                       value: 'perfil',
                       child: Text('Perfil del negocio'),
+                    ),
+                    const PopupMenuItem(
+                      key: ValueKey('menu-soporte'),
+                      value: 'soporte',
+                      child: Text('Soporte'),
                     ),
                     const PopupMenuItem(
                       value: 'salir',
