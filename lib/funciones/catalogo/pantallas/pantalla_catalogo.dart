@@ -13,6 +13,7 @@ import '../../perfil/widgets/estado_perfil.dart';
 import '../widgets/encabezado_negocio.dart';
 import '../widgets/filtro_categorias.dart';
 import '../widgets/tarjeta_item.dart';
+import 'pantalla_catalogo_pdf.dart';
 import 'pantalla_item.dart';
 
 /// Catálogo del negocio autenticado (DERCAS 12.1, F3).
@@ -125,6 +126,17 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
                 rubro: negocio.rubro,
               ),
               const SizedBox(height: 16),
+              if (consulta.hasData && consulta.data!.any((i) => i.activo)) ...[
+                FilledButton.icon(
+                  key: const ValueKey('generar-catalogo-pdf'),
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => PantallaCatalogoPdf(negocio: negocio, items: consulta.data!),
+                  )),
+                  icon: const Icon(Icons.picture_as_pdf_outlined),
+                  label: const Text('Generar Catálogo PDF'),
+                ),
+                const SizedBox(height: 16),
+              ],
               if (negocio.categorias.isNotEmpty) ...[
                 FiltroCategorias(
                   categorias: negocio.categorias,
