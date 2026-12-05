@@ -3,6 +3,8 @@
          Sin alarmas exactas: no se pide SCHEDULE_EXACT_ALARM. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- F13: micrófono para comandos de voz; se pide solo al tocar el micrófono por primera vez. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
         android:label="eventaflex"
         android:name="${applicationName}"
@@ -62,6 +64,13 @@
         <intent>
             <action android:name="android.intent.action.DIAL"/>
             <data android:scheme="tel"/>
+        </intent>
+        <!-- F13: reconocimiento de voz nativo y lectura en voz alta (Android 11+). -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
     </queries>
 </manifest>
