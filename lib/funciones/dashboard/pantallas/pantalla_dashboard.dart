@@ -17,8 +17,10 @@ import '../../apariencia/widgets/escena_viva.dart';
 import '../../apariencia/widgets/movimiento.dart';
 import '../../catalogo/pantallas/pantalla_item.dart';
 import '../../clientes_finanzas/pantallas/pantalla_cliente.dart';
+import '../../clientes_finanzas/widgets/tarjeta_caja_mes.dart';
 import '../../cotizador/acciones_evento.dart';
 import '../../cotizador/datos_operacion.dart';
+import '../../perfil/widgets/candado.dart';
 import '../widgets/resumen_financiero.dart';
 import '../widgets/tablero_avisos.dart';
 
@@ -96,7 +98,14 @@ class PantallaDashboard extends ConsumerWidget {
           const SizedBox(height: 16),
           entra(TableroAvisos(datos: datos, hoy: hoy)),
           const SizedBox(height: 16),
-          entra(ResumenFinanciero(eventos: datos.eventos, hoy: hoy, estilo: estilo)),
+          // Finanzas y Caja del mes: ocultas si el dueño activó "Proteger Finanzas" (v2.16).
+          entra(CandadoFinanzas(
+            child: Column(children: [
+              ResumenFinanciero(eventos: datos.eventos, hoy: hoy, estilo: estilo),
+              const SizedBox(height: 16),
+              TarjetaCajaMes(eventos: datos.eventos, hoy: hoy, estilo: estilo),
+            ]),
+          )),
           const SizedBox(height: 12),
           entra(LayoutBuilder(
             builder: (context, c) {

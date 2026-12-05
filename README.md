@@ -1,17 +1,36 @@
-# eventaflex
+# EventaFlex — App móvil (FRONT_MOVIL)
 
-A new Flutter project.
+Aplicación móvil B2B (Flutter) para microempresas de eventos de Chone, Manabí
+(Ecuador): catálogo, cotizador con proforma PDF, agenda con control de
+capacidad, clientes (CRM), finanzas por evento, Caja del mes, hoja de ruta
+para ayudantes y asistente por voz.
 
-## Getting Started
+Los requisitos están en `DERCAS.md` y las reglas de trabajo en `AGENTS.md`
+(carpeta raíz del proyecto, fuera de este repositorio).
 
-This project is a starting point for a Flutter application.
+## Requisitos
 
-A few resources to get you started if this is your first Flutter project:
+- Flutter (canal estable) y Android SDK. iOS requiere macOS.
+- Modo desarrollador de Windows activado (enlaces simbólicos de plugins).
+- Archivos de Firebase propios (`android/app/google-services.json` y
+  `lib/firebase_options.dart`); no se versionan.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Comandos
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```
+flutter pub get
+flutter analyze
+flutter test
+flutter build apk --debug
+```
+
+## Autoría
+
+- **Autora:** Fernanda Macias
+- **Proyecto:** EventaFlex, versión 1.0
+- **Año:** 2026
+- **Derechos:** © 2026 EventaFlex. Todos los derechos reservados. Ver
+  [`LICENSE`](LICENSE).
+
+Los datos de autoría que muestra la app están en
+`lib/core/constantes/constantes.dart` (clase `InfoApp`).

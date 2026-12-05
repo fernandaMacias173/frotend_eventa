@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/constantes/constantes.dart';
 import '../../../core/tema/colores.dart';
 
 /// Contenedor Mobile First del acceso: cabecera Azul noche con el logo en un
@@ -114,6 +115,16 @@ class _MarcoAutenticacionState extends State<MarcoAutenticacion>
                                     widget.child,
                                   ],
                                 ),
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            // Pie discreto de autoría (v2.16).
+                            Text(
+                              InfoApp.pieAcceso,
+                              key: const ValueKey('pie-autoria'),
+                              textAlign: TextAlign.center,
+                              style: texto.bodySmall?.copyWith(
+                                color: ColoresEventa.primario.withValues(alpha: 0.7),
                               ),
                             ),
                           ],

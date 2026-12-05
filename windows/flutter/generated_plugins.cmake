@@ -8,6 +8,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   cloud_firestore
   firebase_auth
   flutter_tts
+  local_auth_windows
   printing
   speech_to_text_windows
   url_launcher_windows
