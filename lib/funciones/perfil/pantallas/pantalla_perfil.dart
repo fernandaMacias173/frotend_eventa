@@ -54,9 +54,15 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
       if (archivo == null) return;
       final bytes = await archivo.readAsBytes();
       final correcto = await _controlador.subirLogo(bytes, archivo.name);
-      if (!mounted || !correcto) return;
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Logo actualizado.')),
+        SnackBar(
+          content: Text(
+            correcto
+                ? 'Logo actualizado.'
+                : _controlador.errorLogo ?? 'No se pudo actualizar el logo.',
+          ),
+        ),
       );
     } catch (_) {
       if (!mounted) return;
