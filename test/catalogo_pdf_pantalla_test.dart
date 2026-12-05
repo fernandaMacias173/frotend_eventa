@@ -3,20 +3,25 @@ import 'package:eventaflex/datos/modelos/item_inventario.dart';
 import 'package:eventaflex/datos/repositorios/catalogo_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/logo_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/perfil_repositorio.dart';
+import 'package:eventaflex/datos/repositorios/portafolio_repositorio.dart';
 import 'package:eventaflex/funciones/catalogo/pantallas/pantalla_catalogo.dart';
 import 'package:eventaflex/funciones/cotizador/proforma_pdf.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'apoyo/catalogo_falso.dart';
 import 'apoyo/eventos_falso.dart';
 import 'apoyo/perfil_falso.dart';
+import 'apoyo/portafolio_falso.dart';
 import 'catalogo_test.dart' show pulsar;
 
 void main() {
   late SalidaPdfFalsa salida;
+  // Apariencia (temporada) se lee del teléfono: preferencias en memoria.
+  setUp(() => SharedPreferences.setMockInitialValues({}));
 
   const items = [
     ItemInventario(id: 'a', nombre: 'Torta tres leches', categoria: 'Tortas', precioCentavos: 2500),
@@ -24,7 +29,7 @@ void main() {
     ItemInventario(id: 'c', nombre: 'Torta vieja', categoria: 'Tortas', precioCentavos: 900, activo: false),
   ];
 
-  Future<void> abrir(WidgetTester tester, List<ItemInventario> lista) async {
+  Future<void> abrir(WidgetTester tester, List<ItemInventario> lista, {PortafolioFalso? portafolio}) async {
     salida = SalidaPdfFalsa();
     tester.view.physicalSize = const Size(1080, 2400);
     addTearDown(tester.view.reset);
@@ -34,6 +39,7 @@ void main() {
         proveedorCatalogoRepositorio.overrideWithValue(CatalogoFalso(lista)),
         proveedorLogoRepositorio.overrideWithValue(LogoFalso()),
         proveedorSalidaPdf.overrideWithValue(salida),
+        proveedorPortafolioRepositorio.overrideWithValue(portafolio ?? PortafolioFalso()),
       ],
       child: MaterialApp(theme: TemaEventa.claro, home: Scaffold(body: PantallaCatalogo(alAbrirPerfil: () {}))),
     ));
@@ -88,5 +94,23 @@ void main() {
     expect(find.textContaining('Vista previa ('), findsOneWidget);
     await pulsar(tester, find.byKey(const ValueKey('compartir-desde-vista')));
     expect(salida.generados.single.$3, isTrue);
+  });
+
+  testWidgets('con portafolio: interruptor para incluir trabajos (apagado por defecto)', (tester) async {
+    await abrir(tester, items, portafolio: PortafolioFalso([trabajo('t1', 'Boda en jardín', 0)]));
+    await pulsar(tester, find.byKey(const ValueKey('generar-catalogo-pdf')));
+    final interruptor = find.byKey(const ValueKey('incluir-portafolio'));
+    expect(tester.widget<SwitchListTile>(interruptor).value, isFalse);
+    await pulsar(tester, interruptor);
+    expect(tester.widget<SwitchListTile>(interruptor).value, isTrue);
+    await pulsar(tester, find.byKey(const ValueKey('plantilla-temporadaFestividades')));
+    await generarCon(tester, 'compartir-catalogo');
+    expect(String.fromCharCodes(salida.generados.single.$2.take(5)), '%PDF-');
+  });
+
+  testWidgets('sin trabajos no aparece el interruptor', (tester) async {
+    await abrir(tester, items);
+    await pulsar(tester, find.byKey(const ValueKey('generar-catalogo-pdf')));
+    expect(find.byKey(const ValueKey('incluir-portafolio')), findsNothing);
   });
 }

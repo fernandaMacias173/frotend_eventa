@@ -222,6 +222,9 @@ void main() {
       const ItemInventario(id: 's', nombre: 'Sonido', categoria: 'Tortas', precioCentavos: 2500, reglaCobro: 'hora'),
       const ItemInventario(id: 'b', nombre: 'Bocadillo', categoria: 'Tortas', precioCentavos: 150),
     ]);
+    // Las pestañas y el botón del flyer ocupan alto: pantalla de teléfono alto.
+    tester.view.physicalSize = const Size(1080, 2400);
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(marco(catalogo));
     await tester.pumpAndSettle();
     expect(find.text('\$15,00 / día'), findsOneWidget);

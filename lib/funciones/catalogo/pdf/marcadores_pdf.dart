@@ -8,6 +8,23 @@ class _Marcadores {
   static String svg(TipoMarcador t) =>
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#000">${_formas(t)}</svg>';
 
+  /// Motivo de la plantilla Temporada y Festividades (v2.15): copo para
+  /// Navidad, corazón para San Valentín, flor para el Día de la Madre y
+  /// estrella si no hay festividad.
+  static String motivo(Temporada? t) =>
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#000">${switch (t) {
+        Temporada.navidad =>
+          '<g fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round">'
+              '<path d="M12 2 L12 22 M3.3 7 L20.7 17 M3.3 17 L20.7 7"/>'
+              '<path d="M9.5 3.5 L12 6 L14.5 3.5 M9.5 20.5 L12 18 L14.5 20.5"/></g>',
+        Temporada.sanValentin =>
+          '<path d="M12 21 C5 15 2 11.5 2 8 C2 5 4.5 3 7 3 C9 3 11 4.5 12 6 C13 4.5 15 3 17 3 C19.5 3 22 5 22 8 C22 11.5 19 15 12 21 Z"/>',
+        Temporada.diaMadre =>
+          '<circle cx="12" cy="6.4" r="3.6"/><circle cx="17.3" cy="10.3" r="3.6"/><circle cx="15.3" cy="16.6" r="3.6"/>'
+              '<circle cx="8.7" cy="16.6" r="3.6"/><circle cx="6.7" cy="10.3" r="3.6"/>',
+        null => _formas(TipoMarcador.fiesta),
+      }}</svg>';
+
   static String _formas(TipoMarcador t) => switch (t) {
         TipoMarcador.pastel =>
           '<rect x="3" y="14" width="18" height="7" rx="1.5"/><rect x="5" y="9" width="14" height="4" rx="1"/>'
