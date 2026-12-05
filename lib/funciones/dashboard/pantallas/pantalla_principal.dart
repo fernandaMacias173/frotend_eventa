@@ -12,6 +12,7 @@ import '../../clientes_finanzas/pantallas/pantalla_clientes.dart';
 import '../../cotizador/cotizacion_pendiente.dart';
 import '../../cotizador/pantallas/pantalla_cotizador.dart';
 import '../../perfil/pantallas/pantalla_perfil.dart';
+import '../../perfil/pantallas/pantalla_soporte_negocio.dart';
 import '../widgets/barra_destinos.dart';
 import 'pantalla_dashboard.dart';
 
@@ -30,6 +31,12 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
   Future<void> _menu(String opcion) async {
     if (opcion == 'perfil') {
       setState(() => _perfil = true);
+      return;
+    }
+    if (opcion == 'soporte') {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const PantallaSoporteNegocio()),
+      );
       return;
     }
     setState(() => _cerrando = true);
@@ -96,6 +103,11 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
                     const PopupMenuItem(
                       value: 'perfil',
                       child: Text('Perfil del negocio'),
+                    ),
+                    const PopupMenuItem(
+                      key: ValueKey('menu-soporte'),
+                      value: 'soporte',
+                      child: Text('Soporte'),
                     ),
                     const PopupMenuItem(
                       value: 'salir',

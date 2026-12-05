@@ -82,3 +82,34 @@ class ValidacionSoporte {
     return limpio.length <= 6 ? limpio : limpio.substring(0, 6);
   }
 }
+
+/// Soporte interno del negocio con sesión (F8, v2.11): la persona elige la
+/// categoría y el nivel de emergencia; se sugiere uno según la categoría.
+class CategoriaSoporte {
+  CategoriaSoporte._();
+
+  static const etiquetas = <String, String>{
+    'tecnico': 'Problema técnico',
+    'cobro': 'Cobros o pagos',
+    'acceso': 'Acceso a la cuenta',
+    'consulta': 'Consulta general',
+  };
+
+  static const prioridades = <String, String>{
+    PrioridadSoporte.critica: 'Crítica',
+    PrioridadSoporte.media: 'Media',
+    PrioridadSoporte.baja: 'Baja',
+  };
+
+  /// Qué significa cada nivel, para elegir con criterio.
+  static const ayudaPrioridad = <String, String>{
+    PrioridadSoporte.critica: 'No puedo trabajar o tengo un evento hoy.',
+    PrioridadSoporte.media: 'Algo falla, pero puedo seguir trabajando.',
+    PrioridadSoporte.baja: 'Duda o sugerencia, sin apuro.',
+  };
+
+  static String prioridadSugerida(String categoria) => switch (categoria) {
+        'consulta' => PrioridadSoporte.baja,
+        _ => PrioridadSoporte.media,
+      };
+}
