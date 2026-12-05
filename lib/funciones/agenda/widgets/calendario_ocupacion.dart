@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/fechas.dart';
 import '../../../logica/ocupacion_dia.dart';
 import 'senal_dia.dart';
@@ -38,7 +39,7 @@ class CalendarioOcupacion extends StatelessWidget {
     final texto = Theme.of(context).textTheme;
     return Material(
       key: const ValueKey('calendario-agenda'),
-      color: ColoresEventa.superficie,
+      color: context.colorTarjeta,
       borderRadius: BorderRadius.circular(24),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(8, 12, 8, 12),
@@ -170,9 +171,11 @@ class CalendarioOcupacion extends StatelessWidget {
     final clave = Fechas.claveDeDia(dia);
     final ocupado = ocupacion[clave];
     final pasado = dia.isBefore(DateTime.utc(hoy.year, hoy.month, hoy.day));
+    // Día elegido: Azul noche con texto blanco; en modo oscuro, Lila con
+    // texto Azul noche (DERCAS 19.3).
     final colorTexto = elegido
-        ? ColoresEventa.superficie
-        : ColoresEventa.primario.withValues(
+        ? (context.modoOscuro ? ColoresEventa.primario : ColoresEventa.superficie)
+        : context.colorTexto.withValues(
             alpha: fuera ? 0.3 : (pasado ? 0.55 : 1),
           );
     final resumen = ocupado == null
@@ -189,7 +192,7 @@ class CalendarioOcupacion extends StatelessWidget {
         key: ValueKey('dia-$clave'),
         margin: const EdgeInsets.all(3),
         decoration: BoxDecoration(
-          color: elegido ? ColoresEventa.primario : null,
+          color: elegido ? (context.modoOscuro ? ColoresEventa.secundario : ColoresEventa.primario) : null,
           borderRadius: BorderRadius.circular(14),
           border: hoyEs && !elegido
               ? Border.all(color: ColoresEventa.secundario, width: 2)

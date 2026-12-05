@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../datos/modelos/evento.dart';
 import '../../../logica/cotizacion.dart';
@@ -32,7 +33,7 @@ class TarjetaEvento extends StatelessWidget {
         : (e.totalPagadoCentavos / e.totalCentavos).clamp(0.0, 1.0);
     final cancelado = e.estado == EstadosEvento.cancelado;
     return Material(
-      color: ColoresEventa.superficie,
+      color: context.colorTarjeta,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         key: ValueKey('evento-${e.id}'),
@@ -122,7 +123,7 @@ class TarjetaEvento extends StatelessWidget {
                     value: cobrado,
                     minHeight: 8,
                     color: ColoresEventa.terciario,
-                    backgroundColor: ColoresEventa.fondo,
+                    backgroundColor: context.colorSuave,
                   ),
                 ),
               ),

@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../core/utilidades/errores.dart';
 import '../../../core/utilidades/fechas.dart';
@@ -111,7 +111,7 @@ class _RentabilidadEventoState extends ConsumerState<RentabilidadEvento> {
           key: const ValueKey('rentabilidad-evento'),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: ColoresEventa.fondo,
+            color: context.colorSuave,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Column(
@@ -133,7 +133,7 @@ class _RentabilidadEventoState extends ConsumerState<RentabilidadEvento> {
                     key: ValueKey('gasto-${g.id}'),
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(iconoGasto(g.tipo), color: ColoresEventa.primario),
+                    leading: Icon(iconoGasto(g.tipo), color: context.colorTexto),
                     title: Text(g.esAyudante ? '${g.nombreAyudante} · ${g.concepto}' : g.concepto),
                     subtitle: Text(
                       '${TiposGasto.etiquetas[g.tipo] ?? 'Otro'} · '

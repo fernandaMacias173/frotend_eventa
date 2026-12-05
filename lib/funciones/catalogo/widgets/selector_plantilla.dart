@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
 import '../../../logica/catalogo_pdf.dart';
 
 /// Tres tarjetas para elegir la plantilla cerrada del catálogo PDF. Cada una
@@ -38,10 +39,10 @@ class _Opcion extends StatelessWidget {
       selected: activa,
       button: true,
       child: Material(
-        color: ColoresEventa.superficie,
+        color: context.colorTarjeta,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: activa ? ColoresEventa.primario : ColoresEventa.fondo, width: activa ? 2 : 1),
+          side: BorderSide(color: activa ? context.colorTexto : context.colorBorde, width: activa ? 2 : 1),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -59,7 +60,7 @@ class _Opcion extends StatelessWidget {
                   Text(plantilla.descripcion, style: textos.bodyMedium),
                 ]),
               ),
-              Icon(activa ? Icons.check_circle : Icons.circle_outlined, color: ColoresEventa.primario),
+              Icon(activa ? Icons.check_circle : Icons.circle_outlined, color: context.colorTexto),
             ]),
           ),
         ),

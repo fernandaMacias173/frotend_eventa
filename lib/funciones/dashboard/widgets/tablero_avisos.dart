@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/errores.dart';
 import '../../../core/utilidades/fechas.dart';
 import '../../../datos/modelos/recordatorio.dart';
@@ -135,7 +136,6 @@ class _TableroAvisosState extends ConsumerState<TableroAvisos> {
           const _Aviso(
             clave: 'sin-alertas',
             icono: Icons.check_circle_outline,
-            fondo: ColoresEventa.superficie,
             titulo: 'Todo en orden',
             detalle: 'No hay eventos ni cobros urgentes en los próximos días.',
           )
@@ -237,7 +237,7 @@ class _Aviso extends StatelessWidget {
   const _Aviso({
     required this.clave,
     required this.icono,
-    required this.fondo,
+    this.fondo,
     required this.titulo,
     required this.detalle,
     this.alTocar,
@@ -245,21 +245,25 @@ class _Aviso extends StatelessWidget {
 
   final String clave;
   final IconData icono;
-  final Color fondo;
+  /// null = tarjeta del tema (texto según el modo); con color, texto Azul noche.
+  final Color? fondo;
   final String titulo;
   final String detalle;
   final VoidCallback? alTocar;
 
   @override
-  Widget build(BuildContext context) => Card(
-        key: ValueKey(clave),
-        color: fondo,
-        child: ListTile(
-          onTap: alTocar,
-          leading: Icon(icono, color: ColoresEventa.primario),
-          title: Text(titulo, style: const TextStyle(color: ColoresEventa.primario, fontWeight: FontWeight.w600)),
-          subtitle: Text(detalle, style: const TextStyle(color: ColoresEventa.primario)),
-          trailing: alTocar == null ? null : const Icon(Icons.chevron_right, color: ColoresEventa.primario),
-        ),
-      );
+  Widget build(BuildContext context) {
+    final texto = fondo == null ? context.colorTexto : ColoresEventa.primario;
+    return Card(
+      key: ValueKey(clave),
+      color: fondo,
+      child: ListTile(
+        onTap: alTocar,
+        leading: Icon(icono, color: texto),
+        title: Text(titulo, style: TextStyle(color: texto, fontWeight: FontWeight.w600)),
+        subtitle: Text(detalle, style: TextStyle(color: texto)),
+        trailing: alTocar == null ? null : Icon(Icons.chevron_right, color: texto),
+      ),
+    );
+  }
 }

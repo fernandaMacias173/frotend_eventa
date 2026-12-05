@@ -13,6 +13,8 @@ import '../../datos/repositorios/gastos_repositorio.dart';
 import '../../datos/servicios/voz_servicio.dart';
 import '../../logica/asistente/asistente.dart';
 import '../cotizador/datos_operacion.dart';
+import '../apariencia/widgets/escena_viva.dart';
+import '../apariencia/widgets/movimiento.dart';
 import 'contexto_asistente.dart';
 import 'ejecutor_asistente.dart';
 import 'widgets/burbuja_asistente.dart';
@@ -331,19 +333,26 @@ class _PanelAsistenteState extends ConsumerState<PanelAsistente> {
             Semantics(
               button: true,
               label: _escuchando ? 'Dejar de escuchar' : 'Hablar con el asistente',
-              child: SizedBox(
+              // Pulso vivo mientras escucha (si se permite el movimiento).
+              child: Pulso(
+                activo: _escuchando && hayMovimiento(context, ref),
+                color: ColoresEventa.terciario,
+                child: SizedBox(
                 width: 72,
                 height: 72,
                 child: FloatingActionButton(
                   key: const ValueKey('asistente-microfono'),
                   heroTag: null,
                   elevation: 2,
-                  backgroundColor: _escuchando ? ColoresEventa.secundario : ColoresEventa.primario,
-                  foregroundColor: _escuchando ? ColoresEventa.primario : ColoresEventa.superficie,
+                  // Escuchando: Menta con ícono Azul noche; en reposo, el botón
+                  // principal del tema (Azul noche, o Lila en modo oscuro).
+                  backgroundColor: _escuchando ? ColoresEventa.terciario : Theme.of(context).colorScheme.primary,
+                  foregroundColor: _escuchando ? ColoresEventa.primario : Theme.of(context).colorScheme.onPrimary,
                   onPressed: _guardando ? null : _microfono,
                   shape: const CircleBorder(),
                   child: Icon(_escuchando ? Icons.stop_rounded : Icons.mic, size: 36),
                 ),
+              ),
               ),
             ),
             const SizedBox(height: 4),

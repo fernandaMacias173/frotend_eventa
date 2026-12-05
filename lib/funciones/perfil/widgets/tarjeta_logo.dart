@@ -2,7 +2,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
 
 /// Logo comercial del negocio (marca blanca). No es el logo de EventaFlex.
 class TarjetaLogo extends StatelessWidget {
@@ -40,7 +40,7 @@ class TarjetaLogo extends StatelessWidget {
               width: 120,
               height: 120,
               decoration: BoxDecoration(
-                color: ColoresEventa.fondo,
+                color: context.colorSuave,
                 borderRadius: BorderRadius.circular(16),
               ),
               clipBehavior: Clip.antiAlias,
@@ -66,7 +66,7 @@ class TarjetaLogo extends StatelessWidget {
               child: Text(
                 error!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: ColoresEventa.primario),
+                style: TextStyle(color: context.colorTexto),
               ),
             ),
           ],

@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
 
 /// Mensaje de la conversación: el del dueño a la derecha (Lila suave, texto
 /// Azul noche), el del asistente a la izquierda (superficie blanca).
@@ -22,17 +23,18 @@ class BurbujaAsistente extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: delUsuario ? ColoresEventa.secundario : ColoresEventa.superficie,
+              color: delUsuario ? ColoresEventa.secundario : context.colorTarjeta,
+              border: delUsuario ? null : Border.all(color: context.colorBorde),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(texto, style: const TextStyle(color: ColoresEventa.primario)),
+                Text(texto, style: TextStyle(color: delUsuario ? ColoresEventa.primario : context.colorTexto)),
                 for (final l in lineas)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Text('• $l', style: const TextStyle(color: ColoresEventa.primario)),
+                    child: Text('• $l', style: TextStyle(color: delUsuario ? ColoresEventa.primario : context.colorTexto)),
                   ),
               ],
             ),

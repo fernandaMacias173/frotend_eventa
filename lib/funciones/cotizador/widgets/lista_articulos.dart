@@ -2,7 +2,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../datos/modelos/item_inventario.dart';
 import '../../../logica/cotizacion.dart';
@@ -124,7 +124,7 @@ class _Fila extends StatelessWidget {
                   margin: const EdgeInsets.only(top: 4),
                   padding: const EdgeInsets.only(left: 12),
                   decoration: BoxDecoration(
-                    color: ColoresEventa.fondo,
+                    color: context.colorSuave,
                     borderRadius: BorderRadius.circular(24),
                   ),
                   child: Row(
@@ -133,7 +133,7 @@ class _Fila extends StatelessWidget {
                       Icon(
                         l.reglaCobro == 'dia' ? Icons.date_range_outlined : Icons.schedule,
                         size: 18,
-                        color: ColoresEventa.primario,
+                        color: context.colorTexto,
                       ),
                       const SizedBox(width: 6),
                       Text(l.reglaCobro == 'dia' ? 'Días' : 'Horas'),

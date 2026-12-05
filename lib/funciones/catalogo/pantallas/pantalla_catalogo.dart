@@ -9,6 +9,7 @@ import '../../../datos/modelos/negocio.dart';
 import '../../../datos/repositorios/catalogo_repositorio.dart';
 import '../../../datos/repositorios/perfil_repositorio.dart';
 import '../../../logica/catalogo.dart';
+import '../../apariencia/widgets/estado_vacio.dart';
 import '../../perfil/widgets/estado_perfil.dart';
 import '../widgets/encabezado_negocio.dart';
 import '../widgets/filtro_categorias.dart';
@@ -217,17 +218,6 @@ class _Aviso extends StatelessWidget {
   final Widget? accion;
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        children: [
-          const Icon(Icons.inventory_2_outlined, size: 40),
-          const SizedBox(height: 12),
-          Text(texto, textAlign: TextAlign.center),
-          if (accion != null) ...[const SizedBox(height: 16), accion!],
-        ],
-      ),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      EstadoVacio(icono: Icons.inventory_2_outlined, mensaje: texto, accion: accion);
 }
