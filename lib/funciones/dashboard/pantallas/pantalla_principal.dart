@@ -7,6 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/utilidades/errores.dart';
 import '../../../datos/repositorios/autenticacion_repositorio.dart';
 import '../../agenda/pantallas/pantalla_agenda.dart';
+import '../../asistente/panel_asistente.dart';
 import '../../catalogo/pantallas/pantalla_catalogo.dart';
 import '../../clientes_finanzas/pantallas/pantalla_clientes.dart';
 import '../../cotizador/cotizacion_pendiente.dart';
@@ -53,8 +54,23 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
     }
   }
 
+  /// Pestañas con el micrófono del asistente (DERCAS 19.6): Dashboard,
+  /// Agenda, Cotizador y Clientes. A la izquierda, para no tapar los botones
+  /// de Catálogo y Clientes.
+  static const _conAsistente = {0, 1, 2, 4};
+
   @override
   Widget build(BuildContext context) => Scaffold(
+    floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
+    floatingActionButton: !_perfil && _conAsistente.contains(_indice)
+        ? FloatingActionButton(
+            key: const ValueKey('abrir-asistente'),
+            heroTag: 'asistente',
+            tooltip: 'Asistente por voz',
+            onPressed: () => abrirAsistente(context),
+            child: const Icon(Icons.mic_none),
+          )
+        : null,
     bottomNavigationBar: SafeArea(
       top: false,
       child: BarraDestinos(

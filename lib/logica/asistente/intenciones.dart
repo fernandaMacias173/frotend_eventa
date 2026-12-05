@@ -1,0 +1,218 @@
+import 'fechas_voz.dart';
+import 'presupuesto_voz.dart';
+import 'texto_voz.dart';
+
+enum TipoIntencion {
+  confirmar,
+  cancelar,
+  ayuda,
+  agendarEvento,
+  crearRecordatorio,
+  registrarGasto,
+  presupuesto,
+  consultarProximos,
+  consultarPorCobrar,
+  consultarDeudaCliente,
+  consultarGanancia,
+  buscarContacto,
+  desconocido,
+}
+
+/// Lo que se entendió de una frase, sin tocar datos del negocio.
+class Intencion {
+  const Intencion({
+    required this.tipo,
+    required this.texto,
+    required this.fecha,
+    this.sujeto = '',
+    this.concepto = '',
+    this.montoCentavos,
+    this.lineas = const [],
+    this.nombreAyudante = '',
+  });
+
+  final TipoIntencion tipo;
+
+  /// Frase normalizada completa.
+  final String texto;
+  final FechaHoraVoz fecha;
+
+  /// Cliente o contacto mencionado ("para Ana Vera").
+  final String sujeto;
+
+  /// Título del evento o recordatorio, o concepto del gasto.
+  final String concepto;
+  final int? montoCentavos;
+  final List<LineaDictada> lineas;
+  final String nombreAyudante;
+}
+
+/// Analizador de intenciones por reglas (F13, DERCAS 19.6). Sin servicios
+/// externos ni APIs de pago: funciona sin conexión.
+class AnalizadorIntenciones {
+  AnalizadorIntenciones._();
+
+  static final _confirmar = RegExp(
+    r'^(?:si|claro|confirmar?|confirmo|confirma|guardar?|guardalo|guarda|dale|correcto|ok|okay|de acuerdo|hazlo|adelante|perfecto)'
+    r'(?: (?:si|confirmar?|confirmo|confirma|guardar?|guardalo|guarda|por favor|dale|hazlo|y guardar?))*$',
+  );
+  static final _cancelar = RegExp(
+    r'^(?:no|cancelar?|cancela|corregir|corrige|olvidalo|olvida(?: eso)?|detente|nada|mejor no)(?: (?:no|cancelar?|cancela|gracias|por favor|eso))*$',
+  );
+
+  static final _reglas = <(TipoIntencion, RegExp)>[
+    (TipoIntencion.ayuda, RegExp(r'^(?:ayuda|que puedes hacer|que sabes hacer|como funciona|como te uso)')),
+    (TipoIntencion.consultarDeudaCliente, RegExp(r'cuanto (?:me )?debe |saldo (?:pendiente )?de (?!mis|los)|cuanto le falta (?:pagar )?a ')),
+    (TipoIntencion.consultarPorCobrar, RegExp(r'por cobrar|cuanto me deben|que me deben|saldos? pendientes?|cuanto tengo pendiente')),
+    (TipoIntencion.consultarGanancia, RegExp(r'ganancia|\bgane\b|utilidad|cuanto (?:he )?ganado|como van (?:mis )?finanzas')),
+    (TipoIntencion.buscarContacto, RegExp(r'\b(?:contacto|telefono|numero|whatsapp|correo) (?:de |del )')),
+    (TipoIntencion.crearRecordatorio, RegExp(r'recuerdame|recordarme|recordatorio|avisame|recuerda ')),
+    (TipoIntencion.registrarGasto, RegExp(r'\bgaste\b|\bgasto\b|\bgastos\b|\bpague\b|\bcompre\b|anota(?:r)? (?:un )?gasto')),
+    (TipoIntencion.consultarProximos, RegExp(r'(?:que|cuales|cuantos) (?:eventos )?tengo|proximos eventos|eventos (?:de |para )?(?:esta semana|hoy|manana|proximos)|mi agenda|que hay en (?:la|mi) agenda|que eventos')),
+    (TipoIntencion.presupuesto, RegExp(r'calcula|cotiza|presupuesto|cotizacion|cuanto (?:sale|cuesta|seria|costaria)')),
+    (TipoIntencion.agendarEvento, RegExp(r'\bagenda\b|agendar|agendame|\bevento\b|reserva(?:r)? |apunta')),
+  ];
+
+  static TipoIntencion clasificar(String t) {
+    if (_confirmar.hasMatch(t)) return TipoIntencion.confirmar;
+    if (_cancelar.hasMatch(t)) return TipoIntencion.cancelar;
+    for (final (tipo, re) in _reglas) {
+      if (re.hasMatch(t)) return tipo;
+    }
+    // "50 platos a 10 dólares" sin palabra de orden también es presupuesto.
+    final sinCliente = t.replaceFirst(RegExp(r' para [a-z ]+$'), '');
+    if (PresupuestoVoz.extraer(sinCliente).any((l) => l.precioCentavos != null)) return TipoIntencion.presupuesto;
+    return TipoIntencion.desconocido;
+  }
+
+  /// [texto] tal como se dictó o escribió. [hoy]: `AAAA-MM-DD`.
+  static Intencion analizar(String texto, String hoy) {
+    final t = TextoVoz.normalizar(texto);
+    final tipo = clasificar(t);
+    final fecha = FechasVoz.extraer(t, hoy);
+    return switch (tipo) {
+      TipoIntencion.agendarEvento => _evento(tipo, t, fecha),
+      TipoIntencion.crearRecordatorio => _recordatorio(tipo, t, fecha),
+      TipoIntencion.registrarGasto => _gasto(tipo, t, fecha),
+      TipoIntencion.presupuesto => _presupuesto(tipo, t, fecha),
+      TipoIntencion.consultarDeudaCliente => Intencion(
+          tipo: tipo, texto: t, fecha: fecha,
+          sujeto: _tras(t, RegExp(r'(?:cuanto (?:me )?debe|saldo (?:pendiente )?de|cuanto le falta (?:pagar )?a) (?:el |la )?(?:cliente )?(.+)$')),
+        ),
+      TipoIntencion.buscarContacto => Intencion(
+          tipo: tipo, texto: t, fecha: fecha,
+          sujeto: _tras(t, RegExp(r'(?:contacto|telefono|numero|whatsapp|correo) (?:de |del )(?:la |el )?(?:cliente )?(.+)$')),
+        ),
+      _ => Intencion(tipo: tipo, texto: t, fecha: fecha),
+    };
+  }
+
+  /// Respuesta a "Dime cantidades y precios": siempre se lee como presupuesto.
+  static Intencion comoPresupuesto(String texto, String hoy) {
+    final t = TextoVoz.normalizar(texto);
+    return _presupuesto(TipoIntencion.presupuesto, t, FechasVoz.extraer(t, hoy));
+  }
+
+  static String _tras(String t, RegExp re) => TextoVoz.recortar(re.firstMatch(t)?.group(1) ?? '');
+
+  /// Quita las palabras de orden y separa "para cliente".
+  static (String, String) _conceptoYCliente(String resto, RegExp ordenes) {
+    var r = resto.replaceAll(ordenes, ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+    var sujeto = '';
+    final para = RegExp(r'(?:^| )(?:para|con|del cliente|de la clienta|cliente) (?:el |la |don |dona )?(?:cliente |clienta )?([a-z][a-z ]*)$').firstMatch(r);
+    if (para != null) {
+      sujeto = TextoVoz.recortar(para.group(1)!);
+      r = r.substring(0, para.start);
+    }
+    return (TextoVoz.capitalizar(TextoVoz.recortar(r)), sujeto);
+  }
+
+  static Intencion _evento(TipoIntencion tipo, String t, FechaHoraVoz f) {
+    var (concepto, sujeto) = _conceptoYCliente(
+      f.resto,
+      RegExp(r'\b(?:guarda(?:me)?|anota(?:me)?|apunta(?:me)?|agenda(?:me|r)?|crea(?:r)?|registra(?:r)?|reserva(?:r)?|en|la|mi|un|una|nuevo|nueva|evento|por favor)\b'),
+    );
+    // "la boda de Ana": si no se dijo "para", el cliente puede ir tras "de".
+    if (sujeto.isEmpty) {
+      final de = RegExp(r'^(.+?) de ([a-z][a-z ]+)$').firstMatch(concepto.toLowerCase());
+      if (de != null) {
+        concepto = TextoVoz.capitalizar(de.group(1)!);
+        sujeto = de.group(2)!.trim();
+      }
+    }
+    return Intencion(tipo: tipo, texto: t, fecha: f, concepto: concepto, sujeto: sujeto);
+  }
+
+  static Intencion _recordatorio(TipoIntencion tipo, String t, FechaHoraVoz f) {
+    // El título se conserva completo ("comprar flores para Ana").
+    final concepto = TextoVoz.capitalizar(TextoVoz.recortar(f.resto.replaceFirst(
+      RegExp(r'^(?:(?:crea(?:me)?|pon(?:me)?|agrega|un|una|nuevo|recordatorio|recuerdame|recordarme|recuerda|avisame|que|de|para|por favor) )+'),
+      '',
+    ).replaceAll(RegExp(r' por favor$'), '')));
+    return Intencion(tipo: tipo, texto: t, fecha: f, concepto: concepto);
+  }
+
+  static final _montoConMoneda = RegExp(
+    r'\$ ?(\d+(?:[.,]\d{1,2})?)(?: con (\d{1,2})(?: centavos?)?)?|(\d+(?:[.,]\d{1,2})?) ?(?:dolar(?:es)?|usd|\$)(?: con (\d{1,2})(?: centavos?)?)?',
+  );
+  static final _montoSolo = RegExp(r'(\d+(?:[.,]\d{1,2})?)');
+
+  /// Monto del gasto: primero el que lleva "dólares" o "$" ("compré 3 bolsas
+  /// por 20 dólares" → 20), si no, el primer número.
+  static (int, Match)? monto(String r) {
+    final c = _montoConMoneda.firstMatch(r);
+    if (c != null) {
+      final v = PresupuestoVoz.centavos(c.group(1) ?? c.group(3)!, c.group(2) ?? c.group(4));
+      return v == null ? null : (v, c);
+    }
+    final s = _montoSolo.firstMatch(r);
+    if (s == null) return null;
+    final v = PresupuestoVoz.centavos(s.group(1)!);
+    return v == null ? null : (v, s);
+  }
+
+  static Intencion _gasto(TipoIntencion tipo, String t, FechaHoraVoz f) {
+    var r = f.resto;
+    final hallado = AnalizadorIntenciones.monto(r);
+    final monto = hallado?.$1;
+    if (hallado != null) r = r.replaceRange(hallado.$2.start, hallado.$2.end, ' ');
+    // Evento: "para/del evento de Ana" → cliente del evento.
+    var sujeto = '';
+    final ev = RegExp(r'(?:para|del|en|de) (?:el |la )?(?:evento|pedido|boda|cumpleanos|fiesta) (?:de |del )?(?:la |el )?([a-z][a-z ]*)$').firstMatch(r);
+    if (ev != null) {
+      sujeto = TextoVoz.recortar(ev.group(1)!);
+      r = r.substring(0, ev.start);
+    }
+    final ayudante = RegExp(r'(?:al ayudante|a la ayudante|al mesero|a la mesera|ayudante|le pague a|pague a) ([a-z]+(?: [a-z]+)?)').firstMatch(r);
+    final nombreAyudante = ayudante == null ? '' : TextoVoz.capitalizar(ayudante.group(1)!.replaceAll(RegExp(r' (?:por|de|en|para)$'), ''));
+    final concepto = TextoVoz.capitalizar(TextoVoz.recortar(r
+        .replaceAll(RegExp(r'\b(?:registra(?:r)?|anota(?:r)?|un|una|gaste|gasto|gastos|pague|compre|de|en|por|dolar(?:es)?|monto|el|la|nuevo)\b'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim()));
+    return Intencion(
+      tipo: tipo, texto: t, fecha: f, montoCentavos: monto, sujeto: sujeto,
+      concepto: concepto, nombreAyudante: nombreAyudante,
+    );
+  }
+
+  static Intencion _presupuesto(TipoIntencion tipo, String t, FechaHoraVoz f) {
+    var r = f.resto;
+    var sujeto = '';
+    final para = RegExp(r' para (?:el |la )?(?:cliente )?([a-z][a-z ]*)$').firstMatch(r);
+    if (para != null) {
+      sujeto = TextoVoz.recortar(para.group(1)!);
+      r = r.substring(0, para.start);
+    }
+    return Intencion(tipo: tipo, texto: t, fecha: f, sujeto: sujeto, lineas: PresupuestoVoz.extraer(r));
+  }
+
+  /// Tipo de gasto según las palabras dichas (DERCAS 11, `TiposGasto`).
+  static String tipoGasto(String texto, {bool hayAyudante = false}) {
+    if (hayAyudante || RegExp(r'ayudante|mesero|mesera|pague a').hasMatch(texto)) return 'ayudante';
+    if (RegExp(r'taxi|gasolina|combustible|flete|transporte|pasaje|movilizacion|camioneta').hasMatch(texto)) return 'transporte';
+    if (RegExp(r'\bdano|roto|rota|rompio|reparacion|arreglo').hasMatch(texto)) return 'dano';
+    if (RegExp(r'compre|insumo|material|harina|hielo|flores|globos|ingrediente').hasMatch(texto)) return 'insumo';
+    return 'otro';
+  }
+}
+
