@@ -71,7 +71,32 @@ extension _Consultas on Asistente {
     );
   }
 
+  RespuestaAsistente _caja(ContextoVoz ctx) {
+    if (ctx.finanzasProtegidas) {
+      return const RespuestaInfo('Tus finanzas están protegidas. Desbloquéalas en el Dashboard para consultarlas.');
+    }
+    final c = ctx.caja;
+    if (c == null) return const RespuestaInfo('Aún estoy cargando tus gastos. Pregúntamelo de nuevo en un momento.');
+    final gastado = 'Llevas ${Dinero.formatear(c.gastadoCentavos)} en gastos operativos este mes.';
+    if (!c.tieneTope) {
+      return RespuestaInfo('$gastado Aún no fijaste un tope. Dime, por ejemplo, "fija el presupuesto del mes en 500 dólares".');
+    }
+    final estado = c.excedido
+        ? 'Te pasaste del tope por ${Dinero.formatear(-c.disponibleCentavos)}.'
+        : 'Te quedan ${Dinero.formatear(c.disponibleCentavos)} de ${Dinero.formatear(c.topeCentavos)} (${c.porcentaje} % usado).';
+    return RespuestaInfo(
+      '$gastado $estado${c.enAlerta && !c.excedido ? ' Ya pasaste el 80 %.' : ''}',
+      lineas: [
+        for (final tipo in CategoriasCaja.orden)
+          if (c.porCategoria[tipo] case final monto?) '${CategoriasCaja.etiquetas[tipo]}: ${Dinero.formatear(monto)}',
+      ],
+    );
+  }
+
   RespuestaAsistente _ganancia(ContextoVoz ctx) {
+    if (ctx.finanzasProtegidas) {
+      return const RespuestaInfo('Tus finanzas están protegidas. Desbloquéalas en el Dashboard para consultarlas.');
+    }
     final r = ctx.resumenMes;
     if (r == null) return const RespuestaInfo('Aún estoy cargando tus gastos. Pregúntamelo de nuevo en un momento.');
     final mes = Fechas.nombreMes(int.parse(ctx.hoy.substring(5, 7))).toLowerCase();
@@ -117,6 +142,7 @@ extension _Consultas on Asistente {
           '"Gasté 20 dólares en hielo para el evento de Ana"',
           '"¿Qué eventos tengo?", "¿Cuánto me deben?", "¿Cuánto debe Ana?"',
           '"¿Cuánto gané este mes?", "Teléfono de Ana"',
+          '"¿Cómo va la caja del mes?", "Fija el presupuesto del mes en 500 dólares"',
         ],
       );
 }

@@ -7,6 +7,7 @@ import '../../datos/modelos/recordatorio.dart';
 import '../../datos/repositorios/eventos_repositorio.dart';
 import '../../datos/repositorios/gastos_repositorio.dart';
 import '../../datos/repositorios/recordatorios_repositorio.dart';
+import '../../datos/servicios/operacion_local.dart';
 import '../../logica/asistente/asistente.dart';
 import '../../logica/cotizacion.dart';
 import '../cotizador/acciones_evento.dart' show mensajeEscritura;
@@ -50,5 +51,13 @@ Future<String> ejecutarAccion(WidgetRef ref, AccionConfirmada confirmada, {requi
         ),
       );
       return mensajeEscritura(r, 'Gasto registrado.');
+    case AjustarTope(:final topeCentavos):
+      // El tope vive solo en el teléfono (v2.16), no en Firestore.
+      final uid = uidSesion(ref);
+      if (uid == null) return 'Inicia sesión para guardar el tope.';
+      final ok = await ref.read(proveedorTope(uid).notifier).fijar(topeCentavos);
+      return ok
+          ? 'Tope de la Caja del mes actualizado.'
+          : 'No se pudo guardar en el teléfono. Se usará solo en esta sesión.';
   }
 }

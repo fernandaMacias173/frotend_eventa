@@ -13,10 +13,12 @@ import '../../cotizador/acciones_evento.dart';
 import '../../cotizador/datos_operacion.dart';
 import '../../cotizador/pantallas/pantalla_cotizador.dart';
 import '../../dashboard/widgets/formulario_recordatorio.dart';
+import '../../perfil/widgets/candado.dart';
+import '../pantallas/pantalla_hoja_ruta.dart';
 import 'insignia_estado.dart';
 
 /// Acciones elegibles en la ficha (la ficha se cierra antes de ejecutarlas).
-enum AccionFicha { verPdf, compartirPdf, enviada, abono, saldo, finalizar, cancelar, editar, recordatorio }
+enum AccionFicha { verPdf, compartirPdf, enviada, abono, saldo, finalizar, cancelar, editar, recordatorio, hojaRuta }
 
 /// Ficha logística del evento con sus acciones (DERCAS 14.1 y 15).
 Future<void> abrirFicha(
@@ -64,6 +66,14 @@ Future<void> abrirFicha(
       }
     case AccionFicha.recordatorio:
       await crearRecordatorio(context, ref, datos.eventos, eventoId: e.id);
+    case AccionFicha.hojaRuta:
+      await Navigator.of(context).push<void>(MaterialPageRoute(
+        builder: (_) => PantallaHojaRuta(
+          evento: e,
+          telefonoCliente: datos.cliente(e.clienteId)?.whatsapp ?? '',
+          nombreNegocio: datos.negocio.nombre,
+        ),
+      ));
     case AccionFicha.editar:
       final mensaje = await Navigator.of(context).push<String>(
         MaterialPageRoute(builder: (_) => PantallaCotizador(evento: e)),
@@ -150,9 +160,12 @@ class _Ficha extends StatelessWidget {
             // Gastos y Ganancia Neta Real solo en eventos reales (DERCAS 11).
             if (e.estado != EstadosEvento.borrador && e.estado != EstadosEvento.enviado) ...[
               const SizedBox(height: 12),
-              RentabilidadEvento(evento: e),
+              CandadoFinanzas(child: RentabilidadEvento(evento: e)),
             ],
             const Divider(),
+            // Hoja de ruta (v2.16): checklist e indicaciones sin precios.
+            if (e.estado != EstadosEvento.cancelado)
+              boton(AccionFicha.hojaRuta, Icons.checklist_rtl_outlined, 'Hoja de ruta y checklist'),
             boton(AccionFicha.verPdf, Icons.picture_as_pdf_outlined, 'Ver proforma PDF'),
             boton(AccionFicha.compartirPdf, Icons.share_outlined, 'Compartir proforma PDF'),
             if (e.estado == EstadosEvento.borrador)

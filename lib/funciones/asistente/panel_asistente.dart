@@ -10,6 +10,8 @@ import '../../core/utilidades/errores.dart';
 import '../../core/utilidades/fechas.dart';
 import '../../datos/modelos/gasto.dart';
 import '../../datos/repositorios/gastos_repositorio.dart';
+import '../../datos/servicios/operacion_local.dart';
+import '../../datos/servicios/seguridad_servicio.dart';
 import '../../datos/servicios/voz_servicio.dart';
 import '../../logica/asistente/asistente.dart';
 import '../cotizador/datos_operacion.dart';
@@ -48,7 +50,16 @@ class PanelAsistente extends ConsumerStatefulWidget {
 
 class _PanelAsistenteState extends ConsumerState<PanelAsistente> {
   late final Asistente _asistente = Asistente(
-    () => contextoAsistente(_datos!, hoy: Fechas.ahora(), gastos: _gastos),
+    () {
+      final uid = uidSesion(ref);
+      return contextoAsistente(
+        _datos!,
+        hoy: Fechas.ahora(),
+        gastos: _gastos,
+        tope: uid == null ? null : ref.read(proveedorTope(uid)),
+        finanzasProtegidas: ref.read(proveedorSeguridad(uid ?? '')).finanzasBloqueadas,
+      );
+    },
   );
   final _mensajes = <_Mensaje>[];
   final _texto = TextEditingController();
@@ -70,6 +81,9 @@ class _PanelAsistenteState extends ConsumerState<PanelAsistente> {
   void initState() {
     super.initState();
     _voz = ref.read(proveedorServicioVoz);
+    // Empieza a leer el tope de la Caja del mes desde el teléfono.
+    final uid = uidSesion(ref);
+    if (uid != null) ref.read(proveedorTope(uid));
   }
 
   @override
@@ -82,7 +96,7 @@ class _PanelAsistenteState extends ConsumerState<PanelAsistente> {
     super.dispose();
   }
 
-  /// Gastos de los eventos del mes, para "¿cuánto gané?" (F6).
+  /// Gastos de los eventos del mes, para "¿cuánto gané?" (F6) y la Caja del mes (v2.16).
   void _vigilarGastos(DatosOperacion d) {
     final ids = eventosDelMes(d, Fechas.ahora());
     final clave = ids.join(',');

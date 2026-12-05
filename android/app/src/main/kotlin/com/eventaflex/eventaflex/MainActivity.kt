@@ -1,5 +1,6 @@
 package com.eventaflex.eventaflex
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// local_auth (bloqueo con huella o PIN) necesita una FragmentActivity.
+class MainActivity : FlutterFragmentActivity()

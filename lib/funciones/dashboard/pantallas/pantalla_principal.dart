@@ -17,7 +17,10 @@ import '../../catalogo/pantallas/pantalla_catalogo.dart';
 import '../../clientes_finanzas/pantallas/pantalla_clientes.dart';
 import '../../cotizador/cotizacion_pendiente.dart';
 import '../../cotizador/pantallas/pantalla_cotizador.dart';
+import '../../perfil/pantallas/pantalla_acerca_de.dart';
 import '../../perfil/pantallas/pantalla_perfil.dart';
+import '../../perfil/pantallas/pantalla_seguridad.dart';
+import '../../perfil/widgets/candado.dart';
 import '../../perfil/pantallas/pantalla_soporte_negocio.dart';
 import '../widgets/barra_destinos.dart';
 import 'pantalla_dashboard.dart';
@@ -49,6 +52,14 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
       );
       return;
     }
+    if (opcion == 'seguridad' || opcion == 'acerca') {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => opcion == 'seguridad' ? const PantallaSeguridad() : const PantallaAcercaDe(),
+        ),
+      );
+      return;
+    }
     if (opcion == 'soporte') {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => const PantallaSoporteNegocio()),
@@ -76,8 +87,11 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
 
   String get _titulo => _perfil ? 'Perfil del negocio' : titulosDestinos[_indice];
 
+  // Bloqueo opcional con huella o PIN (v2.16): si no está activo, no cambia nada.
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => CandadoApp(child: _pantalla(context));
+
+  Widget _pantalla(BuildContext context) => Scaffold(
     bottomNavigationBar: SafeArea(
       top: false,
       child: BarraDestinos(
@@ -149,9 +163,19 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
                       child: Text('Apariencia'),
                     ),
                     const PopupMenuItem(
+                      key: ValueKey('menu-seguridad'),
+                      value: 'seguridad',
+                      child: Text('Seguridad'),
+                    ),
+                    const PopupMenuItem(
                       key: ValueKey('menu-soporte'),
                       value: 'soporte',
                       child: Text('Soporte'),
+                    ),
+                    const PopupMenuItem(
+                      key: ValueKey('menu-acerca'),
+                      value: 'acerca',
+                      child: Text('Acerca de EventaFlex'),
                     ),
                     const PopupMenuItem(
                       value: 'salir',

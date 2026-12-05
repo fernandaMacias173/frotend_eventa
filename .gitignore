@@ -17,6 +17,14 @@ key.properties
 *.keystore
 opencode.json
 opencode.jsonc
+.dev.vars
+.dev.vars.*
+*.p12
+*.p8
+*.mobileprovision
+*.jks.*
+upload-keystore*
+service-account*.json
 
 # Sistema operativo e IDE
 .DS_Store
@@ -40,3 +48,14 @@ android/.kotlin/
 *.freezed.dart
 # Firebase generado (preguntar antes de versionar)
 lib/firebase_options.dart
+
+# Temporales y registros locales
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+.history/
+/android/app/debug
+/android/app/profile
+/android/app/release

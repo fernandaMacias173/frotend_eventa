@@ -14,6 +14,8 @@ enum TipoIntencion {
   consultarPorCobrar,
   consultarDeudaCliente,
   consultarGanancia,
+  consultarCaja,
+  ajustarCaja,
   buscarContacto,
   desconocido,
 }
@@ -62,6 +64,15 @@ class AnalizadorIntenciones {
 
   static final _reglas = <(TipoIntencion, RegExp)>[
     (TipoIntencion.ayuda, RegExp(r'^(?:ayuda|que puedes hacer|que sabes hacer|como funciona|como te uso)')),
+    // Caja del mes (v2.16): antes que "presupuesto" (cálculo rápido) y "gastos".
+    (TipoIntencion.ajustarCaja, RegExp(
+      r'(?:ajusta|cambia|fija|pon|sube|baja|establece|define|modifica)(?:r|me)? (?:el |mi |la )?(?:presupuesto|tope|caja)(?: mensual| del mes| operativo| de gastos)?\b'
+      r'|(?:presupuesto|tope) (?:mensual|del mes|operativo|de gastos) (?:a|en|de) \$? ?\d',
+    )),
+    (TipoIntencion.consultarCaja, RegExp(
+      r'presupuesto (?:mensual|del mes|operativo|de gastos)|caja del mes|tope (?:mensual|del mes|de gastos)'
+      r'|cuanto (?:me )?queda (?:del|de mi|en la|en mi) (?:presupuesto|caja|tope)|(?:como va|como esta) (?:mi |la )?caja',
+    )),
     (TipoIntencion.consultarDeudaCliente, RegExp(r'cuanto (?:me )?debe |saldo (?:pendiente )?de (?!mis|los)|cuanto le falta (?:pagar )?a ')),
     (TipoIntencion.consultarPorCobrar, RegExp(r'por cobrar|cuanto me deben|que me deben|saldos? pendientes?|cuanto tengo pendiente')),
     (TipoIntencion.consultarGanancia, RegExp(r'ganancia|\bgane\b|utilidad|cuanto (?:he )?ganado|como van (?:mis )?finanzas')),
@@ -95,6 +106,7 @@ class AnalizadorIntenciones {
       TipoIntencion.crearRecordatorio => _recordatorio(tipo, t, fecha),
       TipoIntencion.registrarGasto => _gasto(tipo, t, fecha),
       TipoIntencion.presupuesto => _presupuesto(tipo, t, fecha),
+      TipoIntencion.ajustarCaja => Intencion(tipo: tipo, texto: t, fecha: fecha, montoCentavos: monto(t)?.$1),
       TipoIntencion.consultarDeudaCliente => Intencion(
           tipo: tipo, texto: t, fecha: fecha,
           sujeto: _tras(t, RegExp(r'(?:cuanto (?:me )?debe|saldo (?:pendiente )?de|cuanto le falta (?:pagar )?a) (?:el |la )?(?:cliente )?(.+)$')),
