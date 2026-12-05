@@ -11,6 +11,18 @@ class Fechas {
     return '$anio-$mes-$dia';
   }
 
+  /// Hora `HH:mm` de un instante en hora de Ecuador.
+  static String horaEcuador(DateTime instante) {
+    final e = instante.toUtc().subtract(const Duration(hours: 5));
+    return '${e.hour.toString().padLeft(2, '0')}:${e.minute.toString().padLeft(2, '0')}';
+  }
+
+  /// Día (AAAA-MM-DD) y hora de Ecuador → instante real.
+  static DateTime instanteEcuador(String clave, int hora, int minuto) {
+    final p = clave.split('-').map(int.parse).toList();
+    return DateTime.utc(p[0], p[1], p[2], hora + 5, minuto);
+  }
+
   /// fechaClave del momento actual.
   static String ahora() => fechaClave(DateTime.now());
 
