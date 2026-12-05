@@ -4,6 +4,7 @@ import 'package:eventaflex/datos/repositorios/catalogo_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/logo_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/perfil_repositorio.dart';
 import 'package:eventaflex/funciones/catalogo/pantallas/pantalla_catalogo.dart';
+import 'package:eventaflex/funciones/catalogo/pantallas/pantalla_item.dart';
 import 'package:eventaflex/logica/catalogo.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -114,7 +115,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Negocio de prueba'), findsOneWidget);
       expect(find.text('ND'), findsOneWidget);
-      expect(find.text(r'$1.234,56'), findsOneWidget);
+      expect(find.text(r'$1.234,56 c/u'), findsOneWidget);
       expect(find.text('Torta de chocolate'), findsOneWidget);
       expect(find.text('Mini empanadas'), findsOneWidget);
       await pulsar(tester, find.byKey(const ValueKey('filtro-Bocaditos')));
@@ -183,7 +184,48 @@ void main() {
       await pulsar(tester, find.byKey(const ValueKey('guardar-item')));
       expect(catalogo.items.single.id, 'a1');
       expect(catalogo.items.single.precioCentavos, 1575);
-      expect(find.text(r'$15,75'), findsOneWidget);
+      expect(find.text(r'$15,75 c/u'), findsOneWidget);
     });
+  });
+
+  testWidgets('modalidades de cobro según el rubro del negocio', (tester) async {
+    Future<void> abrir(String rubro) async {
+      await tester.pumpWidget(ProviderScope(
+        child: MaterialApp(
+          theme: TemaEventa.claro,
+          home: PantallaItem(key: ValueKey(rubro), categorias: const ['Tortas'], rubro: rubro),
+        ),
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    // Consumo: precio fijo, sin día ni hora.
+    await abrir('Repostería y Postres');
+    expect(find.byKey(const ValueKey('regla-unidad')), findsOneWidget);
+    expect(find.text('Por unidad'), findsOneWidget);
+    expect(find.byKey(const ValueKey('regla-dia')), findsNothing);
+    expect(find.byKey(const ValueKey('regla-hora')), findsNothing);
+
+    // Alquiler: por evento, por día o por hora.
+    await abrir('Decoración');
+    expect(find.text('Por evento'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('regla-dia')));
+    await tester.tap(find.byKey(const ValueKey('regla-dia')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<ChoiceChip>(find.byKey(const ValueKey('regla-dia'))).selected, isTrue);
+    expect(find.byKey(const ValueKey('regla-hora')), findsOneWidget);
+  });
+
+  testWidgets('la tarjeta muestra la insignia de precio con su modalidad', (tester) async {
+    final catalogo = CatalogoFalso([
+      const ItemInventario(id: 'c', nombre: 'Carpa', categoria: 'Tortas', precioCentavos: 1500, reglaCobro: 'dia'),
+      const ItemInventario(id: 's', nombre: 'Sonido', categoria: 'Tortas', precioCentavos: 2500, reglaCobro: 'hora'),
+      const ItemInventario(id: 'b', nombre: 'Bocadillo', categoria: 'Tortas', precioCentavos: 150),
+    ]);
+    await tester.pumpWidget(marco(catalogo));
+    await tester.pumpAndSettle();
+    expect(find.text('\$15,00 / día'), findsOneWidget);
+    expect(find.text('\$25,00 / hora'), findsOneWidget);
+    expect(find.text('\$1,50 c/u'), findsOneWidget);
   });
 }

@@ -12,6 +12,7 @@ import '../../../datos/modelos/cliente.dart';
 import '../../../datos/modelos/evento.dart';
 import '../../../datos/repositorios/eventos_repositorio.dart';
 import '../../../logica/cotizacion.dart';
+import '../../../logica/modalidad_cobro.dart';
 import '../../catalogo/widgets/filtro_categorias.dart';
 import '../../clientes_finanzas/widgets/insignia_categoria.dart';
 import '../acciones_evento.dart';
@@ -349,6 +350,14 @@ class _FormularioState extends ConsumerState<_Formulario> {
             ),
           ]),
           _seccion('4. Resumen', [
+            // Desglose exacto por línea: "5 Carpas × 2 días" (DERCAS v2.9).
+            for (final l in _lineas.values)
+              _Linea(
+                ModalidadCobro.desglose(l),
+                l.subtotalCentavos,
+                clave: 'resumen-${l.inventarioId}',
+              ),
+            if (_lineas.isNotEmpty) const Divider(),
             TextField(
               key: const ValueKey('cotizacion-descuento'),
               controller: _descuento,

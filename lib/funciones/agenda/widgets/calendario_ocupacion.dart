@@ -177,6 +177,8 @@ class CalendarioOcupacion extends StatelessWidget {
           );
     final resumen = ocupado == null
         ? 'sin eventos'
+        : ocupado.eventosActivos == 0
+        ? '${ocupado.etiqueta}, alquiler en curso'
         : '${ocupado.etiqueta}, ${ocupado.eventosActivos} '
               '${ocupado.eventosActivos == 1 ? 'evento' : 'eventos'}';
     return Semantics(

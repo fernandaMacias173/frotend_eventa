@@ -7,6 +7,7 @@ import '../../../core/utilidades/dinero.dart';
 import '../../../core/utilidades/fechas.dart';
 import '../../../datos/modelos/evento.dart';
 import '../../../logica/cotizacion.dart';
+import '../../../logica/modalidad_cobro.dart';
 import '../../cotizador/acciones_evento.dart';
 import '../../cotizador/datos_operacion.dart';
 import '../../cotizador/pantallas/pantalla_cotizador.dart';
@@ -138,7 +139,7 @@ class _Ficha extends StatelessWidget {
             if (e.direccionReferencia.isNotEmpty) Text('Dirección: ${e.direccionReferencia}'),
             const SizedBox(height: 8),
             for (final l in e.items)
-              Text('${l.cantidad} × ${l.nombre}${l.reglaCobro == 'hora' ? ' (${l.horas} h)' : ''} · ${Dinero.formatear(l.subtotalCentavos)}'),
+              Text('${ModalidadCobro.desglose(l)} — ${Dinero.formatear(l.subtotalCentavos)}'),
             const Divider(),
             Text('Total: ${Dinero.formatear(e.totalCentavos)}', style: textos.titleMedium),
             Text('Pagado: ${Dinero.formatear(e.totalPagadoCentavos)} · Saldo: ${Dinero.formatear(e.saldoCentavos)}'),

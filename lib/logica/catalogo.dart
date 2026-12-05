@@ -8,6 +8,7 @@ class Catalogo {
   static const reglasCobro = <String, String>{
     'unidad': 'Por unidad',
     'hora': 'Por hora',
+    'dia': 'Por día',
     'paquete': 'Por paquete',
   };
 

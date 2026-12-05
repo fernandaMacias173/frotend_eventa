@@ -11,9 +11,17 @@ import 'insignia_estado.dart';
 /// Evento o cotización del día: cliente, estado, cobro y dirección.
 /// Toda la tarjeta abre la ficha con sus acciones.
 class TarjetaEvento extends StatelessWidget {
-  const TarjetaEvento({super.key, required this.evento, required this.alAbrir});
+  const TarjetaEvento({
+    super.key,
+    required this.evento,
+    required this.alAbrir,
+    this.nota,
+  });
   final Evento evento;
   final VoidCallback alAbrir;
+
+  /// Aviso extra, p. ej. el día en que empezó un alquiler por días.
+  final String? nota;
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +81,16 @@ class TarjetaEvento extends StatelessWidget {
                   Flexible(child: InsigniaEstado(estado: e.estado)),
                 ],
               ),
+              if (nota != null) ...[
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    const Icon(Icons.date_range_outlined, size: 18),
+                    const SizedBox(width: 6),
+                    Expanded(child: Text(nota!, style: texto.bodyMedium)),
+                  ],
+                ),
+              ],
               const SizedBox(height: 14),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,

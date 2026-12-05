@@ -41,6 +41,11 @@ const sillas = ItemInventario(
   descuentosVolumen: [{'desdeCantidad': 2, 'porcentaje': 10}],
 );
 
+const carpaDia = ItemInventario(
+  id: 'carpa', nombre: 'Carpa', categoria: 'Tortas', precioCentavos: 1500,
+  reglaCobro: 'dia', control: 'stock', stockTotal: 10,
+);
+
 /// fechaClave que produce "OK" en el selector de fecha (hoy).
 String get hoyElegido => Fechas.fechaClave(Fechas.mediodiaEcuador(DateTime.now()));
 
@@ -52,7 +57,7 @@ void main() {
   Widget marco() => ProviderScope(
     overrides: [
       proveedorPerfilRepositorio.overrideWithValue(PerfilFalso(negocio: negocioPrueba())),
-      proveedorCatalogoRepositorio.overrideWithValue(CatalogoFalso([torta, sillas])),
+      proveedorCatalogoRepositorio.overrideWithValue(CatalogoFalso([torta, sillas, carpaDia])),
       proveedorClientesRepositorio.overrideWithValue(clientes),
       proveedorEventosRepositorio.overrideWithValue(eventos),
       proveedorSalidaPdf.overrideWithValue(salida),
@@ -216,5 +221,22 @@ void main() {
     expect(find.text('Nueva cotización'), findsOneWidget);
     expect(find.text(Fechas.larga(hoyElegido)), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('alquiler por días: duración en el cotizador y desglose en el resumen', (tester) async {
+    eventos = EventosFalso([]);
+    await tester.pumpWidget(marco());
+    await tester.pumpAndSettle();
+    await pulsar(tester, find.byKey(const ValueKey('destino-2')));
+    // El artículo por evento no muestra duración; el de días sí.
+    await pulsar(tester, find.byKey(const ValueKey('agregar-torta')));
+    expect(find.byKey(const ValueKey('mas-d-torta')), findsNothing);
+    await pulsar(tester, find.byKey(const ValueKey('agregar-carpa')));
+    expect(find.textContaining('\$15,00 / día'), findsOneWidget);
+    await pulsar(tester, find.byKey(const ValueKey('mas-d-carpa')));
+    expect(tester.widget<Text>(find.byKey(const ValueKey('valor-d-carpa'))).data, '2');
+    expect(find.text('1 Carpa × 2 días'), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('resumen-carpa'))).data, '\$30,00');
+    expect(tester.widget<Text>(find.byKey(const ValueKey('cotizacion-total'))).data, '\$55,00');
   });
 }
