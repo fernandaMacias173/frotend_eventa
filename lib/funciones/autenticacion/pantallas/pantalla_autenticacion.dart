@@ -9,6 +9,7 @@ import '../../../datos/repositorios/autenticacion_repositorio.dart';
 import '../../../logica/validacion_autenticacion.dart';
 import '../../perfil/widgets/selector_rubro.dart';
 import '../widgets/campo_contrasena.dart';
+import 'pantalla_ayuda_acceso.dart';
 import '../widgets/consentimientos_registro.dart';
 import '../widgets/decoracion_acceso.dart';
 import '../widgets/marco_autenticacion.dart';
@@ -213,6 +214,26 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
                         ? null
                         : () => _cambiar(_Vista.recuperacion),
                     child: const Text('¿Olvidaste tu contraseña?'),
+                  ),
+                ),
+              if (_vista == _Vista.inicio)
+                // v2.11: soporte público para quien ya no puede recuperar
+                // la contraseña por correo.
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    key: const ValueKey('contactar-soporte'),
+                    onPressed: _cargando
+                        ? null
+                        : () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const PantallaAyudaAcceso(),
+                              ),
+                            ),
+                    child: const Text(
+                      '¿Perdiste acceso a tu correo o cuenta? Contactar soporte',
+                      textAlign: TextAlign.end,
+                    ),
                   ),
                 ),
               if (_registro) ...[
