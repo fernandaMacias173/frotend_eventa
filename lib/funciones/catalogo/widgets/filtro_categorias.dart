@@ -14,9 +14,13 @@ class FiltroCategorias extends StatelessWidget {
     required this.categorias,
     required this.seleccionada,
     required this.alSeleccionar,
+    this.rubro = '',
   });
 
   final List<String> categorias;
+
+  /// Rubro del negocio: elige el ícono propio de cada categoría (v2.18).
+  final String rubro;
   final String? seleccionada;
   final ValueChanged<String?> alSeleccionar;
 
@@ -31,7 +35,7 @@ class FiltroCategorias extends StatelessWidget {
           _BotonCategoria(
             key: ValueKey('filtro-${categoria ?? 'todas'}'),
             etiqueta: categoria ?? 'Todas',
-            icono: categoria == null ? Icons.apps_rounded : iconoCategoria(categoria),
+            icono: categoria == null ? Icons.apps_rounded : iconoCategoria(categoria, rubro: rubro),
             elegida: seleccionada == categoria,
             alTocar: () => alSeleccionar(categoria),
           ),

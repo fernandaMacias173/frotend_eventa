@@ -6,23 +6,18 @@ void main() {
   group('Rubros', () {
     test('sugerencias por rubro y "Otro personalizado" al final', () {
       expect(Rubros.opciones.last, Rubros.otro);
-      expect(
-        Rubros.categoriasSugeridas('Eventos y Alquiler de Mobiliario'),
-        ['Sillas', 'Mesas', 'Mantelería', 'Combos'],
-      );
-      expect(
-        Rubros.categoriasSugeridas('Repostería y Postres'),
-        ['Tortas', 'Bocaditos', 'Postres fríos', 'Mesas dulces'],
-      );
-      expect(
-        Rubros.categoriasSugeridas('Catering y Banquetes'),
-        ['Menús', 'Pasabocas', 'Bebidas', 'Menaje'],
-      );
-      expect(
-        Rubros.categoriasSugeridas('Decoración'),
-        ['Arcos', 'Centros de mesa', 'Iluminación', 'Temáticos'],
-      );
-      expect(Rubros.categoriasSugeridas('Floristería'), isEmpty);
+      // v2.18: 5 categorías por rubro, cada una con su ícono propio.
+      expect(Rubros.categoriasSugeridas('Eventos y Alquiler de Mobiliario'),
+          ['Sillas', 'Mesas', 'Mantelería', 'Carpas', 'Combos']);
+      expect(Rubros.categoriasSugeridas('Repostería y Postres'),
+          ['Tortas', 'Bocadillos', 'Postres', 'Bebidas', 'Combos dulces']);
+      expect(Rubros.categoriasSugeridas('Catering y Banquetes'),
+          ['Menús', 'Entradas', 'Bebidas', 'Postres', 'Paquetes']);
+      expect(Rubros.categoriasSugeridas('Decoración'), ['Temáticas', 'Globos', 'Flores', 'Mobiliario', 'Paquetes']);
+      // Otro personalizado: salones y quintas; si suena a comida, repostería.
+      expect(Rubros.categoriasSugeridas('Quinta Los Almendros'), ['Salones', 'Estadía', 'Piscina', 'Comida', 'Paquetes']);
+      expect(Rubros.categoriasSugeridas(Rubros.otro), Rubros.sugerenciasOtro);
+      expect(Rubros.categoriasSugeridas('Bocaditos de Ana'), Rubros.categoriasSugeridas('Repostería y Postres'));
     });
 
     test('opcionDe: rubro guardado libre se muestra como personalizado', () {

@@ -206,10 +206,15 @@ void main() {
     expect(find.byKey(const ValueKey('regla-dia')), findsNothing);
     expect(find.byKey(const ValueKey('regla-hora')), findsNothing);
 
-    // Decoración (v2.18): paquete temático, por montaje, por día o por hora.
+    // Decoración (v2.18): paquete temático o por evento / unidad, sin días.
     await abrir('Decoración');
     expect(find.text('Paquete temático'), findsOneWidget);
-    expect(find.text('Por montaje'), findsOneWidget);
+    expect(find.text('Por evento / unidad'), findsOneWidget);
+    expect(find.byKey(const ValueKey('regla-dia')), findsNothing);
+
+    // Mobiliario: por evento, por día / noche o por horas.
+    await abrir('Eventos y Alquiler de Mobiliario');
+    expect(find.text('Por día / noche'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('regla-dia')));
     await tester.tap(find.byKey(const ValueKey('regla-dia')));
     await tester.pumpAndSettle();

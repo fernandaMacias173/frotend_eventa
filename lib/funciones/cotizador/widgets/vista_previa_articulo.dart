@@ -76,8 +76,8 @@ class _VistaPreviaState extends State<_VistaPrevia> {
                   return ClipRRect(
                     borderRadius: BorderRadius.circular(16),
                     child: i == widget.inicial
-                        ? Hero(tag: 'articulo-${v.id}', child: FotoArticulo(item: v, tamanoIcono: 72))
-                        : FotoArticulo(item: v, tamanoIcono: 72),
+                        ? Hero(tag: 'articulo-${v.id}', child: FotoArticulo(item: v, tamanoIcono: 72, rubro: widget.rubro))
+                        : FotoArticulo(item: v, tamanoIcono: 72, rubro: widget.rubro),
                   );
                 },
               ),
@@ -121,7 +121,7 @@ class _VistaPreviaState extends State<_VistaPrevia> {
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(7),
-                          child: FotoArticulo(item: widget.galeria[i], tamanoIcono: 22),
+                          child: FotoArticulo(item: widget.galeria[i], tamanoIcono: 22, rubro: widget.rubro),
                         ),
                       ),
                     ),

@@ -8,6 +8,8 @@ import 'package:eventaflex/datos/modelos/negocio.dart';
 import 'package:eventaflex/datos/repositorios/autenticacion_repositorio.dart';
 import 'package:eventaflex/datos/servicios/operacion_local.dart';
 import 'package:eventaflex/funciones/catalogo/widgets/filtro_categorias.dart';
+import 'package:eventaflex/funciones/catalogo/widgets/icono_categoria.dart';
+import 'package:eventaflex/funciones/catalogo/widgets/tarjeta_item.dart';
 import 'package:eventaflex/funciones/clientes_finanzas/widgets/formulario_gasto.dart';
 import 'package:eventaflex/funciones/cotizador/datos_operacion.dart';
 import 'package:eventaflex/funciones/cotizador/widgets/lista_articulos.dart';
@@ -16,6 +18,7 @@ import 'package:eventaflex/logica/cotizacion.dart';
 import 'package:eventaflex/logica/finanzas.dart';
 import 'package:eventaflex/logica/hoja_ruta.dart';
 import 'package:eventaflex/logica/perfil_rubro.dart';
+import 'package:eventaflex/logica/rubros.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 // Compatibilidad con F0: material_ui no es una dependencia aprobada.
 // ignore: deprecated_member_use
@@ -104,7 +107,53 @@ void main() {
       expect(PerfilRubro.usaHoraServicio(catering), isTrue);
       expect(PerfilRubro.usaHoraServicio(mobiliario), isFalse);
       expect(PerfilRubro.accionCierre(mobiliario), 'Marcar recogido');
+      expect(PerfilRubro.accionCierre(decoracion), 'Marcar recogido');
       expect(PerfilRubro.accionCierre(reposteria), 'Marcar cerrado');
+      expect(PerfilRubro.accionCierre(catering), 'Marcar cerrado');
+      expect(PerfilRubro.accionCierre('Quinta Los Almendros'), 'Marcar cerrado');
+      // Vitrina en todos menos mobiliario (inventario y logística).
+      expect([for (final r in [mobiliario, reposteria, catering, decoracion, 'Salón']) PerfilRubro.esVitrina(r)],
+          [false, true, true, true, true]);
+      expect(PerfilRubro.modalidades(decoracion), ['paquete', 'unidad']);
+      expect(PerfilRubro.etiquetaModalidad('unidad', decoracion), 'Por evento / unidad');
+      expect(PerfilRubro.etiquetaModalidad('unidad', 'Quinta Los Almendros'), 'Por evento');
+    });
+  });
+
+  group('Categorías e íconos de los 5 rubros (v2.18)', () {
+    const iconos = {
+      mobiliario: [Icons.chair_outlined, Icons.table_restaurant_outlined, Icons.texture_outlined, Icons.festival_outlined, Icons.inventory_2_outlined],
+      reposteria: [Icons.cake_outlined, Icons.bakery_dining_outlined, Icons.icecream_outlined, Icons.local_drink_outlined, Icons.cookie_outlined],
+      catering: [Icons.restaurant_outlined, Icons.room_service_outlined, Icons.wine_bar_outlined, Icons.icecream_outlined, Icons.dinner_dining_outlined],
+      decoracion: [Icons.celebration_outlined, Icons.bubble_chart_outlined, Icons.local_florist_outlined, Icons.chair_alt_outlined, Icons.emoji_objects_outlined],
+      Rubros.otro: [Icons.apartment_outlined, Icons.bed_outlined, Icons.pool_outlined, Icons.restaurant_outlined, Icons.card_giftcard_outlined],
+    };
+    for (final MapEntry(key: rubro, value: esperados) in iconos.entries) {
+      test('$rubro: cada categoría sugerida tiene su ícono propio', () {
+        final cats = Rubros.categoriasSugeridas(rubro);
+        expect(cats, hasLength(5));
+        expect([for (final c in cats) iconoSugerido(c, rubro)], esperados);
+        expect({for (final c in cats) iconoCategoria(c, rubro: rubro)}, hasLength(5));
+      });
+    }
+
+    test('"Bebidas" cambia de ícono según el rubro', () {
+      expect(iconoCategoria('Bebidas', rubro: reposteria), Icons.local_drink_outlined);
+      expect(iconoCategoria('Bebidas', rubro: catering), Icons.wine_bar_outlined);
+    });
+
+    test('al cambiar de rubro se aplican sus categorías y se conservan las propias y las usadas', () {
+      final actuales = ['Sillas', 'Mesas', 'Mantelería', 'Carpas', 'Combos', 'Vajilla propia'];
+      expect(Rubros.alCambiarRubro(actuales, reposteria),
+          ['Tortas', 'Bocadillos', 'Postres', 'Bebidas', 'Combos dulces', 'Vajilla propia']);
+      // "Sillas" aún la usan artículos del catálogo: no se pierde.
+      expect(Rubros.alCambiarRubro(actuales, reposteria, enUso: {'Sillas'}),
+          ['Tortas', 'Bocadillos', 'Postres', 'Bebidas', 'Combos dulces', 'Sillas', 'Vajilla propia']);
+      // Sin duplicados al compartir nombres (Postres, Bebidas, Paquetes).
+      expect(Rubros.alCambiarRubro(Rubros.categoriasSugeridas(reposteria), catering),
+          ['Menús', 'Entradas', 'Bebidas', 'Postres', 'Paquetes']);
+      // Las sugeridas antes de v2.18 también se reconocen.
+      expect(Rubros.alCambiarRubro(['Arcos', 'Temáticos'], decoracion), Rubros.categoriasSugeridas(decoracion));
     });
   });
 
@@ -270,6 +319,74 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('cerrar-e1')), findsNothing);
     });
+
+    testWidgets('el Cotizador muestra al instante las categorías del rubro nuevo', (tester) async {
+      var rubro = mobiliario;
+      var categorias = Rubros.categoriasSugeridas(mobiliario);
+      late StateSetter cambiar;
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(builder: (context, setState) {
+            cambiar = setState;
+            return FiltroCategorias(categorias: categorias, rubro: rubro, seleccionada: null, alSeleccionar: (_) {});
+          }),
+        ),
+      ));
+      expect(find.byKey(const ValueKey('filtro-Sillas')), findsOneWidget);
+      expect(find.byIcon(Icons.chair_outlined), findsOneWidget);
+      cambiar(() {
+        rubro = reposteria;
+        categorias = Rubros.alCambiarRubro(categorias, reposteria);
+      });
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('filtro-Sillas')), findsNothing);
+      for (final c in ['Tortas', 'Bocadillos', 'Postres', 'Bebidas', 'Combos dulces']) {
+        expect(find.byKey(ValueKey('filtro-$c')), findsOneWidget);
+      }
+      expect(find.byIcon(Icons.cake_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.local_drink_outlined), findsOneWidget);
+    });
+
+    for (final oscuro in [false, true]) {
+      testWidgets('vitrina del Catálogo en 2 columnas a 360 dp sin desbordes (${oscuro ? 'oscuro' : 'claro'})', (tester) async {
+        tester.view.physicalSize = const Size(360, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(MaterialApp(
+          theme: oscuro ? TemaEventa.oscuro : TemaEventa.claro,
+          home: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final id in ['a', 'b']) ...[
+                    if (id == 'b') const SizedBox(width: 8),
+                    Expanded(
+                      child: TarjetaItem(
+                        key: ValueKey('item-$id'),
+                        item: ItemInventario(
+                          id: id, nombre: 'Torta tres leches de chocolate', categoria: 'Tortas',
+                          precioCentavos: 2500, reglaCobro: 'paquete', control: 'produccion',
+                        ),
+                        rubro: reposteria,
+                        vitrina: true,
+                        alEditar: () {},
+                        alCambiarActivo: (_) {},
+                        alEliminar: () {},
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ));
+        expect(tester.takeException(), isNull);
+        expect(find.byIcon(Icons.cake_outlined), findsNWidgets(2));
+        expect(tester.getTopLeft(find.byKey(const ValueKey('item-b'))).dx, greaterThan(170));
+      });
+    }
 
     testWidgets('categorías circulares, insignia de stock, + animado y vista previa', (tester) async {
       tester.view.physicalSize = const Size(360, 900);

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../datos/repositorios/catalogo_repositorio.dart';
 import '../../../datos/repositorios/logo_repositorio.dart';
 import '../../../datos/repositorios/perfil_repositorio.dart';
 import '../../../logica/rubros.dart';
@@ -104,6 +105,40 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
       campo.dispose();
     }
     super.dispose();
+  }
+
+  /// Categorías que usan los artículos del catálogo. Si no se pueden leer,
+  /// se tratan todas las actuales como usadas: así no se quita ninguna.
+  Future<Set<String>> _categoriasEnUso() async {
+    try {
+      final items = await ref.read(proveedorCatalogoRepositorio).observar().first.timeout(const Duration(seconds: 4));
+      return {for (final i in items) i.categoria};
+    } catch (_) {
+      return _categorias.toSet();
+    }
+  }
+
+  /// Al elegir otro rubro se aplican sus categorías sugeridas (v2.18). Se
+  /// guardan con el botón "Guardar", junto con el rubro.
+  Future<void> _cambiarRubro(String? valor) async {
+    if (valor == _rubro) return;
+    setState(() => _rubro = valor);
+    if (valor == null) return;
+    final enUso = await _categoriasEnUso();
+    if (!mounted || _rubro != valor) return;
+    final nuevas = Rubros.alCambiarRubro(
+      _categorias,
+      SelectorRubro.resolver(valor, _rubroPersonalizado),
+      enUso: enUso,
+    );
+    setState(() => _categorias
+      ..clear()
+      ..addAll(nuevas));
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(
+        content: Text('Categorías del rubro aplicadas. Revísalas y toca Guardar.'),
+      ));
   }
 
   Future<void> _guardar() async {
@@ -209,7 +244,7 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
                     opcion: _rubro,
                     personalizado: _rubroPersonalizado,
                     habilitado: !_controlador.guardando,
-                    alCambiar: (valor) => setState(() => _rubro = valor),
+                    alCambiar: _cambiarRubro,
                   ),
                   const SizedBox(height: 24),
                   EditorCategorias(

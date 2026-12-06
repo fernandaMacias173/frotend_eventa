@@ -9,6 +9,7 @@ import '../../../datos/modelos/negocio.dart';
 import '../../../datos/repositorios/catalogo_repositorio.dart';
 import '../../../datos/repositorios/perfil_repositorio.dart';
 import '../../../logica/catalogo.dart';
+import '../../../logica/perfil_rubro.dart';
 import '../../apariencia/widgets/estado_vacio.dart';
 import '../../perfil/widgets/estado_perfil.dart';
 import '../widgets/encabezado_negocio.dart';
@@ -189,6 +190,7 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
             if (negocio.categorias.isNotEmpty) ...[
               FiltroCategorias(
                 categorias: negocio.categorias,
+                rubro: negocio.rubro,
                 seleccionada: negocio.categorias.contains(_categoria) ? _categoria : null,
                 alSeleccionar: (c) => setState(() => _categoria = c),
               ),
@@ -236,16 +238,31 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
         ),
       ];
     }
-    return [
-      for (final item in items)
-        TarjetaItem(
+    final vitrina = PerfilRubro.esVitrina(negocio.rubro);
+    Widget tarjeta(ItemInventario item) => TarjetaItem(
           key: ValueKey('item-${item.id}'),
           item: item,
+          rubro: negocio.rubro,
+          vitrina: vitrina,
           alEditar: () => _abrirFormulario(negocio, item),
           alCambiarActivo: (activo) =>
               _ejecutar(_repo.cambiarActivo(item.id, activo), activo ? 'Artículo activado.' : 'Artículo desactivado.'),
           alEliminar: () => _eliminar(item),
-        ),
+        );
+    if (!vitrina) return [for (final item in items) tarjeta(item)];
+    // Vitrina (v2.18): dos columnas con la foto como protagonista.
+    return [
+      LayoutBuilder(
+        builder: (context, c) {
+          final ancho = (c.maxWidth - 8) / 2;
+          return Wrap(
+            key: const ValueKey('catalogo-vitrina'),
+            spacing: 8,
+            runSpacing: 8,
+            children: [for (final item in items) SizedBox(width: ancho, child: tarjeta(item))],
+          );
+        },
+      ),
     ];
   }
 
