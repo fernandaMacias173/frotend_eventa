@@ -9,6 +9,7 @@ import '../../../datos/modelos/evento.dart';
 import '../../../datos/servicios/operacion_local.dart';
 import '../../../logica/agenda_operativa.dart';
 import '../../../logica/hoja_ruta.dart';
+import '../../../logica/perfil_rubro.dart';
 import '../../agenda/acciones_rapidas.dart';
 import '../../cotizador/datos_operacion.dart';
 
@@ -62,6 +63,11 @@ class _EntregasRetirosState extends ConsumerState<EntregasRetiros> {
     }
   }
 
+  Future<void> _cerrar(Evento e) async {
+    final nuevo = await alternarCierre(context, ref, e, widget.datos.negocio.rubro);
+    if (nuevo != null && mounted) await _cargarHojas();
+  }
+
   Future<void> _abrir(Evento e) async {
     await abrirHojaRuta(context, widget.datos, e);
     // Al volver, el checklist pudo cambiar.
@@ -99,7 +105,10 @@ class _EntregasRetirosState extends ConsumerState<EntregasRetiros> {
               evento: eventos[m.eventoId]!,
               hoy: widget.hoy,
               hoja: _hojas[m.eventoId],
+              rubro: widget.datos.negocio.rubro,
               alTocar: () => _abrir(eventos[m.eventoId]!),
+              // Sin sesión no hay dónde guardar el cierre.
+              alCerrar: uidSesion(ref) == null ? null : () => _cerrar(eventos[m.eventoId]!),
             ),
       ],
     );
@@ -125,14 +134,20 @@ class _Fila extends StatelessWidget {
     required this.evento,
     required this.hoy,
     required this.hoja,
+    required this.rubro,
     required this.alTocar,
+    required this.alCerrar,
   });
 
   final MovimientoDia movimiento;
   final Evento evento;
   final String hoy;
   final HojaRuta? hoja;
+  final String rubro;
   final VoidCallback alTocar;
+
+  /// Cierre rápido (v2.18); null si no se puede guardar.
+  final VoidCallback? alCerrar;
 
   @override
   Widget build(BuildContext context) {
@@ -141,6 +156,7 @@ class _Fila extends StatelessWidget {
     final h = hoja;
     final conChecklist = h != null && h.tareas.isNotEmpty;
     final hora = ValidacionHojaRuta.horaDeNotas(evento.notas);
+    final cerrado = h?.cerrado ?? false;
     return Card(
       key: ValueKey('movimiento-${movimiento.tipo.name}-${evento.id}'),
       child: ListTile(
@@ -185,6 +201,27 @@ class _Fila extends StatelessWidget {
                   color: ColoresEventa.terciario,
                   backgroundColor: context.colorSuave,
                 ),
+              ),
+            ],
+            if (alCerrar != null) ...[
+              const SizedBox(height: 4),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: cerrado
+                    ? TextButton.icon(
+                        key: ValueKey('reabrir-${evento.id}'),
+                        style: TextButton.styleFrom(minimumSize: const Size(0, 48), foregroundColor: context.colorTexto),
+                        onPressed: alCerrar,
+                        icon: const Icon(Icons.check_circle, color: ColoresEventa.terciario),
+                        label: Text('${PerfilRubro.estadoCierre(rubro)} · Deshacer'),
+                      )
+                    : OutlinedButton.icon(
+                        key: ValueKey('cerrar-${evento.id}'),
+                        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+                        onPressed: alCerrar,
+                        icon: const Icon(Icons.task_alt),
+                        label: Text(PerfilRubro.accionCierre(rubro)),
+                      ),
               ),
             ],
           ],

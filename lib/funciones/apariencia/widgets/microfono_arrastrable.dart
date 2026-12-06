@@ -20,8 +20,8 @@ class MicrofonoArrastrable extends ConsumerStatefulWidget {
 }
 
 class _MicrofonoArrastrableState extends ConsumerState<MicrofonoArrastrable> {
-  static const _tamano = 56.0;
-  static const _margen = 16.0;
+  static const _tamano = PosicionMicrofono.tamano;
+  static const _margen = PosicionMicrofono.margen;
   Offset? _libre; // posición mientras se arrastra
 
   @override

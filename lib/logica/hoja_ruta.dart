@@ -22,13 +22,20 @@ class TareaRuta {
 }
 
 class HojaRuta {
-  const HojaRuta({this.tareas = const [], this.horaLlegada = ''});
+  const HojaRuta({this.tareas = const [], this.horaLlegada = '', this.cerradoEn = ''});
 
   final List<TareaRuta> tareas;
 
   /// Hora de llegada para el ayudante (`HH:MM`), opcional. El evento no
   /// tiene campo de hora en Firestore (DERCAS 22.1).
   final String horaLlegada;
+
+  /// Cierre rápido (v2.18): fecha y hora ISO en que el dueño marcó el
+  /// evento como recogido o cerrado; '' si sigue abierto. Solo en el
+  /// teléfono: no cambia el `estado` del evento en Firestore.
+  final String cerradoEn;
+
+  bool get cerrado => cerradoEn.isNotEmpty;
 
   static const maxTareas = 50;
   static const maxTexto = 80;
@@ -40,12 +47,16 @@ class HojaRuta {
 
   double get fraccion => tareas.isEmpty ? 0 : hechas / tareas.length;
 
-  HojaRuta copiar({List<TareaRuta>? tareas, String? horaLlegada}) =>
-      HojaRuta(tareas: tareas ?? this.tareas, horaLlegada: horaLlegada ?? this.horaLlegada);
+  HojaRuta copiar({List<TareaRuta>? tareas, String? horaLlegada, String? cerradoEn}) => HojaRuta(
+        tareas: tareas ?? this.tareas,
+        horaLlegada: horaLlegada ?? this.horaLlegada,
+        cerradoEn: cerradoEn ?? this.cerradoEn,
+      );
 
   String aJson() => jsonEncode({
         'tareas': [for (final t in tareas) t.aMapa()],
         'horaLlegada': horaLlegada,
+        if (cerrado) 'cerradoEn': cerradoEn,
       });
 
   /// Lee lo guardado; ante cualquier dato dañado devuelve una hoja vacía.
@@ -56,12 +67,14 @@ class HojaRuta {
       if (m is! Map) return const HojaRuta();
       final lista = m['tareas'];
       final hora = m['horaLlegada'];
+      final cerrado = m['cerradoEn'];
       return HojaRuta(
         tareas: [
           if (lista is List)
             for (final t in lista.take(maxTareas)) ?TareaRuta.desdeMapa(t),
         ],
         horaLlegada: hora is String && ValidacionHojaRuta.hora(hora) == null ? hora : '',
+        cerradoEn: cerrado is String && DateTime.tryParse(cerrado) != null ? cerrado : '',
       );
     } catch (_) {
       return const HojaRuta();
@@ -100,6 +113,15 @@ class ValidacionHojaRuta {
   /// Hora que el asistente de voz deja en las notas ("Hora: 17:00", F13).
   static String horaDeNotas(String notas) =>
       RegExp(r'Hora: ([01]\d|2[0-3]):([0-5]\d)').firstMatch(notas)?.group(0)?.substring(6) ?? '';
+
+  /// Hora de servicio de catering (v2.18): escribe o reemplaza "Hora: HH:MM"
+  /// al inicio de las notas, el mismo formato que lee la hoja de ruta.
+  /// Con [hora] vacía la quita.
+  static String conHora(String notas, String hora) {
+    final sin = notas.replaceFirst(RegExp(r'Hora: ([01]\d|2[0-3]):[0-5]\d\s*'), '').trim();
+    if (hora.isEmpty) return sin;
+    return sin.isEmpty ? 'Hora: $hora' : 'Hora: $hora\n$sin';
+  }
 }
 
 /// Datos operativos que se comparten con el ayudante. A propósito **no**

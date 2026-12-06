@@ -78,6 +78,18 @@ void main() {
     salida = SalidaPdfFalsa();
   });
 
+  testWidgets('métricas del Dashboard: navegan o avisan si están en 0 (v2.18)', (tester) async {
+    eventos = EventosFalso(null, clientes);
+    await tester.pumpWidget(marco());
+    await tester.pumpAndSettle();
+    await tester.dragUntilVisible(find.byKey(const ValueKey('ir-metrica-pendientes')), find.byType(ListView).first, const Offset(0, -200));
+    await pulsar(tester, find.byKey(const ValueKey('ir-metrica-pendientes')));
+    expect(find.text('No tienes cotizaciones pendientes. Crea una en el Cotizador.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('modulo-0')), findsOneWidget);
+    await pulsar(tester, find.byKey(const ValueKey('ir-metrica-clientes')));
+    expect(find.byKey(const ValueKey('modulo-4')), findsOneWidget);
+  });
+
   testWidgets('cotizar → PDF → enviada → saldo confirma y el cliente sube a Recurrente', (tester) async {
     eventos = EventosFalso(null, clientes);
     await tester.pumpWidget(marco());

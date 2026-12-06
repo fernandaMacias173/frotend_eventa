@@ -97,6 +97,14 @@ class PosicionMicrofono {
 
   static const alturaMinima = 0.05;
 
+  /// Diámetro del botón y margen con los bordes (dp).
+  static const tamano = 56.0;
+  static const margen = 16.0;
+
+  /// Franja derecha que ocupa el micrófono en su lugar inicial (v2.18): el
+  /// contenido que deba quedar siempre visible se mantiene fuera de ella.
+  static const franjaDerecha = tamano + margen;
+
   /// 1 = abajo del todo, justo encima de la barra inferior (v2.17).
   static const alturaMaxima = 1.0;
 

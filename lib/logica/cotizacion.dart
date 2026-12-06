@@ -224,6 +224,23 @@ class UsoStock {
 class Capacidad {
   Capacidad._();
 
+  /// Unidades libres de cada ítem `stock` ese día (v2.18, insignia del
+  /// Cotizador): stockTotal menos lo que ocupan los eventos que bloquean.
+  static Map<String, int> libres({
+    required String fechaClave,
+    required Iterable<OcupacionEvento> eventos,
+    required Map<String, int> stockTotales,
+    String? excluirId,
+  }) {
+    final usado = UsoStock.de(
+      eventos.where((e) => e.id != excluirId && EstadosEvento.bloqueaCapacidad(e.estado)),
+    );
+    return {
+      for (final s in stockTotales.entries)
+        s.key: (s.value - usado.en(fechaClave, s.key)).clamp(0, s.value < 0 ? 0 : s.value),
+    };
+  }
+
   /// Valida una cotización contra el disponible del día (DERCAS 14).
   /// [stockTotales]: inventarioId → stockTotal de los ítems `stock`.
   static ResultadoCapacidad validar({

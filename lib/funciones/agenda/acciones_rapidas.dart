@@ -5,8 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/utilidades/dinero.dart';
 import '../../datos/modelos/evento.dart';
+import '../../datos/servicios/operacion_local.dart';
 import '../../logica/agenda_operativa.dart';
 import '../../logica/cotizacion.dart';
+import '../../logica/perfil_rubro.dart';
 import '../clientes_finanzas/pantallas/pantalla_clientes.dart'
     show proveedorAbrirEnlace;
 import '../cotizador/acciones_evento.dart';
@@ -202,4 +204,45 @@ Future<int?> pedirMontoAbono(BuildContext context, int saldo) {
       ),
     ),
   );
+}
+
+/// Estado del cierre rápido guardado en el teléfono (v2.18), o null si no
+/// hay sesión o no se pudo leer.
+Future<bool?> leerCierre(WidgetRef ref, String eventoId) async {
+  final uid = uidSesion(ref);
+  if (uid == null) return null;
+  try {
+    return (await ref.read(proveedorAlmacenOperacion).leerHoja(uid, eventoId)).cerrado;
+  } catch (_) {
+    return null;
+  }
+}
+
+/// "Marcar recogido" / "Marcar cerrado" (v2.18): alterna el cierre local
+/// del evento. No cambia su `estado` en Firestore. Devuelve el nuevo
+/// estado, o null si no se pudo guardar.
+Future<bool?> alternarCierre(BuildContext context, WidgetRef ref, Evento e, String rubro) async {
+  final uid = uidSesion(ref);
+  if (uid == null) {
+    avisar(context, 'Inicia sesión para guardar el cierre en este teléfono.');
+    return null;
+  }
+  final almacen = ref.read(proveedorAlmacenOperacion);
+  try {
+    final hoja = await almacen.leerHoja(uid, e.id);
+    final nuevo = hoja.copiar(cerradoEn: hoja.cerrado ? '' : DateTime.now().toIso8601String());
+    await almacen.guardarHoja(uid, e.id, nuevo);
+    if (context.mounted) {
+      avisar(
+        context,
+        nuevo.cerrado
+            ? '${PerfilRubro.estadoCierre(rubro)}: ${e.clienteNombre}.'
+            : 'Se reabrió el evento de ${e.clienteNombre}.',
+      );
+    }
+    return nuevo.cerrado;
+  } catch (_) {
+    if (context.mounted) avisar(context, 'No se pudo guardar en el teléfono.');
+    return null;
+  }
 }
