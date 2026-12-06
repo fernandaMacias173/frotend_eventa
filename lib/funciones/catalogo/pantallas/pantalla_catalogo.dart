@@ -18,6 +18,7 @@ import '../widgets/pestana_portafolio.dart';
 import '../widgets/tarjeta_item.dart';
 import 'pantalla_catalogo_pdf.dart';
 import 'pantalla_flyer.dart';
+import 'pantalla_tarjetas_estado.dart';
 import 'pantalla_item.dart';
 
 /// Catálogo del negocio autenticado (DERCAS 12.1, F3), dividido en dos
@@ -184,6 +185,16 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
                 onPressed: () => _abrirFlyer(negocio),
                 icon: const Icon(Icons.auto_awesome_outlined),
                 label: const Text('Crear Flyer Publicitario (1 Imagen)'),
+              ),
+              const SizedBox(height: 8),
+              // F11 (DERCAS 12.4): tarjetas 1:1 para Estados de WhatsApp.
+              OutlinedButton.icon(
+                key: const ValueKey('crear-tarjetas-estado'),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const PantallaTarjetasEstado()),
+                ),
+                icon: const Icon(Icons.crop_square_rounded),
+                label: const Text('Tarjetas para Estados (1:1)'),
               ),
               const SizedBox(height: 16),
             ],
