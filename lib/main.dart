@@ -1,4 +1,6 @@
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 // Compatibilidad con F0: material_ui aun no es una dependencia aprobada.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -36,7 +38,24 @@ Future<void> main() async {
     );
     return;
   }
+  await activarAppCheck();
   runApp(const ProviderScope(child: EventaFlexApp()));
+}
+
+/// App Check (DERCAS v2.19): protege Auth y Firestore contra bots y abuso.
+/// En *debug* usa el proveedor de depuración para que el emulador funcione
+/// (su token se registra una vez en la consola de Firebase); en *release*,
+/// Play Integrity. Si falla, la app sigue: la aplicación obligatoria se
+/// activa en la consola solo después de revisar las métricas.
+Future<void> activarAppCheck() async {
+  try {
+    await FirebaseAppCheck.instance.activate(
+      providerAndroid: kDebugMode ? const AndroidDebugProvider() : const AndroidPlayIntegrityProvider(),
+      providerApple: kDebugMode ? const AppleDebugProvider() : const AppleDeviceCheckProvider(),
+    );
+  } catch (e) {
+    debugPrint('App Check no disponible: $e');
+  }
 }
 
 class EventaFlexApp extends ConsumerStatefulWidget {

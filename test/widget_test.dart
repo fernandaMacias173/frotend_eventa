@@ -192,21 +192,20 @@ void main() {
   });
 
   testWidgets(
-    'Marcadores legales visibles; no se presenta texto legal inventado',
+    'Términos y Política de Privacidad completos desde el registro (v2.19)',
     (tester) async {
       await abrirAcceso(tester);
       await registro(tester);
-      expect(
-        find.textContaining('Textos legales provisionales'),
-        findsOneWidget,
-      );
-      for (final texto in [
-        'Ver Términos y Condiciones',
-        'Ver Políticas de Privacidad',
+      expect(find.textContaining('provisional'), findsNothing);
+      for (final (texto, titulo) in [
+        ('Ver Términos y Condiciones', 'Términos y Condiciones de uso'),
+        ('Ver Política de Privacidad', 'Política de Privacidad'),
       ]) {
         await pulsar(tester, find.text(texto));
-        expect(find.textContaining('Texto legal provisional.'), findsOneWidget);
-        await pulsar(tester, find.text('Cerrar'));
+        expect(find.text(titulo), findsOneWidget);
+        expect(find.byKey(const ValueKey('documento-legal')), findsOneWidget);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
       }
     },
   );
@@ -235,7 +234,8 @@ void main() {
           expect(tester.takeException(), isNull);
           await pulsar(tester, find.text('Ver Términos y Condiciones'));
           expect(tester.takeException(), isNull);
-          await pulsar(tester, find.text('Cerrar'));
+          await tester.pageBack();
+        await tester.pumpAndSettle();
           await pulsar(tester, find.text('Volver a iniciar sesión'));
           await pulsar(tester, find.text('¿Olvidaste tu contraseña?'));
           await pulsar(tester, campo('validar'));

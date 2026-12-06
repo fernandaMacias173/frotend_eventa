@@ -19,9 +19,11 @@ import '../../cotizador/cotizacion_pendiente.dart';
 import '../../cotizador/pantallas/pantalla_cotizador.dart';
 import '../../perfil/pantallas/pantalla_acerca_de.dart';
 import '../../perfil/pantallas/pantalla_perfil.dart';
+import '../../perfil/pantallas/pantalla_privacidad_cuenta.dart';
 import '../../perfil/pantallas/pantalla_seguridad.dart';
 import '../../perfil/widgets/candado.dart';
 import '../../perfil/pantallas/pantalla_soporte_negocio.dart';
+import '../widgets/indicador_conexion.dart';
 import '../widgets/barra_destinos.dart';
 import 'pantalla_dashboard.dart';
 
@@ -57,6 +59,12 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
         MaterialPageRoute<void>(
           builder: (_) => opcion == 'seguridad' ? const PantallaSeguridad() : const PantallaAcercaDe(),
         ),
+      );
+      return;
+    }
+    if (opcion == 'privacidad') {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const PantallaPrivacidadCuenta()),
       );
       return;
     }
@@ -105,6 +113,8 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
     body: SafeArea(
       child: Column(
         children: [
+          // F8 (DERCAS 16): sin red, sincronizando o todo sincronizado.
+          const IndicadorConexion(),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Row(
@@ -171,6 +181,11 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
                       key: ValueKey('menu-soporte'),
                       value: 'soporte',
                       child: Text('Soporte'),
+                    ),
+                    const PopupMenuItem(
+                      key: ValueKey('menu-privacidad'),
+                      value: 'privacidad',
+                      child: Text('Privacidad y cuenta'),
                     ),
                     const PopupMenuItem(
                       key: ValueKey('menu-acerca'),
