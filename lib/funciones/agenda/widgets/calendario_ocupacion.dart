@@ -6,7 +6,9 @@ import 'package:table_calendar/table_calendar.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/fechas.dart';
+import '../../../logica/etiqueta_dia.dart';
 import '../../../logica/ocupacion_dia.dart';
+import 'pildora_dia.dart';
 import 'senal_dia.dart';
 
 /// Calendario mensual/semanal con el semáforo de cada día (DERCAS 14).
@@ -23,14 +25,22 @@ class CalendarioOcupacion extends StatelessWidget {
     required this.alSeleccionar,
     required this.alCambiarPagina,
     required this.alCambiarFormato,
+    this.etiquetas = const {},
+    this.alIrHoy,
   });
 
   final Map<String, OcupacionDia> ocupacion;
+
+  /// fechaClave → etiqueta del evento ("Boda +1"), v2.17.
+  final Map<String, EtiquetaDia> etiquetas;
   final DateTime seleccionado;
   final DateTime foco;
   final CalendarFormat formato;
   final DateTime hoy;
   final ValueChanged<DateTime> alSeleccionar;
+
+  /// Botón "Hoy"; si es null usa [alSeleccionar].
+  final ValueChanged<DateTime>? alIrHoy;
   final ValueChanged<DateTime> alCambiarPagina;
   final ValueChanged<CalendarFormat> alCambiarFormato;
 
@@ -94,7 +104,10 @@ class CalendarioOcupacion extends StatelessWidget {
                         ),
                         ButtonSegment(
                           value: CalendarFormat.week,
-                          label: Text('Semana', key: ValueKey('formato-semana')),
+                          label: Text(
+                            'Semana',
+                            key: ValueKey('formato-semana'),
+                          ),
                         ),
                       ],
                       selected: {formato},
@@ -104,7 +117,7 @@ class CalendarioOcupacion extends StatelessWidget {
                   const SizedBox(width: 8),
                   TextButton(
                     key: const ValueKey('ir-hoy'),
-                    onPressed: () => alSeleccionar(hoy),
+                    onPressed: () => (alIrHoy ?? alSeleccionar)(hoy),
                     child: const Text('Hoy'),
                   ),
                 ],
@@ -124,7 +137,11 @@ class CalendarioOcupacion extends StatelessWidget {
               startingDayOfWeek: StartingDayOfWeek.monday,
               headerVisible: false,
               // Filas más altas si el sistema usa texto grande (DERCAS 19.4).
-              rowHeight: 40 + 16 * MediaQuery.textScalerOf(context).scale(1),
+              // Con etiquetas, cada fila suma el alto de la píldora.
+              rowHeight:
+                  40 +
+                  16 * MediaQuery.textScalerOf(context).scale(1) +
+                  (etiquetas.isEmpty ? 0 : PildoraDia.alto),
               daysOfWeekHeight:
                   12 + 16 * MediaQuery.textScalerOf(context).scale(1),
               availableGestures: AvailableGestures.horizontalSwipe,
@@ -174,10 +191,13 @@ class CalendarioOcupacion extends StatelessWidget {
     // Día elegido: Azul noche con texto blanco; en modo oscuro, Lila con
     // texto Azul noche (DERCAS 19.3).
     final colorTexto = elegido
-        ? (context.modoOscuro ? ColoresEventa.primario : ColoresEventa.superficie)
+        ? (context.modoOscuro
+              ? ColoresEventa.primario
+              : ColoresEventa.superficie)
         : context.colorTexto.withValues(
             alpha: fuera ? 0.3 : (pasado ? 0.55 : 1),
           );
+    final etiqueta = fuera ? null : etiquetas[clave];
     final resumen = ocupado == null
         ? 'sin eventos'
         : ocupado.eventosActivos == 0
@@ -185,41 +205,58 @@ class CalendarioOcupacion extends StatelessWidget {
         : '${ocupado.etiqueta}, ${ocupado.eventosActivos} '
               '${ocupado.eventosActivos == 1 ? 'evento' : 'eventos'}';
     return Semantics(
-      label: '${Fechas.larga(clave)}: $resumen',
+      label:
+          '${Fechas.larga(clave)}: $resumen${etiqueta == null ? '' : ', ${etiqueta.visible}'}',
       selected: elegido,
       excludeSemantics: true,
       child: Container(
         key: ValueKey('dia-$clave'),
-        margin: const EdgeInsets.all(3),
+        margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 3),
         decoration: BoxDecoration(
-          color: elegido ? (context.modoOscuro ? ColoresEventa.secundario : ColoresEventa.primario) : null,
+          color: elegido
+              ? (context.modoOscuro
+                    ? ColoresEventa.secundario
+                    : ColoresEventa.primario)
+              : null,
           borderRadius: BorderRadius.circular(14),
           border: hoyEs && !elegido
               ? Border.all(color: ColoresEventa.secundario, width: 2)
               : null,
         ),
-        // Con texto grande del sistema la celda se reduce sin desbordarse.
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '${dia.day}',
-                style: TextStyle(
-                  color: colorTexto,
-                  fontWeight: elegido || hoyEs
-                      ? FontWeight.w700
-                      : FontWeight.w500,
+        child: Column(
+          children: [
+            // Con texto grande del sistema el número se reduce sin desbordarse.
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '${dia.day}',
+                      style: TextStyle(
+                        color: colorTexto,
+                        fontWeight: elegido || hoyEs
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    if (ocupado != null && !fuera)
+                      SenalDia(dia: ocupado, tamano: 15)
+                    else
+                      const SizedBox(height: 15),
+                  ],
                 ),
               ),
-              const SizedBox(height: 3),
-              if (ocupado != null && !fuera)
-                SenalDia(dia: ocupado, tamano: 15)
-              else
-                const SizedBox(height: 15),
-            ],
-          ),
+            ),
+            // Etiqueta tipo calendario: de qué trata el evento del día.
+            if (etiqueta != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(0, 0, 0, 3),
+                child: PildoraDia(etiqueta: etiqueta, sobreElegido: elegido),
+              ),
+          ],
         ),
       ),
     );

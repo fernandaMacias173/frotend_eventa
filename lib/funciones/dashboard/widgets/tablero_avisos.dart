@@ -14,6 +14,7 @@ import '../../../datos/repositorios/recordatorios_repositorio.dart';
 import '../../../datos/servicios/notificaciones_servicio.dart';
 import '../../../logica/alertas.dart';
 import '../../../logica/plan_notificaciones.dart';
+import '../../agenda/acciones_rapidas.dart';
 import '../../agenda/widgets/ficha_evento.dart';
 import '../../cotizador/acciones_evento.dart';
 import '../../cotizador/datos_operacion.dart';
@@ -92,6 +93,21 @@ class _TableroAvisosState extends ConsumerState<TableroAvisos> {
     }
   }
 
+  Widget? _botonWhatsapp(String? id) {
+    for (final e in widget.datos.eventos) {
+      if (e.id == id && whatsappDe(widget.datos, e).isNotEmpty) {
+        return IconButton(
+          key: ValueKey('alerta-whatsapp-${e.id}'),
+          tooltip: 'Recordar el saldo por WhatsApp',
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          icon: const Icon(Icons.chat_outlined, color: ColoresEventa.primario),
+          onPressed: () => escribirWhatsapp(context, ref, widget.datos, e, cobro: true),
+        );
+      }
+    }
+    return null;
+  }
+
   void _abrirEvento(String? id) {
     if (id == null) return;
     for (final e in widget.datos.eventos) {
@@ -148,6 +164,8 @@ class _TableroAvisosState extends ConsumerState<TableroAvisos> {
               titulo: a.titulo,
               detalle: a.detalle,
               alTocar: a.eventoId == null ? null : () => _abrirEvento(a.eventoId),
+              // "Por cobrar": recordatorio de cobro por WhatsApp (v2.17).
+              accion: a.tipo == TipoAlerta.saldoPendiente ? _botonWhatsapp(a.eventoId) : null,
             ),
         if (_permitidas == false) ...[
           const SizedBox(height: 8),
@@ -241,6 +259,7 @@ class _Aviso extends StatelessWidget {
     required this.titulo,
     required this.detalle,
     this.alTocar,
+    this.accion,
   });
 
   final String clave;
@@ -250,6 +269,9 @@ class _Aviso extends StatelessWidget {
   final String titulo;
   final String detalle;
   final VoidCallback? alTocar;
+
+  /// Botón propio a la derecha (reemplaza la flecha), p. ej. WhatsApp.
+  final Widget? accion;
 
   @override
   Widget build(BuildContext context) {
@@ -262,7 +284,7 @@ class _Aviso extends StatelessWidget {
         leading: Icon(icono, color: texto),
         title: Text(titulo, style: TextStyle(color: texto, fontWeight: FontWeight.w600)),
         subtitle: Text(detalle, style: TextStyle(color: texto)),
-        trailing: alTocar == null ? null : Icon(Icons.chevron_right, color: texto),
+        trailing: accion ?? (alTocar == null ? null : Icon(Icons.chevron_right, color: texto)),
       ),
     );
   }

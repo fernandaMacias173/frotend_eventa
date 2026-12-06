@@ -29,7 +29,8 @@ class _MicrofonoArrastrableState extends ConsumerState<MicrofonoArrastrable> {
     final a = ref.watch(proveedorApariencia);
     final mover = hayMovimiento(context, ref);
     return LayoutBuilder(builder: (context, c) {
-      final alto = (c.maxHeight - _tamano).clamp(0.0, double.infinity);
+      // Deja un margen sobre la barra inferior cuando está abajo del todo.
+      final alto = (c.maxHeight - _tamano - _margen).clamp(0.0, double.infinity);
       final izquierda = _libre?.dx ?? (a.micDerecha ? c.maxWidth - _tamano - _margen : _margen);
       final arriba = _libre?.dy ?? a.micAltura * alto;
       return Stack(children: [

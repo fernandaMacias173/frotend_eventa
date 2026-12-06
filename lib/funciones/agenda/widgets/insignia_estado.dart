@@ -15,23 +15,41 @@ class InsigniaEstado extends StatelessWidget {
   Widget build(BuildContext context) {
     final (color, icono) = switch (estado) {
       EstadosEvento.enviado => (ColoresEventa.secundario, Icons.send_outlined),
-      EstadosEvento.reservaParcial => (ColoresEventa.ambar, Icons.hourglass_bottom),
-      EstadosEvento.confirmado => (ColoresEventa.terciario, Icons.check_circle_outline),
-      EstadosEvento.finalizado => (ColoresEventa.secundario, Icons.flag_outlined),
+      EstadosEvento.reservaParcial => (
+        ColoresEventa.ambar,
+        Icons.hourglass_bottom,
+      ),
+      EstadosEvento.confirmado => (
+        ColoresEventa.terciario,
+        Icons.check_circle_outline,
+      ),
+      EstadosEvento.finalizado => (
+        ColoresEventa.secundario,
+        Icons.flag_outlined,
+      ),
       EstadosEvento.cancelado => (ColoresEventa.coral, Icons.cancel_outlined),
       _ => (ColoresEventa.fondo, Icons.edit_note),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icono, size: 16, color: ColoresEventa.primario),
           const SizedBox(width: 4),
-          Text(
-            EstadosEvento.etiquetas[estado] ?? estado,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(color: ColoresEventa.primario),
+          // Flexible: en celdas angostas se recorta con "…" en vez de desbordar.
+          Flexible(
+            child: Text(
+              EstadosEvento.etiquetas[estado] ?? estado,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: ColoresEventa.primario),
+            ),
           ),
         ],
       ),

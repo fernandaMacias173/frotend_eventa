@@ -59,3 +59,11 @@ lib/firebase_options.dart
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Registros de plugins que Flutter regenera en cada "pub get" o compilación
+# de escritorio: cambian solos (saltos de línea, orden) y no se versionan.
+linux/flutter/generated_plugin_registrant.*
+linux/flutter/generated_plugins.cmake
+macos/Flutter/GeneratedPluginRegistrant.swift
+windows/flutter/generated_plugin_registrant.*
+windows/flutter/generated_plugins.cmake

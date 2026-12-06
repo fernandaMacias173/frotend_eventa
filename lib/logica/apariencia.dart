@@ -96,7 +96,18 @@ class PosicionMicrofono {
   PosicionMicrofono._();
 
   static const alturaMinima = 0.05;
-  static const alturaMaxima = 0.88;
+
+  /// 1 = abajo del todo, justo encima de la barra inferior (v2.17).
+  static const alturaMaxima = 1.0;
+
+  /// Lugar inicial (v2.17): abajo a la derecha, encima de la barra, para no
+  /// tapar la columna del domingo ni los botones del Dashboard.
+  static const derechaInicial = true;
+  static const alturaInicial = alturaMaxima;
+
+  /// Versión de la posición guardada. Las posiciones de antes de v2.17 se
+  /// descartan una vez para estrenar el nuevo lugar inicial.
+  static const version = 2;
 
   /// Al soltarlo se acopla al borde más cercano.
   static bool acoplarDerecha(double x, double ancho, double tamano) => x + tamano / 2 > ancho / 2;
@@ -113,8 +124,8 @@ class Apariencia {
     this.temporadaActiva = true,
     this.temporada,
     this.animaciones = true,
-    this.micDerecha = false,
-    this.micAltura = PosicionMicrofono.alturaMaxima,
+    this.micDerecha = PosicionMicrofono.derechaInicial,
+    this.micAltura = PosicionMicrofono.alturaInicial,
   });
 
   final ModoApariencia modo;
@@ -161,6 +172,7 @@ class Apariencia {
         'animaciones': animaciones,
         'micDerecha': micDerecha,
         'micAltura': micAltura,
+        'micV': PosicionMicrofono.version,
       };
 
   /// Tolerante: un valor ausente o desconocido usa el predeterminado.
@@ -168,14 +180,16 @@ class Apariencia {
     T? buscar<T extends Enum>(List<T> valores, Object? nombre) =>
         valores.where((v) => v.name == nombre).firstOrNull;
     const base = Apariencia();
+    final micVigente = m['micV'] == PosicionMicrofono.version;
     return Apariencia(
       modo: buscar(ModoApariencia.values, m['modo']) ?? base.modo,
       estilo: buscar(EstiloRubro.values, m['estilo']),
       temporadaActiva: m['temporadaActiva'] is bool ? m['temporadaActiva']! as bool : base.temporadaActiva,
       temporada: buscar(Temporada.values, m['temporada']),
       animaciones: m['animaciones'] is bool ? m['animaciones']! as bool : base.animaciones,
-      micDerecha: m['micDerecha'] is bool ? m['micDerecha']! as bool : base.micDerecha,
-      micAltura: PosicionMicrofono.limitarAltura(m['micAltura'] is num ? (m['micAltura']! as num).toDouble() : base.micAltura),
+      micDerecha: micVigente && m['micDerecha'] is bool ? m['micDerecha']! as bool : base.micDerecha,
+      micAltura: PosicionMicrofono.limitarAltura(
+          micVigente && m['micAltura'] is num ? (m['micAltura']! as num).toDouble() : base.micAltura),
     );
   }
 }

@@ -148,7 +148,7 @@ class _PantallaAparienciaState extends ConsumerState<PantallaApariencia> {
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
                   key: const ValueKey('restablecer-microfono'),
-                  onPressed: () => c.moverMicrofono(derecha: false, altura: PosicionMicrofono.alturaMaxima),
+                  onPressed: () => c.moverMicrofono(derecha: PosicionMicrofono.derechaInicial, altura: PosicionMicrofono.alturaInicial),
                   icon: const Icon(Icons.mic_none),
                   label: const Text('Devolver el micrófono a su lugar'),
                 ),
