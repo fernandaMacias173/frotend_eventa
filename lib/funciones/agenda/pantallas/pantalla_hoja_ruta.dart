@@ -12,7 +12,9 @@ import '../../../datos/servicios/operacion_local.dart';
 import '../../../datos/servicios/salida_texto.dart';
 import '../../../logica/hoja_ruta.dart';
 import '../../../logica/modalidad_cobro.dart';
+import '../../../logica/ubicacion.dart';
 import '../../apariencia/widgets/escena_viva.dart';
+import '../widgets/ubicacion_entrega.dart';
 
 /// Hoja de ruta del evento (DERCAS 14.2, v2.16): checklist operativo con
 /// barra de progreso e indicaciones para el ayudante **sin precios** (RN-04
@@ -167,6 +169,8 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
       articulos: _articulos,
       notas: e.notas,
       pendientes: [for (final t in hoja.tareas) if (!t.hecha) t.texto],
+      latitud: e.gps?.latitud,
+      longitud: e.gps?.longitud,
     );
   }
 
@@ -234,6 +238,15 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
               children: [
                 Text(e.clienteNombre, style: textos.titleLarge),
                 Text(Fechas.larga(e.fechaClave)),
+                if (e.direccionReferencia.isNotEmpty) Text('Dirección: ${e.direccionReferencia}'),
+                // F12: ruta al lugar del evento en Google Maps o Waze.
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: BotonComoLlegar(
+                    gps: e.gps,
+                    busqueda: Ubicacion.busqueda(e.direccionReferencia, e.lugar),
+                  ),
+                ),
                 if (_uid == null)
                   const Padding(
                     padding: EdgeInsets.only(top: 8),

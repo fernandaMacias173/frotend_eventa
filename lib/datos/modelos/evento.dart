@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../logica/cotizacion.dart';
+import '../../logica/ubicacion.dart';
 
 /// Pago registrado (DERCAS 22.1). Se guarda con la hora del dispositivo
 /// porque Firestore no admite serverTimestamp dentro de listas.
@@ -49,6 +50,8 @@ class Evento {
     this.lugar = '',
     this.notas = '',
     this.direccionReferencia = '',
+    this.latitud,
+    this.longitud,
   });
 
   final String id;
@@ -66,6 +69,12 @@ class Evento {
   final String lugar;
   final String notas;
   final String direccionReferencia;
+
+  /// Coordenadas GPS opcionales de este evento (DERCAS 14.1, F12).
+  final double? latitud;
+  final double? longitud;
+
+  Coordenadas? get gps => Coordenadas.desde(latitud, longitud);
 
   int get saldoCentavos =>
       (totalCentavos - totalPagadoCentavos).clamp(0, totalCentavos);
@@ -96,6 +105,7 @@ class Evento {
     'lugar': lugar,
     'notas': notas,
     'direccionReferencia': direccionReferencia,
+    ...?gps?.aMapa(),
   };
 
   factory Evento.desdeMapa(String id, Map<String, dynamic> m) => Evento(
@@ -120,6 +130,8 @@ class Evento {
     lugar: m['lugar'] as String? ?? '',
     notas: m['notas'] as String? ?? '',
     direccionReferencia: m['direccionReferencia'] as String? ?? '',
+    latitud: Coordenadas.deMapa(m)?.latitud,
+    longitud: Coordenadas.deMapa(m)?.longitud,
   );
 
   Evento copiar({String? estado, List<Pago>? pagos, int? totalPagadoCentavos}) =>
@@ -139,5 +151,7 @@ class Evento {
         lugar: lugar,
         notas: notas,
         direccionReferencia: direccionReferencia,
+        latitud: latitud,
+        longitud: longitud,
       );
 }

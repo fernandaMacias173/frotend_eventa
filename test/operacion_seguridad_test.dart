@@ -199,7 +199,7 @@ void main() {
       expect(m, contains('Cliente: Ana Vera'));
       expect(m, contains('Teléfono: +593991111111'));
       expect(m, contains('Hora de llegada: 15:30'));
-      expect(m, contains('https://www.openstreetmap.org/search?query=Av.+Amazonas+y+10+de+Agosto%2C+Sal%C3%B3n+Los+%C3%81lamos'));
+      expect(m, contains('https://www.google.com/maps/search/?api=1&query=Av.+Amazonas+y+10+de+Agosto%2C+Sal%C3%B3n+Los+%C3%81lamos'));
       expect(m, contains('• 2 Carpas × 3 días'));
       expect(m, contains('Llevar extensiones'));
       expect(m, isNot(contains('Hora: 17:00')), reason: 'la hora del asistente no se duplica en las notas');
@@ -207,7 +207,7 @@ void main() {
       expect(m, isNot(contains(r'$')));
       expect(
         IndicacionesAyudante.enlaceMapa(latitud: -0.69, longitud: -80.09),
-        'https://www.openstreetmap.org/?mlat=-0.69&mlon=-80.09#map=18/-0.69/-80.09',
+        'https://www.google.com/maps/search/?api=1&query=-0.69%2C-80.09',
       );
       expect(IndicacionesAyudante.enlaceMapa(direccion: '  '), isNull);
     });
@@ -375,7 +375,7 @@ void main() {
       final texto = salida.enviado!;
       expect(texto, contains('Ana Vera'));
       expect(texto, contains('+593991111111'));
-      expect(texto, contains('openstreetmap.org'));
+      expect(texto, contains('https://www.google.com/maps/search/?api=1&query='));
       expect(texto, contains('50 Sillas Tiffany'));
       for (final prohibido in [r'$', '3,50', '449,50', '200,00', 'Total', 'Pagado', 'Saldo', 'Ganancia']) {
         expect(texto, isNot(contains(prohibido)), reason: 'no debe incluir "$prohibido"');

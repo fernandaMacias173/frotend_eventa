@@ -16,6 +16,8 @@ import '../../../logica/cotizacion.dart';
 import '../../../logica/hoja_ruta.dart';
 import '../../../logica/modalidad_cobro.dart';
 import '../../../logica/perfil_rubro.dart';
+import '../../../logica/ubicacion.dart';
+import '../../agenda/widgets/ubicacion_entrega.dart';
 import '../../catalogo/widgets/filtro_categorias.dart';
 import '../../clientes_finanzas/widgets/insignia_categoria.dart';
 import '../acciones_evento.dart';
@@ -65,6 +67,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
   String _clienteNombre = '';
   String? _fechaClave;
   final _direccion = TextEditingController();
+  Coordenadas? _gps;
   final _notas = TextEditingController();
   final _descuento = TextEditingController();
   final _lineas = <String, LineaCotizacion>{};
@@ -84,6 +87,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
       _clienteNombre = e.clienteNombre;
       _fechaClave = e.fechaClave;
       _direccion.text = e.direccionReferencia;
+      _gps = e.gps;
       _notas.text = e.notas;
       if (e.descuentoCentavos > 0) {
         _descuento.text = Dinero.aTextoEditable(e.descuentoCentavos);
@@ -113,7 +117,13 @@ class _FormularioState extends ConsumerState<_Formulario> {
     _clienteId = c.id;
     _clienteNombre = c.nombre;
     // Autocompleta la dirección del cliente; editable solo para este evento (14.1).
-    if (_direccion.text.trim().isEmpty) _direccion.text = c.direccionReferencia;
+    if (_direccion.text.trim().isEmpty) {
+      _direccion.text = c.direccionReferencia;
+      _gps = c.gps;
+    } else if (_gps == null && _direccion.text.trim() == c.direccionReferencia.trim()) {
+      // Misma dirección del cliente: también se copia su punto GPS (F12).
+      _gps = c.gps;
+    }
   }
 
   Future<void> _elegirCliente() async {
@@ -235,6 +245,8 @@ class _FormularioState extends ConsumerState<_Formulario> {
       totalPagadoCentavos: previo?.totalPagadoCentavos ?? 0,
       notas: _notas.text.trim(),
       direccionReferencia: _direccion.text.trim(),
+      latitud: _gps?.latitud,
+      longitud: _gps?.longitud,
     );
     try {
       final existe = previo != null || _guardadoId != null;
@@ -373,6 +385,8 @@ class _FormularioState extends ConsumerState<_Formulario> {
                 labelText: 'Dirección del evento',
               ),
             ),
+            // F12: punto GPS opcional de este evento; no cambia el del cliente.
+            CampoGps(valor: _gps, alCambiar: (c) => setState(() => _gps = c)),
             // Catering (v2.18): hora de servicio en las notas ("Hora: HH:MM"),
             // que leen la hoja de ruta, el panel del día y "Hoy y mañana".
             if (PerfilRubro.usaHoraServicio(rubro)) _horaServicio(),
