@@ -21,12 +21,12 @@ import '../catalogo/pdf/catalogo_pdf.dart' show FotosPdf;
 import '../../logica/cotizacion.dart';
 import '../../logica/modalidad_cobro.dart';
 
-/// Aviso de privacidad del pie (DERCAS 13 y 18). Texto provisional: debe
-/// validarlo la responsable del proyecto antes de producción.
+/// Aviso de privacidad del pie (DERCAS 13 y 18, v2.19). El negocio emisor es
+/// el responsable del tratamiento de los datos de su cliente (LOPDP).
 const avisoPrivacidadPdf =
-    'Aviso de privacidad (texto provisional): los datos personales de esta '
-    'proforma se usan únicamente para gestionar su evento y no se comparten '
-    'con terceros. Puede solicitar su actualización o eliminación al negocio emisor.';
+    'Aviso de privacidad: el negocio emisor es responsable de los datos personales de esta '
+    'proforma (LOPDP) y los usa únicamente para gestionar su evento, sin compartirlos con '
+    'terceros. Puede solicitarle su acceso, actualización o eliminación.';
 
 /// Paleta oficial convertida para el PDF (sin colores sueltos, DERCAS 19.3).
 PdfColor _c(int argb) => PdfColor.fromInt(argb);

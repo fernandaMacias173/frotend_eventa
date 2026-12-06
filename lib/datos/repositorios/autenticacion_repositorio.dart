@@ -26,6 +26,10 @@ abstract class AutenticacionRepositorio {
   Future<void> cerrarSesion();
 
   Future<void> recuperarContrasena(String correo);
+
+  /// Confirma la identidad con la contraseña antes de una acción sensible
+  /// (eliminar la cuenta, DERCAS 18 y B4).
+  Future<void> reautenticar(String contrasena);
 }
 
 /// Implementacion real con Firebase Auth + Firestore.
@@ -113,6 +117,18 @@ class AutenticacionRepositorioFirebase implements AutenticacionRepositorio {
   Future<void> recuperarContrasena(String correo) async {
     await _auth.sendPasswordResetEmail(email: correo.trim());
   }
+
+  @override
+  Future<void> reautenticar(String contrasena) async {
+    final usuario = _auth.currentUser;
+    final correo = usuario?.email;
+    if (usuario == null || correo == null) {
+      throw FirebaseAuthException(code: 'user-not-found');
+    }
+    await usuario.reauthenticateWithCredential(
+      EmailAuthProvider.credential(email: correo, password: contrasena),
+    );
+  }
 }
 
 /// Doble de pruebas mediante override explícito; nunca se elige en ejecución real.
@@ -148,6 +164,16 @@ class AutenticacionRepositorioFalso implements AutenticacionRepositorio {
 
   @override
   Future<void> recuperarContrasena(String correo) async {}
+
+  /// Contraseña aceptada por el doble (solo para pruebas).
+  String contrasenaValida = 'secreta123';
+
+  @override
+  Future<void> reautenticar(String contrasena) async {
+    if (contrasena != contrasenaValida) {
+      throw FirebaseAuthException(code: 'wrong-password');
+    }
+  }
 }
 
 final proveedorAutenticacionRepositorio =
