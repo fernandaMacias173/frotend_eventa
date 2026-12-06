@@ -56,25 +56,42 @@ class _PantallaPrivacidadCuentaState extends ConsumerState<PantallaPrivacidadCue
     if (contrasena == null || !mounted) return;
 
     setState(() => _procesando = true);
+    final mensajero = ScaffoldMessenger.of(context);
+    final navegador = Navigator.of(context);
     var porCorreo = false;
+    var eliminada = false;
     try {
-      await ref.read(proveedorAutenticacionRepositorio).reautenticar(contrasena);
+      final auth = ref.read(proveedorAutenticacionRepositorio);
+      await auth.reautenticar(contrasena);
       final servicio = ref.read(proveedorEliminacionCuenta);
       if (servicio.disponible) {
+        // B4: el Worker borra todo por lotes y Auth al final.
         await servicio.solicitar();
-        await ref.read(proveedorAutenticacionRepositorio).cerrarSesion();
+        eliminada = true;
+        await auth.cerrarSesion();
       } else {
         porCorreo = true;
       }
+    } on ErrorEliminacion catch (error) {
+      if (mounted) _aviso(error.mensaje);
     } catch (error) {
-      if (mounted) _aviso(ErroresApp.mensajeFirebase(error));
+      // Si la cuenta ya se borró, cerrar sesión no debe impedir salir.
+      if (!eliminada && mounted) _aviso(ErroresApp.mensajeFirebase(error));
     } finally {
       if (mounted) setState(() => _procesando = false);
+    }
+    if (eliminada) {
+      // Sin sesión, la raíz muestra el acceso: se cierran las pantallas abiertas.
+      navegador.popUntil((ruta) => ruta.isFirst);
+      mensajero.showSnackBar(
+        const SnackBar(content: Text('Tu cuenta y todos tus datos se eliminaron.')),
+      );
+      return;
     }
     if (porCorreo && mounted) await _solicitudPorCorreo();
   }
 
-  /// Mientras B4 no esté verificado no se promete un borrado automático.
+  /// Sin la URL del Worker configurada no se promete un borrado automático.
   Future<void> _solicitudPorCorreo() => showDialog<void>(
         context: context,
         builder: (c) => AlertDialog(
@@ -147,6 +164,14 @@ class _PantallaPrivacidadCuentaState extends ConsumerState<PantallaPrivacidadCue
                   : const Icon(Icons.delete_forever_outlined),
               label: const Text('Eliminar mi cuenta y datos'),
             ),
+            if (_procesando) ...[
+              const SizedBox(height: Medidas.espacioS),
+              Text(
+                'Eliminando tus datos. No cierres la app hasta que termine.',
+                key: const ValueKey('eliminando'),
+                style: textos.bodySmall,
+              ),
+            ],
           ],
         ),
       ),
