@@ -48,7 +48,7 @@ class PerfilRubro {
     final base = switch (tipoDe(rubro)) {
       TipoRubro.mobiliario => const ['unidad', 'dia', 'hora'],
       TipoRubro.reposteria || TipoRubro.catering => const ['unidad', 'paquete'],
-      TipoRubro.decoracion => const ['paquete', 'unidad', 'dia', 'hora'],
+      TipoRubro.decoracion => const ['paquete', 'unidad'],
       TipoRubro.otro => _otroDeConsumo(rubro) ? const ['unidad', 'paquete'] : const ['dia', 'hora', 'paquete', 'unidad'],
     };
     return [...base, if (actual != null && !base.contains(actual)) actual];
@@ -64,10 +64,10 @@ class PerfilRubro {
       (TipoRubro.reposteria, 'unidad') => 'Por unidad / porción',
       (TipoRubro.catering, 'unidad') => 'Por persona / platillo',
       (TipoRubro.decoracion, 'paquete') => 'Paquete temático',
-      (TipoRubro.decoracion, 'unidad') => 'Por montaje',
+      (TipoRubro.decoracion, 'unidad') => 'Por evento / unidad',
       (TipoRubro.otro, 'dia') => 'Por jornada / noche',
       (TipoRubro.otro, 'paquete') when !consumoOtro => 'Paquete (comida, piscina…)',
-      (TipoRubro.otro, 'unidad') => consumoOtro ? 'Por unidad' : 'Por unidad / evento',
+      (TipoRubro.otro, 'unidad') => consumoOtro ? 'Por unidad' : 'Por evento',
       (_, 'dia') => 'Por día',
       (_, 'hora') => 'Por horas',
       (_, 'paquete') => 'Por paquete',
@@ -82,17 +82,22 @@ class PerfilRubro {
         _ => false,
       };
 
-  /// Rubros "vitrina": la foto del producto es la protagonista.
-  static bool esVitrina(String rubro) =>
-      tipoDe(rubro) == TipoRubro.reposteria || tipoDe(rubro) == TipoRubro.catering || _otroDeConsumo(rubro);
+  /// Diseño "vitrina" (v2.18): tarjetas en 2 columnas con la foto como
+  /// protagonista en Catálogo y Cotizador. Mobiliario mantiene la lista
+  /// enfocada en inventario y logística.
+  static bool esVitrina(String rubro) => tipoDe(rubro) != TipoRubro.mobiliario;
+
+  /// Lo alquilado (mobiliario, decoración) se recoge; lo demás se cierra.
+  static bool _seRecoge(String rubro) =>
+      tipoDe(rubro) == TipoRubro.mobiliario || tipoDe(rubro) == TipoRubro.decoracion;
 
   /// Catering controla la hora de servicio en la cotización (v2.18).
   static bool usaHoraServicio(String rubro) => tipoDe(rubro) == TipoRubro.catering;
 
-  /// Texto del cierre rápido: lo alquilado se recoge; lo consumido se cierra.
-  static String accionCierre(String rubro) => esVitrina(rubro) ? 'Marcar cerrado' : 'Marcar recogido';
+  /// Texto del cierre rápido (14.4).
+  static String accionCierre(String rubro) => _seRecoge(rubro) ? 'Marcar recogido' : 'Marcar cerrado';
 
-  static String estadoCierre(String rubro) => esVitrina(rubro) ? 'Cerrado' : 'Recogido';
+  static String estadoCierre(String rubro) => _seRecoge(rubro) ? 'Recogido' : 'Cerrado';
 
   // --------------------------------------------------------------- Gastos
 

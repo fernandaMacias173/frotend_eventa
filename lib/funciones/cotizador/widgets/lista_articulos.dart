@@ -92,14 +92,15 @@ class ListaArticulos extends StatelessWidget {
 
 /// Foto del artículo o, sin foto, el ícono de su categoría.
 class FotoArticulo extends StatelessWidget {
-  const FotoArticulo({super.key, required this.item, this.tamanoIcono = 28});
+  const FotoArticulo({super.key, required this.item, this.tamanoIcono = 28, this.rubro = ''});
   final ItemInventario item;
+  final String rubro;
   final double tamanoIcono;
 
   @override
   Widget build(BuildContext context) {
     final icono = Center(
-      child: Icon(iconoCategoria(item.categoria), size: tamanoIcono, color: context.colorTexto),
+      child: Icon(iconoCategoria(item.categoria, rubro: rubro), size: tamanoIcono, color: context.colorTexto),
     );
     return ColoredBox(
       color: context.colorSuave,
@@ -190,7 +191,7 @@ class _Tarjeta extends StatelessWidget {
         onTap: alVer,
         child: Hero(
           tag: 'articulo-${item.id}',
-          child: FotoArticulo(item: item, tamanoIcono: vitrina ? 40 : 28),
+          child: FotoArticulo(item: item, tamanoIcono: vitrina ? 40 : 28, rubro: rubro),
         ),
       ),
     );

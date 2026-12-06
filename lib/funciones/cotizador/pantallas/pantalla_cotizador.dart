@@ -300,11 +300,13 @@ class _FormularioState extends ConsumerState<_Formulario> {
   @override
   Widget build(BuildContext context) {
     final cliente = _clienteId == null ? null : _datos.cliente(_clienteId!);
+    // Si el rubro cambió y la categoría elegida ya no existe, se ve "Todas".
+    final categoria = _datos.negocio.categorias.contains(_categoria) ? _categoria : null;
     final items =
         _datos.items
             .where(
               (i) =>
-                  i.activo && (_categoria == null || i.categoria == _categoria),
+                  i.activo && (categoria == null || i.categoria == categoria),
             )
             .toList()
           ..sort(
@@ -388,7 +390,8 @@ class _FormularioState extends ConsumerState<_Formulario> {
               ),
             FiltroCategorias(
               categorias: _datos.negocio.categorias,
-              seleccionada: _categoria,
+              rubro: rubro,
+              seleccionada: categoria,
               alSeleccionar: (c) => setState(() => _categoria = c),
             ),
             const SizedBox(height: 8),
