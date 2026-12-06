@@ -1,3 +1,5 @@
+import '../../logica/ubicacion.dart';
+
 /// Cliente en `Negocios/{uid}/Clientes/{id}` (DERCAS 22.1).
 class Cliente {
   const Cliente({
@@ -10,6 +12,8 @@ class Cliente {
     this.notas = '',
     this.categoria = 'nuevo',
     this.totalEventos = 0,
+    this.latitud,
+    this.longitud,
   });
 
   final String id;
@@ -22,6 +26,12 @@ class Cliente {
   final String categoria;
   final int totalEventos;
 
+  /// Coordenadas GPS opcionales de la entrega (DERCAS 14.1, F12).
+  final double? latitud;
+  final double? longitud;
+
+  Coordenadas? get gps => Coordenadas.desde(latitud, longitud);
+
   /// Campos que edita el dueño. `categoria` y `totalEventos` los mantiene el
   /// sistema al confirmar o finalizar eventos (DERCAS 10).
   Map<String, Object> camposEditables() => {
@@ -31,6 +41,7 @@ class Cliente {
     'identificacion': identificacion.trim(),
     'direccionReferencia': direccionReferencia.trim(),
     'notas': notas.trim(),
+    ...?gps?.aMapa(),
   };
 
   Cliente conEventos(int total, String categoria) => Cliente(
@@ -43,6 +54,8 @@ class Cliente {
     notas: notas,
     categoria: categoria,
     totalEventos: total,
+    latitud: latitud,
+    longitud: longitud,
   );
 
   factory Cliente.desdeMapa(String id, Map<String, dynamic> mapa) => Cliente(
@@ -55,5 +68,7 @@ class Cliente {
     notas: mapa['notas'] as String? ?? '',
     categoria: mapa['categoria'] as String? ?? 'nuevo',
     totalEventos: (mapa['totalEventos'] as num?)?.toInt() ?? 0,
+    latitud: Coordenadas.deMapa(mapa)?.latitud,
+    longitud: Coordenadas.deMapa(mapa)?.longitud,
   );
 }

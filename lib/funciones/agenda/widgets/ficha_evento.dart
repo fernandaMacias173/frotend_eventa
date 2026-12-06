@@ -9,6 +9,7 @@ import '../../../datos/modelos/evento.dart';
 import '../../../logica/cotizacion.dart';
 import '../../../logica/modalidad_cobro.dart';
 import '../../../logica/perfil_rubro.dart';
+import '../../../logica/ubicacion.dart';
 import '../../clientes_finanzas/widgets/rentabilidad_evento.dart';
 import '../../cotizador/acciones_evento.dart';
 import '../../cotizador/datos_operacion.dart';
@@ -17,6 +18,7 @@ import '../../dashboard/widgets/formulario_recordatorio.dart';
 import '../../perfil/widgets/candado.dart';
 import '../acciones_rapidas.dart';
 import 'insignia_estado.dart';
+import 'ubicacion_entrega.dart';
 
 /// Acciones elegibles en la ficha (la ficha se cierra antes de ejecutarlas).
 enum AccionFicha {
@@ -32,6 +34,7 @@ enum AccionFicha {
   hojaRuta,
   whatsapp,
   cierre,
+  comoLlegar,
 }
 
 /// Ficha logística del evento con sus acciones (DERCAS 14.1 y 15).
@@ -102,6 +105,13 @@ Future<void> abrirFicha(
       await escribirWhatsapp(context, ref, datos, e, cobro: true);
     case AccionFicha.recordatorio:
       await crearRecordatorio(context, ref, datos.eventos, eventoId: e.id);
+    case AccionFicha.comoLlegar:
+      await abrirComoLlegar(
+        context,
+        ref,
+        gps: e.gps,
+        busqueda: Ubicacion.busqueda(e.direccionReferencia, e.lugar),
+      );
     case AccionFicha.hojaRuta:
       await abrirHojaRuta(context, datos, e);
     case AccionFicha.editar:
@@ -148,6 +158,7 @@ class _Ficha extends StatelessWidget {
             Text(Fechas.larga(e.fechaClave)),
             if (e.direccionReferencia.isNotEmpty)
               Text('Dirección: ${e.direccionReferencia}'),
+            if (e.gps case final gps?) Text('Ubicación GPS: ${gps.texto}'),
             const SizedBox(height: 8),
             for (final l in e.items)
               Text(
@@ -168,6 +179,9 @@ class _Ficha extends StatelessWidget {
               CandadoFinanzas(child: RentabilidadEvento(evento: e, rubro: rubro)),
             ],
             const Divider(),
+            // Ruta (F12, DERCAS 14.1): Google Maps o Waze por enlace universal.
+            if (Ubicacion.hayDestino(e.gps, Ubicacion.busqueda(e.direccionReferencia, e.lugar)))
+              boton(AccionFicha.comoLlegar, Icons.directions_outlined, 'Cómo llegar'),
             // Hoja de ruta (v2.16): checklist e indicaciones sin precios.
             if (e.estado != EstadosEvento.cancelado)
               boton(

@@ -160,15 +160,14 @@ class IndicacionesAyudante {
   final double? latitud;
   final double? longitud;
 
-  /// Enlace web gratuito de OpenStreetMap, sin API key ni facturación.
-  /// Con coordenadas marca el punto; si no, busca la dirección como texto.
+  /// Enlace universal gratuito de Google Maps (F12), sin API key ni
+  /// facturación: con coordenadas marca el punto; si no, busca la dirección.
+  /// https://developers.google.com/maps/documentation/urls/get-started
   static String? enlaceMapa({double? latitud, double? longitud, String direccion = ''}) {
-    if (latitud != null && longitud != null) {
-      return 'https://www.openstreetmap.org/?mlat=$latitud&mlon=$longitud#map=18/$latitud/$longitud';
-    }
     final d = direccion.trim();
-    if (d.isEmpty) return null;
-    return 'https://www.openstreetmap.org/search?query=${Uri.encodeQueryComponent(d)}';
+    final consulta = latitud != null && longitud != null ? '$latitud,$longitud' : d;
+    if (consulta.isEmpty) return null;
+    return Uri.https('www.google.com', '/maps/search/', {'api': '1', 'query': consulta}).toString();
   }
 
   /// Notas sin la línea de hora que deja el asistente (ya va aparte).

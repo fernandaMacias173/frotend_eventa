@@ -8,6 +8,8 @@ import '../../../datos/modelos/cliente.dart';
 import '../../../datos/repositorios/catalogo_repositorio.dart';
 import '../../../datos/repositorios/clientes_repositorio.dart';
 import '../../../logica/clientes.dart';
+import '../../../logica/ubicacion.dart';
+import '../../agenda/widgets/ubicacion_entrega.dart';
 
 /// Crear o editar un cliente. Devuelve un mensaje al cerrar.
 class PantallaCliente extends ConsumerStatefulWidget {
@@ -30,6 +32,7 @@ class _PantallaClienteState extends ConsumerState<PantallaCliente> {
     text: widget.cliente?.direccionReferencia,
   );
   late final _notas = TextEditingController(text: widget.cliente?.notas);
+  late Coordenadas? _gps = widget.cliente?.gps;
   bool _guardando = false;
   String? _error;
 
@@ -59,6 +62,8 @@ class _PantallaClienteState extends ConsumerState<PantallaCliente> {
       identificacion: _identificacion.text,
       direccionReferencia: _direccion.text,
       notas: _notas.text,
+      latitud: _gps?.latitud,
+      longitud: _gps?.longitud,
       categoria: widget.cliente?.categoria ?? 'nuevo',
       totalEventos: widget.cliente?.totalEventos ?? 0,
     );
@@ -156,6 +161,9 @@ class _PantallaClienteState extends ConsumerState<PantallaCliente> {
                         ReglasClientes.validarLargo(v, ReglasClientes.maxDireccion),
                     maximo: ReglasClientes.maxDireccion,
                   ),
+                  // F12: punto GPS opcional de la entrega (DERCAS 14.1).
+                  CampoGps(valor: _gps, alCambiar: (c) => setState(() => _gps = c)),
+                  const SizedBox(height: 12),
                   _campo(
                     'cliente-notas',
                     _notas,

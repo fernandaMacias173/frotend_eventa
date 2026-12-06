@@ -55,6 +55,8 @@ class ClientesRepositorioFirebase implements ClientesRepositorio {
   Future<ResultadoEscritura> actualizar(Cliente cliente) => esperarEscritura(
     _coleccion.doc(cliente.id).update({
       ...cliente.camposEditables(),
+      // Sin GPS: quita las coordenadas anteriores (F12, opcionales).
+      if (cliente.gps == null) ...{'latitud': FieldValue.delete(), 'longitud': FieldValue.delete()},
       'actualizadoEn': FieldValue.serverTimestamp(),
     }),
   );

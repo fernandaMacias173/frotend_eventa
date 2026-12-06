@@ -66,6 +66,8 @@ class EventosRepositorioFirebase implements EventosRepositorio {
   Future<ResultadoEscritura> actualizar(Evento evento) => esperarEscritura(
     _coleccion.doc(evento.id).update({
       ...evento.aMapa(),
+      // Sin GPS: quita las coordenadas anteriores (F12, opcionales).
+      if (evento.gps == null) ...{'latitud': FieldValue.delete(), 'longitud': FieldValue.delete()},
       'actualizadoEn': FieldValue.serverTimestamp(),
     }),
   );
