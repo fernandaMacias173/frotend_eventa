@@ -8,6 +8,7 @@ import '../../../core/utilidades/dinero.dart';
 import '../../../datos/modelos/item_inventario.dart';
 import '../../../logica/catalogo.dart';
 import '../../../logica/modalidad_cobro.dart';
+import 'icono_categoria.dart';
 
 class TarjetaItem extends StatelessWidget {
   const TarjetaItem({
@@ -37,7 +38,7 @@ class TarjetaItem extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _Foto(item.fotoPath),
+                  _Foto(item.fotoPath, item.categoria),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -147,12 +148,15 @@ class InsigniaPrecio extends StatelessWidget {
 }
 
 class _Foto extends StatelessWidget {
-  const _Foto(this.url);
+  const _Foto(this.url, this.categoria);
   final String url;
+
+  /// Sin foto se muestra el ícono temático de la categoría (v2.18).
+  final String categoria;
 
   @override
   Widget build(BuildContext context) {
-    final icono = Icon(Icons.inventory_2_outlined, color: context.colorTexto);
+    final icono = Icon(iconoCategoria(categoria), color: context.colorTexto);
     return Container(
       width: 64,
       height: 64,

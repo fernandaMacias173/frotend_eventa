@@ -205,6 +205,7 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
       key: const ValueKey('modulo-0'),
       alNuevaCotizacion: () => setState(() => _indice = 2),
       alAbrirPerfil: () => setState(() => _perfil = true),
+      alIrA: (i) => setState(() => _indice = i),
     ),
     1 => const PantallaAgenda(key: ValueKey('modulo-1')),
     2 => const PantallaCotizador(key: ValueKey('modulo-2')),

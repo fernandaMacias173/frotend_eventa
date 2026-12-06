@@ -7,6 +7,7 @@ import '../../../core/utilidades/dinero.dart';
 import '../../../core/utilidades/fechas.dart';
 import '../../../datos/modelos/gasto.dart';
 import '../../../logica/finanzas.dart';
+import '../../../logica/perfil_rubro.dart';
 
 const _iconos = <String, IconData>{
   TiposGasto.insumo: Icons.shopping_basket_outlined,
@@ -20,17 +21,26 @@ IconData iconoGasto(String tipo) => _iconos[tipo] ?? Icons.receipt_long_outlined
 
 /// Pide un gasto operativo o, con [ayudante], el pago a un ayudante (DERCAS 11).
 /// Devuelve el gasto sin id (lo asigna quien lo guarda) o null si se cancela.
-Future<Gasto?> pedirGasto(BuildContext context, {required bool ayudante, required String fechaEvento}) =>
+///
+/// Las categorías del gasto operativo dependen del [rubro] (v2.18): cada una
+/// se guarda sobre un `tipo` existente y su nombre va al inicio del concepto.
+Future<Gasto?> pedirGasto(
+  BuildContext context, {
+  required bool ayudante,
+  required String fechaEvento,
+  String rubro = '',
+}) =>
     showModalBottomSheet<Gasto>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => _FormularioGasto(ayudante: ayudante, fechaEvento: fechaEvento),
+      builder: (_) => _FormularioGasto(ayudante: ayudante, fechaEvento: fechaEvento, rubro: rubro),
     );
 
 class _FormularioGasto extends StatefulWidget {
-  const _FormularioGasto({required this.ayudante, required this.fechaEvento});
+  const _FormularioGasto({required this.ayudante, required this.fechaEvento, required this.rubro});
   final bool ayudante;
   final String fechaEvento;
+  final String rubro;
 
   @override
   State<_FormularioGasto> createState() => _FormularioGastoState();
@@ -41,7 +51,11 @@ class _FormularioGastoState extends State<_FormularioGasto> {
   final _concepto = TextEditingController();
   final _nombre = TextEditingController();
   final _monto = TextEditingController();
-  late String _tipo = widget.ayudante ? TiposGasto.ayudante : TiposGasto.insumo;
+  late final List<CategoriaGasto> _categorias = PerfilRubro.categoriasGasto(widget.rubro);
+  late CategoriaGasto _categoria = _categorias.first;
+
+  /// Pago a ayudante desde su botón, o una categoría de personal del rubro.
+  bool get _conNombre => widget.ayudante || _categoria.esPersonal;
   late String _fecha = widget.fechaEvento;
 
   @override
@@ -76,11 +90,11 @@ class _FormularioGastoState extends State<_FormularioGasto> {
       context,
       Gasto(
         id: '',
-        concepto: _concepto.text.trim(),
-        tipo: _tipo,
+        concepto: widget.ayudante ? _concepto.text.trim() : PerfilRubro.conceptoConCategoria(_categoria, _concepto.text),
+        tipo: widget.ayudante ? TiposGasto.ayudante : _categoria.tipo,
         montoCentavos: Dinero.aCentavos(_monto.text)!,
         fecha: Timestamp.fromDate(Fechas.mediodiaEcuador(DateTime(p[0], p[1], p[2]))),
-        nombreAyudante: widget.ayudante ? _nombre.text.trim() : '',
+        nombreAyudante: _conNombre ? _nombre.text.trim() : '',
       ),
     );
   }
@@ -103,10 +117,28 @@ class _FormularioGastoState extends State<_FormularioGasto> {
                 Text(
                   widget.ayudante
                       ? 'Personal de apoyo para este evento. Se resta de la ganancia.'
-                      : 'Insumos, transporte o daños de este evento. Se resta de la ganancia.',
+                      : 'Elige la categoría y escribe el detalle. Se resta de la ganancia del evento.',
                 ),
                 const SizedBox(height: 16),
-                if (widget.ayudante) ...[
+                if (!widget.ayudante) ...[
+                  // Categorías del rubro del negocio (v2.18).
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final (i, c) in _categorias.indexed)
+                        ChoiceChip(
+                          key: ValueKey('gasto-categoria-$i'),
+                          avatar: Icon(iconoGasto(c.tipo), size: 18),
+                          label: Text(c.etiqueta),
+                          selected: _categoria == c,
+                          onSelected: (_) => setState(() => _categoria = c),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                if (_conNombre) ...[
                   TextFormField(
                     key: const ValueKey('gasto-nombre-ayudante'),
                     controller: _nombre,
@@ -115,22 +147,6 @@ class _FormularioGastoState extends State<_FormularioGasto> {
                     validator: (v) => ValidacionGasto.nombreAyudante(v ?? ''),
                   ),
                   const SizedBox(height: 12),
-                ] else ...[
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final t in TiposGasto.operativos)
-                        ChoiceChip(
-                          key: ValueKey('gasto-tipo-$t'),
-                          avatar: Icon(iconoGasto(t), size: 18),
-                          label: Text(TiposGasto.etiquetas[t]!),
-                          selected: _tipo == t,
-                          onSelected: (_) => setState(() => _tipo = t),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
                 ],
                 TextFormField(
                   key: const ValueKey('gasto-concepto'),
@@ -141,7 +157,9 @@ class _FormularioGastoState extends State<_FormularioGasto> {
                     labelText: widget.ayudante ? 'Tarea o concepto' : 'Concepto',
                     hintText: widget.ayudante ? 'Mesero, montaje…' : 'Harina y fondant, flete…',
                   ),
-                  validator: (v) => ValidacionGasto.concepto(v ?? ''),
+                  validator: (v) => widget.ayudante
+                      ? ValidacionGasto.concepto(v ?? '')
+                      : PerfilRubro.validarConcepto(_categoria, v ?? ''),
                 ),
                 TextFormField(
                   key: const ValueKey('gasto-monto'),

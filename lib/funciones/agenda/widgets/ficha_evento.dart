@@ -8,6 +8,7 @@ import '../../../core/utilidades/fechas.dart';
 import '../../../datos/modelos/evento.dart';
 import '../../../logica/cotizacion.dart';
 import '../../../logica/modalidad_cobro.dart';
+import '../../../logica/perfil_rubro.dart';
 import '../../clientes_finanzas/widgets/rentabilidad_evento.dart';
 import '../../cotizador/acciones_evento.dart';
 import '../../cotizador/datos_operacion.dart';
@@ -30,6 +31,7 @@ enum AccionFicha {
   recordatorio,
   hojaRuta,
   whatsapp,
+  cierre,
 }
 
 /// Ficha logística del evento con sus acciones (DERCAS 14.1 y 15).
@@ -39,10 +41,13 @@ Future<void> abrirFicha(
   DatosOperacion datos,
   Evento e,
 ) async {
+  // Cierre rápido guardado en el teléfono (v2.18); null sin sesión.
+  final cerrado = await leerCierre(ref, e.id);
+  if (!context.mounted) return;
   final accion = await showModalBottomSheet<AccionFicha>(
     context: context,
     isScrollControlled: true,
-    builder: (c) => _Ficha(evento: e),
+    builder: (c) => _Ficha(evento: e, rubro: datos.negocio.rubro, cerrado: cerrado),
   );
   if (accion == null || !context.mounted) return;
   switch (accion) {
@@ -91,6 +96,8 @@ Future<void> abrirFicha(
       if (monto != null && context.mounted) {
         await registrarPago(context, ref, datos, e, monto, nota: 'Abono');
       }
+    case AccionFicha.cierre:
+      await alternarCierre(context, ref, e, datos.negocio.rubro);
     case AccionFicha.whatsapp:
       await escribirWhatsapp(context, ref, datos, e, cobro: true);
     case AccionFicha.recordatorio:
@@ -106,8 +113,12 @@ Future<void> abrirFicha(
 }
 
 class _Ficha extends StatelessWidget {
-  const _Ficha({required this.evento});
+  const _Ficha({required this.evento, required this.rubro, required this.cerrado});
   final Evento evento;
+  final String rubro;
+
+  /// Cierre local del evento; null si no se puede guardar (sin sesión).
+  final bool? cerrado;
 
   @override
   Widget build(BuildContext context) {
@@ -154,7 +165,7 @@ class _Ficha extends StatelessWidget {
             if (e.estado != EstadosEvento.borrador &&
                 e.estado != EstadosEvento.enviado) ...[
               const SizedBox(height: 12),
-              CandadoFinanzas(child: RentabilidadEvento(evento: e)),
+              CandadoFinanzas(child: RentabilidadEvento(evento: e, rubro: rubro)),
             ],
             const Divider(),
             // Hoja de ruta (v2.16): checklist e indicaciones sin precios.
@@ -163,6 +174,14 @@ class _Ficha extends StatelessWidget {
                 AccionFicha.hojaRuta,
                 Icons.checklist_rtl_outlined,
                 'Hoja de ruta y checklist',
+              ),
+            // Cierre rápido (v2.18): recogido o cerrado, sin cambiar el estado.
+            if (cerrado case final c?
+                when EstadosEvento.bloqueaCapacidad(e.estado) || e.estado == EstadosEvento.finalizado)
+              boton(
+                AccionFicha.cierre,
+                c ? Icons.check_circle : Icons.task_alt,
+                c ? '${PerfilRubro.estadoCierre(rubro)} · Deshacer' : PerfilRubro.accionCierre(rubro),
               ),
             boton(
               AccionFicha.verPdf,

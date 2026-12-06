@@ -202,13 +202,14 @@ void main() {
     // Consumo: precio fijo, sin día ni hora.
     await abrir('Repostería y Postres');
     expect(find.byKey(const ValueKey('regla-unidad')), findsOneWidget);
-    expect(find.text('Por unidad'), findsOneWidget);
+    expect(find.text('Por unidad / porción'), findsOneWidget);
     expect(find.byKey(const ValueKey('regla-dia')), findsNothing);
     expect(find.byKey(const ValueKey('regla-hora')), findsNothing);
 
-    // Alquiler: por evento, por día o por hora.
+    // Decoración (v2.18): paquete temático, por montaje, por día o por hora.
     await abrir('Decoración');
-    expect(find.text('Por evento'), findsOneWidget);
+    expect(find.text('Paquete temático'), findsOneWidget);
+    expect(find.text('Por montaje'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('regla-dia')));
     await tester.tap(find.byKey(const ValueKey('regla-dia')));
     await tester.pumpAndSettle();
@@ -222,8 +223,9 @@ void main() {
       const ItemInventario(id: 's', nombre: 'Sonido', categoria: 'Tortas', precioCentavos: 2500, reglaCobro: 'hora'),
       const ItemInventario(id: 'b', nombre: 'Bocadillo', categoria: 'Tortas', precioCentavos: 150),
     ]);
-    // Las pestañas y el botón del flyer ocupan alto: pantalla de teléfono alto.
-    tester.view.physicalSize = const Size(1080, 2400);
+    // Pestañas, categorías circulares (v2.18) y botón del flyer ocupan alto:
+    // pantalla de teléfono alto.
+    tester.view.physicalSize = const Size(1080, 3000);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(marco(catalogo));
     await tester.pumpAndSettle();

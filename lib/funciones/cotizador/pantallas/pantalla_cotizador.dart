@@ -13,7 +13,9 @@ import '../../../datos/modelos/evento.dart';
 import '../../../datos/repositorios/eventos_repositorio.dart';
 import '../../../datos/servicios/operacion_local.dart';
 import '../../../logica/cotizacion.dart';
+import '../../../logica/hoja_ruta.dart';
 import '../../../logica/modalidad_cobro.dart';
+import '../../../logica/perfil_rubro.dart';
 import '../../catalogo/widgets/filtro_categorias.dart';
 import '../../clientes_finanzas/widgets/insignia_categoria.dart';
 import '../acciones_evento.dart';
@@ -142,6 +144,39 @@ class _FormularioState extends ConsumerState<_Formulario> {
         () => _fechaClave = Fechas.fechaClave(Fechas.mediodiaEcuador(dia)),
       );
     }
+  }
+
+  Future<void> _elegirHora() async {
+    final actual = ValidacionHojaRuta.horaDeNotas(_notas.text);
+    final p = actual.isEmpty ? const [12, 0] : actual.split(':').map(int.parse).toList();
+    final h = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: p[0], minute: p[1]),
+      helpText: 'Hora de servicio',
+    );
+    if (h == null || !mounted) return;
+    final texto = '${h.hour.toString().padLeft(2, '0')}:${h.minute.toString().padLeft(2, '0')}';
+    setState(() => _notas.text = ValidacionHojaRuta.conHora(_notas.text, texto));
+  }
+
+  Widget _horaServicio() {
+    final hora = ValidacionHojaRuta.horaDeNotas(_notas.text);
+    return ListTile(
+      key: const ValueKey('hora-servicio'),
+      contentPadding: EdgeInsets.zero,
+      leading: const Icon(Icons.room_service_outlined),
+      title: const Text('Hora de servicio'),
+      subtitle: Text(hora.isEmpty ? 'Sin definir: toca para elegirla' : hora),
+      onTap: _elegirHora,
+      trailing: hora.isEmpty
+          ? const Icon(Icons.schedule)
+          : IconButton(
+              key: const ValueKey('quitar-hora-servicio'),
+              tooltip: 'Quitar la hora de servicio',
+              icon: const Icon(Icons.close),
+              onPressed: () => setState(() => _notas.text = ValidacionHojaRuta.conHora(_notas.text, '')),
+            ),
+    );
   }
 
   int get _descuentoCentavos => Dinero.aCentavos(_descuento.text) ?? 0;
@@ -275,6 +310,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
           ..sort(
             (a, b) => a.nombre.toLowerCase().compareTo(b.nombre.toLowerCase()),
           );
+    final rubro = _datos.negocio.rubro;
     final t = _totales;
     final alerta = _alerta;
     final guardado = _guardado;
@@ -335,6 +371,9 @@ class _FormularioState extends ConsumerState<_Formulario> {
                 labelText: 'Dirección del evento',
               ),
             ),
+            // Catering (v2.18): hora de servicio en las notas ("Hora: HH:MM"),
+            // que leen la hoja de ruta, el panel del día y "Hoy y mañana".
+            if (PerfilRubro.usaHoraServicio(rubro)) _horaServicio(),
           ]),
           _seccion('3. Artículos del catálogo', [
             // Combos rápidos guardados en el teléfono (v2.17).
@@ -352,8 +391,14 @@ class _FormularioState extends ConsumerState<_Formulario> {
               seleccionada: _categoria,
               alSeleccionar: (c) => setState(() => _categoria = c),
             ),
+            const SizedBox(height: 8),
             ListaArticulos(
               items: items,
+              rubro: rubro,
+              // Insignia de stock libre del día elegido (rubros de alquiler).
+              libres: _fechaClave != null && PerfilRubro.muestraStock(rubro)
+                  ? _datos.libres(_fechaClave!, excluirId: widget.evento?.id ?? _guardadoId)
+                  : null,
               lineas: _lineas,
               alCambiar: (item, l) => setState(
                 () =>
@@ -391,6 +436,8 @@ class _FormularioState extends ConsumerState<_Formulario> {
               key: const ValueKey('cotizacion-notas'),
               controller: _notas,
               maxLength: 500,
+              // La hora de servicio de catering se lee de aquí (v2.18).
+              onChanged: PerfilRubro.usaHoraServicio(_datos.negocio.rubro) ? (_) => setState(() {}) : null,
               decoration: const InputDecoration(labelText: 'Notas (opcional)'),
             ),
           ]),

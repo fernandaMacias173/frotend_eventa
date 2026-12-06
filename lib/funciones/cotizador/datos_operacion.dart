@@ -72,6 +72,16 @@ class DatosOperacion {
   );
 }
 
+extension StockLibre on DatosOperacion {
+  /// Unidades libres por ítem ese día (insignia de stock, v2.18).
+  Map<String, int> libres(String fechaClave, {String? excluirId}) => Capacidad.libres(
+        fechaClave: fechaClave,
+        eventos: eventos.map((e) => e.ocupacion),
+        stockTotales: stockTotales,
+        excluirId: excluirId,
+      );
+}
+
 /// Texto de alerta de capacidad, o null si hay cupo (DERCAS 14).
 String? alertaCapacidad(ResultadoCapacidad r) {
   final partes = <String>[

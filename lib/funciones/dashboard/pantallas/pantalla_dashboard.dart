@@ -10,6 +10,7 @@ import '../../../core/tema/paleta_rubro.dart';
 import '../../../datos/servicios/apariencia_servicio.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../core/utilidades/fechas.dart';
+import '../../../logica/apariencia.dart';
 import '../../../logica/cotizacion.dart';
 import '../../agenda/widgets/insignia_estado.dart';
 import '../../apariencia/widgets/cabecera_viva.dart';
@@ -31,9 +32,14 @@ class PantallaDashboard extends ConsumerWidget {
     super.key,
     required this.alNuevaCotizacion,
     required this.alAbrirPerfil,
+    this.alIrA,
   });
   final VoidCallback alNuevaCotizacion;
   final VoidCallback alAbrirPerfil;
+
+  /// Abre una pestaña (1 Agenda, 4 Clientes y Finanzas) desde una métrica
+  /// del resumen (v2.18). Null: las métricas no navegan.
+  final ValueChanged<int>? alIrA;
 
   Future<void> _abrir(BuildContext context, Widget pantalla) async {
     final mensaje = await Navigator.of(context).push<String>(
@@ -114,14 +120,28 @@ class PantallaDashboard extends ConsumerWidget {
           entra(LayoutBuilder(
             builder: (context, c) {
               // Carrusel deslizable de métricas (en pantallas anchas caben las 3).
-              final ancho = c.maxWidth >= 600 ? (c.maxWidth - 16) / 3 : c.maxWidth * 0.46;
+              // En teléfono, las dos primeras tarjetas (y su flecha ›) quedan a
+              // la izquierda de la franja del micrófono (v2.18): la lista tiene
+              // 16 dp de margen y se dejan 8 dp de aire antes del botón.
+              final ancho = c.maxWidth >= 600
+                  ? (c.maxWidth - 16) / 3
+                  : ((c.maxWidth + 16 - PosicionMicrofono.franjaDerecha - 8 - 8) / 2).clamp(112.0, c.maxWidth * 0.46);
               final paleta = PaletaRubro.de(estilo);
-              Widget tarjeta(String clave, IconData icono, String titulo, Widget valor, Color? fondo) {
+              // Métrica tocable (v2.18): con valor 0 explica en vez de navegar.
+              Widget tarjeta(String clave, IconData icono, String titulo, Widget valor, Color? fondo,
+                  {required bool vacia, required int destino, required String avisoVacio}) {
                 // Ámbar y Lila conservan su significado y llevan texto Azul noche.
                 final texto = fondo == null ? context.colorTexto : ColoresEventa.primario;
+                final ir = alIrA;
                 return Rebote(
                   activo: mover,
-                  child: Container(
+                  child: Material(
+                   type: MaterialType.transparency,
+                   child: InkWell(
+                   key: ValueKey('ir-$clave'),
+                   borderRadius: BorderRadius.circular(Medidas.radioTarjeta),
+                   onTap: ir == null ? null : () => vacia ? avisar(context, avisoVacio) : ir(destino),
+                   child: Ink(
                     width: ancho,
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
@@ -136,12 +156,18 @@ class PantallaDashboard extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(icono, color: texto),
+                        Row(children: [
+                          Icon(icono, color: texto),
+                          const Spacer(),
+                          if (ir != null) Icon(Icons.chevron_right, color: texto),
+                        ]),
                         const SizedBox(height: 8),
                         FittedBox(child: DefaultTextStyle.merge(style: textos.headlineSmall?.copyWith(color: texto), child: valor)),
                         Text(titulo, style: textos.bodySmall?.copyWith(color: texto)),
                       ],
                     ),
+                  ),
+                  ),
                   ),
                 );
               }
@@ -161,13 +187,22 @@ class PantallaDashboard extends ConsumerWidget {
                           claveTexto: const ValueKey('metrica-por-cobrar'),
                           estilo: estiloValor?.copyWith(color: ColoresEventa.primario),
                         ),
-                        ColoresEventa.ambar),
+                        ColoresEventa.ambar,
+                        vacia: m.porCobrar == 0,
+                        destino: 4,
+                        avisoVacio: 'No tienes saldos por cobrar en tus reservas.'),
                     const SizedBox(width: 8),
                     tarjeta('metrica-pendientes', Icons.pending_actions_outlined, 'Cotizaciones pendientes',
-                        Text('${m.pendientes}', key: const ValueKey('metrica-pendientes')), ColoresEventa.secundario),
+                        Text('${m.pendientes}', key: const ValueKey('metrica-pendientes')), ColoresEventa.secundario,
+                        vacia: m.pendientes == 0,
+                        destino: 1,
+                        avisoVacio: 'No tienes cotizaciones pendientes. Crea una en el Cotizador.'),
                     const SizedBox(width: 8),
                     tarjeta('metrica-clientes', Icons.people_outline, 'Clientes · VIP',
-                        Text('${datos.clientes.length} · $vip', key: const ValueKey('metrica-clientes')), null),
+                        Text('${datos.clientes.length} · $vip', key: const ValueKey('metrica-clientes')), null,
+                        vacia: datos.clientes.isEmpty,
+                        destino: 4,
+                        avisoVacio: 'Aún no tienes clientes. Se agregan al cotizar o desde Clientes y Finanzas.'),
                   ],
                 ),
               );
