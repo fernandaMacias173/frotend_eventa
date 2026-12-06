@@ -118,6 +118,10 @@ void main() {
       expect(b.aMapa(), a.aMapa());
       final c = Apariencia.desdeMapa({'modo': 'morado', 'estilo': 3, 'micAltura': 'x', 'animaciones': 'si'});
       expect(c.aMapa(), const Apariencia().aMapa());
+      // Una posición guardada antes de v2.17 (sin 'micV') vuelve al nuevo lugar inicial.
+      final vieja = Apariencia.desdeMapa({'micDerecha': false, 'micAltura': 0.3});
+      expect(vieja.micDerecha, PosicionMicrofono.derechaInicial);
+      expect(vieja.micAltura, PosicionMicrofono.alturaInicial);
     });
 
     test('el controlador carga lo guardado y guarda cada cambio', () async {
@@ -236,21 +240,24 @@ void main() {
       expect(find.byKey(const ValueKey('texto-guia')), findsNothing);
     });
 
-    testWidgets('el micrófono se arrastra, se acopla a la derecha y se guarda', (tester) async {
+    testWidgets('el micrófono empieza abajo a la derecha, se arrastra, se acopla y se guarda', (tester) async {
       await tester.pumpWidget(marco(const PantallaPrincipal()));
       await tester.pumpAndSettle();
       final mic = find.byKey(const ValueKey('abrir-asistente'));
       final antes = tester.getCenter(mic);
       final ancho = tester.view.physicalSize.width / tester.view.devicePixelRatio;
-      expect(antes.dx, lessThan(ancho / 2));
-      await tester.drag(mic, Offset(ancho * 0.6, -150));
+      // Lugar inicial (v2.17): abajo a la derecha, encima de la barra.
+      expect(antes.dx, greaterThan(ancho / 2));
+      final barra = tester.getTopLeft(find.byKey(const ValueKey('destino-0')));
+      expect(tester.getBottomLeft(mic).dy, lessThanOrEqualTo(barra.dy));
+      await tester.drag(mic, Offset(-ancho * 0.6, -150));
       await tester.pumpAndSettle();
       final a = contenedor(tester).read(proveedorApariencia);
-      expect(a.micDerecha, isTrue);
+      expect(a.micDerecha, isFalse);
       expect(a.micAltura, lessThan(PosicionMicrofono.alturaMaxima));
-      expect(prefs.guardadas.last.micDerecha, isTrue);
+      expect(prefs.guardadas.last.micDerecha, isFalse);
       final despues = tester.getCenter(mic);
-      expect(despues.dx, greaterThan(ancho / 2));
+      expect(despues.dx, lessThan(ancho / 2));
       expect(despues.dy, lessThan(antes.dy));
       // Sigue abriendo el asistente con un toque.
       expect(tester.widget<FloatingActionButton>(mic).onPressed, isNotNull);

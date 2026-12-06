@@ -8,12 +8,15 @@ import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/fechas.dart';
 import '../../../logica/cotizacion.dart';
+import '../../../logica/etiqueta_dia.dart';
 import '../../../logica/ocupacion_dia.dart';
 import '../../cotizador/datos_operacion.dart';
 import '../../cotizador/pantallas/pantalla_cotizador.dart';
 import '../../apariencia/widgets/estado_vacio.dart';
+import '../acciones_rapidas.dart';
 import '../widgets/calendario_ocupacion.dart';
 import '../widgets/ficha_evento.dart';
+import '../widgets/panel_dia.dart';
 import '../widgets/senal_dia.dart';
 import '../widgets/tarjeta_evento.dart';
 
@@ -47,19 +50,31 @@ class _AgendaState extends ConsumerState<_Agenda> {
     return DateTime.utc(p[0], p[1], p[2]);
   }
 
-  void _elegir(DateTime dia) => setState(() {
-    _seleccionado = DateTime.utc(dia.year, dia.month, dia.day);
-    _foco = _seleccionado;
-  });
+  void _elegir(DateTime dia, {bool conPanel = true}) {
+    setState(() {
+      _seleccionado = DateTime.utc(dia.year, dia.month, dia.day);
+      _foco = _seleccionado;
+    });
+    // Vista ampliada (v2.17): un día con eventos activos abre su panel;
+    // un día libre mantiene el comportamiento de siempre.
+    if (!conPanel) return;
+    abrirPanelDia(
+      context,
+      ref,
+      widget.datos,
+      Fechas.claveDeDia(_seleccionado),
+      pasado: _seleccionado.isBefore(_hoy),
+      alAgendar: _agendar,
+    );
+  }
 
   Future<void> _agendar(String clave) async {
     final mensaje = await Navigator.of(context).push<String>(
-      MaterialPageRoute(
-        builder: (_) => PantallaCotizador(fechaInicial: clave),
-      ),
+      MaterialPageRoute(builder: (_) => PantallaCotizador(fechaInicial: clave)),
     );
     if (mensaje != null && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensaje)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(mensaje)));
     }
   }
 
@@ -72,13 +87,28 @@ class _AgendaState extends ConsumerState<_Agenda> {
       limiteProduccionDiario: datos.negocio.limiteProduccionDiario,
       umbralAmarillo: datos.negocio.umbralAmarillo,
     );
+    final categorias = {for (final i in datos.items) i.id: i.categoria};
+    final etiquetas = EtiquetasCalendario.calcular([
+      for (final e in datos.eventos)
+        EventoEtiqueta(
+          fechaClave: e.fechaClave,
+          estado: e.estado,
+          notas: e.notas,
+          primerArticulo: e.items.isEmpty ? '' : e.items.first.nombre,
+          categoriaPrimerArticulo: e.items.isEmpty
+              ? ''
+              : categorias[e.items.first.inventarioId] ?? '',
+        ),
+    ]);
     final calendario = CalendarioOcupacion(
       ocupacion: ocupacion,
+      etiquetas: etiquetas,
       seleccionado: _seleccionado,
       foco: _foco,
       formato: _formato,
       hoy: _hoy,
       alSeleccionar: _elegir,
+      alIrHoy: (d) => _elegir(d, conPanel: false),
       alCambiarPagina: (f) => setState(() => _foco = f),
       alCambiarFormato: (f) => setState(() => _formato = f),
     );
@@ -107,7 +137,7 @@ class _AgendaState extends ConsumerState<_Agenda> {
               ),
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(8, 8, 16, 32),
+                  padding: const EdgeInsets.fromLTRB(8, 8, 16, 96),
                   child: dia,
                 ),
               ),
@@ -115,7 +145,7 @@ class _AgendaState extends ConsumerState<_Agenda> {
           );
         }
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
@@ -165,8 +195,9 @@ class _DelDia extends ConsumerWidget {
             e.items.any((l) => l.diasOcupados(e.fechaClave).contains(clave)))
           e,
     ];
-    final visibles =
-        delDia.where((e) => estado == null || e.estado == estado).toList();
+    final visibles = delDia
+        .where((e) => estado == null || e.estado == estado)
+        .toList();
     final limite = datos.negocio.limiteProduccionDiario;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -223,7 +254,10 @@ class _DelDia extends ConsumerWidget {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                for (final f in <String?>[null, ...EstadosEvento.etiquetas.keys])
+                for (final f in <String?>[
+                  null,
+                  ...EstadosEvento.etiquetas.keys,
+                ])
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
@@ -249,6 +283,16 @@ class _DelDia extends ConsumerWidget {
             TarjetaEvento(
               evento: e,
               alAbrir: () => abrirFicha(context, ref, datos, e),
+              conAcciones: true,
+              alCobrar: puedeCobrar(e)
+                  ? () => cobrarEvento(context, ref, datos, e)
+                  : null,
+              alWhatsapp: whatsappDe(datos, e).isEmpty
+                  ? null
+                  : () => escribirWhatsapp(context, ref, datos, e),
+              alHojaRuta: e.estado == EstadosEvento.cancelado
+                  ? null
+                  : () => abrirHojaRuta(context, datos, e),
             ),
             const SizedBox(height: 12),
           ],

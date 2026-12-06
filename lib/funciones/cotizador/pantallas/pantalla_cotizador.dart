@@ -11,6 +11,7 @@ import '../../../core/utilidades/fechas.dart';
 import '../../../datos/modelos/cliente.dart';
 import '../../../datos/modelos/evento.dart';
 import '../../../datos/repositorios/eventos_repositorio.dart';
+import '../../../datos/servicios/operacion_local.dart';
 import '../../../logica/cotizacion.dart';
 import '../../../logica/modalidad_cobro.dart';
 import '../../catalogo/widgets/filtro_categorias.dart';
@@ -18,6 +19,7 @@ import '../../clientes_finanzas/widgets/insignia_categoria.dart';
 import '../acciones_evento.dart';
 import '../cotizacion_pendiente.dart';
 import '../datos_operacion.dart';
+import '../widgets/barra_combos.dart';
 import '../widgets/lista_articulos.dart';
 import '../widgets/selector_cliente.dart';
 
@@ -335,6 +337,16 @@ class _FormularioState extends ConsumerState<_Formulario> {
             ),
           ]),
           _seccion('3. Artículos del catálogo', [
+            // Combos rápidos guardados en el teléfono (v2.17).
+            if (uidSesion(ref) case final uid?)
+              BarraCombos(
+                uid: uid,
+                items: _datos.items,
+                lineas: _lineas,
+                alAplicar: (nuevas) => setState(() => _lineas
+                  ..clear()
+                  ..addAll(nuevas)),
+              ),
             FiltroCategorias(
               categorias: _datos.negocio.categorias,
               seleccionada: _categoria,

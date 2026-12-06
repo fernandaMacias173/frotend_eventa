@@ -215,6 +215,14 @@ void main() {
     // Sin ensureVisible sobre la celda: desplazaría también las páginas del calendario.
     await tester.tap(find.byKey(ValueKey('dia-$otro')));
     await tester.pumpAndSettle();
+    // Vista ampliada (v2.17): el día con eventos abre su panel con el detalle.
+    expect(find.byKey(const ValueKey('panel-dia')), findsOneWidget);
+    expect(find.byKey(const ValueKey('panel-evento-o1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('panel-etiqueta-o1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('panel-agendar-otro')), findsOneWidget);
+    await tester.tapAt(const Offset(20, 20)); // cierra el panel
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('panel-dia')), findsNothing);
     expect(find.byKey(const ValueKey('evento-o1')), findsOneWidget);
     expect(find.byKey(const ValueKey('evento-h0')), findsNothing);
     expect(find.text('Disponible'), findsWidgets);

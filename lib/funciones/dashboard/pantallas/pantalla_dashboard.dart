@@ -21,6 +21,7 @@ import '../../clientes_finanzas/widgets/tarjeta_caja_mes.dart';
 import '../../cotizador/acciones_evento.dart';
 import '../../cotizador/datos_operacion.dart';
 import '../../perfil/widgets/candado.dart';
+import '../widgets/entregas_retiros.dart';
 import '../widgets/resumen_financiero.dart';
 import '../widgets/tablero_avisos.dart';
 
@@ -95,6 +96,9 @@ class PantallaDashboard extends ConsumerWidget {
             ],
           ),
           ),
+          const SizedBox(height: 16),
+          // Vista operativa del día (v2.17).
+          entra(EntregasRetiros(datos: datos, hoy: hoy)),
           const SizedBox(height: 16),
           entra(TableroAvisos(datos: datos, hoy: hoy)),
           const SizedBox(height: 16),
