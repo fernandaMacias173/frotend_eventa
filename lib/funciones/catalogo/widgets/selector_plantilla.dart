@@ -3,10 +3,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
 import '../../../logica/catalogo_pdf.dart';
 
-/// Tres tarjetas para elegir la plantilla cerrada del catálogo PDF. Cada una
-/// muestra una miniatura de su portada (Coral y Ámbar aparecen solo como
+/// Cuatro tarjetas para elegir la plantilla cerrada del catálogo PDF. Cada
+/// una muestra una miniatura de su portada (Coral y Ámbar aparecen solo como
 /// muestra de la plantilla Festiva, DERCAS 19.3 v2.13).
 class SelectorPlantilla extends StatelessWidget {
   const SelectorPlantilla({super.key, required this.seleccionada, required this.alElegir});
@@ -38,10 +39,10 @@ class _Opcion extends StatelessWidget {
       selected: activa,
       button: true,
       child: Material(
-        color: ColoresEventa.superficie,
+        color: context.colorTarjeta,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: activa ? ColoresEventa.primario : ColoresEventa.fondo, width: activa ? 2 : 1),
+          side: BorderSide(color: activa ? context.colorTexto : context.colorBorde, width: activa ? 2 : 1),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -59,7 +60,7 @@ class _Opcion extends StatelessWidget {
                   Text(plantilla.descripcion, style: textos.bodyMedium),
                 ]),
               ),
-              Icon(activa ? Icons.check_circle : Icons.circle_outlined, color: ColoresEventa.primario),
+              Icon(activa ? Icons.check_circle : Icons.circle_outlined, color: context.colorTexto),
             ]),
           ),
         ),
@@ -124,6 +125,30 @@ class _Miniatura extends StatelessWidget {
               _circulo(14, ColoresEventa.superficie, borde: ColoresEventa.coral),
               const SizedBox(height: 6),
               _linea(30, ColoresEventa.primario),
+            ]),
+          ),
+        ]),
+      PlantillaCatalogo.temporadaFestividades => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(
+            height: 36,
+            color: ColoresEventa.primario,
+            padding: const EdgeInsets.only(left: 6, top: 6),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              _circulo(12, ColoresEventa.superficie, borde: ColoresEventa.secundario),
+              const Spacer(),
+              const Icon(Icons.ac_unit, size: 12, color: ColoresEventa.secundario),
+              const SizedBox(width: 2),
+              const Icon(Icons.favorite, size: 8, color: ColoresEventa.terciario),
+              const SizedBox(width: 4),
+            ]),
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 7),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              _linea(26, ColoresEventa.primario),
+              const SizedBox(height: 4),
+              _linea(14, ColoresEventa.secundario),
             ]),
           ),
         ]),

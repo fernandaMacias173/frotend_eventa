@@ -3,6 +3,7 @@ import '../../core/utilidades/fechas.dart';
 import '../cotizacion.dart';
 import '../finanzas.dart';
 import '../plan_notificaciones.dart' show ValidacionRecordatorio;
+import '../presupuesto_mensual.dart';
 import 'fechas_voz.dart';
 import 'intenciones.dart';
 import 'presupuesto_voz.dart';
@@ -52,6 +53,8 @@ class ContextoVoz {
     this.eventos = const [],
     this.productos = const [],
     this.resumenMes,
+    this.caja,
+    this.finanzasProtegidas = false,
   });
 
   final String hoy;
@@ -62,6 +65,12 @@ class ContextoVoz {
 
   /// Ganancia del mes (F6); null mientras se cargan los gastos.
   final ResumenMes? resumenMes;
+
+  /// Caja del mes (v2.16); null mientras se cargan los gastos o el tope.
+  final EstadoCaja? caja;
+
+  /// "Proteger Finanzas" activo y sin desbloquear: no se leen cifras.
+  final bool finanzasProtegidas;
 }
 
 enum _Campo { ninguno, cliente, fecha, hora, aclararHora, titulo, monto, ayudante, presupuesto }
@@ -265,6 +274,12 @@ class Asistente {
         return _porCobrar(ctx);
       case TipoIntencion.consultarGanancia:
         return _ganancia(ctx);
+      case TipoIntencion.consultarCaja:
+        return _caja(ctx);
+      case TipoIntencion.ajustarCaja:
+        final tr = _Tramite(i.tipo)..monto = i.montoCentavos;
+        _tramite = tr;
+        return _avanzar(tr, ctx);
       case TipoIntencion.confirmar:
         return const RespuestaInfo('No hay nada pendiente por confirmar.');
       case TipoIntencion.cancelar:
@@ -347,6 +362,7 @@ class Asistente {
         TipoIntencion.agendarEvento => _avanzarEvento(tr, ctx),
         TipoIntencion.crearRecordatorio => _avanzarRecordatorio(tr, ctx),
         TipoIntencion.registrarGasto => _avanzarGasto(tr, ctx),
+        TipoIntencion.ajustarCaja => _avanzarTope(tr, ctx),
         TipoIntencion.consultarDeudaCliente || TipoIntencion.buscarContacto => _avanzarConsultaCliente(tr, ctx),
         _ => cancelar(),
       };
@@ -417,6 +433,24 @@ class Asistente {
       return _preguntar(tr, _Campo.fecha, 'Esa fecha y hora ya pasaron. ¿Qué día te lo recuerdo?');
     }
     return _confirmacion(NuevoRecordatorio(titulo: tr.concepto, fechaHora: cuando), 'Revisa el recordatorio antes de guardarlo.');
+  }
+
+  /// Ajustar el tope de la Caja del mes (v2.16). Se guarda en el teléfono,
+  /// pero igual pasa por la tarjeta de confirmación (RN-07).
+  RespuestaAsistente _avanzarTope(_Tramite tr, ContextoVoz ctx) {
+    if (ctx.finanzasProtegidas) {
+      _tramite = null;
+      return const RespuestaInfo('Tus finanzas están protegidas. Desbloquéalas en el Dashboard y vuelve a pedírmelo.');
+    }
+    final error = tr.monto == null ? null : ValidacionPresupuesto.tope(tr.monto);
+    if (tr.monto == null || error != null) {
+      tr.monto = null;
+      return _preguntar(tr, _Campo.monto, error ?? '¿Cuál es el nuevo tope de gastos del mes? Por ejemplo, "500 dólares".');
+    }
+    return _confirmacion(
+      AjustarTope(topeCentavos: tr.monto!, anteriorCentavos: ctx.caja?.topeCentavos ?? 0),
+      'Revisa el nuevo tope antes de guardarlo.',
+    );
   }
 
   RespuestaAsistente _avanzarGasto(_Tramite tr, ContextoVoz ctx) {

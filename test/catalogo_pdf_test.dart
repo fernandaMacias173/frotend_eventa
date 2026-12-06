@@ -3,11 +3,13 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:eventaflex/funciones/catalogo/pdf/catalogo_pdf.dart';
+import 'package:eventaflex/logica/apariencia.dart';
 import 'package:eventaflex/logica/catalogo_pdf.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'apoyo/perfil_falso.dart';
+import 'apoyo/portafolio_falso.dart';
 
 
 const _productos = [
@@ -115,6 +117,48 @@ void main() {
           fotos: {'p1': Uint8List.fromList([0xFF, 0xD8, 0xFF, 1, 2, 3, 4, 5, 6])}, logo: png);
       expect(String.fromCharCodes(conLogo.take(5)), '%PDF-');
       expect(latin1.decode(conLogo).contains('/Subtype /Image') || latin1.decode(conLogo).contains('/Subtype/Image'), isTrue);
+    });
+  });
+
+  group('Portafolio y plantilla de temporada (v2.15)', () {
+    test('TrabajoPdf: orden del dueño, máximo 12 y detalle con fecha larga', () {
+      final muchos = [for (var i = 0; i < 15; i++) trabajo('t$i', 'Trabajo $i', 14 - i, fecha: i == 14 ? '2026-03-15' : '')];
+      final r = TrabajoPdf.de(muchos);
+      expect(r, hasLength(CatalogoPdfReglas.maxTrabajos));
+      expect(r.first.id, 't14', reason: 'el de orden 0 va primero');
+      expect(r.first.detalle, 'Bodas · 15 de marzo de 2026');
+      expect(r[1].detalle, 'Bodas');
+    });
+
+    test('incluir el portafolio agrega páginas; solo con trabajos también se genera', () async {
+      final trabajos = TrabajoPdf.de([for (var i = 0; i < 8; i++) trabajo('t$i', 'Trabajo $i', i)]);
+      final fotos = {for (final t in trabajos) t.id: png};
+      Future<Uint8List> pdf(OpcionesCatalogo o, List<ProductoCatalogo> productos) => CatalogoPdf.generar(
+            negocio: negocioPrueba(),
+            fichas: FichasCatalogo.fichas(productos, o),
+            opciones: o,
+            hoy: '2026-12-05',
+            trabajos: trabajos,
+            fotosTrabajos: fotos,
+          );
+      for (final plantilla in PlantillaCatalogo.values) {
+        final sin = await pdf(OpcionesCatalogo(plantilla: plantilla), _productos);
+        final con = await pdf(OpcionesCatalogo(plantilla: plantilla, incluirPortafolio: true), _productos);
+        expect(_paginas(con), greaterThan(_paginas(sin)), reason: plantilla.nombre);
+        final soloTrabajos = await pdf(OpcionesCatalogo(plantilla: plantilla, incluirPortafolio: true), const []);
+        expect(String.fromCharCodes(soloTrabajos.take(5)), '%PDF-');
+      }
+    });
+
+    test('Temporada y Festividades: cada festividad y sin festividad, en menos de 3 s', () async {
+      for (final t in [...Temporada.values, null]) {
+        final o = OpcionesCatalogo(plantilla: PlantillaCatalogo.temporadaFestividades, temporada: t);
+        final reloj = Stopwatch()..start();
+        final b = await CatalogoPdf.generar(
+            negocio: negocioPrueba(), fichas: FichasCatalogo.fichas(_productos, o), opciones: o, hoy: '2026-12-05', logo: png);
+        expect(reloj.elapsedMilliseconds, lessThan(3000));
+        expect(_paginas(b), greaterThanOrEqualTo(2), reason: '${t?.nombre}');
+      }
     });
   });
 }

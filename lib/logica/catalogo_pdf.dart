@@ -1,12 +1,16 @@
 import '../core/utilidades/dinero.dart';
+import '../core/utilidades/fechas.dart';
+import 'apariencia.dart';
 import 'modalidad_cobro.dart';
+import 'portafolio.dart';
 
-/// Plantillas cerradas del catálogo PDF (F10, DERCAS 12.3 v2.13): se eligen,
-/// no se editan. Todas usan la paleta oficial y Montserrat.
+/// Plantillas cerradas del catálogo PDF (F10, DERCAS 12.3 v2.13 y v2.15): se
+/// eligen, no se editan. Todas usan la paleta oficial y Montserrat.
 enum PlantillaCatalogo {
   editorialMenta('Editorial Menta', 'Limpia y moderna: tarjetas en 2 columnas.'),
   galaNocturna('Gala Nocturna', 'Elegante, en Azul noche con bordes finos. Ideal para bodas.'),
-  festivaCoral('Festiva Coral', 'Cálida y vibrante. Ideal para pastelería y fiestas.');
+  festivaCoral('Festiva Coral', 'Cálida y vibrante. Ideal para pastelería y fiestas.'),
+  temporadaFestividades('Temporada y Festividades', 'Motivos de la temporada activa (copos, corazones o flores) en la paleta oficial.');
 
   const PlantillaCatalogo(this.nombre, this.descripcion);
 
@@ -46,6 +50,8 @@ class OpcionesCatalogo {
     this.mostrarPrecios = true,
     this.titulo = '',
     this.seleccion,
+    this.incluirPortafolio = false,
+    this.temporada,
   });
 
   final PlantillaCatalogo plantilla;
@@ -56,6 +62,12 @@ class OpcionesCatalogo {
 
   /// Ids elegidos a mano; null = todo el catálogo activo.
   final Set<String>? seleccion;
+
+  /// v2.15: añade la sección "Trabajos realizados" con fotos del Portafolio.
+  final bool incluirPortafolio;
+
+  /// Festividad para la plantilla de temporada; null = motivos generales.
+  final Temporada? temporada;
 }
 
 class CatalogoPdfReglas {
@@ -63,6 +75,12 @@ class CatalogoPdfReglas {
 
   static const tituloPorDefecto = 'Catálogo de productos y servicios';
   static const maxTitulo = 60;
+
+  /// Máximo de trabajos del portafolio en el PDF (los primeros = destacados).
+  static const maxTrabajos = 12;
+
+  /// Firma discreta de la plataforma en el pie (v2.15); nunca el logo.
+  static const firma = 'Creado con EventaFlex';
 
   /// Productos activos a incluir, agrupados por categoría y por nombre.
   /// Los precios se leen del catálogo al generar (DERCAS 12.3).
@@ -157,6 +175,27 @@ class FichasCatalogo {
             precio: o.mostrarPrecios ? p.precioTexto : null,
             fotoPath: p.fotoPath,
             marcador: CatalogoPdfReglas.marcador(p.categoria),
+          ),
+      ];
+}
+
+/// Lo que se imprime de un trabajo del portafolio (sin precio).
+class TrabajoPdf {
+  const TrabajoPdf({required this.id, required this.titulo, required this.detalle});
+
+  final String id;
+  final String titulo;
+
+  /// `Bodas · 15 de marzo de 2026` (la fecha solo si existe).
+  final String detalle;
+
+  /// Los primeros [CatalogoPdfReglas.maxTrabajos] en el orden del dueño.
+  static List<TrabajoPdf> de(List<TrabajoPortafolio> trabajos) => [
+        for (final t in PortafolioReglas.ordenar(trabajos).take(CatalogoPdfReglas.maxTrabajos))
+          TrabajoPdf(
+            id: t.id,
+            titulo: t.titulo.trim(),
+            detalle: [t.categoria.trim(), if (t.fechaClave.isNotEmpty) Fechas.larga(t.fechaClave)].join(' · '),
           ),
       ];
 }

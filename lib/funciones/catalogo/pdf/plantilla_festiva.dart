@@ -81,7 +81,7 @@ class _Festiva {
         ]),
       ),
       footer: (c) => d.pie(c, texto: _primario, linea: _coral),
-      build: (_) => d.fichas.isEmpty ? [d.sinProductos()] : d.cuadricula(_tarjeta, separacion: 16),
+      build: (_) => [...d.productos(() => d.cuadricula(_tarjeta, separacion: 16)), ...d.portafolio(acento: _coral)],
     ));
   }
 

@@ -60,7 +60,7 @@ class _Gala {
         ]),
       ),
       footer: (c) => d.pie(c, texto: _primario, linea: _secundario),
-      build: (_) => d.fichas.isEmpty ? [d.sinProductos()] : _contenido(),
+      build: (_) => [...d.productos(_contenido), ...d.portafolio(acento: _secundario, borde: _secundario)],
     ));
   }
 

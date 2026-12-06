@@ -3,10 +3,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../datos/modelos/item_inventario.dart';
 import '../../../logica/catalogo.dart';
 import '../../../logica/modalidad_cobro.dart';
+import 'icono_categoria.dart';
 
 class TarjetaItem extends StatelessWidget {
   const TarjetaItem({
@@ -15,15 +17,83 @@ class TarjetaItem extends StatelessWidget {
     required this.alEditar,
     required this.alCambiarActivo,
     required this.alEliminar,
+    this.rubro = '',
+    this.vitrina = false,
   });
 
   final ItemInventario item;
+
+  /// Rubro del negocio (ícono de la categoría) y diseño vitrina (v2.18).
+  final String rubro;
+  final bool vitrina;
   final VoidCallback alEditar;
   final ValueChanged<bool> alCambiarActivo;
   final VoidCallback alEliminar;
 
+  Widget _acciones() => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            tooltip: 'Editar ${item.nombre}',
+            onPressed: alEditar,
+            icon: const Icon(Icons.edit_outlined),
+          ),
+          IconButton(
+            tooltip: 'Eliminar ${item.nombre}',
+            onPressed: alEliminar,
+            icon: const Icon(Icons.delete_outline),
+          ),
+        ],
+      );
+
+  /// Vitrina: foto grande arriba, nombre, precio y controles debajo.
+  Widget _vitrina(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: alEditar,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AspectRatio(
+              aspectRatio: 4 / 3,
+              child: _Foto(item.fotoPath, item.categoria, rubro: rubro, tamano: null),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 8, 4, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(item.nombre, style: textos.titleSmall, maxLines: 2, overflow: TextOverflow.ellipsis),
+                  Text(item.categoria, style: textos.bodySmall),
+                  Text(Catalogo.capacidad(item.control, item.stockTotal), style: textos.bodySmall),
+                  Text(item.activo ? 'Activo' : 'Inactivo', style: textos.labelSmall),
+                  const SizedBox(height: 6),
+                  InsigniaPrecio(item: item),
+                ],
+              ),
+            ),
+            Row(
+              children: [
+                Transform.scale(
+                  scale: 0.8,
+                  child: Switch(value: item.activo, onChanged: alCambiarActivo),
+                ),
+                const Spacer(),
+                _acciones(),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (vitrina) return _vitrina(context);
     final textos = Theme.of(context).textTheme;
     return Card(
       child: InkWell(
@@ -36,7 +106,7 @@ class TarjetaItem extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _Foto(item.fotoPath),
+                  _Foto(item.fotoPath, item.categoria, rubro: rubro),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -78,21 +148,7 @@ class TarjetaItem extends StatelessWidget {
                       Text(item.activo ? 'Activo' : 'Inactivo'),
                     ],
                   ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        tooltip: 'Editar ${item.nombre}',
-                        onPressed: alEditar,
-                        icon: const Icon(Icons.edit_outlined),
-                      ),
-                      IconButton(
-                        tooltip: 'Eliminar ${item.nombre}',
-                        onPressed: alEliminar,
-                        icon: const Icon(Icons.delete_outline),
-                      ),
-                    ],
-                  ),
+                  _acciones(),
                 ],
               ),
             ],
@@ -146,18 +202,25 @@ class InsigniaPrecio extends StatelessWidget {
 }
 
 class _Foto extends StatelessWidget {
-  const _Foto(this.url);
+  const _Foto(this.url, this.categoria, {this.rubro = '', this.tamano = 64});
   final String url;
+  final String rubro;
+
+  /// Lado del cuadro; null = ocupa el espacio del padre (vitrina).
+  final double? tamano;
+
+  /// Sin foto se muestra el ícono temático de la categoría (v2.18).
+  final String categoria;
 
   @override
   Widget build(BuildContext context) {
-    const icono = Icon(Icons.inventory_2_outlined, color: ColoresEventa.primario);
+    final icono = Icon(iconoCategoria(categoria, rubro: rubro), color: context.colorTexto, size: tamano == null ? 44 : 24);
     return Container(
-      width: 64,
-      height: 64,
+      width: tamano,
+      height: tamano,
       decoration: BoxDecoration(
-        color: ColoresEventa.fondo,
-        borderRadius: BorderRadius.circular(12),
+        color: context.colorSuave,
+        borderRadius: tamano == null ? null : BorderRadius.circular(12),
       ),
       clipBehavior: Clip.antiAlias,
       child: url.startsWith('https://')

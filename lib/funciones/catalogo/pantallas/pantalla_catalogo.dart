@@ -9,14 +9,20 @@ import '../../../datos/modelos/negocio.dart';
 import '../../../datos/repositorios/catalogo_repositorio.dart';
 import '../../../datos/repositorios/perfil_repositorio.dart';
 import '../../../logica/catalogo.dart';
+import '../../../logica/perfil_rubro.dart';
+import '../../apariencia/widgets/estado_vacio.dart';
 import '../../perfil/widgets/estado_perfil.dart';
 import '../widgets/encabezado_negocio.dart';
 import '../widgets/filtro_categorias.dart';
+import '../widgets/pestana_portafolio.dart';
 import '../widgets/tarjeta_item.dart';
 import 'pantalla_catalogo_pdf.dart';
+import 'pantalla_flyer.dart';
 import 'pantalla_item.dart';
 
-/// Catálogo del negocio autenticado (DERCAS 12.1, F3).
+/// Catálogo del negocio autenticado (DERCAS 12.1, F3), dividido en dos
+/// pestañas (v2.15): "Productos / Servicios" y "Portafolio (Trabajos
+/// Realizados)".
 class PantallaCatalogo extends ConsumerStatefulWidget {
   const PantallaCatalogo({super.key, required this.alAbrirPerfil});
   final VoidCallback alAbrirPerfil;
@@ -29,6 +35,13 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
   late Stream<Negocio?> _negocio;
   late Stream<List<ItemInventario>> _items;
   String? _categoria;
+
+  /// 0 = Productos / Servicios, 1 = Portafolio. Sin deslizar de lado, para
+  /// que no compita con el arrastre que reordena el portafolio.
+  int _pestana = 0;
+
+  /// Últimos artículos recibidos, para abrir el flyer desde el Portafolio.
+  List<ItemInventario> _ultimosItems = const [];
 
   CatalogoRepositorio get _repo => ref.read(proveedorCatalogoRepositorio);
 
@@ -61,6 +74,12 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
     if (mensaje != null) _avisar(mensaje);
   }
 
+  void _abrirFlyer(Negocio negocio) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => PantallaFlyer(negocio: negocio, items: _ultimosItems),
+    ),
+  );
+
   Future<void> _ejecutar(Future<ResultadoEscritura> accion, String exito) async {
     try {
       final r = await accion;
@@ -81,14 +100,8 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
         title: const Text('¿Eliminar artículo?'),
         content: Text('Se eliminará "${item.nombre}" de tu catálogo.'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(contexto, false),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(contexto, true),
-            child: const Text('Eliminar'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(contexto, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(contexto, true), child: const Text('Eliminar')),
         ],
       ),
     );
@@ -106,61 +119,96 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
       if (negocio == null) {
         return const Center(child: CircularProgressIndicator());
       }
-      return Scaffold(
-        floatingActionButton: negocio.categorias.isEmpty
-            ? null
-            : FloatingActionButton.extended(
-                key: const ValueKey('nuevo-item'),
-                onPressed: () => _abrirFormulario(negocio),
-                icon: const Icon(Icons.add),
-                label: const Text('Nuevo'),
-              ),
-        body: StreamBuilder<List<ItemInventario>>(
-          stream: _items,
-          builder: (context, consulta) => ListView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
-            children: [
-              EncabezadoNegocio(
-                nombre: negocio.nombre,
-                logoPath: negocio.logoPath,
-                rubro: negocio.rubro,
-              ),
-              const SizedBox(height: 16),
-              if (consulta.hasData && consulta.data!.any((i) => i.activo)) ...[
-                FilledButton.icon(
-                  key: const ValueKey('generar-catalogo-pdf'),
-                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => PantallaCatalogoPdf(negocio: negocio, items: consulta.data!),
-                  )),
-                  icon: const Icon(Icons.picture_as_pdf_outlined),
-                  label: const Text('Generar Catálogo PDF'),
+      return DefaultTabController(
+        length: 2,
+        child: Column(
+          children: [
+            TabBar(
+              onTap: (i) => setState(() => _pestana = i),
+              tabs: const [
+                Tab(
+                  key: ValueKey('pestana-productos'),
+                  height: 56,
+                  child: Text('Productos /\nServicios', textAlign: TextAlign.center, maxLines: 2),
                 ),
-                const SizedBox(height: 16),
-              ],
-              if (negocio.categorias.isNotEmpty) ...[
-                FiltroCategorias(
-                  categorias: negocio.categorias,
-                  seleccionada: negocio.categorias.contains(_categoria) ? _categoria : null,
-                  alSeleccionar: (c) => setState(() => _categoria = c),
+                Tab(
+                  key: ValueKey('pestana-portafolio'),
+                  height: 56,
+                  child: Text('Portafolio\n(Trabajos Realizados)', textAlign: TextAlign.center, maxLines: 2),
                 ),
-                const SizedBox(height: 16),
               ],
-              ..._contenido(negocio, consulta),
-            ],
-          ),
+            ),
+            Expanded(
+              child: _pestana == 0
+                  ? _productos(negocio)
+                  : PestanaPortafolio(negocio: negocio, alCrearFlyer: () => _abrirFlyer(negocio)),
+            ),
+          ],
         ),
       );
     },
   );
 
-  List<Widget> _contenido(
-    Negocio negocio,
-    AsyncSnapshot<List<ItemInventario>> consulta,
-  ) {
+  Widget _productos(Negocio negocio) => Scaffold(
+    floatingActionButton: negocio.categorias.isEmpty
+        ? null
+        : FloatingActionButton.extended(
+            key: const ValueKey('nuevo-item'),
+            onPressed: () => _abrirFormulario(negocio),
+            icon: const Icon(Icons.add),
+            label: const Text('Nuevo'),
+          ),
+    body: StreamBuilder<List<ItemInventario>>(
+      stream: _items,
+      builder: (context, consulta) {
+        if (consulta.hasData) _ultimosItems = consulta.data!;
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+          children: [
+            EncabezadoNegocio(nombre: negocio.nombre, logoPath: negocio.logoPath, rubro: negocio.rubro),
+            const SizedBox(height: 16),
+            if (consulta.hasData && consulta.data!.any((i) => i.activo)) ...[
+              FilledButton.icon(
+                key: const ValueKey('generar-catalogo-pdf'),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => PantallaCatalogoPdf(negocio: negocio, items: consulta.data!),
+                  ),
+                ),
+                icon: const Icon(Icons.picture_as_pdf_outlined),
+                label: const Text('Generar Catálogo PDF'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('crear-flyer'),
+                onPressed: () => _abrirFlyer(negocio),
+                icon: const Icon(Icons.auto_awesome_outlined),
+                label: const Text('Crear Flyer Publicitario (1 Imagen)'),
+              ),
+              const SizedBox(height: 16),
+            ],
+            if (negocio.categorias.isNotEmpty) ...[
+              FiltroCategorias(
+                categorias: negocio.categorias,
+                rubro: negocio.rubro,
+                seleccionada: negocio.categorias.contains(_categoria) ? _categoria : null,
+                alSeleccionar: (c) => setState(() => _categoria = c),
+              ),
+              const SizedBox(height: 16),
+            ],
+            ..._contenido(negocio, consulta),
+          ],
+        );
+      },
+    ),
+  );
+
+  List<Widget> _contenido(Negocio negocio, AsyncSnapshot<List<ItemInventario>> consulta) {
     if (negocio.categorias.isEmpty) {
       return [
         _Aviso(
-          texto: 'Para crear artículos, primero define las categorías de tu '
+          texto:
+              'Para crear artículos, primero define las categorías de tu '
               'negocio en tu perfil.',
           accion: OutlinedButton.icon(
             onPressed: widget.alAbrirPerfil,
@@ -190,25 +238,36 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
         ),
       ];
     }
-    return [
-      for (final item in items)
-        TarjetaItem(
+    final vitrina = PerfilRubro.esVitrina(negocio.rubro);
+    Widget tarjeta(ItemInventario item) => TarjetaItem(
           key: ValueKey('item-${item.id}'),
           item: item,
+          rubro: negocio.rubro,
+          vitrina: vitrina,
           alEditar: () => _abrirFormulario(negocio, item),
-          alCambiarActivo: (activo) => _ejecutar(
-            _repo.cambiarActivo(item.id, activo),
-            activo ? 'Artículo activado.' : 'Artículo desactivado.',
-          ),
+          alCambiarActivo: (activo) =>
+              _ejecutar(_repo.cambiarActivo(item.id, activo), activo ? 'Artículo activado.' : 'Artículo desactivado.'),
           alEliminar: () => _eliminar(item),
-        ),
+        );
+    if (!vitrina) return [for (final item in items) tarjeta(item)];
+    // Vitrina (v2.18): dos columnas con la foto como protagonista.
+    return [
+      LayoutBuilder(
+        builder: (context, c) {
+          final ancho = (c.maxWidth - 8) / 2;
+          return Wrap(
+            key: const ValueKey('catalogo-vitrina'),
+            spacing: 8,
+            runSpacing: 8,
+            children: [for (final item in items) SizedBox(width: ancho, child: tarjeta(item))],
+          );
+        },
+      ),
     ];
   }
 
-  Widget _error(Object fallo) => EstadoPerfil(
-    mensaje: ErroresApp.mensajeFirebase(fallo),
-    reintentar: () => setState(_suscribir),
-  );
+  Widget _error(Object fallo) =>
+      EstadoPerfil(mensaje: ErroresApp.mensajeFirebase(fallo), reintentar: () => setState(_suscribir));
 }
 
 class _Aviso extends StatelessWidget {
@@ -217,17 +276,5 @@ class _Aviso extends StatelessWidget {
   final Widget? accion;
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        children: [
-          const Icon(Icons.inventory_2_outlined, size: 40),
-          const SizedBox(height: 12),
-          Text(texto, textAlign: TextAlign.center),
-          if (accion != null) ...[const SizedBox(height: 16), accion!],
-        ],
-      ),
-    ),
-  );
+  Widget build(BuildContext context) => EstadoVacio(icono: Icons.inventory_2_outlined, mensaje: texto, accion: accion);
 }

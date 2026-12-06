@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../core/utilidades/errores.dart';
 import '../../../core/utilidades/fechas.dart';
@@ -11,6 +11,7 @@ import '../../../datos/modelos/evento.dart';
 import '../../../datos/modelos/gasto.dart';
 import '../../../datos/repositorios/gastos_repositorio.dart';
 import '../../../logica/finanzas.dart';
+import '../../../logica/perfil_rubro.dart';
 import '../../cotizador/acciones_evento.dart';
 import 'formulario_gasto.dart';
 import 'indicador_ganancia.dart';
@@ -18,8 +19,11 @@ import 'indicador_ganancia.dart';
 /// Rentabilidad dentro de la ficha del evento (DERCAS 11): cobrado, gastos,
 /// ayudantes y Ganancia Neta Real, con la lista de gastos en tiempo real.
 class RentabilidadEvento extends ConsumerStatefulWidget {
-  const RentabilidadEvento({super.key, required this.evento});
+  const RentabilidadEvento({super.key, required this.evento, this.rubro = ''});
   final Evento evento;
+
+  /// Rubro del negocio: define las categorías de gasto (v2.18).
+  final String rubro;
 
   @override
   ConsumerState<RentabilidadEvento> createState() => _RentabilidadEventoState();
@@ -31,7 +35,12 @@ class _RentabilidadEventoState extends ConsumerState<RentabilidadEvento> {
   bool get _editable => ValidacionGasto.admiteGastos(widget.evento.estado);
 
   Future<void> _registrar({required bool ayudante}) async {
-    final gasto = await pedirGasto(context, ayudante: ayudante, fechaEvento: widget.evento.fechaClave);
+    final gasto = await pedirGasto(
+      context,
+      ayudante: ayudante,
+      fechaEvento: widget.evento.fechaClave,
+      rubro: widget.rubro,
+    );
     if (gasto == null || !mounted) return;
     final repo = ref.read(proveedorGastosRepositorio);
     final id = widget.evento.id;
@@ -51,6 +60,12 @@ class _RentabilidadEventoState extends ConsumerState<RentabilidadEvento> {
     } catch (e) {
       if (mounted) avisar(context, 'No se pudo guardar el gasto. ${ErroresApp.mensajeFirebase(e)}');
     }
+  }
+
+  /// Concepto sin la categoría (que ya va en el subtítulo).
+  static String _titulo(Gasto g) {
+    final c = PerfilRubro.leerConcepto(g.concepto, g.tipo).concepto;
+    return g.esAyudante && g.nombreAyudante.isNotEmpty ? '${g.nombreAyudante} · $c' : c;
   }
 
   Future<void> _eliminar(Gasto g) async {
@@ -111,17 +126,24 @@ class _RentabilidadEventoState extends ConsumerState<RentabilidadEvento> {
           key: const ValueKey('rentabilidad-evento'),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: ColoresEventa.fondo,
+            color: context.colorSuave,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Rentabilidad', style: textos.titleMedium),
+              // "Gastos del evento" (v2.18): Total cobrado − Total gastos =
+              // Ganancia neta real; los mismos datos que Clientes y Finanzas.
+              Text('Gastos del evento', style: textos.titleMedium),
               const SizedBox(height: 8),
-              FilaMonto('Cobrado', Dinero.formatear(r.cobradoCentavos), clave: 'rent-cobrado'),
+              FilaMonto('Total cobrado', Dinero.formatear(r.cobradoCentavos), clave: 'rent-cobrado'),
               FilaMonto('Gastos operativos', '− ${Dinero.formatear(r.operativosCentavos)}', clave: 'rent-operativos'),
               FilaMonto('Ayudantes', '− ${Dinero.formatear(r.ayudantesCentavos)}', clave: 'rent-ayudantes'),
+              FilaMonto(
+                'Total gastos',
+                '− ${Dinero.formatear(r.operativosCentavos + r.ayudantesCentavos)}',
+                clave: 'rent-total-gastos',
+              ),
               const Divider(),
               FilaMonto('Ganancia Neta Real', Dinero.formatear(r.gananciaCentavos), clave: 'rent-ganancia', destacada: true),
               const SizedBox(height: 10),
@@ -133,10 +155,10 @@ class _RentabilidadEventoState extends ConsumerState<RentabilidadEvento> {
                     key: ValueKey('gasto-${g.id}'),
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(iconoGasto(g.tipo), color: ColoresEventa.primario),
-                    title: Text(g.esAyudante ? '${g.nombreAyudante} · ${g.concepto}' : g.concepto),
+                    leading: Icon(iconoGasto(g.tipo), color: context.colorTexto),
+                    title: Text(_titulo(g)),
                     subtitle: Text(
-                      '${TiposGasto.etiquetas[g.tipo] ?? 'Otro'} · '
+                      '${PerfilRubro.leerConcepto(g.concepto, g.tipo).categoria} · '
                       '${Fechas.legible(Fechas.fechaClave(g.fecha.toDate()))}',
                     ),
                     trailing: Row(

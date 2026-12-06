@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../core/utilidades/errores.dart';
 import '../../../datos/modelos/item_inventario.dart';
@@ -14,6 +15,7 @@ import '../../../datos/repositorios/logo_repositorio.dart';
 import '../../../logica/catalogo.dart';
 import '../../../logica/logo_negocio.dart';
 import '../../../logica/modalidad_cobro.dart';
+import '../../../logica/perfil_rubro.dart';
 
 /// Crear o editar un artículo/servicio. Devuelve un mensaje al cerrar.
 class PantallaItem extends ConsumerStatefulWidget {
@@ -249,6 +251,7 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
                     espacio,
                     _SelectorCobro(
                       perfil: _perfil,
+                      rubro: widget.rubro,
                       valor: _reglaCobro,
                       habilitado: !_guardando,
                       alCambiar: (v) => setState(() => _reglaCobro = v),
@@ -309,11 +312,15 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
 class _SelectorCobro extends StatelessWidget {
   const _SelectorCobro({
     required this.perfil,
+    required this.rubro,
     required this.valor,
     required this.habilitado,
     required this.alCambiar,
   });
   final PerfilCobro perfil;
+
+  /// Rubro del negocio: nombra las modalidades (v2.18).
+  final String rubro;
   final String valor;
   final bool habilitado;
   final ValueChanged<String> alCambiar;
@@ -341,16 +348,15 @@ class _SelectorCobro extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final r in ModalidadCobro.opciones(perfil, actual: valor))
+            for (final r in PerfilRubro.modalidades(rubro, actual: valor))
               ChoiceChip(
                 key: ValueKey('regla-$r'),
-                avatar: Icon(_icono(r), size: 18, color: ColoresEventa.primario),
+                avatar: Icon(_icono(r), size: 18),
                 showCheckmark: false,
-                label: Text(ModalidadCobro.etiqueta(r, perfil)),
+                label: Text(PerfilRubro.etiquetaModalidad(r, rubro)),
                 selected: valor == r,
                 onSelected: habilitado ? (_) => alCambiar(r) : null,
                 selectedColor: ColoresEventa.secundario,
-                labelStyle: const TextStyle(color: ColoresEventa.primario),
               ),
           ],
         ),
@@ -398,13 +404,13 @@ class _VistaFoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const icono = Icon(Icons.inventory_2_outlined, size: 48, color: ColoresEventa.primario);
+    final icono = Icon(Icons.inventory_2_outlined, size: 48, color: context.colorTexto);
     return Center(
       child: Container(
         width: 160,
         height: 160,
         decoration: BoxDecoration(
-          color: ColoresEventa.fondo,
+          color: context.colorSuave,
           borderRadius: BorderRadius.circular(16),
         ),
         clipBehavior: Clip.antiAlias,

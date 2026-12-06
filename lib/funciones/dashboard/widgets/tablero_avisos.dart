@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/errores.dart';
 import '../../../core/utilidades/fechas.dart';
 import '../../../datos/modelos/recordatorio.dart';
@@ -13,6 +14,7 @@ import '../../../datos/repositorios/recordatorios_repositorio.dart';
 import '../../../datos/servicios/notificaciones_servicio.dart';
 import '../../../logica/alertas.dart';
 import '../../../logica/plan_notificaciones.dart';
+import '../../agenda/acciones_rapidas.dart';
 import '../../agenda/widgets/ficha_evento.dart';
 import '../../cotizador/acciones_evento.dart';
 import '../../cotizador/datos_operacion.dart';
@@ -91,6 +93,21 @@ class _TableroAvisosState extends ConsumerState<TableroAvisos> {
     }
   }
 
+  Widget? _botonWhatsapp(String? id) {
+    for (final e in widget.datos.eventos) {
+      if (e.id == id && whatsappDe(widget.datos, e).isNotEmpty) {
+        return IconButton(
+          key: ValueKey('alerta-whatsapp-${e.id}'),
+          tooltip: 'Recordar el saldo por WhatsApp',
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          icon: const Icon(Icons.chat_outlined, color: ColoresEventa.primario),
+          onPressed: () => escribirWhatsapp(context, ref, widget.datos, e, cobro: true),
+        );
+      }
+    }
+    return null;
+  }
+
   void _abrirEvento(String? id) {
     if (id == null) return;
     for (final e in widget.datos.eventos) {
@@ -135,7 +152,6 @@ class _TableroAvisosState extends ConsumerState<TableroAvisos> {
           const _Aviso(
             clave: 'sin-alertas',
             icono: Icons.check_circle_outline,
-            fondo: ColoresEventa.superficie,
             titulo: 'Todo en orden',
             detalle: 'No hay eventos ni cobros urgentes en los próximos días.',
           )
@@ -148,6 +164,8 @@ class _TableroAvisosState extends ConsumerState<TableroAvisos> {
               titulo: a.titulo,
               detalle: a.detalle,
               alTocar: a.eventoId == null ? null : () => _abrirEvento(a.eventoId),
+              // "Por cobrar": recordatorio de cobro por WhatsApp (v2.17).
+              accion: a.tipo == TipoAlerta.saldoPendiente ? _botonWhatsapp(a.eventoId) : null,
             ),
         if (_permitidas == false) ...[
           const SizedBox(height: 8),
@@ -237,29 +255,37 @@ class _Aviso extends StatelessWidget {
   const _Aviso({
     required this.clave,
     required this.icono,
-    required this.fondo,
+    this.fondo,
     required this.titulo,
     required this.detalle,
     this.alTocar,
+    this.accion,
   });
 
   final String clave;
   final IconData icono;
-  final Color fondo;
+  /// null = tarjeta del tema (texto según el modo); con color, texto Azul noche.
+  final Color? fondo;
   final String titulo;
   final String detalle;
   final VoidCallback? alTocar;
 
+  /// Botón propio a la derecha (reemplaza la flecha), p. ej. WhatsApp.
+  final Widget? accion;
+
   @override
-  Widget build(BuildContext context) => Card(
-        key: ValueKey(clave),
-        color: fondo,
-        child: ListTile(
-          onTap: alTocar,
-          leading: Icon(icono, color: ColoresEventa.primario),
-          title: Text(titulo, style: const TextStyle(color: ColoresEventa.primario, fontWeight: FontWeight.w600)),
-          subtitle: Text(detalle, style: const TextStyle(color: ColoresEventa.primario)),
-          trailing: alTocar == null ? null : const Icon(Icons.chevron_right, color: ColoresEventa.primario),
-        ),
-      );
+  Widget build(BuildContext context) {
+    final texto = fondo == null ? context.colorTexto : ColoresEventa.primario;
+    return Card(
+      key: ValueKey(clave),
+      color: fondo,
+      child: ListTile(
+        onTap: alTocar,
+        leading: Icon(icono, color: texto),
+        title: Text(titulo, style: TextStyle(color: texto, fontWeight: FontWeight.w600)),
+        subtitle: Text(detalle, style: TextStyle(color: texto)),
+        trailing: accion ?? (alTocar == null ? null : Icon(Icons.chevron_right, color: texto)),
+      ),
+    );
+  }
 }

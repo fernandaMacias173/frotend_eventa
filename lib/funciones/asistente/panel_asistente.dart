@@ -10,9 +10,13 @@ import '../../core/utilidades/errores.dart';
 import '../../core/utilidades/fechas.dart';
 import '../../datos/modelos/gasto.dart';
 import '../../datos/repositorios/gastos_repositorio.dart';
+import '../../datos/servicios/operacion_local.dart';
+import '../../datos/servicios/seguridad_servicio.dart';
 import '../../datos/servicios/voz_servicio.dart';
 import '../../logica/asistente/asistente.dart';
 import '../cotizador/datos_operacion.dart';
+import '../apariencia/widgets/escena_viva.dart';
+import '../apariencia/widgets/movimiento.dart';
 import 'contexto_asistente.dart';
 import 'ejecutor_asistente.dart';
 import 'widgets/burbuja_asistente.dart';
@@ -46,7 +50,16 @@ class PanelAsistente extends ConsumerStatefulWidget {
 
 class _PanelAsistenteState extends ConsumerState<PanelAsistente> {
   late final Asistente _asistente = Asistente(
-    () => contextoAsistente(_datos!, hoy: Fechas.ahora(), gastos: _gastos),
+    () {
+      final uid = uidSesion(ref);
+      return contextoAsistente(
+        _datos!,
+        hoy: Fechas.ahora(),
+        gastos: _gastos,
+        tope: uid == null ? null : ref.read(proveedorTope(uid)),
+        finanzasProtegidas: ref.read(proveedorSeguridad(uid ?? '')).finanzasBloqueadas,
+      );
+    },
   );
   final _mensajes = <_Mensaje>[];
   final _texto = TextEditingController();
@@ -68,6 +81,9 @@ class _PanelAsistenteState extends ConsumerState<PanelAsistente> {
   void initState() {
     super.initState();
     _voz = ref.read(proveedorServicioVoz);
+    // Empieza a leer el tope de la Caja del mes desde el teléfono.
+    final uid = uidSesion(ref);
+    if (uid != null) ref.read(proveedorTope(uid));
   }
 
   @override
@@ -80,7 +96,7 @@ class _PanelAsistenteState extends ConsumerState<PanelAsistente> {
     super.dispose();
   }
 
-  /// Gastos de los eventos del mes, para "¿cuánto gané?" (F6).
+  /// Gastos de los eventos del mes, para "¿cuánto gané?" (F6) y la Caja del mes (v2.16).
   void _vigilarGastos(DatosOperacion d) {
     final ids = eventosDelMes(d, Fechas.ahora());
     final clave = ids.join(',');
@@ -331,19 +347,26 @@ class _PanelAsistenteState extends ConsumerState<PanelAsistente> {
             Semantics(
               button: true,
               label: _escuchando ? 'Dejar de escuchar' : 'Hablar con el asistente',
-              child: SizedBox(
+              // Pulso vivo mientras escucha (si se permite el movimiento).
+              child: Pulso(
+                activo: _escuchando && hayMovimiento(context, ref),
+                color: ColoresEventa.terciario,
+                child: SizedBox(
                 width: 72,
                 height: 72,
                 child: FloatingActionButton(
                   key: const ValueKey('asistente-microfono'),
                   heroTag: null,
                   elevation: 2,
-                  backgroundColor: _escuchando ? ColoresEventa.secundario : ColoresEventa.primario,
-                  foregroundColor: _escuchando ? ColoresEventa.primario : ColoresEventa.superficie,
+                  // Escuchando: Menta con ícono Azul noche; en reposo, el botón
+                  // principal del tema (Azul noche, o Lila en modo oscuro).
+                  backgroundColor: _escuchando ? ColoresEventa.terciario : Theme.of(context).colorScheme.primary,
+                  foregroundColor: _escuchando ? ColoresEventa.primario : Theme.of(context).colorScheme.onPrimary,
                   onPressed: _guardando ? null : _microfono,
                   shape: const CircleBorder(),
                   child: Icon(_escuchando ? Icons.stop_rounded : Icons.mic, size: 36),
                 ),
+              ),
               ),
             ),
             const SizedBox(height: 4),

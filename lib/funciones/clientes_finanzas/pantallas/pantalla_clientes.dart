@@ -186,7 +186,6 @@ class _PantallaClientesState extends ConsumerState<PantallaClientes> {
                             selected: _filtro == f.key,
                             onSelected: (_) => setState(() => _filtro = f.key),
                             selectedColor: ColoresEventa.secundario,
-                            labelStyle: const TextStyle(color: ColoresEventa.primario),
                             checkmarkColor: ColoresEventa.primario,
                           ),
                         ),

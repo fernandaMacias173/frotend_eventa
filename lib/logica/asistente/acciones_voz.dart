@@ -106,6 +106,25 @@ class NuevoGasto extends AccionPendiente {
       ];
 }
 
+/// Nuevo tope de la Caja del mes (v2.16). Se guarda solo en el teléfono.
+class AjustarTope extends AccionPendiente {
+  const AjustarTope({required this.topeCentavos, this.anteriorCentavos = 0});
+
+  final int topeCentavos;
+  final int anteriorCentavos;
+
+  @override
+  String get accion => 'Ajustar tope de la Caja del mes';
+
+  @override
+  List<(String, String)> get filas => [
+        ('Acción', accion),
+        ('Concepto', 'Presupuesto operativo mensual'),
+        if (anteriorCentavos > 0) ('Antes', Dinero.formatear(anteriorCentavos)),
+        ('Monto', Dinero.formatear(topeCentavos)),
+      ];
+}
+
 /// Permiso de escritura. Solo lo crea [Asistente] cuando el dueño confirma
 /// (botón o "sí, confirmar"): el ejecutor de escrituras no acepta otra cosa.
 class AccionConfirmada {

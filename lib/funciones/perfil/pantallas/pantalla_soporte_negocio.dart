@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/errores.dart';
 import '../../../core/utilidades/fechas.dart';
 import '../../../datos/modelos/negocio.dart';
@@ -260,7 +261,7 @@ class _TarjetaTicket extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: ColoresEventa.fondo,
+                  color: context.colorSuave,
                   borderRadius: BorderRadius.circular(12),
                   border: const Border(left: BorderSide(color: ColoresEventa.secundario, width: 4)),
                 ),

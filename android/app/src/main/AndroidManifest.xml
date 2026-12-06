@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- F13: micrófono para comandos de voz; se pide solo al tocar el micrófono por primera vez. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Bloqueo opcional con huella o PIN del dispositivo (local_auth). -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <application
         android:label="eventaflex"
         android:name="${applicationName}"

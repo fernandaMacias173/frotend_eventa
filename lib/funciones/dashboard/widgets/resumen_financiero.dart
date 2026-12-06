@@ -5,20 +5,27 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../core/utilidades/errores.dart';
 import '../../../core/utilidades/fechas.dart';
 import '../../../datos/modelos/evento.dart';
 import '../../../datos/modelos/gasto.dart';
 import '../../../datos/repositorios/gastos_repositorio.dart';
+import '../../../logica/apariencia.dart';
 import '../../../logica/finanzas.dart';
+import '../../apariencia/widgets/controles_apariencia.dart';
+import '../../apariencia/widgets/escena_viva.dart';
+import '../../apariencia/widgets/movimiento.dart';
 import '../../clientes_finanzas/widgets/indicador_ganancia.dart';
 
 /// Finanzas del mes en el Dashboard (DERCAS 9 y 11): cobrado, gastos y
 /// Ganancia Neta del mes de los eventos Confirmados o Finalizados.
 class ResumenFinanciero extends ConsumerStatefulWidget {
-  const ResumenFinanciero({super.key, required this.eventos, required this.hoy});
+  const ResumenFinanciero({super.key, required this.eventos, required this.hoy, this.estilo = EstiloRubro.calido});
+
+  /// Estilo del rubro para el degradado de la tarjeta (solo paleta oficial).
+  final EstiloRubro estilo;
 
   final List<Evento> eventos;
 
@@ -85,12 +92,11 @@ class _ResumenFinancieroState extends ConsumerState<ResumenFinanciero> {
       hoy: widget.hoy,
     );
     final cargando = gastos == null && _error == null;
-    return Card(
+    final mover = hayMovimiento(context, ref);
+    return TarjetaProfunda(
       key: const ValueKey('resumen-financiero'),
-      color: ColoresEventa.superficie,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
+      estilo: widget.estilo,
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text('Finanzas de $mes', style: textos.titleMedium),
@@ -105,14 +111,14 @@ class _ResumenFinancieroState extends ConsumerState<ResumenFinanciero> {
               FittedBox(
                 alignment: Alignment.centerLeft,
                 fit: BoxFit.scaleDown,
-                child: Text(
-                  _error != null ? '—' : Dinero.formatear(resumen.gananciaCentavos),
-                  key: const ValueKey('finanzas-ganancia'),
-                  style: textos.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: ColoresEventa.primario,
-                  ),
-                ),
+                child: _error != null
+                    ? Text('—', key: const ValueKey('finanzas-ganancia'), style: textos.headlineMedium)
+                    : CifraAnimada(
+                        centavos: resumen.gananciaCentavos,
+                        activo: mover,
+                        claveTexto: const ValueKey('finanzas-ganancia'),
+                        estilo: textos.headlineMedium?.copyWith(fontWeight: FontWeight.w700, color: context.colorTexto),
+                      ),
               ),
             if (_error != null)
               Text('No pudimos leer los gastos: ${ErroresApp.mensajeFirebase(_error!)}', style: textos.bodySmall),
@@ -133,7 +139,6 @@ class _ResumenFinancieroState extends ConsumerState<ResumenFinanciero> {
               style: textos.bodySmall,
             ),
           ],
-        ),
       ),
     );
   }

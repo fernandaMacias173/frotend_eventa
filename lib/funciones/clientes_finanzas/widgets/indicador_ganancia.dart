@@ -1,19 +1,23 @@
 // Compatibilidad con F0: material_ui no es una dependencia aprobada.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
+import '../../apariencia/widgets/escena_viva.dart';
+import '../../apariencia/widgets/movimiento.dart';
 import '../../../logica/finanzas.dart';
 
 /// Barra de lo cobrado repartida en gastos (Coral) y ganancia (Menta), con
 /// una insignia de margen. Nunca depende solo del color: lleva ícono y texto.
-class IndicadorGanancia extends StatelessWidget {
+class IndicadorGanancia extends ConsumerWidget {
   const IndicadorGanancia({super.key, required this.rentabilidad});
 
   final Rentabilidad rentabilidad;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final r = rentabilidad;
     final cobrado = r.cobradoCentavos;
     final gastos = r.gastosCentavos;
@@ -37,14 +41,15 @@ class IndicadorGanancia extends StatelessWidget {
             child: SizedBox(
               height: 12,
               child: tramoGastos + tramoGanancia == 0
-                  ? const ColoredBox(color: ColoresEventa.fondo, child: SizedBox.expand())
-                  : Row(children: [
+                  ? ColoredBox(color: context.colorSuave, child: const SizedBox.expand())
+                  // La barra crece con una curva elástica al aparecer.
+                  : CrecimientoElastico(activo: hayMovimiento(context, ref), child: Row(children: [
                       if (tramoGastos > 0)
                         Expanded(flex: tramoGastos, child: const ColoredBox(color: ColoresEventa.coral)),
                       if (tramoGastos > 0 && tramoGanancia > 0) const SizedBox(width: 2),
                       if (tramoGanancia > 0)
                         Expanded(flex: tramoGanancia, child: const ColoredBox(color: ColoresEventa.terciario)),
-                    ]),
+                    ])),
             ),
           ),
         ),

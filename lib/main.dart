@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/tema/tema_app.dart';
 import 'datos/repositorios/autenticacion_repositorio.dart';
+import 'datos/servicios/apariencia_servicio.dart';
+import 'logica/apariencia.dart';
 import 'firebase_options.dart';
 import 'funciones/autenticacion/pantallas/acceso_negocio.dart';
 import 'funciones/autenticacion/pantallas/pantalla_bienvenida.dart';
@@ -51,13 +53,22 @@ class _EventaFlexAppState extends ConsumerState<EventaFlexApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'EventaFlex',
-      debugShowCheckedModeBanner: false,
-      theme: TemaEventa.claro,
-      home: StreamBuilder(
-        stream: _sesion,
-        builder: (context, snapshot) {
+    final modo = switch (ref.watch(proveedorApariencia).modo) {
+      ModoApariencia.claro => ThemeMode.light,
+      ModoApariencia.oscuro => ThemeMode.dark,
+      ModoApariencia.sistema => ThemeMode.system,
+    };
+    return StreamBuilder(
+      stream: _sesion,
+      builder: (context, snapshot) => MaterialApp(
+        title: 'EventaFlex',
+        debugShowCheckedModeBanner: false,
+        theme: TemaEventa.claro,
+        darkTheme: TemaEventa.oscuro,
+        // Bienvenida y acceso conservan la tarjeta blanca de la marca:
+        // el modo oscuro aplica solo con la sesión iniciada.
+        themeMode: snapshot.data == null ? ThemeMode.light : modo,
+        home: Builder(builder: (context) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Scaffold(
               body: Center(child: CircularProgressIndicator()),
@@ -76,7 +87,7 @@ class _EventaFlexAppState extends ConsumerState<EventaFlexApp> {
             return AccesoNegocio(key: ValueKey(snapshot.data!.uid));
           }
           return const PantallaBienvenida();
-        },
+        }),
       ),
     );
   }

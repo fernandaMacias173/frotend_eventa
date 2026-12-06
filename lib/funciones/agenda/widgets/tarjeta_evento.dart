@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../datos/modelos/evento.dart';
 import '../../../logica/cotizacion.dart';
@@ -16,9 +17,20 @@ class TarjetaEvento extends StatelessWidget {
     required this.evento,
     required this.alAbrir,
     this.nota,
+    this.conAcciones = false,
+    this.alCobrar,
+    this.alWhatsapp,
+    this.alHojaRuta,
   });
   final Evento evento;
   final VoidCallback alAbrir;
+
+  /// Muestra la fila de acciones rápidas de 48 dp (v2.17). Una acción sin
+  /// callback se ve deshabilitada (p. ej. Cobrar sin saldo pendiente).
+  final bool conAcciones;
+  final VoidCallback? alCobrar;
+  final VoidCallback? alWhatsapp;
+  final VoidCallback? alHojaRuta;
 
   /// Aviso extra, p. ej. el día en que empezó un alquiler por días.
   final String? nota;
@@ -32,7 +44,7 @@ class TarjetaEvento extends StatelessWidget {
         : (e.totalPagadoCentavos / e.totalCentavos).clamp(0.0, 1.0);
     final cancelado = e.estado == EstadosEvento.cancelado;
     return Material(
-      color: ColoresEventa.superficie,
+      color: context.colorTarjeta,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         key: ValueKey('evento-${e.id}'),
@@ -100,7 +112,9 @@ class TarjetaEvento extends StatelessWidget {
                       Dinero.formatear(e.totalCentavos),
                       style: texto.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w700,
-                        decoration: cancelado ? TextDecoration.lineThrough : null,
+                        decoration: cancelado
+                            ? TextDecoration.lineThrough
+                            : null,
                       ),
                     ),
                   ),
@@ -122,7 +136,7 @@ class TarjetaEvento extends StatelessWidget {
                     value: cobrado,
                     minHeight: 8,
                     color: ColoresEventa.terciario,
-                    backgroundColor: ColoresEventa.fondo,
+                    backgroundColor: context.colorSuave,
                   ),
                 ),
               ),
@@ -148,6 +162,32 @@ class TarjetaEvento extends StatelessWidget {
                   ],
                 ),
               ],
+              if (conAcciones) ...[
+                const SizedBox(height: 8),
+                const Divider(height: 1),
+                Row(
+                  children: [
+                    _AccionRapida(
+                      clave: 'cobrar-${e.id}',
+                      icono: Icons.payments_outlined,
+                      texto: 'Cobrar',
+                      alTocar: alCobrar,
+                    ),
+                    _AccionRapida(
+                      clave: 'whatsapp-${e.id}',
+                      icono: Icons.chat_outlined,
+                      texto: 'WhatsApp',
+                      alTocar: alWhatsapp,
+                    ),
+                    _AccionRapida(
+                      clave: 'ruta-${e.id}',
+                      icono: Icons.checklist_rtl_outlined,
+                      texto: 'Ruta',
+                      alTocar: alHojaRuta,
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
@@ -156,8 +196,49 @@ class TarjetaEvento extends StatelessWidget {
   }
 
   static String _iniciales(String nombre) {
-    final partes = nombre.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+    final partes = nombre
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty);
     final letras = partes.take(2).map((p) => p[0].toUpperCase()).join();
     return letras.isEmpty ? '?' : letras;
   }
+}
+
+/// Botón de acción rápida: 48 dp de alto como mínimo (zona táctil, 19.6).
+class _AccionRapida extends StatelessWidget {
+  const _AccionRapida({
+    required this.clave,
+    required this.icono,
+    required this.texto,
+    required this.alTocar,
+  });
+  final String clave;
+  final IconData icono;
+  final String texto;
+  final VoidCallback? alTocar;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    // Ícono arriba y texto abajo: "WhatsApp" cabe completo en 360 dp.
+    child: TextButton(
+      key: ValueKey(clave),
+      onPressed: alTocar,
+      style: TextButton.styleFrom(
+        minimumSize: const Size(0, 56),
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+        foregroundColor: context.colorTexto,
+        textStyle: Theme.of(context).textTheme.labelMedium
+            ?.copyWith(fontWeight: FontWeight.w600),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icono, size: 22),
+          const SizedBox(height: 2),
+          Text(texto, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ],
+      ),
+    ),
+  );
 }

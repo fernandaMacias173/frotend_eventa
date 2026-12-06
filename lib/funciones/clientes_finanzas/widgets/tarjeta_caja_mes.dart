@@ -1,0 +1,297 @@
+import 'dart:async';
+
+// Compatibilidad con F0: material_ui no es una dependencia aprobada.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
+import '../../../core/tema/medidas.dart';
+import '../../../core/utilidades/dinero.dart';
+import '../../../core/utilidades/errores.dart';
+import '../../../core/utilidades/fechas.dart';
+import '../../../datos/modelos/evento.dart';
+import '../../../datos/modelos/gasto.dart';
+import '../../../datos/repositorios/gastos_repositorio.dart';
+import '../../../datos/servicios/operacion_local.dart';
+import '../../../logica/apariencia.dart';
+import '../../../logica/presupuesto_mensual.dart';
+import '../../apariencia/widgets/controles_apariencia.dart';
+import '../../apariencia/widgets/escena_viva.dart';
+import 'indicador_ganancia.dart' show FilaMonto;
+
+/// Ids de los eventos cuyos gastos entran en la Caja del mes.
+List<String> eventosDeCaja(List<Evento> eventos, String hoy) =>
+    [for (final e in eventos) if (EstadoCaja.cuentaEnCaja(e.resumen, hoy)) e.id]..sort();
+
+/// Presupuesto operativo mensual, "Caja del mes" (DERCAS 11.1, v2.16): tope
+/// fijado por el dueño (guardado en el teléfono) frente a los gastos reales
+/// del mes, con desglose por categoría y alerta Coral al pasar el 80 %.
+class TarjetaCajaMes extends ConsumerStatefulWidget {
+  const TarjetaCajaMes({super.key, required this.eventos, required this.hoy, this.estilo = EstiloRubro.calido});
+
+  final List<Evento> eventos;
+
+  /// fechaClave de hoy (Ecuador).
+  final String hoy;
+  final EstiloRubro estilo;
+
+  @override
+  ConsumerState<TarjetaCajaMes> createState() => _TarjetaCajaMesState();
+}
+
+class _TarjetaCajaMesState extends ConsumerState<TarjetaCajaMes> {
+  StreamSubscription<Map<String, List<Gasto>>>? _sub;
+  String _ids = '';
+  Map<String, List<Gasto>>? _gastos;
+  Object? _error;
+
+  void _suscribir() {
+    final ids = eventosDeCaja(widget.eventos, widget.hoy);
+    final clave = ids.join(',');
+    if (clave == _ids && _sub != null) return;
+    _ids = clave;
+    _sub?.cancel();
+    _error = null;
+    _sub = ref.read(proveedorGastosRepositorio).observarVarios(ids).listen(
+          (g) => setState(() => _gastos = g),
+          onError: (Object e) => setState(() => _error = e),
+        );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _suscribir();
+  }
+
+  @override
+  void didUpdateWidget(TarjetaCajaMes anterior) {
+    super.didUpdateWidget(anterior);
+    _suscribir();
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _ajustar(String uid, int actual) async {
+    final nuevo = await pedirTope(context, actual);
+    if (nuevo == null || !mounted) return;
+    final ok = await ref.read(proveedorTope(uid).notifier).fijar(nuevo);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(ok
+          ? 'Tope del mes: ${Dinero.formatear(nuevo)}.'
+          : 'No se pudo guardar en el teléfono. Se usará solo en esta sesión.'),
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final uid = uidSesion(ref);
+    if (uid == null) return const SizedBox.shrink();
+    final tope = ref.watch(proveedorTope(uid));
+    final textos = Theme.of(context).textTheme;
+    final mes = Fechas.nombreMes(int.parse(widget.hoy.substring(5, 7)));
+    final gastos = _gastos;
+    final cargando = tope == null || (gastos == null && _error == null);
+    final caja = EstadoCaja.calcular(
+      topeCentavos: tope ?? 0,
+      eventos: {for (final e in widget.eventos) e.id: e.resumen},
+      gastosPorEvento: {
+        for (final MapEntry(:key, :value) in (gastos ?? const <String, List<Gasto>>{}).entries)
+          key: [for (final g in value) g.movimiento],
+      },
+      hoy: widget.hoy,
+    );
+    return TarjetaProfunda(
+      key: const ValueKey('caja-mes'),
+      estilo: widget.estilo,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            Icon(Icons.savings_outlined, color: context.colorTexto),
+            const SizedBox(width: 8),
+            Expanded(child: Text('Caja de $mes', style: textos.titleMedium)),
+            if (tope != null && tope > 0)
+              TextButton.icon(
+                key: const ValueKey('caja-ajustar'),
+                onPressed: () => _ajustar(uid, tope),
+                icon: const Icon(Icons.tune, size: 18),
+                label: const Text('Ajustar'),
+              ),
+          ]),
+          const SizedBox(height: 4),
+          Text('Presupuesto operativo: mobiliario, pasajes, fletes y ayudantes.', style: textos.bodySmall),
+          const SizedBox(height: 12),
+          if (cargando)
+            const LinearProgressIndicator()
+          else if (_error != null)
+            Text('No pudimos leer los gastos: ${ErroresApp.mensajeFirebase(_error!)}', style: textos.bodySmall)
+          else if (!caja.tieneTope)
+            _SinTope(alFijar: () => _ajustar(uid, 0), gastado: caja.gastadoCentavos)
+          else
+            _ConTope(caja: caja),
+        ],
+      ),
+    );
+  }
+}
+
+class _SinTope extends StatelessWidget {
+  const _SinTope({required this.alFijar, required this.gastado});
+
+  final VoidCallback alFijar;
+  final int gastado;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Fija un tope mensual (por ejemplo \$500) y te avisaremos antes de pasarte. '
+            'Este mes llevas ${Dinero.formatear(gastado)} en gastos.',
+          ),
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FilledButton.icon(
+              key: const ValueKey('caja-fijar'),
+              onPressed: alFijar,
+              icon: const Icon(Icons.flag_outlined),
+              label: const Text('Fijar tope del mes'),
+            ),
+          ),
+        ],
+      );
+}
+
+class _ConTope extends ConsumerWidget {
+  const _ConTope({required this.caja});
+
+  final EstadoCaja caja;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final textos = Theme.of(context).textTheme;
+    final mover = hayMovimiento(context, ref);
+    final color = caja.enAlerta ? ColoresEventa.coral : ColoresEventa.terciario;
+    final disponible = caja.disponibleCentavos;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          label: 'Gastado ${caja.porcentaje} % del tope',
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: SizedBox(
+              height: 14,
+              child: Stack(children: [
+                Positioned.fill(child: ColoredBox(color: context.colorSuave)),
+                // Barra Gastado vs. Disponible: crece suavemente hasta su valor.
+                TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: caja.fraccionBarra),
+                  duration: mover ? const Duration(milliseconds: 900) : Duration.zero,
+                  curve: Curves.easeOutCubic,
+                  builder: (_, v, _) => FractionallySizedBox(
+                    key: const ValueKey('caja-barra'),
+                    widthFactor: v,
+                    heightFactor: 1,
+                    alignment: Alignment.centerLeft,
+                    child: ColoredBox(color: color),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        FilaMonto('Gastado (${caja.porcentaje} %)', Dinero.formatear(caja.gastadoCentavos), clave: 'caja-gastado'),
+        FilaMonto(
+          disponible >= 0 ? 'Disponible' : 'Excedido',
+          Dinero.formatear(disponible.abs()),
+          clave: 'caja-disponible',
+          destacada: true,
+        ),
+        FilaMonto('Tope del mes', Dinero.formatear(caja.topeCentavos), clave: 'caja-tope'),
+        if (caja.enAlerta) ...[
+          const SizedBox(height: 8),
+          // Coral con texto Azul noche (DERCAS 19.3) y siempre con ícono.
+          Container(
+            key: const ValueKey('caja-alerta'),
+            padding: const EdgeInsets.all(Medidas.espacioS),
+            decoration: BoxDecoration(color: ColoresEventa.coral, borderRadius: BorderRadius.circular(Medidas.radioControl)),
+            child: Row(children: [
+              const Icon(Icons.warning_amber_rounded, color: ColoresEventa.primario),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  caja.excedido
+                      ? 'Te pasaste del tope por ${Dinero.formatear(-disponible)}.'
+                      : 'Ya usaste el ${caja.porcentaje} % del tope. Quedan ${Dinero.formatear(disponible)}.',
+                  style: const TextStyle(color: ColoresEventa.primario, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ]),
+          ),
+        ],
+        const SizedBox(height: 12),
+        Text('Por categoría', style: textos.labelLarge),
+        const SizedBox(height: 4),
+        if (caja.porCategoria.isEmpty)
+          Text('Aún no hay gastos registrados este mes.', style: textos.bodySmall)
+        else
+          for (final tipo in CategoriasCaja.orden)
+            if (caja.porCategoria[tipo] case final monto?)
+              FilaMonto(CategoriasCaja.etiquetas[tipo]!, Dinero.formatear(monto), clave: 'caja-$tipo'),
+      ],
+    );
+  }
+}
+
+/// Diálogo para fijar o ajustar el tope. Devuelve centavos o null.
+Future<int?> pedirTope(BuildContext context, int actual) {
+  final campo = TextEditingController(text: actual > 0 ? Dinero.aTextoEditable(actual) : '');
+  String? error;
+  return showDialog<int>(
+    context: context,
+    builder: (c) => StatefulBuilder(
+      builder: (c, actualizar) => AlertDialog(
+        title: const Text('Tope de gastos del mes'),
+        content: TextField(
+          key: const ValueKey('caja-campo-tope'),
+          controller: campo,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+            labelText: 'Monto máximo',
+            prefixText: '\$ ',
+            helperText: 'Se guarda solo en este teléfono.',
+            errorText: error,
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancelar')),
+          TextButton(
+            key: const ValueKey('caja-guardar-tope'),
+            onPressed: () {
+              final v = Dinero.aCentavos(campo.text);
+              final e = ValidacionPresupuesto.tope(v);
+              if (e != null) {
+                actualizar(() => error = e);
+                return;
+              }
+              Navigator.pop(c, v);
+            },
+            child: const Text('Guardar'),
+          ),
+        ],
+      ),
+    ),
+  );
+}

@@ -4,15 +4,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/tema/colores.dart';
+import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/errores.dart';
 import '../../../datos/repositorios/autenticacion_repositorio.dart';
 import '../../agenda/pantallas/pantalla_agenda.dart';
+import '../../apariencia/pantallas/pantalla_apariencia.dart';
+import '../../apariencia/widgets/controles_apariencia.dart';
+import '../../apariencia/widgets/microfono_arrastrable.dart';
 import '../../asistente/panel_asistente.dart';
 import '../../catalogo/pantallas/pantalla_catalogo.dart';
 import '../../clientes_finanzas/pantallas/pantalla_clientes.dart';
 import '../../cotizador/cotizacion_pendiente.dart';
 import '../../cotizador/pantallas/pantalla_cotizador.dart';
+import '../../perfil/pantallas/pantalla_acerca_de.dart';
 import '../../perfil/pantallas/pantalla_perfil.dart';
+import '../../perfil/pantallas/pantalla_seguridad.dart';
+import '../../perfil/widgets/candado.dart';
 import '../../perfil/pantallas/pantalla_soporte_negocio.dart';
 import '../widgets/barra_destinos.dart';
 import 'pantalla_dashboard.dart';
@@ -32,6 +40,24 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
   Future<void> _menu(String opcion) async {
     if (opcion == 'perfil') {
       setState(() => _perfil = true);
+      return;
+    }
+    if (opcion == 'guia') {
+      await BotonGuia.mostrar(context, _titulo, BotonGuia.guias[_titulo] ?? '');
+      return;
+    }
+    if (opcion == 'apariencia') {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const PantallaApariencia()),
+      );
+      return;
+    }
+    if (opcion == 'seguridad' || opcion == 'acerca') {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => opcion == 'seguridad' ? const PantallaSeguridad() : const PantallaAcercaDe(),
+        ),
+      );
       return;
     }
     if (opcion == 'soporte') {
@@ -55,22 +81,17 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
   }
 
   /// Pestañas con el micrófono del asistente (DERCAS 19.6): Dashboard,
-  /// Agenda, Cotizador y Clientes. A la izquierda, para no tapar los botones
-  /// de Catálogo y Clientes.
+  /// Agenda, Cotizador y Clientes. Empieza a la izquierda (los botones de
+  /// Catálogo y Clientes están a la derecha) y el dueño puede arrastrarlo.
   static const _conAsistente = {0, 1, 2, 4};
 
+  String get _titulo => _perfil ? 'Perfil del negocio' : titulosDestinos[_indice];
+
+  // Bloqueo opcional con huella o PIN (v2.16): si no está activo, no cambia nada.
   @override
-  Widget build(BuildContext context) => Scaffold(
-    floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
-    floatingActionButton: !_perfil && _conAsistente.contains(_indice)
-        ? FloatingActionButton(
-            key: const ValueKey('abrir-asistente'),
-            heroTag: 'asistente',
-            tooltip: 'Asistente por voz',
-            onPressed: () => abrirAsistente(context),
-            child: const Icon(Icons.mic_none),
-          )
-        : null,
+  Widget build(BuildContext context) => CandadoApp(child: _pantalla(context));
+
+  Widget _pantalla(BuildContext context) => Scaffold(
     bottomNavigationBar: SafeArea(
       top: false,
       child: BarraDestinos(
@@ -94,36 +115,67 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
                     onPressed: () => setState(() => _perfil = false),
                     icon: const Icon(Icons.arrow_back),
                   ),
-                SvgPicture.asset(
-                  'assets/logo/logo_eventaflex.svg',
-                  width: 48,
-                  height: 48,
-                  semanticsLabel: 'EventaFlex',
+                // El logo se usa tal cual: en modo oscuro va sobre una placa blanca.
+                Container(
+                  padding: EdgeInsets.all(context.modoOscuro ? 4 : 0),
+                  decoration: BoxDecoration(
+                    color: context.modoOscuro ? ColoresEventa.superficie : null,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: SvgPicture.asset(
+                    'assets/logo/logo_eventaflex.svg',
+                    width: context.modoOscuro ? 40 : 48,
+                    height: context.modoOscuro ? 40 : 48,
+                    semanticsLabel: 'EventaFlex',
+                  ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Semantics(
                     header: true,
                     child: Text(
-                      _perfil ? 'Perfil del negocio' : titulosDestinos[_indice],
+                      _titulo,
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                   ),
                 ),
+                if (BotonGuia.guias[_titulo] case final guia? when BotonGuia.cabe(context))
+                  BotonGuia(titulo: _titulo, texto: guia),
                 PopupMenuButton<String>(
                   tooltip: 'Menú de perfil',
                   enabled: !_cerrando,
                   onSelected: _menu,
                   icon: const Icon(Icons.account_circle_outlined),
                   itemBuilder: (context) => [
+                    if (BotonGuia.guias.containsKey(_titulo) && !BotonGuia.cabe(context))
+                      const PopupMenuItem(
+                        key: ValueKey('menu-guia'),
+                        value: 'guia',
+                        child: Text('Cómo funciona esta sección'),
+                      ),
                     const PopupMenuItem(
                       value: 'perfil',
                       child: Text('Perfil del negocio'),
                     ),
                     const PopupMenuItem(
+                      key: ValueKey('menu-apariencia'),
+                      value: 'apariencia',
+                      child: Text('Apariencia'),
+                    ),
+                    const PopupMenuItem(
+                      key: ValueKey('menu-seguridad'),
+                      value: 'seguridad',
+                      child: Text('Seguridad'),
+                    ),
+                    const PopupMenuItem(
                       key: ValueKey('menu-soporte'),
                       value: 'soporte',
                       child: Text('Soporte'),
+                    ),
+                    const PopupMenuItem(
+                      key: ValueKey('menu-acerca'),
+                      value: 'acerca',
+                      child: Text('Acerca de EventaFlex'),
                     ),
                     const PopupMenuItem(
                       value: 'salir',
@@ -135,7 +187,13 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
             ),
           ),
           Expanded(
-            child: _perfil ? const PantallaPerfil() : _contenido(context),
+            child: Stack(children: [
+              Positioned.fill(child: _perfil ? const PantallaPerfil() : _contenido(context)),
+              if (!_perfil && _conAsistente.contains(_indice))
+                Positioned.fill(
+                  child: MicrofonoArrastrable(alAbrir: () => abrirAsistente(context)),
+                ),
+            ]),
           ),
         ],
       ),
@@ -147,6 +205,7 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
       key: const ValueKey('modulo-0'),
       alNuevaCotizacion: () => setState(() => _indice = 2),
       alAbrirPerfil: () => setState(() => _perfil = true),
+      alIrA: (i) => setState(() => _indice = i),
     ),
     1 => const PantallaAgenda(key: ValueKey('modulo-1')),
     2 => const PantallaCotizador(key: ValueKey('modulo-2')),
