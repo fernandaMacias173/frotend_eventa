@@ -1,3 +1,4 @@
+import 'apariencia_voz.dart';
 import 'fechas_voz.dart';
 import 'presupuesto_voz.dart';
 import 'texto_voz.dart';
@@ -6,6 +7,13 @@ enum TipoIntencion {
   confirmar,
   cancelar,
   ayuda,
+  saludo,
+  agradecer,
+  guiaSeccion,
+  cambiarApariencia,
+  crearPedido,
+  consultarClienteFiel,
+  resumenNegocio,
   agendarEvento,
   crearRecordatorio,
   registrarGasto,
@@ -31,6 +39,8 @@ class Intencion {
     this.montoCentavos,
     this.lineas = const [],
     this.nombreAyudante = '',
+    this.apariencia,
+    this.seccion = '',
   });
 
   final TipoIntencion tipo;
@@ -47,6 +57,12 @@ class Intencion {
   final int? montoCentavos;
   final List<LineaDictada> lineas;
   final String nombreAyudante;
+
+  /// Cambio de apariencia pedido ("pon modo oscuro").
+  final CambioApariencia? apariencia;
+
+  /// Pestaña de la que se pide la guía ("Agenda").
+  final String seccion;
 }
 
 /// Analizador de intenciones por reglas (F13, DERCAS 19.6). Sin servicios
@@ -62,8 +78,41 @@ class AnalizadorIntenciones {
     r'^(?:no|cancelar?|cancela|corregir|corrige|olvidalo|olvida(?: eso)?|detente|nada|mejor no)(?: (?:no|cancelar?|cancela|gracias|por favor|eso))*$',
   );
 
+  /// Pestaña nombrada en "¿cómo uso la Agenda?" → clave de la guía.
+  static final _seccion = RegExp(
+    r'(?:como (?:uso|usar|se usa|funciona|manejo|trabajo con)|para que sirve|que (?:hago|puedo hacer|veo|significa) en'
+    r'|ayuda(?:me)? (?:con|en|de|para)|explicame|guia (?:de|del|para)|que es) (?:la |el |mi |las |los )?'
+    r'(?:pestana |seccion |pantalla )?(?:de |del )?(inicio|agenda|cotizador|catalogo|portafolio|clientes|finanzas|perfil)\b',
+  );
+  static const _guias = {
+    'inicio': 'Inicio',
+    'agenda': 'Agenda',
+    'cotizador': 'Cotizador',
+    'catalogo': 'Catálogo y Portafolio',
+    'portafolio': 'Catálogo y Portafolio',
+    'clientes': 'Clientes y Finanzas',
+    'finanzas': 'Clientes y Finanzas',
+    'perfil': 'Perfil del negocio',
+  };
+
+  /// "Crea un pedido", "agrega una cotización", "nueva proforma para Ana".
+  static final _pedido = RegExp(
+    r'\b(?:crea(?:r|me)?|agrega(?:r|me)?|anade|haz(?:me)?|registra(?:r|me)?|arma(?:r|me)?|genera(?:r|me)?|toma(?:r|me)?'
+    r'|anota(?:r|me)?|ingresa(?:r)?|quiero|necesito|nuevo|nueva) (?:(?:un|una|el|la|otro|otra|nuevo|nueva|mi) )*'
+    r'(?:pedido|cotizacion|proforma|orden)(?: nuevo| nueva)?\b|^(?:pedido|cotizacion|proforma) (?:para|de|a nombre)',
+  );
+
   static final _reglas = <(TipoIntencion, RegExp)>[
-    (TipoIntencion.ayuda, RegExp(r'^(?:ayuda|que puedes hacer|que sabes hacer|como funciona|como te uso)')),
+    (TipoIntencion.saludo, RegExp(r'^(?:hola|holi|buenas|buenos dias|buenas tardes|buenas noches|hey|que tal|saludos)(?: (?:asistente|eventaflex|que tal|como estas))*$')),
+    (TipoIntencion.agradecer, RegExp(r'^(?:muchas |mil )?gracias(?: (?:asistente|por todo|por la ayuda|eventaflex))*$')),
+    (TipoIntencion.guiaSeccion, _seccion),
+    (TipoIntencion.ayuda, RegExp(r'^(?:ayuda|que puedes hacer|que sabes hacer|como funciona|como te uso|como uso la app|guia rapida|tutorial|que haces)')),
+    (TipoIntencion.cambiarApariencia, AparienciaVoz.pide),
+    (TipoIntencion.crearPedido, _pedido),
+    (TipoIntencion.consultarClienteFiel, RegExp(
+      r'clientes? (?:mas )?(?:fiel(?:es)?|frecuentes?|leal(?:es)?|importantes?|recurrentes?|top)|mejor(?:es)? clientes?'
+      r'|quien (?:me )?(?:compra|contrata|pide|alquila) mas|(?:principal|primer) cliente',
+    )),
     // Caja del mes (v2.16): antes que "presupuesto" (cálculo rápido) y "gastos".
     (TipoIntencion.ajustarCaja, RegExp(
       r'(?:ajusta|cambia|fija|pon|sube|baja|establece|define|modifica)(?:r|me)? (?:el |mi |la )?(?:presupuesto|tope|caja)(?: mensual| del mes| operativo| de gastos)?\b'
@@ -72,6 +121,9 @@ class AnalizadorIntenciones {
     (TipoIntencion.consultarCaja, RegExp(
       r'presupuesto (?:mensual|del mes|operativo|de gastos)|caja del mes|tope (?:mensual|del mes|de gastos)'
       r'|cuanto (?:me )?queda (?:del|de mi|en la|en mi) (?:presupuesto|caja|tope)|(?:como va|como esta) (?:mi |la )?caja',
+    )),
+    (TipoIntencion.resumenNegocio, RegExp(
+      r'resumen|como (?:va|esta|anda) (?:mi |el )?negocio|como (?:voy|vamos|estoy)\b|estado (?:de mi|del) negocio|panorama|balance general',
     )),
     (TipoIntencion.consultarDeudaCliente, RegExp(r'cuanto (?:me )?debe |saldo (?:pendiente )?de (?!mis|los)|cuanto le falta (?:pagar )?a ')),
     (TipoIntencion.consultarPorCobrar, RegExp(r'por cobrar|cuanto me deben|que me deben|saldos? pendientes?|cuanto tengo pendiente')),
@@ -106,6 +158,9 @@ class AnalizadorIntenciones {
       TipoIntencion.crearRecordatorio => _recordatorio(tipo, t, fecha),
       TipoIntencion.registrarGasto => _gasto(tipo, t, fecha),
       TipoIntencion.presupuesto => _presupuesto(tipo, t, fecha),
+      TipoIntencion.crearPedido => _pedidoDictado(tipo, t, fecha),
+      TipoIntencion.cambiarApariencia => Intencion(tipo: tipo, texto: t, fecha: fecha, apariencia: AparienciaVoz.extraer(t)),
+      TipoIntencion.guiaSeccion => Intencion(tipo: tipo, texto: t, fecha: fecha, seccion: _guias[_seccion.firstMatch(t)!.group(1)]!),
       TipoIntencion.ajustarCaja => Intencion(tipo: tipo, texto: t, fecha: fecha, montoCentavos: monto(t)?.$1),
       TipoIntencion.consultarDeudaCliente => Intencion(
           tipo: tipo, texto: t, fecha: fecha,
@@ -215,6 +270,30 @@ class AnalizadorIntenciones {
       sujeto = TextoVoz.recortar(para.group(1)!);
       r = r.substring(0, para.start);
     }
+    return Intencion(tipo: tipo, texto: t, fecha: f, sujeto: sujeto, lineas: PresupuestoVoz.extraer(r));
+  }
+
+  static const _cortes = r'(?:de|con|y|para|por|el|la|que|del|en|a)';
+
+  /// Pedido dictado: cliente tras "para", productos con cantidad y fecha
+  /// ("crea un pedido para Ana de 20 sillas y 2 mesas para el sábado").
+  static Intencion _pedidoDictado(TipoIntencion tipo, String t, FechaHoraVoz f) {
+    var r = ' ${f.resto.replaceFirst(_pedido, ' ').replaceAll(RegExp(r'\bpor favor\b'), ' ')} '.replaceAll(RegExp(r'\s+'), ' ');
+    var sujeto = '';
+    final para = RegExp(
+      ' (?:para|a nombre de|del cliente|de la clienta|cliente|clienta) (?:(?:el|la|don|dona|cliente|clienta|senor|senora) )*'
+      '((?!$_cortes\\b)[a-z]+(?: (?!$_cortes\\b)[a-z]+)*)(?= )',
+    ).firstMatch(r);
+    if (para != null) {
+      sujeto = TextoVoz.recortar(para.group(1)!);
+      r = r.replaceRange(para.start, para.end, ' ');
+    }
+    // Lo que queda: "de 20 sillas y 2 mesas para" → solo los productos.
+    r = r
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim()
+        .replaceFirst(RegExp(r'^(?:(?:de|con|que lleve|que lleva|lleva|por|y) )+'), '')
+        .replaceFirst(RegExp(r'(?: (?:para|el|la|de|del|con|y))+$'), '');
     return Intencion(tipo: tipo, texto: t, fecha: f, sujeto: sujeto, lineas: PresupuestoVoz.extraer(r));
   }
 

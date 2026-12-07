@@ -304,7 +304,7 @@ void main() {
       final c = asistente.procesar('teléfono de Ana') as RespuestaInfo;
       expect(c.lineas, ['WhatsApp: +593991111111', 'Correo: ana@correo.ec']);
       resumen = const ResumenMes(cobradoCentavos: 0, gastosCentavos: 0, eventos: 0, porCobrarCentavos: 0);
-      expect(asistente.procesar('frase sin sentido').texto, startsWith('No entendí'));
+      expect(asistente.procesar('frase sin sentido').texto, startsWith('Todavía no sé cómo ayudarte con "frase sin sentido"'));
     });
   });
 

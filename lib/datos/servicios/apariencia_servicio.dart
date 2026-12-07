@@ -79,6 +79,8 @@ class ControladorApariencia extends Notifier<Apariencia> {
   Future<void> activarTemporada(bool v) => _cambiar(state.copiar(temporadaActiva: v));
   Future<void> elegirTemporada(Temporada? t) => _cambiar(state.copiar(temporada: () => t));
   Future<void> activarAnimaciones(bool v) => _cambiar(state.copiar(animaciones: v));
+  /// Cambio pedido al asistente (F13): se aplica y guarda de una vez.
+  Future<void> aplicar(Apariencia Function(Apariencia) cambio) => _cambiar(cambio(state));
   Future<void> moverMicrofono({required bool derecha, required double altura}) =>
       _cambiar(state.copiar(micDerecha: derecha, micAltura: altura));
 }
