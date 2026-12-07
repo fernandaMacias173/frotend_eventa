@@ -11,6 +11,7 @@ import '../../../datos/repositorios/autenticacion_repositorio.dart';
 import '../../agenda/pantallas/pantalla_agenda.dart';
 import '../../apariencia/pantallas/pantalla_apariencia.dart';
 import '../../apariencia/widgets/controles_apariencia.dart';
+import '../../apariencia/widgets/escena_viva.dart' show hayMovimiento;
 import '../../apariencia/widgets/microfono_arrastrable.dart';
 import '../../asistente/panel_asistente.dart';
 import '../../catalogo/pantallas/pantalla_catalogo.dart';
@@ -104,6 +105,7 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
       top: false,
       child: BarraDestinos(
         indice: _indice,
+        animar: hayMovimiento(context, ref),
         seleccionar: (indice) => setState(() {
           _indice = indice;
           _perfil = false;
