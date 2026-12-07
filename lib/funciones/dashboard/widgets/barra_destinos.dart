@@ -6,14 +6,14 @@ import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
 
 const etiquetasDestinos = [
-  'Dashboard',
+  'Inicio',
   'Agenda',
   'Cotizador',
   'Catálogo',
   'Clientes',
 ];
 const titulosDestinos = [
-  'Dashboard',
+  'Inicio',
   'Agenda',
   'Cotizador',
   'Catálogo y Portafolio',
