@@ -202,11 +202,11 @@ extension _Consultas on Asistente {
   }
 
   static const _pedidosGuia = <String, String>{
-    'Inicio': 'Pídeme: "Dame un resumen del negocio" o "¿Cuánto me deben?"',
-    'Agenda': 'Pídeme: "¿Qué eventos tengo?" o "Agenda un evento para Ana el sábado"',
+    'Inicio': 'Pídeme: "Dame un resumen del negocio", "¿Qué pedidos tengo pendientes?" o "¿Cuánto me deben?"',
+    'Agenda': 'Pídeme: "¿Tengo el día libre mañana?", "¿Qué días tengo libres esta semana?" o "Agenda un evento para Ana el sábado"',
     'Cotizador': 'Pídeme: "Crea un pedido para Ana de 20 sillas y 2 mesas para el sábado"',
-    'Catálogo y Portafolio': 'Pídeme: "¿Cuánto sale 20 sillas?" y uso los precios de tu catálogo',
-    'Clientes y Finanzas': 'Pídeme: "¿Quién es mi cliente más fiel?" o "¿Cuánto gané este mes?"',
+    'Catálogo y Portafolio': 'Pídeme: "¿Hay sillas disponibles?", "¿Me alcanza para 30 mesas?" o "Suma 20 sillas al inventario"',
+    'Clientes y Finanzas': 'Pídeme: "Registra al cliente Carlos Pérez con teléfono 0991234567", "Historial de Ana" o "¿Cuánto cobré esta semana?"',
     'Perfil del negocio': 'Pídeme: "Pon modo oscuro" o "Activa las figuras de fondo"',
   };
 
@@ -217,6 +217,12 @@ extension _Consultas on Asistente {
 
   static const _ejemplos = [
     '"Crea un pedido para Ana de 20 sillas y 2 mesas para el sábado"',
+    '"¿Tengo el día disponible mañana?", "¿Qué días tengo libres esta semana?"',
+    '"¿Hay sillas disponibles?", "¿Me alcanza para 30 mesas?", "¿Qué materiales tengo?"',
+    '"Suma 20 sillas al inventario", "Deja el stock de mesas en 40"',
+    '"Registra al cliente Carlos Pérez con teléfono 0991234567"',
+    '"¿Qué clientes tengo?", "Historial de Ana", "¿Quién tiene el número 0991234567?"',
+    '"Ana me pagó 50 dólares", "¿Cuánto cobré esta semana?", "¿Qué pedidos tengo pendientes?"',
     '"Agenda un evento para Ana Vera el sábado a las 5 de la tarde"',
     '"Recuérdame comprar hielo mañana a las 9 de la mañana"',
     '"50 platos a 10 dólares y 5 mesas a 15 dólares"',
@@ -234,10 +240,12 @@ extension _Consultas on Asistente {
       ? const RespuestaInfo('Puedo ayudarte con esto:', lineas: _ejemplos)
       : RespuestaInfo(
           'Todavía no sé cómo ayudarte con "$noEntendido", pero puedo hacer muchas cosas por ti: '
-          'crear pedidos, revisar tu agenda, contarte cómo va tu negocio, explicarte cada pestaña '
-          'o cambiar la apariencia de la app. Prueba con alguna de estas:',
+          'crear pedidos, revisar tu agenda y tu inventario, registrar clientes y pagos, contarte cómo va tu negocio, '
+          'explicarte cada pestaña o cambiar la apariencia de la app. Prueba con alguna de estas:',
           lineas: const [
             '"Crea un pedido para Ana de 20 sillas y 2 mesas para el sábado"',
+            '"¿Tengo el día libre mañana?", "¿Hay sillas disponibles?"',
+            '"Registra al cliente Carlos Pérez con teléfono 0991234567"',
             '"¿Quién es mi cliente más fiel?", "Dame un resumen del negocio"',
             '"¿Cómo uso la Agenda?", "Pon modo oscuro"',
             'O di "ayuda" para ver todo lo que sé hacer.',

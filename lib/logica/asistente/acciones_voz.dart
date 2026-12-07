@@ -20,9 +20,17 @@ class NuevoEvento extends AccionPendiente {
     this.minuto = 0,
     this.titulo = '',
     this.lineas = const [],
+    this.whatsappClienteNuevo,
   });
 
+  /// Vacío si el cliente se registra junto con el pedido (v2.22).
   final String clienteId;
+
+  /// WhatsApp (`+593…`) del cliente nuevo que se registra al confirmar; null
+  /// si el cliente ya existía.
+  final String? whatsappClienteNuevo;
+
+  bool get registraCliente => whatsappClienteNuevo != null;
   final String clienteNombre;
   final String fechaClave;
   final int? hora;
@@ -45,8 +53,8 @@ class NuevoEvento extends AccionPendiente {
 
   @override
   List<(String, String)> get filas => [
-        ('Acción', accion),
-        ('Cliente', clienteNombre),
+        ('Acción', registraCliente ? '$accion y registrar cliente' : accion),
+        ('Cliente', registraCliente ? '$clienteNombre (nuevo · $whatsappClienteNuevo)' : clienteNombre),
         ('Concepto', titulo.isEmpty ? 'Evento' : titulo),
         ('Fecha/Hora', '${Fechas.conDiaSemana(fechaClave)}${horaTexto == null ? '' : ', $horaTexto'}'),
         if (lineas.isNotEmpty)
@@ -103,6 +111,82 @@ class NuevoGasto extends AccionPendiente {
         if (nombreAyudante.isNotEmpty) ('Ayudante', nombreAyudante),
         ('Evento', eventoEtiqueta),
         ('Monto', Dinero.formatear(montoCentavos)),
+      ];
+}
+
+/// Cliente nuevo en `Negocios/{uid}/Clientes` (v2.22). Empieza como Nuevo,
+/// sin eventos (DERCAS 10).
+class NuevoCliente extends AccionPendiente {
+  const NuevoCliente({required this.nombre, required this.whatsapp});
+
+  final String nombre;
+
+  /// Formato internacional (`+593991234567`), como el formulario de Clientes.
+  final String whatsapp;
+
+  @override
+  String get accion => 'Registrar cliente';
+
+  @override
+  List<(String, String)> get filas => [
+        ('Acción', accion),
+        ('Cliente', nombre),
+        ('WhatsApp', whatsapp),
+        ('Categoría', 'Nuevo'),
+      ];
+}
+
+/// Nuevo stock total de un artículo del catálogo (v2.22).
+class AjustarStock extends AccionPendiente {
+  const AjustarStock({required this.articuloId, required this.nombre, required this.anterior, required this.nuevo});
+
+  final String articuloId;
+  final String nombre;
+  final int anterior;
+  final int nuevo;
+
+  int get diferencia => nuevo - anterior;
+
+  @override
+  String get accion => 'Ajustar stock';
+
+  @override
+  List<(String, String)> get filas => [
+        ('Acción', accion),
+        ('Artículo', nombre),
+        ('Antes', '$anterior u.'),
+        ('Cambio', '${diferencia >= 0 ? '+' : ''}$diferencia u.'),
+        ('Ahora', '$nuevo u.'),
+      ];
+}
+
+/// Pago (ingreso) de un pedido (v2.22). El estado cambia según lo pagado,
+/// igual que en el Cotizador (DERCAS 15).
+class RegistrarPago extends AccionPendiente {
+  const RegistrarPago({
+    required this.eventoId,
+    required this.eventoEtiqueta,
+    required this.montoCentavos,
+    required this.estadoNuevo,
+    required this.saldoTrasPagoCentavos,
+  });
+
+  final String eventoId;
+  final String eventoEtiqueta;
+  final int montoCentavos;
+  final String estadoNuevo;
+  final int saldoTrasPagoCentavos;
+
+  @override
+  String get accion => 'Registrar pago';
+
+  @override
+  List<(String, String)> get filas => [
+        ('Acción', accion),
+        ('Pedido', eventoEtiqueta),
+        ('Monto', Dinero.formatear(montoCentavos)),
+        ('Saldo', saldoTrasPagoCentavos <= 0 ? 'Pagado completo' : Dinero.formatear(saldoTrasPagoCentavos)),
+        ('Estado', EstadosEvento.etiquetas[estadoNuevo] ?? estadoNuevo),
       ];
 }
 

@@ -70,6 +70,8 @@ void main() {
   late RecordatoriosFalso recordatorios;
   late GastosFalso gastos;
   late VozFalsa voz;
+  late ClientesFalso clientes;
+  late CatalogoFalso catalogo;
 
   Evento evento(String id, String estado, {int total = 50000, int pagado = 20000}) => Evento(
         id: id, clienteId: 'ana', clienteNombre: 'Ana Vera',
@@ -82,6 +84,11 @@ void main() {
     recordatorios = RecordatoriosFalso();
     gastos = GastosFalso();
     voz = VozFalsa();
+    clientes = ClientesFalso([const Cliente(id: 'ana', nombre: 'Ana Vera', whatsapp: '+593991111111')]);
+    catalogo = CatalogoFalso(const [
+      ItemInventario(id: 'mesa', nombre: 'Mesa redonda', categoria: 'Tortas', precioCentavos: 1500),
+      ItemInventario(id: 'silla', nombre: 'Silla Tiffany', categoria: 'Mobiliario', precioCentavos: 300, control: 'stock', stockTotal: 50),
+    ]);
   });
 
   Future<void> abrir(WidgetTester tester) async {
@@ -90,11 +97,8 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         proveedorPerfilRepositorio.overrideWithValue(PerfilFalso(negocio: negocioPrueba())),
-        proveedorCatalogoRepositorio.overrideWithValue(CatalogoFalso(const [
-          ItemInventario(id: 'mesa', nombre: 'Mesa redonda', categoria: 'Tortas', precioCentavos: 1500),
-        ])),
-        proveedorClientesRepositorio.overrideWithValue(
-            ClientesFalso([const Cliente(id: 'ana', nombre: 'Ana Vera', whatsapp: '+593991111111')])),
+        proveedorCatalogoRepositorio.overrideWithValue(catalogo),
+        proveedorClientesRepositorio.overrideWithValue(clientes),
         proveedorEventosRepositorio.overrideWithValue(eventos),
         proveedorGastosRepositorio.overrideWithValue(gastos),
         proveedorRecordatoriosRepositorio.overrideWithValue(recordatorios),
@@ -217,6 +221,61 @@ void main() {
     final p = eventos.eventos.last;
     expect((p.clienteId, p.fechaClave, p.estado, p.totalCentavos), ('ana', Fechas.sumarDias(hoy, 2), 'borrador', 6000));
     expect((p.items.single.inventarioId, p.items.single.cantidad), ('mesa', 4));
+  });
+
+  group('v2.22: datos reales del negocio desde el asistente', () {
+    testWidgets('registra un cliente nuevo y queda disponible al instante', (tester) async {
+      await abrir(tester);
+      await escribir(tester, 'Registra al cliente Carlos Pérez con teléfono 0991234567');
+      expect(find.byKey(const ValueKey('tarjeta-confirmacion')), findsOneWidget);
+      expect(clientes.clientes, hasLength(1));
+      await pulsar(tester, find.byKey(const ValueKey('asistente-confirmar')));
+      final nuevo = clientes.clientes.last;
+      expect((nuevo.nombre, nuevo.whatsapp), ('Carlos Pérez', '+593991234567'));
+      expect(find.text('Carlos Pérez quedó registrado en tus Clientes.'), findsOneWidget);
+
+      await escribir(tester, '¿Qué clientes tengo?');
+      expect(find.textContaining('Tienes 2 clientes'), findsOneWidget);
+    });
+
+    testWidgets('pedido para un cliente que no existe: lo registra con el pedido', (tester) async {
+      await abrir(tester);
+      await escribir(tester, 'Crea un pedido para Rosa Paz de 2 mesas para mañana');
+      expect(find.textContaining('Rosa Paz no está en tus clientes. ¿Lo registro como cliente nuevo?'), findsOneWidget);
+      await escribir(tester, '0987654321');
+      expect(find.text('Rosa Paz (nuevo · +593987654321)'), findsOneWidget);
+      await pulsar(tester, find.byKey(const ValueKey('asistente-confirmar')));
+      final rosa = clientes.clientes.last;
+      expect((rosa.nombre, rosa.whatsapp), ('Rosa Paz', '+593987654321'));
+      final pedido = eventos.eventos.last;
+      expect((pedido.clienteId, pedido.clienteNombre, pedido.estado, pedido.totalCentavos), (rosa.id, 'Rosa Paz', 'borrador', 3000));
+    });
+
+    testWidgets('consulta stock, lo suma y registra un pago con su estado', (tester) async {
+      await abrir(tester);
+      await escribir(tester, '¿Hay sillas disponibles?');
+      expect(find.textContaining('de Silla Tiffany tienes 50 de 50 libres'), findsOneWidget);
+
+      await escribir(tester, 'Suma 10 sillas al inventario');
+      expect(catalogo.items.last.stockTotal, 50);
+      await pulsar(tester, find.byKey(const ValueKey('asistente-confirmar')));
+      expect(catalogo.items.last.stockTotal, 60);
+      expect(find.text('Stock de Silla Tiffany actualizado: 60 unidades.'), findsOneWidget);
+
+      await escribir(tester, 'Ana me pagó 300 dólares');
+      expect(find.text('Pagado completo'), findsOneWidget);
+      await pulsar(tester, find.byKey(const ValueKey('asistente-confirmar')));
+      final ev = eventos.eventos.single;
+      expect((ev.estado, ev.totalPagadoCentavos, ev.pagos.single.montoCentavos), (EstadosEvento.confirmado, 50000, 30000));
+    });
+
+    testWidgets('disponibilidad del día sin confundir la frase con un cliente', (tester) async {
+      await abrir(tester);
+      await escribir(tester, '¿Tengo el día disponible mañana para agendar una cita?');
+      expect(find.textContaining('está libre: no tienes eventos'), findsOneWidget);
+      expect(find.textContaining('no está en tus clientes'), findsNothing);
+      expect(find.byKey(const ValueKey('tarjeta-confirmacion')), findsNothing);
+    });
   });
 
   testWidgets('micrófono denegado: explica cómo activarlo y deja escribir', (tester) async {

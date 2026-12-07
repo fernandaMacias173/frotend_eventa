@@ -58,6 +58,21 @@ class ItemInventario {
         activo: mapa['activo'] as bool? ?? true,
       );
 
+  /// Mismo artículo con otro stock total (ajuste desde el asistente, v2.22).
+  ItemInventario conStock(int total) => ItemInventario(
+    id: id,
+    nombre: nombre,
+    descripcion: descripcion,
+    categoria: categoria,
+    precioCentavos: precioCentavos,
+    reglaCobro: reglaCobro,
+    control: control,
+    stockTotal: total,
+    descuentosVolumen: descuentosVolumen,
+    fotoPath: fotoPath,
+    activo: activo,
+  );
+
   ItemInventario copiar({bool? activo}) => ItemInventario(
     id: id,
     nombre: nombre,

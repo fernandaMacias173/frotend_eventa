@@ -1,7 +1,9 @@
 import '../../core/utilidades/dinero.dart';
 import '../../core/utilidades/fechas.dart';
 import '../cotizacion.dart';
+import '../clientes.dart' show ReglasClientes;
 import '../finanzas.dart';
+import '../ocupacion_dia.dart';
 import '../apariencia.dart' show Temporadas;
 import '../plan_notificaciones.dart' show ValidacionRecordatorio;
 import '../presupuesto_mensual.dart';
@@ -9,19 +11,61 @@ import '../../core/constantes/guias_secciones.dart';
 import 'apariencia_voz.dart';
 import 'fechas_voz.dart';
 import 'intenciones.dart';
+import 'intenciones_negocio.dart';
 import 'presupuesto_voz.dart';
 import 'texto_voz.dart';
 
 part 'acciones_voz.dart';
 part 'consultas_voz.dart';
+part 'negocio_voz.dart';
+part 'registros_voz.dart';
 
 class ClienteVoz {
-  const ClienteVoz({required this.id, required this.nombre, this.whatsapp = '', this.correo = ''});
+  const ClienteVoz({
+    required this.id,
+    required this.nombre,
+    this.whatsapp = '',
+    this.correo = '',
+    this.categoria = 'nuevo',
+  });
 
   final String id;
   final String nombre;
   final String whatsapp;
   final String correo;
+
+  /// Categoría CRM (`nuevo`, `recurrente`, `vip`, DERCAS 10).
+  final String categoria;
+}
+
+/// Pago o gasto con su día (`fechaClave`), para las finanzas por periodo.
+class MovimientoVoz {
+  const MovimientoVoz(this.fechaClave, this.montoCentavos);
+
+  final String fechaClave;
+  final int montoCentavos;
+}
+
+/// Artículo del catálogo con su control de capacidad (DERCAS 14):
+/// `stock` (unidades), `produccion` (límite diario) o `ninguno`.
+class ArticuloVoz {
+  const ArticuloVoz({
+    required this.id,
+    required this.nombre,
+    this.categoria = '',
+    this.control = 'ninguno',
+    this.stockTotal,
+    this.activo = true,
+    this.precioCentavos = 0,
+  });
+
+  final String id;
+  final String nombre;
+  final String categoria;
+  final String control;
+  final int? stockTotal;
+  final bool activo;
+  final int precioCentavos;
 }
 
 class EventoVoz {
@@ -33,6 +77,8 @@ class EventoVoz {
     required this.estado,
     this.totalCentavos = 0,
     this.pagadoCentavos = 0,
+    this.lineas = const [],
+    this.pagos = const [],
   });
 
   final String id;
@@ -43,7 +89,15 @@ class EventoVoz {
   final int totalCentavos;
   final int pagadoCentavos;
 
+  /// Productos de la cotización (para la capacidad del día).
+  final List<LineaCotizacion> lineas;
+
+  /// Pagos registrados, con su día (finanzas por periodo).
+  final List<MovimientoVoz> pagos;
+
   int get saldoCentavos => (totalCentavos - pagadoCentavos).clamp(0, totalCentavos);
+
+  OcupacionEvento get ocupacion => OcupacionEvento(id: id, fechaClave: fechaClave, estado: estado, lineas: lineas);
   String get etiqueta => '$clienteNombre · ${Fechas.legible(fechaClave)}';
 }
 
@@ -58,6 +112,9 @@ class ContextoVoz {
     this.resumenMes,
     this.caja,
     this.finanzasProtegidas = false,
+    this.inventario = const [],
+    this.limiteProduccion = 0,
+    this.gastos = const [],
   });
 
   final String hoy;
@@ -74,11 +131,29 @@ class ContextoVoz {
 
   /// "Proteger Finanzas" activo y sin desbloquear: no se leen cifras.
   final bool finanzasProtegidas;
+
+  /// Todo el catálogo (activos e inactivos) con su stock (v2.22).
+  final List<ArticuloVoz> inventario;
+
+  /// Límite de producción diario del negocio (0: sin límite).
+  final int limiteProduccion;
+
+  /// Gastos cargados (los de los eventos del mes), con su día.
+  final List<MovimientoVoz> gastos;
+
+  Map<String, int> get stockTotales => {
+        for (final a in inventario)
+          if (a.control == 'stock') a.id: a.stockTotal ?? 0,
+      };
 }
 
-enum _Campo { ninguno, cliente, fecha, hora, aclararHora, titulo, monto, ayudante, presupuesto, productos, producto }
+enum _Campo {
+  ninguno, cliente, fecha, hora, aclararHora, titulo, monto, ayudante, presupuesto, productos, producto,
+  // v2.22
+  nombreCliente, telefono, telefonoNuevo, cantidad,
+}
 
-enum _Eleccion { ninguna, cliente, evento, producto }
+enum _Eleccion { ninguna, cliente, evento, producto, articulo }
 
 /// Conversación en curso: los datos ya entendidos y lo que falta.
 class _Tramite {
@@ -101,6 +176,19 @@ class _Tramite {
   final lineas = <LineaCotizacion>[];
   final porAsociar = <LineaDictada>[];
   bool esBorrador = false;
+
+  /// Cliente nuevo que se registra junto con el pedido (v2.22).
+  String nombreNuevo = '';
+  String whatsappNuevo = '';
+
+  /// Frase original (con tildes) para restaurar nombres propios.
+  String original = '';
+
+  /// Ajuste de stock: artículo, cantidad y si es el total nuevo.
+  String producto = '';
+  String? articuloId;
+  int? cantidad;
+  bool esTotal = false;
 
   /// Pedido dictado ("crea un pedido para Ana de 20 sillas"): si no se
   /// dijeron productos, se preguntan.
@@ -161,11 +249,15 @@ class Asistente {
     } else if (tr != null && tr.esperando != _Campo.ninguno) {
       final rellena = tr.esperando == _Campo.titulo ||
           tr.esperando == _Campo.producto ||
+          tr.esperando == _Campo.nombreCliente ||
+          tr.esperando == _Campo.telefono ||
+          tr.esperando == _Campo.telefonoNuevo ||
+          tr.esperando == _Campo.cantidad ||
           (tr.esperando == _Campo.productos && tipo == TipoIntencion.presupuesto) ||
           tipo == TipoIntencion.desconocido ||
           tipo == TipoIntencion.confirmar ||
           (tr.esperando == _Campo.presupuesto && tipo == TipoIntencion.presupuesto);
-      if (rellena) return _llenar(tr, t, ctx);
+      if (rellena) return _llenar(tr, t, ctx, frase);
     }
     _tramite = null;
     return _nueva(frase, ctx);
@@ -210,6 +302,12 @@ class Asistente {
         final p = ctx.productos.where((p) => p.id == id).firstOrNull;
         if (p == null || tr.porAsociar.isEmpty) return RespuestaEleccion('Ese producto ya no existe. Elige otro.', tr.opciones);
         tr.lineas.add(p.plantilla.con(cantidad: tr.porAsociar.removeAt(0).cantidad));
+      case _Eleccion.articulo:
+        final a = ctx.inventario.where((a) => a.id == id).firstOrNull;
+        if (a == null) return RespuestaEleccion('Ese artículo ya no existe. Elige otro.', tr.opciones);
+        tr
+          ..articuloId = a.id
+          ..producto = a.nombre;
       case _Eleccion.ninguna:
         break;
     }
@@ -258,6 +356,7 @@ class Asistente {
       case TipoIntencion.crearRecordatorio:
         final tr = _Tramite(i.tipo)
           ..sujeto = i.sujeto
+          ..original = frase
           ..concepto = i.concepto
           ..tomarFecha(i.fecha);
         _tramite = tr;
@@ -283,6 +382,7 @@ class Asistente {
           ..esBorrador = true
           ..esPedido = true
           ..sujeto = i.sujeto
+          ..original = frase
           ..tomarFecha(i.fecha);
         tr.porAsociar.addAll(i.lineas);
         _tramite = tr;
@@ -301,7 +401,10 @@ class Asistente {
       case TipoIntencion.guiaSeccion:
         return _guia(i.seccion);
       case TipoIntencion.saludo:
-        return const RespuestaInfo('¡Hola! ¿En qué te ayudo hoy? Puedo crear pedidos, revisar tu agenda, contarte cómo va tu negocio o cambiar la apariencia de la app.');
+        return const RespuestaInfo(
+          '¡Hola! ¿En qué te ayudo hoy? Puedo crear pedidos, revisar tu agenda y tu inventario, registrar clientes y pagos, '
+          'contarte cómo va tu negocio o cambiar la apariencia de la app.',
+        );
       case TipoIntencion.agradecer:
         return const RespuestaInfo('¡Con gusto! Aquí estoy cuando me necesites.');
       case TipoIntencion.consultarProximos:
@@ -316,6 +419,48 @@ class Asistente {
         final tr = _Tramite(i.tipo)..monto = i.montoCentavos;
         _tramite = tr;
         return _avanzar(tr, ctx);
+      case TipoIntencion.registrarCliente:
+        final tr = _Tramite(i.tipo)
+          ..nombreNuevo = i.sujeto
+          ..original = frase
+          ..whatsappNuevo = i.telefono;
+        _tramite = tr;
+        return _avanzar(tr, ctx);
+      case TipoIntencion.historialCliente:
+        final tr = _Tramite(i.tipo)..sujeto = i.sujeto;
+        _tramite = tr;
+        return _avanzar(tr, ctx);
+      case TipoIntencion.buscarCliente:
+        return _buscarCliente(i, ctx);
+      case TipoIntencion.listarClientes:
+        return _listarClientes(ctx);
+      case TipoIntencion.consultarInventario:
+        return _inventario(i, ctx);
+      case TipoIntencion.ajustarStock:
+        final tr = _Tramite(i.tipo)
+          ..producto = i.producto
+          ..cantidad = i.cantidad
+          ..esTotal = i.esTotal;
+        _tramite = tr;
+        return _avanzar(tr, ctx);
+      case TipoIntencion.consultarDia:
+        if (i.fecha.fechaClave == null && ReglasNegocioVoz.semanaDicha.hasMatch(i.texto)) return _semana(ctx);
+        if (i.fecha.fechaClave == null && i.texto.contains('fin de semana')) return _finDeSemana(ctx);
+        if (i.fecha.fechaClave == null) {
+          _tramite = _Tramite(i.tipo)..esperando = _Campo.fecha;
+          return const RespuestaPregunta('¿Qué día quieres revisar? Por ejemplo "mañana", "el sábado" o "15 de diciembre".');
+        }
+        return _dia(i.fecha.fechaClave!, ctx);
+      case TipoIntencion.consultarFinanzas:
+        return _finanzas(i.periodo, ctx);
+      case TipoIntencion.consultarPendientes:
+        return _pendientes(ctx);
+      case TipoIntencion.registrarPago:
+        final tr = _Tramite(i.tipo)
+          ..sujeto = i.sujeto
+          ..monto = i.montoCentavos;
+        _tramite = tr;
+        return _avanzar(tr, ctx);
       case TipoIntencion.confirmar:
         return const RespuestaInfo('No hay nada pendiente por confirmar.');
       case TipoIntencion.cancelar:
@@ -327,18 +472,55 @@ class Asistente {
     }
   }
 
-  RespuestaAsistente _llenar(_Tramite tr, String t, ContextoVoz ctx) {
+  RespuestaAsistente _llenar(_Tramite tr, String t, ContextoVoz ctx, String frase) {
     switch (tr.esperando) {
       case _Campo.cliente:
         tr
           ..sujeto = TextoVoz.recortar(t)
+          ..original = frase
           ..clienteId = null;
       case _Campo.fecha:
         final f = FechasVoz.extraer(t, ctx.hoy);
         if (f.fechaClave == null) {
           return const RespuestaPregunta('No entendí la fecha. Dime, por ejemplo, "el sábado", "mañana" o "15 de diciembre".');
         }
+        if (tr.tipo == TipoIntencion.consultarDia) {
+          _tramite = null;
+          return _dia(f.fechaClave!, ctx);
+        }
         tr.tomarFecha(f);
+      case _Campo.nombreCliente:
+        tr.nombreNuevo = TextoVoz.restaurar(frase, TextoVoz.recortar(t));
+        final tel = ReglasNegocioVoz.telefonoEn(t);
+        if (tel != null) {
+          tr
+            ..whatsappNuevo = tel
+            ..nombreNuevo = TextoVoz.restaurar(frase, ReglasNegocioVoz.nombreClienteNuevo(t));
+        }
+      case _Campo.telefono:
+        // Un número corto también se valida, para avisar que no sirve.
+        final tel = ReglasNegocioVoz.telefonoEn(t) ?? RegExp(r'\d+').firstMatch(t)?.group(0);
+        if (tel == null) return const RespuestaPregunta('No entendí el número. Díctamelo así: 0991234567.');
+        tr.whatsappNuevo = tel;
+      case _Campo.telefonoNuevo:
+        final tel = ReglasNegocioVoz.telefonoEn(t) ?? RegExp(r'\d+').firstMatch(t)?.group(0);
+        if (tel != null) {
+          tr.whatsappNuevo = tel;
+        } else if (AnalizadorIntenciones.clasificar(t) == TipoIntencion.confirmar ||
+            RegExp(r'^(?:registra(?:lo|la)?|crealo|creala|agregalo|agregala|si registra\w*)').hasMatch(t)) {
+          return const RespuestaPregunta('Perfecto. ¿Cuál es su número de WhatsApp? Es obligatorio para enviarle la proforma.');
+        } else {
+          // Dijo otro nombre: se busca de nuevo entre los clientes.
+          tr
+            ..nombreNuevo = ''
+            ..sujeto = TextoVoz.recortar(t)
+            ..original = frase;
+        }
+      case _Campo.cantidad:
+        final n = RegExp(r'\d+').firstMatch(t);
+        if (n == null) return const RespuestaPregunta('No entendí la cantidad. Dime un número, por ejemplo "20".');
+        final v = int.parse(n.group(0)!);
+        tr.cantidad = tr.esTotal || (tr.cantidad ?? 1) > 0 ? v : -v;
       case _Campo.hora:
         final f = FechasVoz.extraer(RegExp(r'^\d').hasMatch(t) ? 'a las $t' : t, ctx.hoy);
         if (f.hora == null) return const RespuestaPregunta('No entendí la hora. Dime, por ejemplo, "a las 9 de la mañana".');
@@ -391,12 +573,24 @@ class Asistente {
   /// Resuelve el cliente dicho; null si ya está elegido.
   RespuestaAsistente? _cliente(_Tramite tr, ContextoVoz ctx, String pregunta) {
     if (tr.clienteId != null) return null;
+    // Cliente nuevo dictado en el mismo pedido (v2.22).
+    if (tr.nombreNuevo.isNotEmpty && tr.tipo == TipoIntencion.agendarEvento) return _clienteNuevoEnPedido(tr, ctx);
+    if (ReglasNegocioVoz.noEsNombre(tr.sujeto)) tr.sujeto = '';
     if (tr.sujeto.isEmpty) return _preguntar(tr, _Campo.cliente, pregunta);
     final halladas = BuscadorVoz.buscar(tr.sujeto, ctx.clientes, (c) => c.nombre);
     if (halladas.isEmpty) {
       final dicho = tr.sujeto;
       tr.sujeto = '';
-      return _preguntar(tr, _Campo.cliente, 'No encontré a "$dicho" en tus clientes. Dime otro nombre o regístralo primero en Clientes.');
+      // En pedidos y eventos se ofrece registrarlo sin salir del flujo.
+      if (tr.tipo == TipoIntencion.agendarEvento) {
+        tr.nombreNuevo = TextoVoz.restaurar(tr.original, dicho);
+        return _preguntar(
+          tr,
+          _Campo.telefonoNuevo,
+          '${tr.nombreNuevo} no está en tus clientes. ¿Lo registro como cliente nuevo? Dime su número de WhatsApp, o dime otro nombre si me equivoqué.',
+        );
+      }
+      return _preguntar(tr, _Campo.cliente, 'No encontré a "$dicho" en tus clientes. Dime otro nombre o di "registra al cliente $dicho".');
     }
     if (halladas.length > 1) {
       tr
@@ -416,6 +610,10 @@ class Asistente {
         TipoIntencion.registrarGasto => _avanzarGasto(tr, ctx),
         TipoIntencion.ajustarCaja => _avanzarTope(tr, ctx),
         TipoIntencion.consultarDeudaCliente || TipoIntencion.buscarContacto => _avanzarConsultaCliente(tr, ctx),
+        TipoIntencion.historialCliente => _avanzarHistorial(tr, ctx),
+        TipoIntencion.registrarCliente => _avanzarClienteNuevo(tr, ctx),
+        TipoIntencion.ajustarStock => _avanzarStock(tr, ctx),
+        TipoIntencion.registrarPago => _avanzarPago(tr, ctx),
         _ => cancelar(),
       };
 
@@ -472,6 +670,7 @@ class Asistente {
       NuevoEvento(
         clienteId: tr.clienteId!,
         clienteNombre: tr.clienteNombre,
+        whatsappClienteNuevo: tr.whatsappNuevo.isEmpty ? null : tr.whatsappNuevo,
         fechaClave: tr.fecha!,
         hora: tr.hora,
         minuto: tr.minuto,

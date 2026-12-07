@@ -220,9 +220,9 @@ void main() {
       expect((asistente.pendiente! as NuevoEvento).clienteNombre, 'Luisa Mora');
     });
 
-    test('cliente inexistente: lo dice y pregunta otro', () {
+    test('cliente inexistente: ofrece registrarlo o acepta otro nombre (v2.22)', () {
       final r = asistente.procesar('Agenda un evento para Pedro Páramo el lunes');
-      expect(r.texto, contains('No encontré a "pedro paramo"'));
+      expect(r.texto, startsWith('Pedro Páramo no está en tus clientes. ¿Lo registro como cliente nuevo?'));
       expect(asistente.procesar('Ana').runtimeType, RespuestaConfirmacion);
       expect((asistente.pendiente! as NuevoEvento).fechaClave, '2026-12-07');
     });

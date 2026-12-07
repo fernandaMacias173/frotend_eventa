@@ -29,6 +29,36 @@ class TextoVoz {
     return p.join(' ');
   }
 
+  /// Recupera de [original] (lo dictado o escrito, con tildes) las palabras
+  /// de [normalizado] y las devuelve con mayúscula inicial: "carlos pérez"
+  /// → "Carlos Pérez". Si no se encuentran, capitaliza [normalizado].
+  static String restaurar(String original, String normalizado) {
+    final buscadas = normalizado.split(' ').where((p) => p.isNotEmpty).toList();
+    if (buscadas.isEmpty) return '';
+    final tokens = original
+        .replaceAll(RegExp(r'[¿?¡!;"“”()]'), ' ')
+        .replaceAll(RegExp(r'(?<!\d)[,.]|[,.](?!\d)'), ' ')
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    String base(String p) => p.toLowerCase().split('').map((c) => _tildes[c] ?? c).join();
+    for (var i = 0; i + buscadas.length <= tokens.length; i++) {
+      var igual = true;
+      for (var j = 0; j < buscadas.length && igual; j++) {
+        igual = base(tokens[i + j]) == buscadas[j];
+      }
+      if (igual) {
+        return [
+          for (final p in tokens.sublist(i, i + buscadas.length))
+            p.length <= 2 && i > 0 && {'de', 'del', 'la', 'y'}.contains(p.toLowerCase())
+                ? p.toLowerCase()
+                : '${p[0].toUpperCase()}${p.substring(1).toLowerCase()}',
+        ].join(' ');
+      }
+    }
+    return buscadas.map(capitalizar).join(' ');
+  }
+
   /// Primera letra en mayúscula, para conceptos y títulos.
   static String capitalizar(String t) => t.isEmpty ? t : '${t[0].toUpperCase()}${t.substring(1)}';
 
