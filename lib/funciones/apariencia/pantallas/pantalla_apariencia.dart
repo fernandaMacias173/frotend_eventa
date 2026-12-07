@@ -67,7 +67,7 @@ class _PantallaAparienciaState extends ConsumerState<PantallaApariencia> {
               const Divider(height: Medidas.espacioL * 2),
               Text('Estilo de tu escena', style: textos.titleMedium),
               const SizedBox(height: Medidas.espacioXs),
-              Text(rubro.isEmpty ? 'Figuras que se mueven detrás de tu Dashboard.' : 'Sugerido para "$rubro": ${EstilosRubro.deRubro(rubro).nombre}.'),
+              Text(rubro.isEmpty ? 'Figuras que se mueven detrás de tu pantalla de Inicio.' : 'Sugerido para "$rubro": ${EstilosRubro.deRubro(rubro).nombre}.'),
               const SizedBox(height: Medidas.espacioS),
               Container(
                 key: const ValueKey('vista-estilo'),
@@ -112,7 +112,7 @@ class _PantallaAparienciaState extends ConsumerState<PantallaApariencia> {
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Tema de temporada'),
                 subtitle: Text(
-                  sugerida == null ? 'Detalles festivos en tu Dashboard en Navidad, San Valentín y Día de la Madre.' : 'Sugerido ahora: ${sugerida.nombre}.',
+                  sugerida == null ? 'Detalles festivos en tu pantalla de Inicio en Navidad, San Valentín y Día de la Madre.' : 'Sugerido ahora: ${sugerida.nombre}.',
                   key: const ValueKey('temporada-sugerida'),
                 ),
                 value: a.temporadaActiva,

@@ -47,7 +47,7 @@ class BotonGuia extends StatelessWidget {
   final String texto;
 
   static const guias = <String, String>{
-    'Dashboard': 'Aquí ves lo urgente del día: alertas, lo que te deben y cuánto vas ganando este mes. '
+    'Inicio': 'Aquí ves lo urgente del día: alertas, lo que te deben y cuánto vas ganando este mes. '
         'Toca una alerta para abrir el evento.',
     'Agenda': 'Verde: hay espacio. Amarillo: casi lleno. Rojo: fecha bloqueada. Toca un día para ver sus '
         'eventos. Un Borrador no ocupa capacidad hasta que registras un anticipo.',
