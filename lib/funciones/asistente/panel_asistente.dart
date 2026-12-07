@@ -10,6 +10,7 @@ import '../../core/utilidades/errores.dart';
 import '../../core/utilidades/fechas.dart';
 import '../../datos/modelos/gasto.dart';
 import '../../datos/repositorios/gastos_repositorio.dart';
+import '../../datos/servicios/apariencia_servicio.dart';
 import '../../datos/servicios/operacion_local.dart';
 import '../../datos/servicios/seguridad_servicio.dart';
 import '../../datos/servicios/voz_servicio.dart';
@@ -131,6 +132,8 @@ class _PanelAsistenteState extends ConsumerState<PanelAsistente> {
       _ejecutar(r.confirmada);
       return;
     }
+    // Preferencia del teléfono (19.7): se aplica en el acto y se guarda.
+    if (r is RespuestaApariencia) ref.read(proveedorApariencia.notifier).aplicar(r.cambio.sobre);
     _agregar(_Mensaje.asistente(r));
     _decir(r.texto);
   }
@@ -250,15 +253,19 @@ class _PanelAsistenteState extends ConsumerState<PanelAsistente> {
       return ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Text('Dicta o escribe lo que necesitas. Antes de guardar cualquier dato te mostraré una tarjeta para confirmarlo.'),
+          const Text('Dicta o escribe lo que necesitas: crear pedidos, consultar tu agenda y tus finanzas o cambiar la apariencia. Antes de guardar cualquier dato del negocio te mostraré una tarjeta para confirmarlo.'),
           const SizedBox(height: 16),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final ejemplo in const [
               '¿Qué eventos tengo?',
+              'Dame un resumen del negocio',
+              '¿Quién es mi cliente más fiel?',
               '¿Cuánto me deben?',
               '¿Cuánto gané este mes?',
               '50 platos a 10 dólares y 5 mesas a 15 dólares',
               'Recuérdame comprar insumos mañana a las 9 de la mañana',
+              'Pon modo oscuro',
+              '¿Cómo uso la Agenda?',
             ])
               ActionChip(label: Text(ejemplo), onPressed: () => _enviar(ejemplo)),
           ]),

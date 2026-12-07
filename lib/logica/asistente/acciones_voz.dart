@@ -177,6 +177,15 @@ class RespuestaConfirmacion extends RespuestaAsistente {
   final AccionPendiente accion;
 }
 
+/// Cambio de apariencia: la interfaz lo aplica al instante. Es una
+/// preferencia del teléfono (DERCAS 19.7), no un dato del negocio, así que
+/// no pasa por la tarjeta de RN-07 ni toca Firestore.
+class RespuestaApariencia extends RespuestaAsistente {
+  const RespuestaApariencia(super.texto, this.cambio);
+
+  final CambioApariencia cambio;
+}
+
 /// El dueño confirmó por voz: la interfaz ejecuta [confirmada].
 class RespuestaEjecutar extends RespuestaAsistente {
   const RespuestaEjecutar(super.texto, this.confirmada);

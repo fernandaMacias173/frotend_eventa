@@ -10,10 +10,13 @@ import 'package:eventaflex/datos/repositorios/eventos_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/gastos_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/perfil_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/recordatorios_repositorio.dart';
+import 'package:eventaflex/datos/servicios/apariencia_servicio.dart';
 import 'package:eventaflex/datos/servicios/notificaciones_servicio.dart';
 import 'package:eventaflex/datos/servicios/voz_servicio.dart';
 import 'package:eventaflex/funciones/cotizador/proforma_pdf.dart';
+import 'package:eventaflex/funciones/asistente/panel_asistente.dart';
 import 'package:eventaflex/funciones/dashboard/pantallas/pantalla_principal.dart';
+import 'package:eventaflex/logica/apariencia.dart';
 import 'package:eventaflex/logica/cotizacion.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -185,6 +188,35 @@ void main() {
     await pulsar(tester, find.byKey(const ValueKey('asistente-voz')));
     await escribir(tester, '¿Cuánto debe Ana Vera?');
     expect(voz.dichas, [r'Ana Vera te debe $300,00.']);
+  });
+
+  testWidgets('"Pon modo oscuro" y "activa las figuras de fondo" se aplican al instante', (tester) async {
+    await abrir(tester);
+    final contenedor = ProviderScope.containerOf(tester.element(find.byType(PanelAsistente)));
+    await escribir(tester, 'Pon modo oscuro');
+    expect(contenedor.read(proveedorApariencia).modo, ModoApariencia.oscuro);
+    expect(find.text('Listo, activé el modo oscuro.'), findsOneWidget);
+    await escribir(tester, 'Quita las figuras de fondo y activa los detalles festivos');
+    final a = contenedor.read(proveedorApariencia);
+    expect((a.animaciones, a.temporadaActiva), (false, true));
+    // Ninguna escritura en los datos del negocio.
+    expect(eventos.eventos, hasLength(1));
+    expect(find.byKey(const ValueKey('tarjeta-confirmacion')), findsNothing);
+  });
+
+  testWidgets('pedido por voz con el catálogo: pide lo que falta y guarda solo al confirmar', (tester) async {
+    await abrir(tester);
+    await escribir(tester, 'Agrega un pedido para Ana Vera');
+    expect(find.textContaining('¿Qué lleva el pedido de Ana Vera?'), findsOneWidget);
+    await escribir(tester, '4 mesas');
+    await escribir(tester, 'pasado mañana');
+    expect(find.byKey(const ValueKey('tarjeta-confirmacion')), findsOneWidget);
+    expect(find.text(r'$60,00'), findsOneWidget);
+    expect(eventos.eventos, hasLength(1));
+    await pulsar(tester, find.byKey(const ValueKey('asistente-confirmar')));
+    final p = eventos.eventos.last;
+    expect((p.clienteId, p.fechaClave, p.estado, p.totalCentavos), ('ana', Fechas.sumarDias(hoy, 2), 'borrador', 6000));
+    expect((p.items.single.inventarioId, p.items.single.cantidad), ('mesa', 4));
   });
 
   testWidgets('micrófono denegado: explica cómo activarlo y deja escribir', (tester) async {

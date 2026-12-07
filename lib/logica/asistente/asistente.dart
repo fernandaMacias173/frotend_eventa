@@ -2,8 +2,11 @@ import '../../core/utilidades/dinero.dart';
 import '../../core/utilidades/fechas.dart';
 import '../cotizacion.dart';
 import '../finanzas.dart';
+import '../apariencia.dart' show Temporadas;
 import '../plan_notificaciones.dart' show ValidacionRecordatorio;
 import '../presupuesto_mensual.dart';
+import '../../core/constantes/guias_secciones.dart';
+import 'apariencia_voz.dart';
 import 'fechas_voz.dart';
 import 'intenciones.dart';
 import 'presupuesto_voz.dart';
@@ -73,7 +76,7 @@ class ContextoVoz {
   final bool finanzasProtegidas;
 }
 
-enum _Campo { ninguno, cliente, fecha, hora, aclararHora, titulo, monto, ayudante, presupuesto }
+enum _Campo { ninguno, cliente, fecha, hora, aclararHora, titulo, monto, ayudante, presupuesto, productos, producto }
 
 enum _Eleccion { ninguna, cliente, evento, producto }
 
@@ -98,6 +101,11 @@ class _Tramite {
   final lineas = <LineaCotizacion>[];
   final porAsociar = <LineaDictada>[];
   bool esBorrador = false;
+
+  /// Pedido dictado ("crea un pedido para Ana de 20 sillas"): si no se
+  /// dijeron productos, se preguntan.
+  bool esPedido = false;
+  bool sinProductos = false;
   _Campo esperando = _Campo.ninguno;
   _Eleccion eligiendo = _Eleccion.ninguna;
   List<OpcionVoz> opciones = const [];
@@ -152,6 +160,8 @@ class Asistente {
       }
     } else if (tr != null && tr.esperando != _Campo.ninguno) {
       final rellena = tr.esperando == _Campo.titulo ||
+          tr.esperando == _Campo.producto ||
+          (tr.esperando == _Campo.productos && tipo == TipoIntencion.presupuesto) ||
           tipo == TipoIntencion.desconocido ||
           tipo == TipoIntencion.confirmar ||
           (tr.esperando == _Campo.presupuesto && tipo == TipoIntencion.presupuesto);
@@ -268,6 +278,32 @@ class Asistente {
         return _avanzar(tr, ctx);
       case TipoIntencion.presupuesto:
         return _presupuesto(i, ctx);
+      case TipoIntencion.crearPedido:
+        final tr = _Tramite(TipoIntencion.agendarEvento)
+          ..esBorrador = true
+          ..esPedido = true
+          ..sujeto = i.sujeto
+          ..tomarFecha(i.fecha);
+        tr.porAsociar.addAll(i.lineas);
+        _tramite = tr;
+        _pendiente = null;
+        return _avanzar(tr, ctx);
+      case TipoIntencion.cambiarApariencia:
+        final c = i.apariencia;
+        if (c == null) {
+          return const RespuestaPregunta('¿Qué quieres cambiar? Por ejemplo: "pon modo oscuro", "activa las figuras de fondo" o "activa los detalles festivos".');
+        }
+        return RespuestaApariencia(c.descripcion(temporadaVigente: Temporadas.vigente(ctx.hoy)), c);
+      case TipoIntencion.consultarClienteFiel:
+        return _clienteFiel(ctx);
+      case TipoIntencion.resumenNegocio:
+        return _resumen(ctx);
+      case TipoIntencion.guiaSeccion:
+        return _guia(i.seccion);
+      case TipoIntencion.saludo:
+        return const RespuestaInfo('¡Hola! ¿En qué te ayudo hoy? Puedo crear pedidos, revisar tu agenda, contarte cómo va tu negocio o cambiar la apariencia de la app.');
+      case TipoIntencion.agradecer:
+        return const RespuestaInfo('¡Con gusto! Aquí estoy cuando me necesites.');
       case TipoIntencion.consultarProximos:
         return _proximos(ctx);
       case TipoIntencion.consultarPorCobrar:
@@ -321,6 +357,22 @@ class Asistente {
         tr.monto = m.$1;
       case _Campo.ayudante:
         tr.nombreAyudante = TextoVoz.capitalizar(TextoVoz.recortar(t));
+      case _Campo.productos:
+        if (RegExp(r'^(?:sin productos|ninguno|ninguna|despues|luego|mas tarde|solo (?:la fecha|agendar))').hasMatch(t)) {
+          tr.sinProductos = true;
+        } else {
+          final lineas = PresupuestoVoz.extraer(t);
+          if (lineas.isEmpty) {
+            return const RespuestaPregunta('No entendí los productos. Dime cantidades y nombres, por ejemplo "20 sillas y 2 mesas", o "sin productos".');
+          }
+          tr.porAsociar.addAll(lineas);
+        }
+      case _Campo.producto:
+        final dicho = tr.porAsociar.removeAt(0);
+        // "quitar": sigue sin ese producto; si no, se busca el nombre dicho.
+        if (!RegExp(r'^(?:quita(?:r|lo)?|omite(?:lo)?|omitir|sin (?:eso|ese|esa|el|la)|saltalo|no lo tengo|no la tengo|ninguno|ninguna)\b').hasMatch(t)) {
+          tr.porAsociar.insert(0, LineaDictada(cantidad: dicho.cantidad, producto: TextoVoz.recortar(t)));
+        }
       case _Campo.presupuesto:
         _tramite = null;
         return _presupuesto(AnalizadorIntenciones.comoPresupuesto(t, ctx.hoy), ctx);
@@ -384,16 +436,32 @@ class Asistente {
         continue;
       }
       if (halladas.isEmpty) {
-        _tramite = null;
-        return RespuestaInfo('"${l.producto}" ya no está en tu catálogo. Vuelve a dictar el presupuesto.');
+        if (ctx.productos.isEmpty) {
+          _tramite = null;
+          return const RespuestaInfo('Tu catálogo está vacío. Agrega tus productos en Catálogo y así uso sus precios en tus pedidos.');
+        }
+        // Solo productos del catálogo, con sus precios (v2.12): se pide
+        // únicamente el nombre con el que está guardado.
+        return _preguntar(
+          tr,
+          _Campo.producto,
+          'No encontré "${l.producto}" en tu catálogo. ¿Cómo se llama ahí? Si no lo tienes, di "quitar" y sigo sin él.',
+        );
       }
       tr
         ..eligiendo = _Eleccion.producto
         ..opciones = [for (final p in halladas.take(6)) OpcionVoz(p.id, '${p.nombre} · ${Dinero.formatear(p.precioCentavos)}')];
       return RespuestaEleccion('¿Cuál "${l.producto}" de tu catálogo?', tr.opciones);
     }
-    final r = _cliente(tr, ctx, tr.esBorrador ? '¿Para qué cliente es la cotización?' : '¿Para qué cliente es el evento?');
+    final r = _cliente(tr, ctx, tr.esPedido ? '¿Para qué cliente es el pedido?' : tr.esBorrador ? '¿Para qué cliente es la cotización?' : '¿Para qué cliente es el evento?');
     if (r != null) return r;
+    if (tr.esPedido && tr.lineas.isEmpty && !tr.sinProductos) {
+      return _preguntar(
+        tr,
+        _Campo.productos,
+        '¿Qué lleva el pedido de ${tr.clienteNombre}? Dime cantidades y productos de tu catálogo, por ejemplo "20 sillas y 2 mesas".',
+      );
+    }
     if (tr.fecha == null) return _preguntar(tr, _Campo.fecha, '¿Para qué fecha es el evento de ${tr.clienteNombre}?');
     if (tr.fecha!.compareTo(ctx.hoy) < 0) {
       tr.fecha = null;
@@ -410,7 +478,9 @@ class Asistente {
         titulo: tr.concepto,
         lineas: List.of(tr.lineas),
       ),
-      tr.esBorrador
+      tr.esPedido && tr.lineas.isNotEmpty
+          ? 'Revisa el pedido. Usé los precios de tu catálogo y queda como Borrador de cotización: no bloquea la agenda hasta que registres un anticipo.'
+          : tr.lineas.isNotEmpty
           ? 'Revisa la cotización. Se usan los precios de tu catálogo y queda como Borrador (no bloquea la agenda).'
           : 'Revisa el evento. Queda como Borrador hasta que agregues productos y un anticipo.',
     );

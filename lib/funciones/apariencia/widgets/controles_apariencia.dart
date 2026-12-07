@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constantes/guias_secciones.dart';
 import '../../../core/tema/colores_contexto.dart';
 import '../../../core/tema/medidas.dart';
 import '../../../core/tema/paleta_rubro.dart';
@@ -46,20 +47,8 @@ class BotonGuia extends StatelessWidget {
   final String titulo;
   final String texto;
 
-  static const guias = <String, String>{
-    'Inicio': 'Aquí ves lo urgente del día: alertas, lo que te deben y cuánto vas ganando este mes. '
-        'Toca una alerta para abrir el evento.',
-    'Agenda': 'Verde: hay espacio. Amarillo: casi lleno. Rojo: fecha bloqueada. Toca un día para ver sus '
-        'eventos. Un Borrador no ocupa capacidad hasta que registras un anticipo.',
-    'Cotizador': 'Elige cliente y fecha y suma artículos: el total se calcula solo. Al guardar queda como '
-        'Borrador; con el anticipo pasa a Reserva parcial y la fecha se bloquea.',
-    'Catálogo y Portafolio': 'Crea tus artículos con su forma de cobro (unidad, hora, día o paquete). Desde aquí también '
-        'generas el catálogo PDF para enviarlo por WhatsApp.',
-    'Clientes y Finanzas': 'Tus clientes se clasifican solos en Nuevo, Recurrente o VIP según sus eventos. Abre uno '
-        'para ver lo que te debe o cotizarle de nuevo.',
-    'Perfil del negocio': 'Datos del negocio, logo, cláusulas de garantía y límite de producción diaria. '
-        'Lo que guardes aquí aparece en tus proformas y catálogos.',
-  };
+  /// Textos compartidos con el asistente (core/constantes).
+  static const guias = GuiasSecciones.textos;
 
   /// Hay espacio para el ícono en la cabecera (si no, la guía va al menú).
   static bool cabe(BuildContext context) =>
