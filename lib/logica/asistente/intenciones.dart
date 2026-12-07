@@ -1,5 +1,6 @@
 import 'apariencia_voz.dart';
 import 'fechas_voz.dart';
+import 'intenciones_negocio.dart';
 import 'presupuesto_voz.dart';
 import 'texto_voz.dart';
 
@@ -25,6 +26,17 @@ enum TipoIntencion {
   consultarCaja,
   ajustarCaja,
   buscarContacto,
+  // v2.22: consultas y registros con los datos guardados del negocio.
+  registrarCliente,
+  listarClientes,
+  buscarCliente,
+  historialCliente,
+  consultarInventario,
+  ajustarStock,
+  consultarDia,
+  consultarFinanzas,
+  consultarPendientes,
+  registrarPago,
   desconocido,
 }
 
@@ -41,6 +53,11 @@ class Intencion {
     this.nombreAyudante = '',
     this.apariencia,
     this.seccion = '',
+    this.cantidad,
+    this.producto = '',
+    this.telefono = '',
+    this.periodo = 'mes',
+    this.esTotal = false,
   });
 
   final TipoIntencion tipo;
@@ -63,6 +80,22 @@ class Intencion {
 
   /// Pestaña de la que se pide la guía ("Agenda").
   final String seccion;
+
+  /// Cantidad preguntada o a sumar ("¿me alcanza para 30 mesas?"). En un
+  /// ajuste de stock es negativa al restar.
+  final int? cantidad;
+
+  /// Artículo del inventario mencionado ("sillas"); vacío: todo.
+  final String producto;
+
+  /// Teléfono dictado al registrar un cliente.
+  final String telefono;
+
+  /// `hoy`, `semana` o `mes` en las consultas de finanzas.
+  final String periodo;
+
+  /// Ajuste de stock con el total nuevo ("deja el stock de sillas en 120").
+  final bool esTotal;
 }
 
 /// Analizador de intenciones por reglas (F13, DERCAS 19.6). Sin servicios
@@ -102,7 +135,7 @@ class AnalizadorIntenciones {
     r'(?:pedido|cotizacion|proforma|orden)(?: nuevo| nueva)?\b|^(?:pedido|cotizacion|proforma) (?:para|de|a nombre)',
   );
 
-  static final _reglas = <(TipoIntencion, RegExp)>[
+  static final _reglasTexto = <(TipoIntencion, RegExp)>[
     (TipoIntencion.saludo, RegExp(r'^(?:hola|holi|buenas|buenos dias|buenas tardes|buenas noches|hey|que tal|saludos)(?: (?:asistente|eventaflex|que tal|como estas))*$')),
     (TipoIntencion.agradecer, RegExp(r'^(?:muchas |mil )?gracias(?: (?:asistente|por todo|por la ayuda|eventaflex))*$')),
     (TipoIntencion.guiaSeccion, _seccion),
@@ -136,11 +169,53 @@ class AnalizadorIntenciones {
     (TipoIntencion.agendarEvento, RegExp(r'\bagenda\b|agendar|agendame|\bevento\b|reserva(?:r)? |apunta')),
   ];
 
+  static bool Function(String) _re(TipoIntencion tipo) =>
+      _reglasTexto.firstWhere((r) => r.$1 == tipo).$2.hasMatch;
+
+  /// Orden de evaluación: la primera regla que coincide gana. Las consultas
+  /// de disponibilidad e inventario van antes que agendar o cotizar para
+  /// que "¿tengo el día libre mañana para agendar?" no se lea como orden.
+  static final _reglas = <(TipoIntencion, bool Function(String))>[
+    for (final t in [
+      TipoIntencion.saludo,
+      TipoIntencion.agradecer,
+      TipoIntencion.guiaSeccion,
+      TipoIntencion.ayuda,
+      TipoIntencion.cambiarApariencia,
+    ])
+      (t, _re(t)),
+    (TipoIntencion.registrarCliente, ReglasNegocioVoz.esRegistroCliente),
+    (TipoIntencion.crearPedido, _re(TipoIntencion.crearPedido)),
+    (TipoIntencion.ajustarStock, ReglasNegocioVoz.esAjusteStock),
+    for (final t in [
+      TipoIntencion.consultarClienteFiel,
+      TipoIntencion.ajustarCaja,
+      TipoIntencion.consultarCaja,
+      TipoIntencion.resumenNegocio,
+      TipoIntencion.consultarDeudaCliente,
+      TipoIntencion.consultarPorCobrar,
+    ])
+      (t, _re(t)),
+    (TipoIntencion.consultarPendientes, ReglasNegocioVoz.pendientes.hasMatch),
+    (TipoIntencion.consultarGanancia, _re(TipoIntencion.consultarGanancia)),
+    (TipoIntencion.consultarFinanzas, ReglasNegocioVoz.esConsultaFinanzas),
+    (TipoIntencion.registrarPago, ReglasNegocioVoz.registrarPago.hasMatch),
+    (TipoIntencion.buscarContacto, _re(TipoIntencion.buscarContacto)),
+    (TipoIntencion.buscarCliente, ReglasNegocioVoz.buscarCliente.hasMatch),
+    (TipoIntencion.listarClientes, ReglasNegocioVoz.listarClientes.hasMatch),
+    (TipoIntencion.historialCliente, ReglasNegocioVoz.historialCliente.hasMatch),
+    (TipoIntencion.crearRecordatorio, _re(TipoIntencion.crearRecordatorio)),
+    (TipoIntencion.registrarGasto, _re(TipoIntencion.registrarGasto)),
+    (TipoIntencion.consultarInventario, ReglasNegocioVoz.esConsultaInventario),
+    (TipoIntencion.consultarDia, ReglasNegocioVoz.esConsultaDia),
+    for (final t in [TipoIntencion.consultarProximos, TipoIntencion.presupuesto, TipoIntencion.agendarEvento]) (t, _re(t)),
+  ];
+
   static TipoIntencion clasificar(String t) {
     if (_confirmar.hasMatch(t)) return TipoIntencion.confirmar;
     if (_cancelar.hasMatch(t)) return TipoIntencion.cancelar;
-    for (final (tipo, re) in _reglas) {
-      if (re.hasMatch(t)) return tipo;
+    for (final (tipo, coincide) in _reglas) {
+      if (coincide(t)) return tipo;
     }
     // "50 platos a 10 dólares" sin palabra de orden también es presupuesto.
     final sinCliente = t.replaceFirst(RegExp(r' para [a-z ]+$'), '');
@@ -170,6 +245,45 @@ class AnalizadorIntenciones {
           tipo: tipo, texto: t, fecha: fecha,
           sujeto: _tras(t, RegExp(r'(?:contacto|telefono|numero|whatsapp|correo) (?:de |del )(?:la |el )?(?:cliente )?(.+)$')),
         ),
+      TipoIntencion.registrarCliente => Intencion(
+          tipo: tipo, texto: t, fecha: fecha,
+          sujeto: TextoVoz.restaurar(texto, ReglasNegocioVoz.nombreClienteNuevo(t)),
+          telefono: ReglasNegocioVoz.telefonoEn(t) ?? '',
+        ),
+      TipoIntencion.buscarCliente => Intencion(
+          tipo: tipo, texto: t, fecha: fecha,
+          telefono: ReglasNegocioVoz.telefonoEn(t) ?? '',
+          sujeto: TextoVoz.recortar(t
+              .replaceAll(ReglasNegocioVoz.telefono, ' ')
+              .replaceAll(RegExp(r'\b(?:busca(?:r|me)?|quien|que|de|tiene|es|el|la|al|a|cliente|clienta|clientes|con|numero|telefono|celular|whatsapp|este|ese|mis|entre)\b'), ' ')
+              .replaceAll(RegExp(r'\s+'), ' ')
+              .trim()),
+        ),
+      TipoIntencion.historialCliente => Intencion(
+          tipo: tipo, texto: t, fecha: fecha,
+          sujeto: TextoVoz.recortar(() {
+            final m = ReglasNegocioVoz.historialCliente.firstMatch(t)!;
+            return m.group(1) ?? m.group(2) ?? '';
+          }()),
+        ),
+      TipoIntencion.consultarInventario => () {
+          final (cantidad, producto) = ReglasNegocioVoz.articuloConsultado(fecha.resto);
+          return Intencion(tipo: tipo, texto: t, fecha: fecha, cantidad: cantidad, producto: producto);
+        }(),
+      TipoIntencion.ajustarStock => () {
+          final (producto, cantidad, total) = ReglasNegocioVoz.ajusteStock(t);
+          return Intencion(tipo: tipo, texto: t, fecha: fecha, producto: producto, cantidad: cantidad, esTotal: total);
+        }(),
+      TipoIntencion.consultarFinanzas => Intencion(tipo: tipo, texto: t, fecha: fecha, periodo: ReglasNegocioVoz.periodo(t)),
+      TipoIntencion.registrarPago => () {
+          var r = fecha.resto;
+          final hallado = monto(r);
+          if (hallado != null) r = r.replaceRange(hallado.$2.start, hallado.$2.end, ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+          return Intencion(
+            tipo: tipo, texto: t, fecha: fecha, montoCentavos: hallado?.$1,
+            sujeto: ReglasNegocioVoz.clientePago(r),
+          );
+        }(),
       _ => Intencion(tipo: tipo, texto: t, fecha: fecha),
     };
   }
@@ -187,7 +301,8 @@ class AnalizadorIntenciones {
     var r = resto.replaceAll(ordenes, ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
     var sujeto = '';
     final para = RegExp(r'(?:^| )(?:para|con|del cliente|de la clienta|cliente) (?:el |la |don |dona )?(?:cliente |clienta )?([a-z][a-z ]*)$').firstMatch(r);
-    if (para != null) {
+    // "para el día de hoy", "para agendar una cita": no son clientes.
+    if (para != null && !ReglasNegocioVoz.noEsNombre(TextoVoz.recortar(para.group(1)!))) {
       sujeto = TextoVoz.recortar(para.group(1)!);
       r = r.substring(0, para.start);
     }
@@ -281,10 +396,10 @@ class AnalizadorIntenciones {
     var r = ' ${f.resto.replaceFirst(_pedido, ' ').replaceAll(RegExp(r'\bpor favor\b'), ' ')} '.replaceAll(RegExp(r'\s+'), ' ');
     var sujeto = '';
     final para = RegExp(
-      ' (?:para|a nombre de|del cliente|de la clienta|cliente|clienta) (?:(?:el|la|don|dona|cliente|clienta|senor|senora) )*'
+      ' (?:para|a nombre de|del cliente|de la clienta|cliente|clienta) (?:(?:el|la|don|dona|cliente|clienta|senor|senora|nuevo|nueva) )*'
       '((?!$_cortes\\b)[a-z]+(?: (?!$_cortes\\b)[a-z]+)*)(?= )',
     ).firstMatch(r);
-    if (para != null) {
+    if (para != null && !ReglasNegocioVoz.noEsNombre(TextoVoz.recortar(para.group(1)!))) {
       sujeto = TextoVoz.recortar(para.group(1)!);
       r = r.replaceRange(para.start, para.end, ' ');
     }

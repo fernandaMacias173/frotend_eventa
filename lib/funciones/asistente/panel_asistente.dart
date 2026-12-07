@@ -145,7 +145,7 @@ class _PanelAsistenteState extends ConsumerState<PanelAsistente> {
   Future<void> _ejecutar(AccionConfirmada c) async {
     setState(() => _guardando = true);
     try {
-      final mensaje = await ejecutarAccion(ref, c, hoy: Fechas.ahora());
+      final mensaje = await ejecutarAccion(ref, c, hoy: Fechas.ahora(), datos: _datos);
       if (!mounted) return;
       _agregar(_Mensaje.asistente(RespuestaInfo(mensaje)));
       _decir(mensaje);

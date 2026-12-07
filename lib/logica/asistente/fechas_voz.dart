@@ -131,6 +131,20 @@ class FechasVoz {
         }
         return _sinAnio(d, mes, hoy);
       },
+      // "el sábado 12": manda el número del día (v2.22).
+      RegExp(' (?:el |este |esta )?(?:${_dias.join('|')}) ([0-9]{1,2}) '): (m) {
+        final d = int.parse(m.group(1)!);
+        var a = int.parse(hoy.substring(0, 4)), mes = int.parse(hoy.substring(5, 7));
+        for (var i = 0; i < 3; i++) {
+          if (_valida(a, mes, d) && _clave(a, mes, d).compareTo(hoy) >= 0) return _clave(a, mes, d);
+          mes++;
+          if (mes > 12) {
+            mes = 1;
+            a++;
+          }
+        }
+        return null;
+      },
       RegExp(' (?:el |este |esta |el proximo |el otro |proximo )?(${_dias.join('|')})( que viene| proximo)? '): (m) {
         final objetivo = _dias.indexOf(m.group(1)!) + 1;
         final siguiente = m.group(0)!.contains('proximo') || m.group(2) != null || m.group(0)!.contains('otro');

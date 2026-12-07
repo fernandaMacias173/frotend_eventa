@@ -1,3 +1,4 @@
+import '../../core/utilidades/fechas.dart';
 import '../../datos/modelos/gasto.dart';
 import '../../logica/asistente/asistente.dart';
 import '../../logica/asistente/presupuesto_voz.dart';
@@ -31,7 +32,8 @@ ContextoVoz contextoAsistente(
       hoy: hoy,
       ahora: DateTime.now(),
       clientes: [
-        for (final c in d.clientes) ClienteVoz(id: c.id, nombre: c.nombre, whatsapp: c.whatsapp, correo: c.correo),
+        for (final c in d.clientes)
+          ClienteVoz(id: c.id, nombre: c.nombre, whatsapp: c.whatsapp, correo: c.correo, categoria: c.categoria),
       ],
       eventos: [
         for (final e in d.eventos)
@@ -43,7 +45,28 @@ ContextoVoz contextoAsistente(
             estado: e.estado,
             totalCentavos: e.totalCentavos,
             pagadoCentavos: e.totalPagadoCentavos,
+            lineas: e.items,
+            pagos: [for (final p in e.pagos) MovimientoVoz(Fechas.fechaClave(p.fecha.toDate()), p.montoCentavos)],
           ),
+      ],
+      // Todo el catálogo con su control y stock (v2.22): consultas de
+      // existencias y ajustes de stock.
+      inventario: [
+        for (final i in d.items)
+          ArticuloVoz(
+            id: i.id,
+            nombre: i.nombre,
+            categoria: i.categoria,
+            control: i.control,
+            stockTotal: i.stockTotal,
+            activo: i.activo,
+            precioCentavos: i.precioCentavos,
+          ),
+      ],
+      limiteProduccion: d.negocio.limiteProduccionDiario,
+      gastos: [
+        for (final lista in gastos?.values ?? const <List<Gasto>>[])
+          for (final g in lista) MovimientoVoz(Fechas.fechaClave(g.fecha.toDate()), g.montoCentavos),
       ],
       // Solo productos activos, con la misma línea que arma el Cotizador.
       productos: [for (final i in d.items) if (i.activo) ProductoVoz(ListaArticulos.nueva(i))],
