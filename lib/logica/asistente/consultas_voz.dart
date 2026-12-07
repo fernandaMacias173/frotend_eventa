@@ -73,7 +73,7 @@ extension _Consultas on Asistente {
 
   RespuestaAsistente _caja(ContextoVoz ctx) {
     if (ctx.finanzasProtegidas) {
-      return const RespuestaInfo('Tus finanzas están protegidas. Desbloquéalas en el Dashboard para consultarlas.');
+      return const RespuestaInfo('Tus finanzas están protegidas. Desbloquéalas en el Inicio para consultarlas.');
     }
     final c = ctx.caja;
     if (c == null) return const RespuestaInfo('Aún estoy cargando tus gastos. Pregúntamelo de nuevo en un momento.');
@@ -95,7 +95,7 @@ extension _Consultas on Asistente {
 
   RespuestaAsistente _ganancia(ContextoVoz ctx) {
     if (ctx.finanzasProtegidas) {
-      return const RespuestaInfo('Tus finanzas están protegidas. Desbloquéalas en el Dashboard para consultarlas.');
+      return const RespuestaInfo('Tus finanzas están protegidas. Desbloquéalas en el Inicio para consultarlas.');
     }
     final r = ctx.resumenMes;
     if (r == null) return const RespuestaInfo('Aún estoy cargando tus gastos. Pregúntamelo de nuevo en un momento.');

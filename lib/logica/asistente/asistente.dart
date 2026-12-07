@@ -440,7 +440,7 @@ class Asistente {
   RespuestaAsistente _avanzarTope(_Tramite tr, ContextoVoz ctx) {
     if (ctx.finanzasProtegidas) {
       _tramite = null;
-      return const RespuestaInfo('Tus finanzas están protegidas. Desbloquéalas en el Dashboard y vuelve a pedírmelo.');
+      return const RespuestaInfo('Tus finanzas están protegidas. Desbloquéalas en el Inicio y vuelve a pedírmelo.');
     }
     final error = tr.monto == null ? null : ValidacionPresupuesto.tope(tr.monto);
     if (tr.monto == null || error != null) {
