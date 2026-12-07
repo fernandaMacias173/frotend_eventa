@@ -1,5 +1,6 @@
 import 'package:eventaflex/main.dart';
 import 'package:eventaflex/datos/repositorios/autenticacion_repositorio.dart';
+import 'package:eventaflex/funciones/autenticacion/pantallas/pantalla_autenticacion.dart' show mensajeRecuperacionNeutro;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Compatibilidad con F0: material_ui aun no es una dependencia aprobada.
 // ignore: deprecated_member_use
@@ -186,7 +187,7 @@ void main() {
     await tester.enterText(campo('correo'), 'prueba@example.com');
     await pulsar(tester, campo('validar'));
     expect(
-      find.text('Te enviamos un correo para restablecer tu contraseña.'),
+      find.text(mensajeRecuperacionNeutro),
       findsOneWidget,
     );
   });

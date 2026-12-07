@@ -36,8 +36,8 @@ class ErroresApp {
         return 'El correo no tiene un formato válido.';
       case 'weak-password':
         return 'La contraseña es muy débil. Usa al menos 6 caracteres.';
+      // Mismo mensaje exista o no la cuenta (sin enumeración de correos).
       case 'user-not-found':
-        return 'No existe una cuenta con ese correo.';
       case 'wrong-password':
       case 'invalid-credential':
         return 'Correo o contraseña incorrectos.';

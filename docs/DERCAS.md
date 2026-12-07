@@ -1,6 +1,6 @@
 # DERCAS
 **Documento de Especificación de Requisitos y Características del Sistema**
-**Proyecto:** EventaFlex | **Versión:** 2.20 | **Ubicación:** Chone, Manabí, Ecuador
+**Proyecto:** EventaFlex | **Versión:** 2.21 | **Ubicación:** Chone, Manabí, Ecuador
 
 > Este documento es la **fuente de verdad** del proyecto. Todo agente de IA debe leerlo antes de desarrollar cualquier funcionalidad. Si algo no está aquí, no se inventa: se pregunta.
 >
@@ -39,6 +39,8 @@
 > **Versión 2.19 (cambio autorizado por la responsable del proyecto, 2026-12-06):** F8 y blindajes de la auditoría de seguridad. (1) **Ubicación (F12, ya implementada):** las indicaciones para ayudantes enlazan a Google Maps (`https://www.google.com/maps/search/?api=1&query=`) en lugar de OpenStreetMap, con el GPS si existe o la dirección. (2) **App Check:** se aprueba el paquete `firebase_app_check` (oficial de Firebase, BSD-3) para proteger Auth y Firestore contra bots y abuso: Play Integrity en Android en *release* y proveedor de depuración en *debug* (el emulador funciona registrando su token de depuración en la consola). La aplicación obligatoria se activa en la consola solo después de verificar las métricas. (3) **Respaldo:** la app desactiva el respaldo automático de Android (`android:allowBackup="false"`) para que la caché y los datos locales de clientes no se copien fuera del teléfono (LOPDP). (4) **Auditoría:** `Negocios/{uid}` registra `estadoActualizadoEn` y `estadoActualizadoPor` cuando el superadministrador cambia el `estado` (22.1, 23). (5) **`Eliminaciones/{uid}`:** se aprueba su esquema de control sin datos personales (22.1). (6) **Textos legales:** Términos y Política de Privacidad redactados (18) con la responsable y el contacto del proyecto. (7) **Conexión:** indicador visual de conexión con `connectivity_plus` y aviso de cambios pendientes de sincronizar (16).
 >
 > **Versión 2.20 (cambio autorizado por la responsable del proyecto, 2026-12-06):** el asistente (19.6, F13) ejecuta acciones dentro de la app. (1) **Apariencia por voz o texto:** "pon modo oscuro", "cambia a modo claro", "modo automático", "activa/quita las figuras de fondo" y "activa/apaga los detalles festivos" se aplican al instante y el asistente lo confirma; son preferencias del teléfono (19.7), no datos del negocio, por eso no pasan por la tarjeta de RN-07 ni tocan Firestore. (2) **Pedidos dictados con el catálogo:** "crea un pedido para Ana de 20 sillas y 2 mesas para el sábado" busca cada artículo en el catálogo y usa su precio (y sus descuentos por volumen); solo pregunta lo que falta (cliente, productos, fecha o cuál artículo si hay varios); si un artículo no está en el catálogo pregunta su nombre en el catálogo o permite "quitar", nunca inventa un precio (v2.12); siempre muestra la tarjeta y guarda un Borrador de cotización solo al confirmar (RN-07). (3) **Consultas nuevas:** cliente más fiel (más eventos Confirmados o Finalizados, como el CRM de la sección 10; sin montos si "Proteger Finanzas" está activo), resumen del negocio y guía rápida de cada pestaña (Inicio, Agenda, Cotizador, Catálogo y Portafolio, Clientes y Finanzas, Perfil). (4) **Orientación amable:** saludos y agradecimientos tienen respuesta, y una frase no reconocida recibe una orientación con ejemplos en lugar de "No entendí".
+>
+> **Versión 2.21 (cambio autorizado por la responsable del proyecto, 2026-12-06):** protecciones de acceso. (1) **Bloqueo temporal:** en el login de la app y del panel, 5 intentos fallidos seguidos (o la respuesta `too-many-requests` de Firebase Auth) bloquean el botón de ingreso 15 minutos en ese dispositivo, con el tiempo restante en pantalla; recuperar la contraseña sigue disponible. Los errores de red no cuentan. (2) **Alerta al superadministrador:** al activarse el bloqueo, la app o el panel envían al Worker `POST /seguridad/alerta-intentos` (sin sesión; límite por IP, campos validados y una alerta por correo y tipo cada 15 minutos), que la guarda en la nueva colección `AlertasSeguridad` (22.1). El panel muestra un aviso y una bandeja "Seguridad"; solo el superadministrador las lee y las marca como atendidas. (3) **Privacidad (LOPDP):** al atenderla se borra el correo y queda quién y cuándo la atendió. (4) **Recuperación de contraseña sin enumeración:** la app y el panel muestran el mismo mensaje neutro exista o no la cuenta, y el login no distingue "correo no registrado" de "contraseña incorrecta". Las colecciones siguen la convención PascalCase del diccionario.
 
 ## 1. Introducción
 El presente documento establece los requisitos funcionales, no funcionales, reglas de negocio y arquitectura de **EventaFlex**. La plataforma es un sistema B2B (Business to Business) diseñado para microempresas del sector de eventos (pastelerías, alquiler de mobiliario, animadores, decoradores). Actuará como un asistente digital integral que centraliza el inventario, automatiza cotizaciones, gestiona clientes, controla la rentabilidad por evento y previene la sobreventa de capacidad operativa.
@@ -109,7 +111,8 @@ El panel `ADMIN` es una aplicación **Flutter Web independiente**, de uso exclus
 ### 7.1. Acceso y sesión
 *   Inicio de sesión con correo y contraseña mediante Firebase Auth y verificación del *custom claim* `admin: true`.
 *   Si el claim falta o es falso, el panel muestra "Acceso restringido" y cierra la sesión de inmediato, sin mostrar ningún dato.
-*   Recuperación de contraseña por correo, igual que en la app móvil.
+*   Recuperación de contraseña por correo, igual que en la app móvil, con mensaje neutro (v2.21).
+*   **Bloqueo temporal (v2.21):** 5 intentos fallidos seguidos, o `too-many-requests`, bloquean "Entrar al panel" 15 minutos en ese navegador, con el tiempo restante en pantalla, y envían una alerta de seguridad (24.2).
 *   Cierre de sesión manual visible en todas las pantallas.
 *   No existe registro público ni autoasignación de permisos desde el panel.
 
@@ -133,6 +136,11 @@ El panel `ADMIN` es una aplicación **Flutter Web independiente**, de uso exclus
 *   Filtro por estado: `abierto`, `respondido` y `cerrado`; y filtro por emergencia: Todas, Crítica, Media y Baja (v2.11).
 *   Al responder, el panel guarda `respuesta` y `respondidoEn`, y cambia el estado a `respondido`.
 *   El superadministrador puede marcar manualmente una solicitud como `cerrado`.
+
+### 7.4.1. Alertas de seguridad (v2.21)
+*   Sección "Seguridad" con contador Coral de alertas pendientes y un aviso visible en todas las secciones mientras haya alguna pendiente.
+*   Cada alerta muestra el correo intentado, el tipo de acceso (app del dueño o panel), la fecha y hora y cuántos bloqueos se agruparon.
+*   Filtro Pendientes / Todas. "Marcar como atendida" pide confirmación, borra el correo (LOPDP) y registra `atendidaEn` y `atendidaPor`.
 
 ### 7.5. Estados de pantalla
 *   Todas las vistas tienen estados de carga, vacío, error y contenido.
@@ -646,6 +654,8 @@ Los nombres de colecciones y campos de esta tabla son **obligatorios y exactos**
 
 **`Soporte/{id}`**: `negocioId` (string, igual al uid; ausente en solicitudes pre-login), `nombreNegocio` (string, 2–80), `mensaje` (string, 10–500), `estado` (`abierto`, `respondido`, `cerrado`), `respuesta` (string), `respondidoEn` (Timestamp), `creadoEn` (Timestamp, hora del servidor). v2.11: `correoContacto` (string, 5–100), `telefonoContacto` (string, 7–20), `categoria` (`acceso`, `cobro`, `tecnico`, `consulta`), `prioridad` (`critica`, `media`, `baja`), `origen` (`pre_login`, `app_autenticada`). En las solicitudes pre-login los cinco campos v2.11 son obligatorios; en las del dueño autenticado son opcionales.
 
+**`AlertasSeguridad/{id}`** (v2.21, alertas de intentos fallidos de acceso; el `id` es un SHA-256 de tipo, correo y ventana de 15 minutos, sin el correo en claro): `correo` (string, ≤ 100, normalizado en minúsculas; se vacía al atender), `tipoAcceso` (`app_dueno_negocio`, `panel_admin`), `estado` (`pendiente`, `atendida`), `reportes` (int ≥ 1, bloqueos agrupados), `creadaEn` y `actualizadaEn` (Timestamp, hora del servidor), `atendidaEn` (Timestamp, hora del servidor) y `atendidaPor` (string, uid del superadministrador). Solo la crea el Worker; nadie la borra.
+
 **`Eliminaciones/{uid}`** (v2.19, control del borrado total B4, **sin datos personales**): `estado` (`solicitada`, `en_proceso`, `completada`, `fallida`), `paso` (`inicio`, `imagenes`, `subcolecciones`, `soporte`, `auth`), `intentos` (int ≥ 0), `solicitadaEn` (Timestamp, hora del servidor) y `actualizadoEn` (Timestamp). No guarda nombre, correo, teléfono, datos de clientes ni motivos. Mientras exista con `estado` distinto de `fallida`, el negocio queda bloqueado para escribir y subir imágenes. Quién la crea y quién la avanza lo define B4 (ejecutor del Worker) y se refleja en las reglas antes de habilitar el botón.
 
 Prioridad automática del formulario público: "Perdí acceso a mi cuenta/correo" → `acceso`/`critica`; "Error urgente en evento de hoy" → `tecnico`/`critica`; "Problema técnico" → `tecnico`/`media`; "Consulta general" → `consulta`/`baja`.
@@ -668,6 +678,7 @@ Aislamiento Multi-tenant: se implementarán Reglas de Seguridad de Firestore que
 *   Un dueño solo puede crear y leer sus propias solicitudes de `Soporte`.
 *   Sin sesión solo se puede **crear** una solicitud con `origen` `pre_login`, `estado` `abierto`, sin `negocioId` ni respuesta y con todos los campos validados (v2.11). Nadie sin sesión lee, edita ni borra `Soporte`; solo el superadministrador lista, responde y cierra.
 *   El borrado de un negocio no se permite desde el cliente; solo lo realiza el Worker de derecho al olvido. El cliente no accede a `Eliminaciones/{uid}`. Antes de B4 se añadirán y probarán reglas de bloqueo por eliminación en curso.
+*   **`AlertasSeguridad` (v2.21):** solo el superadministrador lee. Ningún cliente crea ni borra. El superadministrador solo puede pasar una alerta `pendiente` a `atendida`, con `correo` vacío, `atendidaEn == request.time` y `atendidaPor == request.auth.uid`, sin tocar otros campos.
 *   Las reglas validan tipos y valores permitidos de los campos críticos (por ejemplo, `estado` solo `activo` o `suspendido`).
 *   **Auditoría (v2.19):** cuando el superadministrador cambia `estado`, debe escribir a la vez `estadoActualizadoEn == request.time` y `estadoActualizadoPor == request.auth.uid`. El dueño no puede crear ni modificar esos campos.
 *   Nota de costo: comprobar el estado de suspensión dentro de las reglas agrega una lectura por operación; es aceptable para la escala del proyecto.
@@ -684,6 +695,11 @@ Las APIs administrativas Firestore con OAuth/IAM omiten las reglas: el Worker re
 *   Usa la huella, el rostro o el PIN/patrón ya configurado en el teléfono (`local_auth`); la app no guarda ni ve la huella ni el PIN. Activar un bloqueo exige confirmar la identidad primero.
 *   La preferencia se guarda en el teléfono por usuario (uid). Tras 2 minutos en segundo plano, la app vuelve a pedir la huella o el PIN.
 *   Si el sensor falla, el candado ofrece "Cerrar sesión y entrar con contraseña" (Firebase Auth). El bloqueo local es una capa adicional: la protección real de los datos siguen siendo las reglas de Firestore (23).
+
+### 24.2. Intentos fallidos de acceso (v2.21)
+*   La app y el panel cuentan en el dispositivo los intentos fallidos de inicio de sesión (credenciales incorrectas, cuenta deshabilitada, cuenta sin permisos en el panel o `too-many-requests`). Al quinto seguido, o con `too-many-requests`, el ingreso se bloquea 15 minutos y el contador vuelve a cero. Es una capa local que complementa el límite de Firebase Auth.
+*   Al activarse el bloqueo se envía `POST /seguridad/alerta-intentos` al Worker con `{ correo, tipoAcceso }`. Como no hay sesión, el Worker aplica límite por IP (binding gratuito de Cloudflare; sin él, la ruta falla cerrada), acepta solo esos dos campos y un cuerpo de hasta 1 KB, agrupa repeticiones en el mismo documento y responde siempre `202` para no revelar si el correo existe. El panel web solo puede llamar desde los orígenes de `ORIGENES_WEB`.
+*   Recuperación de contraseña con `sendPasswordResetEmail`, validando el formato del correo y con un mensaje neutro, exista o no la cuenta.
 
 ## 25. Criterios Generales de Aceptación
 1. El sistema genera un PDF incluyendo el logotipo del dueño del negocio, los ítems sumados, la cláusula de garantía (segunda página) y el aviso de privacidad LOPDP.
