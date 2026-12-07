@@ -1,4 +1,7 @@
 // Compatibilidad con F0: material_ui aun no es una dependencia aprobada.
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuthException;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/utilidades/errores.dart';
 import '../../../datos/repositorios/autenticacion_repositorio.dart';
+import '../../../datos/servicios/intentos_acceso_servicio.dart';
+import '../../../logica/intentos_acceso.dart';
 import '../../../logica/validacion_autenticacion.dart';
 import '../../perfil/widgets/selector_rubro.dart';
 import '../widgets/campo_contrasena.dart';
@@ -15,6 +20,11 @@ import '../widgets/decoracion_acceso.dart';
 import '../widgets/marco_autenticacion.dart';
 
 enum _Vista { inicio, registro, recuperacion }
+
+/// Mensaje neutro de recuperación: no revela si el correo está registrado.
+const mensajeRecuperacionNeutro =
+    'Si el correo está registrado, te enviaremos un enlace para restablecer tu contraseña. '
+    'Revisa también la carpeta de spam.';
 
 class PantallaAutenticacion extends ConsumerStatefulWidget {
   const PantallaAutenticacion({super.key, this.registroInicial = false});
@@ -41,6 +51,9 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
   bool _cargando = false;
   String? _error;
 
+  /// Refresca cada segundo el tiempo restante del bloqueo.
+  Timer? _reloj;
+
   bool get _registro => _vista == _Vista.registro;
   bool get _recuperacion => _vista == _Vista.recuperacion;
   bool get _aceptaciones => _terminos && _privacidad && _responsable;
@@ -53,6 +66,7 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
 
   @override
   void dispose() {
+    _reloj?.cancel();
     _rubroPersonalizado.dispose();
     for (final campo in [_nombre, _correo, _telefono, _contrasena]) {
       campo.dispose();
@@ -76,8 +90,44 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
     });
   }
 
+  /// Mantiene el temporizador solo mientras hay bloqueo.
+  void _vigilarBloqueo(bool bloqueado) {
+    if (bloqueado && _reloj == null) {
+      _reloj = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (!mounted) return;
+        if (!ref.read(proveedorIntentos.notifier).bloqueado) {
+          _reloj?.cancel();
+          _reloj = null;
+        }
+        setState(() {});
+      });
+    } else if (!bloqueado && _reloj != null) {
+      _reloj!.cancel();
+      _reloj = null;
+    }
+  }
+
+  /// Inicio de sesión con el contador de intentos (DERCAS v2.21).
+  Future<void> _iniciarSesion(AutenticacionRepositorio repositorio) async {
+    final intentos = ref.read(proveedorIntentos.notifier);
+    try {
+      await repositorio.iniciarSesion(correo: _correo.text, contrasena: _contrasena.text);
+      await intentos.reiniciar();
+    } on FirebaseAuthException catch (error) {
+      if (!ControlIntentos.cuentaComoFallo(error.code)) rethrow;
+      await intentos.registrarFallo(_correo.text, forzar: error.code == 'too-many-requests');
+      if (!mounted || intentos.bloqueado) return;
+      final quedan = ControlIntentos.quedan(ref.read(proveedorIntentos));
+      setState(() => _error = quedan <= 2
+          ? '${ErroresApp.mensajeFirebase(error)} Te ${quedan == 1 ? 'queda 1 intento' : 'quedan $quedan intentos'} '
+              'antes de un bloqueo de 15 minutos.'
+          : ErroresApp.mensajeFirebase(error));
+    }
+  }
+
   Future<void> _enviar() async {
     if (_registro && !_aceptaciones) return;
+    if (_vista == _Vista.inicio && ref.read(proveedorIntentos.notifier).bloqueado) return;
     if (!_formulario.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
     setState(() {
@@ -100,20 +150,18 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
         );
         _cambiar(_Vista.inicio);
       } else if (_recuperacion) {
-        await repositorio.recuperarContrasena(_correo.text);
+        try {
+          await repositorio.recuperarContrasena(_correo.text);
+        } on FirebaseAuthException catch (error) {
+          // Mismo mensaje exista o no la cuenta (sin enumeración de correos).
+          if (error.code != 'user-not-found') rethrow;
+        }
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Te enviamos un correo para restablecer tu contraseña.',
-            ),
-          ),
+          const SnackBar(content: Text(mensajeRecuperacionNeutro)),
         );
       } else {
-        await repositorio.iniciarSesion(
-          correo: _correo.text,
-          contrasena: _contrasena.text,
-        );
+        await _iniciarSesion(repositorio);
       }
     } catch (error) {
       if (!mounted) return;
@@ -125,6 +173,10 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(proveedorIntentos);
+    final intentos = ref.read(proveedorIntentos.notifier);
+    final bloqueado = _vista == _Vista.inicio && intentos.bloqueado;
+    _vigilarBloqueo(bloqueado);
     final titulo = _registro
         ? 'Crea tu cuenta'
         : _recuperacion
@@ -252,14 +304,22 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
                 onResponsable: (v) => setState(() => _responsable = v),
               ),
             ],
-            if (_error != null) ...[
+            if (bloqueado) ...[
+              const SizedBox(height: 16),
+              _AvisoError(
+                key: const ValueKey('bloqueo-acceso'),
+                mensaje: 'Por tu seguridad bloqueamos el ingreso tras varios intentos fallidos. '
+                    'Podrás intentarlo de nuevo en ${ControlIntentos.textoRestante(intentos.restante)}. '
+                    'Si olvidaste tu contraseña, puedes recuperarla.',
+              ),
+            ] else if (_error != null) ...[
               const SizedBox(height: 16),
               _AvisoError(mensaje: _error!),
             ],
             const SizedBox(height: 24),
             ElevatedButton(
               key: const ValueKey('validar'),
-              onPressed: (_registro && !_aceptaciones) || _cargando
+              onPressed: (_registro && !_aceptaciones) || _cargando || bloqueado
                   ? null
                   : _enviar,
               child: _cargando
@@ -300,7 +360,7 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
 /// Error de Firebase dentro de la tarjeta: fondo Coral suave, ícono Coral y
 /// texto Azul noche (legibilidad DERCAS 19.3).
 class _AvisoError extends StatelessWidget {
-  const _AvisoError({required this.mensaje});
+  const _AvisoError({super.key, required this.mensaje});
 
   final String mensaje;
 
