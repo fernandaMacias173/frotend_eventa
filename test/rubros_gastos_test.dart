@@ -352,7 +352,8 @@ void main() {
         tester.view.physicalSize = const Size(360, 800);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        await tester.pumpWidget(MaterialApp(
+        // El marco sin foto lee el estilo del rubro (19.7): va con Riverpod.
+        await tester.pumpWidget(ProviderScope(child: MaterialApp(
           theme: oscuro ? TemaEventa.oscuro : TemaEventa.claro,
           home: Scaffold(
             body: Padding(
@@ -381,7 +382,7 @@ void main() {
               ),
             ),
           ),
-        ));
+        )));
         expect(tester.takeException(), isNull);
         expect(find.byIcon(Icons.cake_outlined), findsNWidgets(2));
         expect(tester.getTopLeft(find.byKey(const ValueKey('item-b'))).dx, greaterThan(170));

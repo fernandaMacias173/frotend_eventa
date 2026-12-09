@@ -151,6 +151,7 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
   );
 
   Widget _productos(Negocio negocio) => Scaffold(
+    backgroundColor: Colors.transparent,
     floatingActionButton: negocio.categorias.isEmpty
         ? null
         : FloatingActionButton.extended(

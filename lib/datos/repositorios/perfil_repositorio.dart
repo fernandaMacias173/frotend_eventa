@@ -129,3 +129,9 @@ class PerfilRepositorioFirebase implements PerfilRepositorio {
 final proveedorPerfilRepositorio = Provider<PerfilRepositorio>(
   (ref) => PerfilRepositorioFirebase(),
 );
+
+/// Rubro del negocio en vivo: al cambiarlo en Perfil, el ambiente de
+/// Catálogo, Cotizador y Clientes se actualiza al instante (19.7).
+final proveedorRubroNegocio = StreamProvider<String>(
+  (ref) => ref.watch(proveedorPerfilRepositorio).observar().map((n) => n?.rubro ?? ''),
+);

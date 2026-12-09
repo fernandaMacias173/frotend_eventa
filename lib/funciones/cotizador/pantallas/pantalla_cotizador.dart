@@ -22,6 +22,7 @@ import '../../../core/tema/medidas.dart';
 import '../../../logica/agenda_operativa.dart' show MensajesWhatsapp;
 import '../../agenda/acciones_rapidas.dart' show escribirWhatsapp, whatsappDe;
 import '../../agenda/widgets/boton_whatsapp.dart';
+import '../../apariencia/widgets/fondo_rubro.dart';
 import '../../agenda/widgets/ubicacion_entrega.dart';
 import '../../catalogo/widgets/filtro_categorias.dart';
 import '../../clientes_finanzas/widgets/insignia_categoria.dart';
@@ -52,7 +53,7 @@ class PantallaCotizador extends StatelessWidget {
       appBar: AppBar(
         title: Text(evento == null ? 'Nueva cotización' : 'Editar cotización'),
       ),
-      body: cuerpo,
+      body: FondoRubro(child: cuerpo),
     );
   }
 }

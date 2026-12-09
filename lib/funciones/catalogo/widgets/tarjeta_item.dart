@@ -1,9 +1,12 @@
 // Compatibilidad con F0: material_ui no es una dependencia aprobada.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
+import '../../../core/tema/tema_rubro.dart';
+import '../../../datos/servicios/apariencia_servicio.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../datos/modelos/item_inventario.dart';
 import '../../../logica/catalogo.dart';
@@ -201,7 +204,7 @@ class InsigniaPrecio extends StatelessWidget {
   }
 }
 
-class _Foto extends StatelessWidget {
+class _Foto extends ConsumerWidget {
   const _Foto(this.url, this.categoria, {this.rubro = '', this.tamano = 64});
   final String url;
   final String rubro;
@@ -213,13 +216,15 @@ class _Foto extends StatelessWidget {
   final String categoria;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final icono = Icon(iconoCategoria(categoria, rubro: rubro), color: context.colorTexto, size: tamano == null ? 44 : 24);
     return Container(
       width: tamano,
       height: tamano,
       decoration: BoxDecoration(
-        color: context.colorSuave,
+        // Sin foto: degradado suave del acento del rubro (19.7).
+        gradient: TemaRubro.de(ref.watch(proveedorApariencia).estiloPara(rubro), rubro)
+            .marcoSinFoto(base: context.colorSuave),
         borderRadius: tamano == null ? null : BorderRadius.circular(12),
       ),
       clipBehavior: Clip.antiAlias,
