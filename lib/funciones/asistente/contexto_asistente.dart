@@ -33,7 +33,7 @@ ContextoVoz contextoAsistente(
       ahora: DateTime.now(),
       clientes: [
         for (final c in d.clientes)
-          ClienteVoz(id: c.id, nombre: c.nombre, whatsapp: c.whatsapp, correo: c.correo, categoria: c.categoria),
+          ClienteVoz(id: c.id, nombre: c.nombre, whatsapp: c.whatsapp, correo: c.correo, categoria: d.categoriaDe(c)),
       ],
       eventos: [
         for (final e in d.eventos)

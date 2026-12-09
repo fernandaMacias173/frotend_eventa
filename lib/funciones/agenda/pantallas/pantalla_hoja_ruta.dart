@@ -7,6 +7,7 @@ import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
 import '../../../core/tema/medidas.dart';
 import '../../../core/utilidades/fechas.dart';
+import '../../../core/utilidades/formato_hora.dart';
 import '../../../datos/modelos/evento.dart';
 import '../../../datos/servicios/operacion_local.dart';
 import '../../../datos/servicios/salida_texto.dart';
@@ -40,6 +41,7 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
   String? _uid;
   final _nueva = TextEditingController();
   final _hora = TextEditingController();
+  final _focoHora = FocusNode();
   String? _errorNueva;
   String? _errorHora;
 
@@ -56,6 +58,7 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
   void dispose() {
     _nueva.dispose();
     _hora.dispose();
+    _focoHora.dispose();
     super.dispose();
   }
 
@@ -147,6 +150,38 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
     final tareas = [..._hoja!.tareas];
     tareas[i] = tareas[i].copiar(texto: texto);
     _guardar(_hoja!.copiar(tareas: tareas));
+  }
+
+  /// Tras cerrar el reloj sin elegir, los toques siguientes escriben a mano.
+  bool _escribiendoHora = false;
+
+  Future<void> _elegirHora() async {
+    // Sin teclado detrás del reloj.
+    _focoHora.unfocus();
+    final actual = FormatoHora.leer(_hora.text) ?? (9, 0);
+    final elegida = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: actual.$1, minute: actual.$2),
+      helpText: 'Hora de llegada',
+      cancelText: 'Escribir',
+      confirmText: 'Listo',
+      // Formato de 24 h (HH:mm), como se guarda en la hoja.
+      builder: (c, hijo) => MediaQuery(
+        data: MediaQuery.of(c).copyWith(alwaysUse24HourFormat: true),
+        child: hijo!,
+      ),
+    );
+    if (!mounted) return;
+    if (elegida == null) {
+      // "Escribir": queda el teclado con ":" para escribir a mano.
+      setState(() => _escribiendoHora = true);
+      _focoHora.requestFocus();
+      return;
+    }
+    final texto = FormatoHora.de(elegida.hour, elegida.minute);
+    _hora.text = texto;
+    setState(() => _escribiendoHora = false);
+    _cambiarHora(texto);
   }
 
   void _cambiarHora(String texto) {
@@ -255,15 +290,30 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
                 const SizedBox(height: Medidas.espacioM),
                 _Progreso(hoja: hoja, mover: hayMovimiento(context, ref)),
                 const SizedBox(height: Medidas.espacioM),
+                // Al tocar se abre el reloj nativo (24 h). Si se cierra sin
+                // elegir, queda el teclado con ":" y los dos puntos automáticos.
                 TextField(
                   key: const ValueKey('ruta-hora'),
                   controller: _hora,
+                  focusNode: _focoHora,
                   keyboardType: TextInputType.datetime,
+                  inputFormatters: const [FormatoHora()],
+                  onTap: _escribiendoHora ? null : _elegirHora,
+                  onTapOutside: (_) {
+                    _escribiendoHora = false;
+                    _focoHora.unfocus();
+                  },
                   onChanged: _cambiarHora,
                   decoration: InputDecoration(
                     labelText: 'Hora de llegada (opcional)',
                     hintText: '15:30',
                     prefixIcon: const Icon(Icons.schedule),
+                    suffixIcon: IconButton(
+                      key: const ValueKey('ruta-hora-reloj'),
+                      tooltip: 'Elegir en el reloj',
+                      icon: const Icon(Icons.access_time),
+                      onPressed: _elegirHora,
+                    ),
                     errorText: _errorHora,
                   ),
                 ),

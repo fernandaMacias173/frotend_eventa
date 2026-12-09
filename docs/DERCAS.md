@@ -1,6 +1,6 @@
 # DERCAS
 **Documento de Especificación de Requisitos y Características del Sistema**
-**Proyecto:** EventaFlex | **Versión:** 2.23 | **Ubicación:** Chone, Manabí, Ecuador
+**Proyecto:** EventaFlex | **Versión:** 2.24 | **Ubicación:** Chone, Manabí, Ecuador
 
 > Este documento es la **fuente de verdad** del proyecto. Todo agente de IA debe leerlo antes de desarrollar cualquier funcionalidad. Si algo no está aquí, no se inventa: se pregunta.
 >
@@ -44,6 +44,8 @@
 >
 > **Versión 2.22 (cambio autorizado por la responsable del proyecto, 2026-12-06):** el asistente (19.6, F13) consulta y registra los datos guardados del negocio. (1) **Disponibilidad de la agenda:** "¿tengo el día disponible mañana?", "¿estoy libre el sábado 12?", "¿qué días tengo libres esta semana?" o "¿y el fin de semana?" responden con los eventos del día y su nivel Verde/Amarillo/Rojo (14 y 16); los Borradores y Enviadas no ocupan agenda (RN-02). Frases como "para el día…" o "para agendar una cita" ya no se toman como nombre de cliente. (2) **Inventario:** "¿hay sillas disponibles?", "¿me alcanza para 30 mesas?", "¿qué materiales tengo?" o "¿quedan ingredientes?" leen el catálogo real: unidades libres del día (stock total menos lo reservado), control por producción o sin control. El catálogo no guarda ingredientes por separado y el asistente lo explica. (3) **Clientes:** lista, búsqueda por nombre o teléfono e historial de pedidos de un cliente, con su categoría (10). (4) **Finanzas por periodo:** ingresos (pagos), gastos y balance de hoy, la semana o el mes, y pedidos pendientes (cotizaciones por cerrar y reservas con saldo). Respetan "Proteger Finanzas". (5) **Registros con tarjeta de confirmación (RN-07):** registrar un cliente (nombre y WhatsApp obligatorio, sin duplicar nombre ni número); al pedir un pedido o evento para un cliente que no existe, ofrece registrarlo en el mismo flujo y guarda ambos al confirmar; sumar, quitar o fijar el stock total de un artículo con control `stock` (nunca por debajo de 0); y registrar un pago de un pedido con saldo, con el estado según lo pagado (15) y sin sobrevender la fecha (RN-02, 14). Usa los mismos repositorios, campos y reglas que los formularios: **no se crean colecciones ni campos** y las reglas de `BACK` no cambian. Los artículos nuevos del catálogo se siguen creando solo desde Catálogo (necesitan precio y categoría).
 >
+> **Versión 2.24 (cambio pedido por la responsable del proyecto, 2026-12-09):** VIP manual. En la edición del cliente, un interruptor "Cliente VIP" permite al dueño marcarlo como VIP en cualquier momento (`Clientes.esVipManual`, booleano opcional; ausente = `false`). Si está marcado, la categoría es VIP sin importar sus eventos; al desmarcarlo, el campo se borra y vuelve la clasificación automática por eventos Confirmados o Finalizados y los umbrales del perfil (10). Un cliente que ya es VIP por sus eventos no se puede rebajar a mano. Las reglas exigen `categoria == 'vip'` cuando `esVipManual` es `true` (23).
+
 > **Versión 2.23 (cambio autorizado por la responsable del proyecto, 2026-12-09):** transporte en la cotización y método de pago. (1) **Transporte / Envío (13):** en el Resumen del Cotizador, debajo del descuento general, un selector "Envío gratis / Cortesía" o "Cobrar envío" (concepto o zona y monto). El envío cobrado se suma al total: `totalCentavos` = Σ subtotales − descuento general + `costoEnvioCentavos`; el descuento general no se aplica al envío. La proforma lo muestra en su propia línea ("Transporte / Envío" o "Envío gratis / Cortesía: $0,00"). Es un **cobro al cliente**: no se mezcla con los gastos operativos internos (`Gastos` de tipo `transporte`, 11). (2) **Método de pago (15):** cada pago registrado (anticipo, abono o pago completo, desde la Agenda, el Cotizador o el asistente) indica "Efectivo" o "Transferencia" (`metodoPago`). Se muestra en el detalle de pagos y en la proforma. (3) **Diccionario (22.1):** `Eventos` añade `costoEnvioCentavos`, `conceptoEnvio` y `envioGratis` (opcionales; los eventos anteriores se leen sin envío) y cada elemento de `pagos` añade `metodoPago` (opcional; los pagos anteriores se muestran "Sin especificar"). Las reglas de `BACK` validan los tres campos del envío (23). (4) **Interfaz:** el Inicio compacta Ganancia Neta Real y Caja del mes, y las tarjetas de cotizaciones y pedidos del día ofrecen un acceso directo a WhatsApp con el mensaje listo (RF-06: el dueño lo revisa y lo envía). Siempre con la paleta 19.3.
 
 ## 1. Introducción
@@ -187,6 +189,7 @@ Incluirá una base de datos interna de clientes que registre el historial de con
 *   **Nuevo** (se muestra como "Normal", v2.7): 0 eventos.
 *   **Recurrente:** de 1 a 4 eventos.
 *   **VIP:** 5 o más eventos.
+*   **VIP manual (v2.24):** el dueño puede marcar a un cliente como VIP en su ficha ("Cliente VIP"). Mientras esté marcado es VIP; al desmarcarlo vuelve la clasificación automática.
 
 El sistema sugerirá descuentos aplicables directamente en la pantalla del cotizador; el porcentaje lo define el dueño (RN-01). El dueño siempre puede aceptar, cambiar o ignorar la sugerencia.
 
@@ -630,6 +633,7 @@ Los nombres de colecciones y campos de esta tabla son **obligatorios y exactos**
 | `identificacion` | string | Cédula (10 dígitos) o RUC (13 dígitos), opcional (v2.7) |
 | `categoria` | string | `nuevo`, `recurrente` o `vip` (se recalcula al cambiar estados de eventos) |
 | `totalEventos` | int | Eventos Confirmados o Finalizados |
+| `esVipManual` | bool | VIP marcado a mano por el dueño (opcional, v2.24; ausente = `false`; si es `true`, `categoria` = `vip`) |
 | `direccionReferencia` | string | Dirección o referencia de entrega (opcional, máx. 200) |
 | `latitud`, `longitud` | number | Coordenadas GPS opcionales; vacías si solo hay dirección |
 

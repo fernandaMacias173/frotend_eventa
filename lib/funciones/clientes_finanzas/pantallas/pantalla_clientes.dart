@@ -69,11 +69,16 @@ class _PantallaClientesState extends ConsumerState<PantallaClientes> {
       ..showSnackBar(SnackBar(content: Text(mensaje)));
   }
 
+  /// Umbrales del perfil para recalcular la categoría al editar (v2.24).
+  (int, int) _umbrales = (1, 5);
+
   Future<void> _abrirFormulario([Cliente? cliente]) async {
     // Un aviso anterior no debe tapar el botón Guardar del formulario.
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     final mensaje = await Navigator.of(context).push<String>(
-      MaterialPageRoute(builder: (_) => PantallaCliente(cliente: cliente)),
+      MaterialPageRoute(
+        builder: (_) => PantallaCliente(cliente: cliente, umbralRecurrente: _umbrales.$1, umbralVip: _umbrales.$2),
+      ),
     );
     if (mensaje != null) _avisar(mensaje);
   }
@@ -124,10 +129,12 @@ class _PantallaClientesState extends ConsumerState<PantallaClientes> {
       if (perfil.hasError) return _error(perfil.error!);
       final negocio = perfil.data;
       if (negocio == null) return const Center(child: CircularProgressIndicator());
+      _umbrales = (negocio.umbralRecurrente, negocio.umbralVip);
       String categoriaDe(Cliente c) => ReglasClientes.categoria(
         totalEventos: c.totalEventos,
         umbralRecurrente: negocio.umbralRecurrente,
         umbralVip: negocio.umbralVip,
+        esVipManual: c.esVipManual,
       );
       return Scaffold(
         floatingActionButton: FloatingActionButton.extended(

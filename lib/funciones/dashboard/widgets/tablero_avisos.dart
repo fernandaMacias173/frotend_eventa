@@ -202,11 +202,14 @@ class _TableroAvisosState extends ConsumerState<TableroAvisos> {
         else if (_recordatorios == null)
           const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator()))
         else if (pendientes.isEmpty)
-          const Card(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: Text('Sin recordatorios pendientes. Crea uno para "Comprar insumos" o "Cobrar saldo".'),
-            ),
+          // Vacío en una sola línea discreta: Inicio no se satura.
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+            child: Row(children: [
+              Icon(Icons.check_circle_outline, size: 18, color: Theme.of(context).textTheme.bodySmall?.color),
+              const SizedBox(width: 8),
+              Expanded(child: Text('Sin recordatorios pendientes.', style: Theme.of(context).textTheme.bodySmall)),
+            ]),
           )
         else
           for (final r in pendientes.take(6))

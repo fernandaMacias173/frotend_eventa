@@ -328,6 +328,52 @@ void main() {
           child: MaterialApp(theme: TemaEventa.claro, home: hijo),
         );
 
+    testWidgets('Caja compacta de Inicio: una fila con el disponible y el detalle en hoja inferior', (tester) async {
+      almacen.topes['uid-a'] = 50000;
+      final gastos = GastosFalso({'e1': [gasto('g1', TiposGasto.transporte, 12000)]});
+      await tester.pumpWidget(marco(
+        Scaffold(body: TarjetaCajaMes(eventos: [evento()], hoy: hoy, compacta: true)),
+        gastos: gastos,
+      ));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('caja-mes')), findsNothing);
+      expect(tester.widget<Text>(find.byKey(const ValueKey('caja-resumen'))).data, r'Disponible $380,00');
+      expect(find.text('Ver detalle'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('caja-fila')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('caja-hoja')), findsOneWidget);
+      expect(tester.widget<Text>(find.byKey(const ValueKey('caja-disponible'))).data, r'$380,00');
+      expect(find.byKey(const ValueKey('caja-ajustar')), findsOneWidget);
+      expect(find.text('Pasajes y fletes'), findsOneWidget);
+    });
+
+    testWidgets('Hoja de ruta: la hora se elige en el reloj de 24 h o se escribe con ":" automático', (tester) async {
+      await tester.pumpWidget(marco(
+        PantallaHojaRuta(evento: evento(notas: 'Hora: 17:00'), telefonoCliente: '', nombreNegocio: 'Fiestas Chone'),
+      ));
+      await tester.pumpAndSettle();
+      final campo = find.byKey(const ValueKey('ruta-hora'));
+      // Tocar el campo abre el reloj nativo con la hora actual de la hoja.
+      await tester.tap(campo);
+      await tester.pumpAndSettle();
+      expect(find.byType(TimePickerDialog), findsOneWidget);
+      await tester.tap(find.text('Listo'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(campo).controller!.text, '17:00');
+
+      // "Escribir": cierra el reloj y deja escribir; "0930" → "09:30".
+      await tester.tap(campo);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Escribir'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TimePickerDialog), findsNothing);
+      expect(tester.widget<TextField>(campo).keyboardType, TextInputType.datetime);
+      await tester.enterText(campo, '0930');
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(campo).controller!.text, '09:30');
+      expect(almacen.hojas['uid-a/e1']!.horaLlegada, '09:30');
+    });
+
     testWidgets('Caja del mes: fija el tope y alerta en Coral al pasar el 80 %', (tester) async {
       final gastos = GastosFalso({
         'e1': [gasto('g1', TiposGasto.dano, 30000), gasto('g2', TiposGasto.transporte, 12000)],

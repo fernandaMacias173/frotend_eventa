@@ -30,9 +30,23 @@ List<String> eventosDeCaja(List<Evento> eventos, String hoy) =>
 /// fijado por el dueño (guardado en el teléfono) frente a los gastos reales
 /// del mes, con desglose por categoría y alerta Coral al pasar el 80 %.
 class TarjetaCajaMes extends ConsumerStatefulWidget {
-  const TarjetaCajaMes({super.key, required this.eventos, required this.hoy, this.estilo = EstiloRubro.calido});
+  const TarjetaCajaMes({
+    super.key,
+    required this.eventos,
+    required this.hoy,
+    this.estilo = EstiloRubro.calido,
+    this.compacta = false,
+    this.enHoja = false,
+  });
 
   final List<Evento> eventos;
+
+  /// Una sola fila "Caja de mes: Disponible $X · Ver detalle" que abre el
+  /// detalle en una hoja inferior (Inicio).
+  final bool compacta;
+
+  /// Detalle completo sin el fondo de tarjeta (dentro de la hoja inferior).
+  final bool enHoja;
 
   /// fechaClave de hoy (Ecuador).
   final String hoy;
@@ -116,10 +130,8 @@ class _TarjetaCajaMesState extends ConsumerState<TarjetaCajaMes> {
       },
       hoy: widget.hoy,
     );
-    return TarjetaProfunda(
-      key: const ValueKey('caja-mes'),
-      estilo: widget.estilo,
-      child: Column(
+    if (widget.compacta) return _fila(context, caja, cargando, mes);
+    final contenido = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(children: [
@@ -154,10 +166,95 @@ class _TarjetaCajaMesState extends ConsumerState<TarjetaCajaMes> {
               FilaMonto(MetodosPago.etiqueta(key), Dinero.formatear(value), clave: 'caja-cobro-${key.isEmpty ? 'otro' : key}'),
           ],
         ],
+      );
+    if (widget.enHoja) return KeyedSubtree(key: const ValueKey('caja-mes'), child: contenido);
+    return TarjetaProfunda(key: const ValueKey('caja-mes'), estilo: widget.estilo, child: contenido);
+  }
+
+  /// Fila compacta de Inicio: disponible, barra fina y acceso al detalle.
+  Widget _fila(BuildContext context, EstadoCaja caja, bool cargando, String mes) {
+    final textos = Theme.of(context).textTheme;
+    final valor = cargando || _error != null
+        ? '…'
+        : !caja.tieneTope
+            ? 'Gastado ${Dinero.formatear(caja.gastadoCentavos)} · sin tope'
+            : '${caja.disponibleCentavos >= 0 ? 'Disponible' : 'Excedido'} ${Dinero.formatear(caja.disponibleCentavos.abs())}';
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        key: const ValueKey('caja-fila'),
+        borderRadius: BorderRadius.circular(Medidas.radioControl),
+        onTap: () => abrirDetalleCaja(context, widget.eventos, widget.hoy),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: Medidas.espacioS),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Etiqueta pequeña arriba y cifra abajo: cabe a 360 dp junto al micrófono.
+                Row(children: [
+                  Icon(Icons.savings_outlined, size: 20, color: context.colorTexto),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Caja de $mes', style: textos.bodySmall),
+                        Text(
+                          valor,
+                          key: const ValueKey('caja-resumen'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textos.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text('Ver detalle', style: textos.labelLarge?.copyWith(color: context.colorTexto)),
+                  Icon(Icons.chevron_right, color: context.colorTexto),
+                ]),
+                if (!cargando && _error == null && caja.tieneTope) ...[
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: LinearProgressIndicator(
+                      value: caja.fraccionBarra,
+                      minHeight: 4,
+                      color: caja.enAlerta ? ColoresEventa.coral : ColoresEventa.terciario,
+                      backgroundColor: context.colorSuave,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
 }
+
+/// Hoja inferior con el detalle de la Caja: barra, por categoría, ajustar
+/// tope y cobrado del mes por método (v2.23).
+Future<void> abrirDetalleCaja(BuildContext context, List<Evento> eventos, String hoy) => showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (c) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.85),
+          child: SingleChildScrollView(
+            key: const ValueKey('caja-hoja'),
+            padding: const EdgeInsets.fromLTRB(Medidas.espacioM, 0, Medidas.espacioM, Medidas.espacioL),
+            child: TarjetaCajaMes(eventos: eventos, hoy: hoy, enHoja: true),
+          ),
+        ),
+      ),
+    );
 
 class _SinTope extends StatelessWidget {
   const _SinTope({required this.alFijar, required this.gastado});

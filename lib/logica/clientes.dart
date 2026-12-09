@@ -16,12 +16,16 @@ class ReglasClientes {
   };
 
   /// Categoría según eventos Confirmados o Finalizados y los umbrales del
-  /// perfil. Con 0 eventos siempre es `nuevo` (DERCAS 10).
+  /// perfil. Con 0 eventos siempre es `nuevo` (DERCAS 10). Si el dueño lo
+  /// marcó como VIP a mano (`esVipManual`, v2.24), es VIP sin importar los
+  /// eventos; si no, manda la clasificación automática.
   static String categoria({
     required int totalEventos,
     required int umbralRecurrente,
     required int umbralVip,
+    bool esVipManual = false,
   }) {
+    if (esVipManual) return 'vip';
     if (totalEventos <= 0) return 'nuevo';
     if (totalEventos >= umbralVip) return 'vip';
     if (totalEventos >= (umbralRecurrente < 1 ? 1 : umbralRecurrente)) {

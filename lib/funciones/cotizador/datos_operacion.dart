@@ -47,6 +47,7 @@ class DatosOperacion {
     totalEventos: c.totalEventos + delta,
     umbralRecurrente: negocio.umbralRecurrente,
     umbralVip: negocio.umbralVip,
+    esVipManual: c.esVipManual,
   );
 
   /// Ajuste del cliente al pasar el evento a [nuevo] (null si no cambia o

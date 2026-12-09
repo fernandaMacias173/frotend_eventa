@@ -101,11 +101,14 @@ class PantallaDashboard extends ConsumerWidget {
           const SizedBox(height: 16),
           // Finanzas y Caja del mes: ocultas si el dueño activó "Proteger Finanzas" (v2.16).
           entra(CandadoFinanzas(
-            child: Column(children: [
-              ResumenFinanciero(eventos: datos.eventos, hoy: hoy, estilo: estilo),
-              const SizedBox(height: 16),
-              TarjetaCajaMes(eventos: datos.eventos, hoy: hoy, estilo: estilo),
-            ]),
+            // Una sola tarjeta: Ganancia Neta, Cobrado/Gastos y la fila de la
+            // Caja, que abre su detalle en una hoja inferior.
+            child: ResumenFinanciero(
+              eventos: datos.eventos,
+              hoy: hoy,
+              estilo: estilo,
+              pie: TarjetaCajaMes(eventos: datos.eventos, hoy: hoy, compacta: true),
+            ),
           )),
           const SizedBox(height: 12),
           entra(LayoutBuilder(

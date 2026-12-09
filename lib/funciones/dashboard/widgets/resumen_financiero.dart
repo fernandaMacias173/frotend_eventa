@@ -22,7 +22,10 @@ import '../../clientes_finanzas/widgets/indicador_ganancia.dart' show IndicadorG
 /// Finanzas del mes en el Dashboard (DERCAS 9 y 11): cobrado, gastos y
 /// Ganancia Neta del mes de los eventos Confirmados o Finalizados.
 class ResumenFinanciero extends ConsumerStatefulWidget {
-  const ResumenFinanciero({super.key, required this.eventos, required this.hoy, this.estilo = EstiloRubro.calido});
+  const ResumenFinanciero({super.key, required this.eventos, required this.hoy, this.estilo = EstiloRubro.calido, this.pie});
+
+  /// Contenido al final de la tarjeta (en Inicio, la fila de la Caja).
+  final Widget? pie;
 
   /// Estilo del rubro para el degradado de la tarjeta (solo paleta oficial).
   final EstiloRubro estilo;
@@ -161,6 +164,11 @@ class _ResumenFinancieroState extends ConsumerState<ResumenFinanciero> {
           if (!cargando && _error == null && resumen.eventos > 0) ...[
             const SizedBox(height: 12),
             IndicadorGanancia(rentabilidad: resumen.comoRentabilidad),
+          ],
+          if (widget.pie case final pie?) ...[
+            const SizedBox(height: 8),
+            Divider(height: 1, color: context.colorBorde),
+            pie,
           ],
         ],
       ),

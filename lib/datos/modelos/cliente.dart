@@ -14,6 +14,7 @@ class Cliente {
     this.totalEventos = 0,
     this.latitud,
     this.longitud,
+    this.esVipManual = false,
   });
 
   final String id;
@@ -32,6 +33,10 @@ class Cliente {
 
   Coordenadas? get gps => Coordenadas.desde(latitud, longitud);
 
+  /// VIP marcado a mano por el dueño (v2.24). `false` = clasificación
+  /// automática por eventos. Solo se guarda cuando es `true`.
+  final bool esVipManual;
+
   /// Campos que edita el dueño. `categoria` y `totalEventos` los mantiene el
   /// sistema al confirmar o finalizar eventos (DERCAS 10).
   Map<String, Object> camposEditables() => {
@@ -42,6 +47,7 @@ class Cliente {
     'direccionReferencia': direccionReferencia.trim(),
     'notas': notas.trim(),
     ...?gps?.aMapa(),
+    if (esVipManual) 'esVipManual': true,
   };
 
   Cliente conEventos(int total, String categoria) => Cliente(
@@ -56,6 +62,7 @@ class Cliente {
     totalEventos: total,
     latitud: latitud,
     longitud: longitud,
+    esVipManual: esVipManual,
   );
 
   factory Cliente.desdeMapa(String id, Map<String, dynamic> mapa) => Cliente(
@@ -70,5 +77,6 @@ class Cliente {
     totalEventos: (mapa['totalEventos'] as num?)?.toInt() ?? 0,
     latitud: Coordenadas.deMapa(mapa)?.latitud,
     longitud: Coordenadas.deMapa(mapa)?.longitud,
+    esVipManual: mapa['esVipManual'] == true,
   );
 }
