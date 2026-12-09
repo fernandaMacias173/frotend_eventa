@@ -95,9 +95,9 @@ Future<void> abrirFicha(
         nota: 'Saldo',
       );
     case AccionFicha.abono:
-      final monto = await pedirMontoAbono(context, e.saldoCentavos);
-      if (monto != null && context.mounted) {
-        await registrarPago(context, ref, datos, e, monto, nota: 'Abono');
+      final abono = await pedirMontoAbono(context, e.saldoCentavos);
+      if (abono != null && context.mounted) {
+        await registrarPago(context, ref, datos, e, abono.monto, nota: 'Abono', metodoPago: abono.metodo);
       }
     case AccionFicha.cierre:
       await alternarCierre(context, ref, e, datos.negocio.rubro);
@@ -172,6 +172,33 @@ class _Ficha extends StatelessWidget {
             Text(
               'Pagado: ${Dinero.formatear(e.totalPagadoCentavos)} · Saldo: ${Dinero.formatear(e.saldoCentavos)}',
             ),
+            if (e.envio.gratis)
+              const Text('Envío gratis / Cortesía')
+            else if (e.envio.cobrado)
+              Text('Incluye transporte: ${e.envio.concepto} — ${Dinero.formatear(e.envio.costoCentavos)}'),
+            // Detalle de pagos con su método (v2.23).
+            for (final p in e.pagos)
+              Padding(
+                key: ValueKey('pago-${p.id}'),
+                padding: const EdgeInsets.only(top: 4),
+                child: Row(children: [
+                  Icon(
+                    p.metodoPago == MetodosPago.transferencia ? Icons.account_balance_outlined : Icons.payments_outlined,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '${Fechas.legible(Fechas.fechaClave(p.fecha.toDate()))} · ${MetodosPago.etiqueta(p.metodoPago)}'
+                      '${p.nota.isEmpty ? '' : ' · ${p.nota}'}',
+                    ),
+                  ),
+                  Text(
+                    Dinero.formatear(p.montoCentavos),
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()]),
+                  ),
+                ]),
+              ),
             // Gastos y Ganancia Neta Real solo en eventos reales (DERCAS 11).
             if (e.estado != EstadosEvento.borrador &&
                 e.estado != EstadosEvento.enviado) ...[

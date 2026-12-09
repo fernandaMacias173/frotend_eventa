@@ -76,12 +76,14 @@ void main() {
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
   });
 
-  testWidgets('selección personalizada: sin marcar nada no se puede generar', (tester) async {
+  testWidgets('selección personalizada: sin marcar nada no se genera y se avisa', (tester) async {
     await abrir(tester, items);
     await pulsar(tester, find.byKey(const ValueKey('generar-catalogo-pdf')));
     await pulsar(tester, find.byKey(const ValueKey('alcance-seleccion')));
     expect(find.byKey(const ValueKey('marcar-c')), findsNothing, reason: 'los inactivos no se ofrecen');
-    expect(tester.widget<FilledButton>(find.byKey(const ValueKey('compartir-catalogo'))).onPressed, isNull);
+    await pulsar(tester, find.byKey(const ValueKey('compartir-catalogo')));
+    expect(find.text('Marca al menos un producto para crear el catálogo.'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
     await pulsar(tester, find.byKey(const ValueKey('marcar-b')));
     expect(tester.widget<CheckboxListTile>(find.byKey(const ValueKey('marcar-b'))).value, isTrue);
     await tester.drag(find.byType(ListView).last, const Offset(0, 800));

@@ -68,6 +68,8 @@ class EventosRepositorioFirebase implements EventosRepositorio {
       ...evento.aMapa(),
       // Sin GPS: quita las coordenadas anteriores (F12, opcionales).
       if (evento.gps == null) ...{'latitud': FieldValue.delete(), 'longitud': FieldValue.delete()},
+      // Sin envío: quita los campos de un envío anterior (v2.23, opcionales).
+      if (!evento.envio.definido) for (final c in Envio.campos) c: FieldValue.delete(),
       'actualizadoEn': FieldValue.serverTimestamp(),
     }),
   );

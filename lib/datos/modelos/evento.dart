@@ -11,17 +11,22 @@ class Pago {
     required this.montoCentavos,
     required this.fecha,
     this.nota = '',
+    this.metodoPago = '',
   });
   final String id;
   final int montoCentavos;
   final Timestamp fecha;
   final String nota;
 
+  /// `efectivo` o `transferencia` (v2.23); vacío en pagos anteriores.
+  final String metodoPago;
+
   Map<String, Object> aMapa() => {
     'id': id,
     'montoCentavos': montoCentavos,
     'fecha': fecha,
     'nota': nota,
+    if (metodoPago.isNotEmpty) 'metodoPago': metodoPago,
   };
 
   factory Pago.desdeMapa(Map<String, dynamic> m) => Pago(
@@ -29,6 +34,7 @@ class Pago {
     montoCentavos: (m['montoCentavos'] as num?)?.toInt() ?? 0,
     fecha: m['fecha'] as Timestamp? ?? Timestamp.now(),
     nota: m['nota'] as String? ?? '',
+    metodoPago: m['metodoPago'] as String? ?? '',
   );
 }
 
@@ -52,6 +58,7 @@ class Evento {
     this.direccionReferencia = '',
     this.latitud,
     this.longitud,
+    this.envio = Envio.ninguno,
   });
 
   final String id;
@@ -75,6 +82,9 @@ class Evento {
   final double? longitud;
 
   Coordenadas? get gps => Coordenadas.desde(latitud, longitud);
+
+  /// Transporte cobrado al cliente o de cortesía (v2.23).
+  final Envio envio;
 
   int get saldoCentavos =>
       (totalCentavos - totalPagadoCentavos).clamp(0, totalCentavos);
@@ -106,6 +116,7 @@ class Evento {
     'notas': notas,
     'direccionReferencia': direccionReferencia,
     ...?gps?.aMapa(),
+    ...envio.aMapa(),
   };
 
   factory Evento.desdeMapa(String id, Map<String, dynamic> m) => Evento(
@@ -132,6 +143,7 @@ class Evento {
     direccionReferencia: m['direccionReferencia'] as String? ?? '',
     latitud: Coordenadas.deMapa(m)?.latitud,
     longitud: Coordenadas.deMapa(m)?.longitud,
+    envio: Envio.deMapa(m),
   );
 
   Evento copiar({String? estado, List<Pago>? pagos, int? totalPagadoCentavos}) =>
@@ -153,5 +165,6 @@ class Evento {
         direccionReferencia: direccionReferencia,
         latitud: latitud,
         longitud: longitud,
+        envio: envio,
       );
 }

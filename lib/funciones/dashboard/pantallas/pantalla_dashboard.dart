@@ -72,36 +72,27 @@ class PantallaDashboard extends ConsumerWidget {
         children: [
           entra(CabeceraViva(nombre: datos.negocio.nombre, rubro: datos.negocio.rubro, hoy: hoy)),
           const SizedBox(height: 12),
-          entra(Wrap(
-            spacing: 8,
-            runSpacing: 8,
+          // Accesos rápidos: una fila simétrica de 4 botones iguales.
+          entra(Row(
             children: [
-              Rebote(activo: mover, child: FilledButton.icon(
-                key: const ValueKey('atajo-cotizacion'),
-                onPressed: alNuevaCotizacion,
-                icon: const Icon(Icons.request_quote_outlined),
-                label: const Text('Nueva cotización'),
-              )),
-              Rebote(activo: mover, child: OutlinedButton.icon(
-                key: const ValueKey('atajo-articulo'),
-                onPressed: () => _abrir(context, PantallaItem(categorias: datos.negocio.categorias, rubro: datos.negocio.rubro)),
-                icon: const Icon(Icons.add_box_outlined),
-                label: const Text('Agregar artículo'),
-              )),
-              Rebote(activo: mover, child: OutlinedButton.icon(
-                key: const ValueKey('atajo-cliente'),
-                onPressed: () => _abrir(context, const PantallaCliente()),
-                icon: const Icon(Icons.person_add_alt_1_outlined),
-                label: const Text('Nuevo cliente'),
-              )),
-              OutlinedButton.icon(
-                onPressed: alAbrirPerfil,
-                icon: const Icon(Icons.storefront_outlined),
-                label: const Text('Perfil del negocio'),
-              ),
+              for (final (i, a) in [
+                (const ValueKey('atajo-cotizacion'), Icons.request_quote_outlined, 'Cotizar', 'Nueva cotización', alNuevaCotizacion),
+                (const ValueKey('atajo-articulo'), Icons.add_box_outlined, 'Artículo', 'Agregar artículo',
+                    () => _abrir(context, PantallaItem(categorias: datos.negocio.categorias, rubro: datos.negocio.rubro))),
+                (const ValueKey('atajo-cliente'), Icons.person_add_alt_1_outlined, 'Cliente', 'Nuevo cliente',
+                    () => _abrir(context, const PantallaCliente())),
+                (const ValueKey('atajo-perfil'), Icons.storefront_outlined, 'Perfil', 'Perfil del negocio', alAbrirPerfil),
+              ].indexed) ...[
+                if (i > 0) const SizedBox(width: 8),
+                Expanded(
+                  child: Rebote(
+                    activo: mover,
+                    child: _AccesoRapido(clave: a.$1, icono: a.$2, etiqueta: a.$3, descripcion: a.$4, alTocar: a.$5, principal: i == 0),
+                  ),
+                ),
+              ],
             ],
-          ),
-          ),
+          )),
           const SizedBox(height: 16),
           // Vista operativa del día (v2.17).
           entra(EntregasRetiros(datos: datos, hoy: hoy)),
@@ -232,4 +223,82 @@ class PantallaDashboard extends ConsumerWidget {
       );
     },
   );
+}
+
+/// Acceso rápido del Inicio: ícono en círculo y etiqueta corta, mismo
+/// tamaño para los 4. "Cotizar" va destacado en Azul noche (botón principal).
+class _AccesoRapido extends StatelessWidget {
+  const _AccesoRapido({
+    required this.clave,
+    required this.icono,
+    required this.etiqueta,
+    required this.descripcion,
+    required this.alTocar,
+    this.principal = false,
+  });
+  final Key clave;
+  final IconData icono;
+  final String etiqueta;
+  final String descripcion;
+  final VoidCallback alTocar;
+  final bool principal;
+
+  @override
+  Widget build(BuildContext context) {
+    // Principal: Azul noche con texto blanco (Lila en modo oscuro, texto Azul noche).
+    final fondo = principal
+        ? (context.modoOscuro ? ColoresEventa.secundario : ColoresEventa.primario)
+        : context.colorTarjeta;
+    final texto = principal
+        ? (context.modoOscuro ? ColoresEventa.primario : ColoresEventa.superficie)
+        : context.colorTexto;
+    final circulo = principal ? texto.withValues(alpha: 0.16) : ColoresEventa.secundario.withValues(alpha: 0.35);
+    return Semantics(
+      button: true,
+      label: descripcion,
+      excludeSemantics: true,
+      onTap: alTocar,
+      child: Tooltip(
+        message: descripcion,
+        excludeFromSemantics: true,
+        child: Material(
+          color: fondo,
+          borderRadius: BorderRadius.circular(Medidas.radioTarjeta),
+          child: InkWell(
+            key: clave,
+            onTap: alTocar,
+            borderRadius: BorderRadius.circular(Medidas.radioTarjeta),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 84),
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(Medidas.radioTarjeta),
+                border: principal ? null : Border.all(color: context.colorBorde),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(color: circulo, shape: BoxShape.circle),
+                    child: Icon(icono, color: texto, size: 22),
+                  ),
+                  const SizedBox(height: 6),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      etiqueta,
+                      maxLines: 1,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(color: texto, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

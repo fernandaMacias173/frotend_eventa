@@ -298,13 +298,21 @@ void main() {
     test('registra un pago (ingreso) con el estado que corresponde', () {
       expect(i('Ana me pagó 60 dólares').tipo, TipoIntencion.registrarPago);
       expect(i('Registra un abono de 20 dólares de Rosa').tipo, TipoIntencion.registrarPago);
-      final pago = tipo<RespuestaConfirmacion>(a.procesar('Ana me pagó 60 dólares')).accion as RegistrarPago;
-      expect((pago.eventoId, pago.montoCentavos, pago.estadoNuevo, pago.saldoTrasPagoCentavos), ('e1', 6000, EstadosEvento.confirmado, 0));
+      // Sin decir cómo pagó, pregunta Efectivo o Transferencia (v2.23).
+      final metodo = tipo<RespuestaEleccion>(a.procesar('Ana me pagó 60 dólares'));
+      expect(metodo.texto, '¿Te pagó en efectivo o por transferencia?');
+      expect([for (final o in metodo.opciones) o.etiqueta], ['Efectivo', 'Transferencia']);
+      final pago = tipo<RespuestaConfirmacion>(a.procesar('por transferencia')).accion as RegistrarPago;
+      expect((pago.eventoId, pago.montoCentavos, pago.estadoNuevo, pago.saldoTrasPagoCentavos, pago.metodoPago),
+          ('e1', 6000, EstadosEvento.confirmado, 0, MetodosPago.transferencia));
+      expect(pago.filas, contains(('Método', 'Transferencia')));
       a.cancelar();
 
-      // Anticipo de un Borrador: pasa a Reserva parcial si hay capacidad.
-      final anticipo = tipo<RespuestaConfirmacion>(a.procesar('Registra un abono de 20 dólares de Rosa')).accion as RegistrarPago;
-      expect(anticipo.estadoNuevo, EstadosEvento.reservaParcial);
+      // Dicho en la frase: no pregunta. Anticipo de un Borrador: pasa a
+      // Reserva parcial si hay capacidad.
+      final anticipo =
+          tipo<RespuestaConfirmacion>(a.procesar('Registra un abono de 20 dólares de Rosa en efectivo')).accion as RegistrarPago;
+      expect((anticipo.estadoNuevo, anticipo.metodoPago), (EstadosEvento.reservaParcial, MetodosPago.efectivo));
       a.cancelar();
 
       expect(a.procesar('Ana me pagó 100 dólares').texto, r'El saldo de ese pedido es $60,00. ¿De cuánto fue el pago?');

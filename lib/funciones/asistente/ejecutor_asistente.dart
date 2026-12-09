@@ -58,14 +58,19 @@ Future<String> ejecutarAccion(WidgetRef ref, AccionConfirmada confirmada, {requi
       if (item == null) return 'No encontré "$nombre" en tu catálogo. No cambié nada.';
       final r = await ref.read(proveedorCatalogoRepositorio).actualizar(item.conStock(nuevo));
       return mensajeEscritura(r, 'Stock de $nombre actualizado: $nuevo unidades.');
-    case RegistrarPago(:final eventoId, :final montoCentavos):
+    case RegistrarPago(:final eventoId, :final montoCentavos, :final metodoPago):
       final d = datos;
       final evento = d?.eventos.where((e) => e.id == eventoId).firstOrNull;
       if (d == null || evento == null) return 'Ese pedido ya no existe. No registré el pago.';
       if (montoCentavos > evento.saldoCentavos) return 'El saldo del pedido cambió. No registré el pago: vuelve a pedírmelo.';
       final pagado = evento.totalPagadoCentavos + montoCentavos;
       final nuevo = estadoTrasPagos(evento, pagado);
-      final pago = Pago(id: DateTime.now().microsecondsSinceEpoch.toString(), montoCentavos: montoCentavos, fecha: Timestamp.now());
+      final pago = Pago(
+        id: DateTime.now().microsecondsSinceEpoch.toString(),
+        montoCentavos: montoCentavos,
+        fecha: Timestamp.now(),
+        metodoPago: metodoPago,
+      );
       final r = await ref.read(proveedorEventosRepositorio).cambiar(
             evento.copiar(estado: nuevo, pagos: [...evento.pagos, pago], totalPagadoCentavos: pagado),
             ajuste: d.ajuste(evento, nuevo),

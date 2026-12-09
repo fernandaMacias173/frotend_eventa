@@ -196,6 +196,14 @@ extension _Registros on Asistente {
         );
       }
     }
+    // Efectivo o transferencia (v2.23): si no lo dijo, se pregunta
+    // (después de validar capacidad: si no se puede, no se pregunta).
+    if (tr.metodoPago.isEmpty) {
+      tr
+        ..eligiendo = _Eleccion.metodoPago
+        ..opciones = [for (final m in MetodosPago.todos) OpcionVoz(m, MetodosPago.etiqueta(m))];
+      return RespuestaEleccion('¿Te pagó en efectivo o por transferencia?', tr.opciones);
+    }
     return _confirmacion(
       RegistrarPago(
         eventoId: e.id,
@@ -203,6 +211,7 @@ extension _Registros on Asistente {
         montoCentavos: tr.monto!,
         estadoNuevo: nuevo,
         saldoTrasPagoCentavos: e.totalCentavos - pagado,
+        metodoPago: tr.metodoPago,
       ),
       'Revisa el pago antes de guardarlo.',
     );

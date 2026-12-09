@@ -13,7 +13,39 @@ class TextoVoz {
     // Coma o punto de puntuación (no decimal) → espacio.
     t = t.replaceAll(RegExp(r'(?<!\d)[,.]|[,.](?!\d)'), ' ');
     t = t.replaceAll(RegExp(r'\s+'), ' ').trim();
-    return NumerosVoz.aCifras(t);
+    return NumerosVoz.aCifras(coloquial(t));
+  }
+
+  /// Abreviaturas y errores típicos de dictado o de chat ("q", "pa",
+  /// "kuanto", "qedan"), palabra por palabra.
+  static const _palabras = {
+    'q': 'que', 'k': 'que', 'ke': 'que', 'pa': 'para', 'xq': 'porque', 'pq': 'porque', 'porq': 'porque',
+    'porfa': 'por favor', 'porfis': 'por favor', 'plis': 'por favor', 'pls': 'por favor',
+    'tmb': 'tambien', 'tb': 'tambien', 'kiero': 'quiero', 'kuanto': 'cuanto', 'cuato': 'cuanto', 'cuanot': 'cuanto',
+    'kuantos': 'cuantos', 'kuantas': 'cuantas', 'qedan': 'quedan', 'qeda': 'queda', 'kedan': 'quedan', 'keda': 'queda',
+    'hoi': 'hoy', 'oy': 'hoy', 'maniana': 'manana', 'mnana': 'manana', 'manan': 'manana', 'ola': 'hola', 'holi': 'hola',
+    'grax': 'gracias', 'grcs': 'gracias', 'd': 'de', 'ganao': 'ganado', 'pagao': 'pagado', 'cobrao': 'cobrado',
+    'pasao': 'pasado', 'toy': 'estoy', 'sabdo': 'sabado', 'domigo': 'domingo',
+  };
+
+  /// Frases coloquiales de Ecuador llevadas a la forma que entiende el
+  /// asistente ("¿qué más?" es un saludo; "plata" es dinero).
+  static final _frases = <(RegExp, String)>[
+    (RegExp(r'^(?:hola )?que mas(?: (?:mijo|mija|pana|veci))?$'), 'hola'),
+    (RegExp(r'\bcomo (?:estamos|ando|voy|vamos|va) (?:de|con|la|el) (?:plata|dinero|billete|negocio)\b'), 'como voy este mes'),
+    (RegExp(r'\bquien(?:es)? (?:me )?debe(?:n)?\b'), 'cuanto me deben'),
+    (RegExp(r'\bcuanto (?:me )?queda (?:de|en) (?:la )?caja\b'), 'como va la caja'),
+    (RegExp(r'\be (\w+(?:ado|ido))\b'), r'he $1'),
+  ];
+
+  static String coloquial(String t) {
+    var r = t.split(' ').map((p) => _palabras[p] ?? p).join(' ');
+    for (final (patron, forma) in _frases) {
+      r = forma.contains(r'$1')
+          ? r.replaceAllMapped(patron, (m) => forma.replaceAll(r'$1', m.group(1)!))
+          : r.replaceAll(patron, forma);
+    }
+    return r;
   }
 
   /// Quita palabras vacías al inicio y al final ("el", "la", "de"...).

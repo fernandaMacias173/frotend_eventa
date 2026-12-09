@@ -82,6 +82,32 @@ class PerfilRubro {
         _ => false,
       };
 
+  /// Nombre y ayuda del "Límite de producción diario" (DERCAS 14) según el
+  /// rubro. Siempre cuenta **pedidos por día** (los que tienen artículos con
+  /// control por producción); solo cambia cómo se le llama en cada negocio.
+  static ({String etiqueta, String ayuda}) limiteProduccion(String rubro) => switch (tipoDe(rubro)) {
+        TipoRubro.mobiliario => (
+            etiqueta: 'Máximo de montajes por día',
+            ayuda: 'Eventos que tu equipo puede montar y entregar el mismo día.',
+          ),
+        TipoRubro.decoracion => (
+            etiqueta: 'Máximo de montajes por día',
+            ayuda: 'Decoraciones que puedes montar en sitio el mismo día.',
+          ),
+        TipoRubro.reposteria => (
+            etiqueta: 'Máximo de pedidos por día',
+            ayuda: 'Pedidos (tortas, postres, mesas dulces) que tu cocina puede preparar el mismo día.',
+          ),
+        TipoRubro.catering => (
+            etiqueta: 'Máximo de banquetes por día',
+            ayuda: 'Eventos que tu cocina y tu personal pueden atender el mismo día.',
+          ),
+        TipoRubro.otro => (
+            etiqueta: 'Máximo de pedidos o servicios por día',
+            ayuda: 'Trabajos que puedes atender el mismo día.',
+          ),
+      };
+
   /// Diseño "vitrina" (v2.18): tarjetas en 2 columnas con la foto como
   /// protagonista en Catálogo y Cotizador. Mobiliario mantiene la lista
   /// enfocada en inventario y logística.

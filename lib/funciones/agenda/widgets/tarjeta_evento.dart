@@ -178,6 +178,7 @@ class TarjetaEvento extends StatelessWidget {
                       icono: Icons.chat_outlined,
                       texto: 'WhatsApp',
                       alTocar: alWhatsapp,
+                      destacada: true,
                     ),
                     _AccionRapida(
                       clave: 'ruta-${e.id}',
@@ -212,11 +213,15 @@ class _AccionRapida extends StatelessWidget {
     required this.icono,
     required this.texto,
     required this.alTocar,
+    this.destacada = false,
   });
   final String clave;
   final IconData icono;
   final String texto;
   final VoidCallback? alTocar;
+
+  /// WhatsApp (v2.23): el ícono va en un círculo Menta.
+  final bool destacada;
 
   @override
   Widget build(BuildContext context) => Expanded(
@@ -234,7 +239,15 @@ class _AccionRapida extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icono, size: 22),
+          if (destacada && alTocar != null)
+            Container(
+              width: 32,
+              height: 26,
+              decoration: BoxDecoration(color: ColoresEventa.terciario, borderRadius: BorderRadius.circular(13)),
+              child: Icon(icono, size: 18, color: ColoresEventa.primario),
+            )
+          else
+            Icon(icono, size: 22),
           const SizedBox(height: 2),
           Text(texto, maxLines: 1, overflow: TextOverflow.ellipsis),
         ],

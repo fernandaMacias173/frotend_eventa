@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../datos/repositorios/catalogo_repositorio.dart';
 import '../../../datos/repositorios/logo_repositorio.dart';
 import '../../../datos/repositorios/perfil_repositorio.dart';
+import '../../../logica/perfil_rubro.dart';
 import '../../../logica/rubros.dart';
 import '../../../logica/validacion_perfil.dart';
 import '../controlador_perfil.dart';
@@ -227,25 +228,31 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  TextFormField(
-                    key: const ValueKey('perfil-limite'),
-                    controller: _limite,
-                    enabled: !_controlador.guardando,
-                    validator: ValidacionPerfil.limite,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Límite de producción diario',
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text('0 si no aplica un límite de producción.'),
-                  const SizedBox(height: 24),
                   SelectorRubro(
                     opcion: _rubro,
                     personalizado: _rubroPersonalizado,
                     habilitado: !_controlador.guardando,
                     alCambiar: _cambiarRubro,
                   ),
+                  const SizedBox(height: 24),
+                  // El nombre del límite cambia al instante con el rubro elegido.
+                  Builder(builder: (context) {
+                    final limite = PerfilRubro.limiteProduccion(
+                      SelectorRubro.resolver(_rubro, _rubroPersonalizado),
+                    );
+                    return TextFormField(
+                      key: const ValueKey('perfil-limite'),
+                      controller: _limite,
+                      enabled: !_controlador.guardando,
+                      validator: ValidacionPerfil.limite,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: limite.etiqueta,
+                        helperText: '${limite.ayuda} 0 si no aplica un límite.',
+                        helperMaxLines: 3,
+                      ),
+                    );
+                  }),
                   const SizedBox(height: 24),
                   EditorCategorias(
                     categorias: _categorias,

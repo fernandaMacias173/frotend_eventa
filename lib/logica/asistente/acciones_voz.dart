@@ -169,6 +169,7 @@ class RegistrarPago extends AccionPendiente {
     required this.montoCentavos,
     required this.estadoNuevo,
     required this.saldoTrasPagoCentavos,
+    this.metodoPago = '',
   });
 
   final String eventoId;
@@ -176,6 +177,9 @@ class RegistrarPago extends AccionPendiente {
   final int montoCentavos;
   final String estadoNuevo;
   final int saldoTrasPagoCentavos;
+
+  /// `efectivo` o `transferencia` (v2.23).
+  final String metodoPago;
 
   @override
   String get accion => 'Registrar pago';
@@ -185,6 +189,7 @@ class RegistrarPago extends AccionPendiente {
         ('Acción', accion),
         ('Pedido', eventoEtiqueta),
         ('Monto', Dinero.formatear(montoCentavos)),
+        ('Método', MetodosPago.etiqueta(metodoPago)),
         ('Saldo', saldoTrasPagoCentavos <= 0 ? 'Pagado completo' : Dinero.formatear(saldoTrasPagoCentavos)),
         ('Estado', EstadosEvento.etiquetas[estadoNuevo] ?? estadoNuevo),
       ];

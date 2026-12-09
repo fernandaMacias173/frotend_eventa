@@ -250,10 +250,25 @@ class _PanelAsistenteState extends ConsumerState<PanelAsistente> {
 
   Widget _conversacion(BuildContext context) {
     if (_mensajes.isEmpty) {
+      final datos = _datos;
+      // Saludo del rubro y avisos de capacidad y stock de la semana (v2.23).
+      final avisos = datos == null
+          ? const <String>[]
+          : AvisosVoz.proactivos(contextoAsistente(datos, hoy: Fechas.ahora()));
       return ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Text('Dicta o escribe lo que necesitas: crear pedidos, consultar tu agenda y tus finanzas o cambiar la apariencia. Antes de guardar cualquier dato del negocio te mostraré una tarjeta para confirmarlo.'),
+          Text(AvisosVoz.saludo(datos?.negocio.rubro ?? '')),
+          if (avisos.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            BurbujaAsistente(
+              key: const ValueKey('asistente-avisos'),
+              texto: 'Para tener en cuenta esta semana:',
+              lineas: avisos,
+            ),
+          ],
+          const SizedBox(height: 12),
+          const Text('Dicta o escribe lo que necesitas. Antes de guardar cualquier dato del negocio te mostraré una tarjeta para confirmarlo.'),
           const SizedBox(height: 16),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final ejemplo in const [

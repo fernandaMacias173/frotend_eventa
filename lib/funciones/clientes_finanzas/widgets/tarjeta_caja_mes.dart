@@ -15,6 +15,7 @@ import '../../../datos/modelos/evento.dart';
 import '../../../datos/modelos/gasto.dart';
 import '../../../datos/repositorios/gastos_repositorio.dart';
 import '../../../datos/servicios/operacion_local.dart';
+import '../../../logica/cotizacion.dart' show MetodosPago;
 import '../../../logica/apariencia.dart';
 import '../../../logica/presupuesto_mensual.dart';
 import '../../apariencia/widgets/controles_apariencia.dart';
@@ -90,6 +91,13 @@ class _TarjetaCajaMesState extends ConsumerState<TarjetaCajaMes> {
     ));
   }
 
+  Map<String, int> _cobrosDelMes() => MetodosPago.sumar([
+        for (final e in widget.eventos)
+          for (final p in e.pagos)
+            if (Fechas.fechaClave(p.fecha.toDate()).startsWith(widget.hoy.substring(0, 7)))
+              (metodo: p.metodoPago, centavos: p.montoCentavos),
+      ]);
+
   @override
   Widget build(BuildContext context) {
     final uid = uidSesion(ref);
@@ -126,9 +134,7 @@ class _TarjetaCajaMesState extends ConsumerState<TarjetaCajaMes> {
                 label: const Text('Ajustar'),
               ),
           ]),
-          const SizedBox(height: 4),
-          Text('Presupuesto operativo: mobiliario, pasajes, fletes y ayudantes.', style: textos.bodySmall),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           if (cargando)
             const LinearProgressIndicator()
           else if (_error != null)
@@ -137,6 +143,16 @@ class _TarjetaCajaMesState extends ConsumerState<TarjetaCajaMes> {
             _SinTope(alFijar: () => _ajustar(uid, 0), gastado: caja.gastadoCentavos)
           else
             _ConTope(caja: caja),
+          // Cobros del mes por método (v2.23): Efectivo vs. Transferencia.
+          if (_cobrosDelMes() case final cobros when cobros.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Divider(height: 1, color: context.colorBorde),
+            const SizedBox(height: 8),
+            Text('Cobrado este mes', style: textos.labelLarge),
+            const SizedBox(height: 4),
+            for (final MapEntry(:key, :value) in cobros.entries)
+              FilaMonto(MetodosPago.etiqueta(key), Dinero.formatear(value), clave: 'caja-cobro-${key.isEmpty ? 'otro' : key}'),
+          ],
         ],
       ),
     );
@@ -154,8 +170,7 @@ class _SinTope extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Fija un tope mensual (por ejemplo \$500) y te avisaremos antes de pasarte. '
-            'Este mes llevas ${Dinero.formatear(gastado)} en gastos.',
+            'Llevas ${Dinero.formatear(gastado)} en gastos. Fija un tope y te avisamos antes de pasarte.',
           ),
           const SizedBox(height: 12),
           Align(
@@ -190,7 +205,7 @@ class _ConTope extends ConsumerWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(999),
             child: SizedBox(
-              height: 14,
+              height: 6,
               child: Stack(children: [
                 Positioned.fill(child: ColoredBox(color: context.colorSuave)),
                 // Barra Gastado vs. Disponible: crece suavemente hasta su valor.
@@ -211,14 +226,17 @@ class _ConTope extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 8),
-        FilaMonto('Gastado (${caja.porcentaje} %)', Dinero.formatear(caja.gastadoCentavos), clave: 'caja-gastado'),
-        FilaMonto(
-          disponible >= 0 ? 'Disponible' : 'Excedido',
-          Dinero.formatear(disponible.abs()),
-          clave: 'caja-disponible',
-          destacada: true,
-        ),
-        FilaMonto('Tope del mes', Dinero.formatear(caja.topeCentavos), clave: 'caja-tope'),
+        Row(children: [
+          Expanded(child: _Cifra('Gastado · ${caja.porcentaje} %', Dinero.formatear(caja.gastadoCentavos), 'caja-gastado')),
+          Expanded(
+            child: _Cifra(
+              disponible >= 0 ? 'Disponible' : 'Excedido',
+              Dinero.formatear(disponible.abs()),
+              'caja-disponible',
+            ),
+          ),
+          Expanded(child: _Cifra('Tope', Dinero.formatear(caja.topeCentavos), 'caja-tope')),
+        ]),
         if (caja.enAlerta) ...[
           const SizedBox(height: 8),
           // Coral con texto Azul noche (DERCAS 19.3) y siempre con ícono.
@@ -294,4 +312,36 @@ Future<int?> pedirTope(BuildContext context, int actual) {
       ),
     ),
   );
+}
+
+/// Cifra compacta de la Caja: etiqueta pequeña y monto de ancho fijo.
+class _Cifra extends StatelessWidget {
+  const _Cifra(this.etiqueta, this.valor, this.clave);
+
+  final String etiqueta;
+  final String valor;
+  final String clave;
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(etiqueta, style: textos.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            valor,
+            key: ValueKey<String>(clave),
+            style: textos.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }

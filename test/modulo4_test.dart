@@ -137,7 +137,11 @@ void main() {
 
     await pulsar(tester, find.byKey(const ValueKey('evento-e0')));
     await pulsar(tester, find.byKey(const ValueKey('accion-saldo')));
+    // Saldo completo: pregunta Efectivo o Transferencia (v2.23).
+    await pulsar(tester, find.text('Transferencia'));
+    await pulsar(tester, find.byKey(const ValueKey('confirmar-metodo-pago')));
     expect(eventos.eventos.single.estado, EstadosEvento.confirmado);
+    expect([for (final p in eventos.eventos.single.pagos) p.metodoPago], ['efectivo', 'transferencia']);
     expect(eventos.eventos.single.totalPagadoCentavos, 2700);
     expect(eventos.eventos.single.pagos, hasLength(2));
     expect(clientes.clientes.single.totalEventos, 1);

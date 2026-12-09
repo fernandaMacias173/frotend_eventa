@@ -138,8 +138,11 @@ class Alertas {
         ));
       }
     }
+    // Un evento con saldo por cobrar ya tiene su alerta (que abre el mismo
+    // evento): no se repite como "evento próximo".
+    final conCobro = {for (final a in alertas) if (a.tipo == TipoAlerta.saldoPendiente) a.eventoId};
     for (final e in bloquean) {
-      if (_entre(e.fechaClave, hoy, 3)) {
+      if (_entre(e.fechaClave, hoy, 3) && !conCobro.contains(e.id)) {
         alertas.add(Alerta(
           tipo: TipoAlerta.eventoProximo,
           titulo: '${cuando(e.fechaClave, hoy)}: evento de ${e.cliente}',

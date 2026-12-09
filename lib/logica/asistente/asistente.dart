@@ -4,6 +4,7 @@ import '../cotizacion.dart';
 import '../clientes.dart' show ReglasClientes;
 import '../finanzas.dart';
 import '../ocupacion_dia.dart';
+import '../perfil_rubro.dart' show PerfilRubro, TipoRubro;
 import '../apariencia.dart' show Temporadas;
 import '../plan_notificaciones.dart' show ValidacionRecordatorio;
 import '../presupuesto_mensual.dart';
@@ -16,6 +17,7 @@ import 'presupuesto_voz.dart';
 import 'texto_voz.dart';
 
 part 'acciones_voz.dart';
+part 'avisos_voz.dart';
 part 'consultas_voz.dart';
 part 'negocio_voz.dart';
 part 'registros_voz.dart';
@@ -115,6 +117,7 @@ class ContextoVoz {
     this.inventario = const [],
     this.limiteProduccion = 0,
     this.gastos = const [],
+    this.rubro = '',
   });
 
   final String hoy;
@@ -141,6 +144,9 @@ class ContextoVoz {
   /// Gastos cargados (los de los eventos del mes), con su día.
   final List<MovimientoVoz> gastos;
 
+  /// Rubro del negocio: adapta el saludo y los ejemplos (DERCAS 12.6).
+  final String rubro;
+
   Map<String, int> get stockTotales => {
         for (final a in inventario)
           if (a.control == 'stock') a.id: a.stockTotal ?? 0,
@@ -153,7 +159,7 @@ enum _Campo {
   nombreCliente, telefono, telefonoNuevo, cantidad,
 }
 
-enum _Eleccion { ninguna, cliente, evento, producto, articulo }
+enum _Eleccion { ninguna, cliente, evento, producto, articulo, metodoPago }
 
 /// Conversación en curso: los datos ya entendidos y lo que falta.
 class _Tramite {
@@ -161,6 +167,9 @@ class _Tramite {
 
   final TipoIntencion tipo;
   String sujeto = '';
+
+  /// Método del pago dictado (v2.23): `efectivo`, `transferencia` o vacío.
+  String metodoPago = '';
   String? clienteId;
   String clienteNombre = '';
   String? fecha;
@@ -241,7 +250,9 @@ class Asistente {
 
     final tr = _tramite;
     if (tr != null && tr.eligiendo != _Eleccion.ninguna) {
-      final id = _opcionDicha(t, tr.opciones);
+      // "me depositó", "en mano": el método se reconoce aunque no diga la opción.
+      final metodo = tr.eligiendo == _Eleccion.metodoPago ? ReglasNegocioVoz.metodoPago(t) : '';
+      final id = metodo.isNotEmpty ? metodo : _opcionDicha(t, tr.opciones);
       if (id != null) return elegir(id);
       if (tipo == TipoIntencion.desconocido || tipo == TipoIntencion.confirmar) {
         return RespuestaEleccion('No reconocí esa opción. Elige una de la lista o dime su nombre.', tr.opciones);
@@ -308,6 +319,9 @@ class Asistente {
         tr
           ..articuloId = a.id
           ..producto = a.nombre;
+      case _Eleccion.metodoPago:
+        if (!MetodosPago.todos.contains(id)) return RespuestaEleccion('Elige Efectivo o Transferencia.', tr.opciones);
+        tr.metodoPago = id;
       case _Eleccion.ninguna:
         break;
     }
@@ -401,9 +415,11 @@ class Asistente {
       case TipoIntencion.guiaSeccion:
         return _guia(i.seccion);
       case TipoIntencion.saludo:
-        return const RespuestaInfo(
-          '¡Hola! ¿En qué te ayudo hoy? Puedo crear pedidos, revisar tu agenda y tu inventario, registrar clientes y pagos, '
-          'contarte cómo va tu negocio o cambiar la apariencia de la app.',
+        // Saludo del rubro y, si hay, avisos de capacidad y stock (v2.23).
+        final avisos = AvisosVoz.proactivos(ctx);
+        return RespuestaInfo(
+          '${AvisosVoz.saludo(ctx.rubro)}${avisos.isEmpty ? ' ¿En qué te ayudo hoy?' : ' Antes, ten en cuenta esto:'}',
+          lineas: avisos,
         );
       case TipoIntencion.agradecer:
         return const RespuestaInfo('¡Con gusto! Aquí estoy cuando me necesites.');
@@ -458,7 +474,8 @@ class Asistente {
       case TipoIntencion.registrarPago:
         final tr = _Tramite(i.tipo)
           ..sujeto = i.sujeto
-          ..monto = i.montoCentavos;
+          ..monto = i.montoCentavos
+          ..metodoPago = ReglasNegocioVoz.metodoPago(i.texto);
         _tramite = tr;
         return _avanzar(tr, ctx);
       case TipoIntencion.confirmar:
