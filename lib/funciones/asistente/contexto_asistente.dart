@@ -33,7 +33,7 @@ ContextoVoz contextoAsistente(
       ahora: DateTime.now(),
       clientes: [
         for (final c in d.clientes)
-          ClienteVoz(id: c.id, nombre: c.nombre, whatsapp: c.whatsapp, correo: c.correo, categoria: c.categoria),
+          ClienteVoz(id: c.id, nombre: c.nombre, whatsapp: c.whatsapp, correo: c.correo, categoria: d.categoriaDe(c)),
       ],
       eventos: [
         for (final e in d.eventos)
@@ -64,6 +64,7 @@ ContextoVoz contextoAsistente(
           ),
       ],
       limiteProduccion: d.negocio.limiteProduccionDiario,
+      rubro: d.negocio.rubro,
       gastos: [
         for (final lista in gastos?.values ?? const <List<Gasto>>[])
           for (final g in lista) MovimientoVoz(Fechas.fechaClave(g.fecha.toDate()), g.montoCentavos),

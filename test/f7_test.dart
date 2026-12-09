@@ -69,6 +69,15 @@ void main() {
       expect(a.last.titulo, 'En 3 días: evento de Cliente tres');
     });
 
+    test('un evento con saldo por cobrar no se repite como evento próximo', () {
+      final a = _alertas([
+        _ev('cobro', '2026-12-06', EstadosEvento.reservaParcial, saldo: 2000),
+        _ev('pagado', '2026-12-06', EstadosEvento.confirmado),
+      ]);
+      expect(a.where((x) => x.eventoId == 'cobro').map((x) => x.tipo), [TipoAlerta.saldoPendiente]);
+      expect(a.where((x) => x.eventoId == 'pagado').map((x) => x.tipo), [TipoAlerta.eventoProximo]);
+    });
+
     test('saldo pendiente solo en Reserva parcial dentro de 7 días', () {
       final a = _alertas([
         _ev('siete', '2026-12-12', EstadosEvento.reservaParcial, saldo: 5050),
@@ -195,8 +204,9 @@ void main() {
       await tester.pumpWidget(marco([evento('e1', Fechas.sumarDias(hoy, 2), EstadosEvento.reservaParcial, pagado: 4000)]));
       await tester.pumpAndSettle();
       expect(find.text(r'Cobrar saldo de Ana Vera: $60,00'), findsOneWidget);
-      expect(find.text('En 2 días: evento de Ana Vera'), findsOneWidget);
-      await pulsar(tester, find.text('En 2 días: evento de Ana Vera'));
+      // El cobro ya abre el evento: no se repite como "En 2 días: evento de…".
+      expect(find.text('En 2 días: evento de Ana Vera'), findsNothing);
+      await pulsar(tester, find.text(r'Cobrar saldo de Ana Vera: $60,00'));
       expect(find.byKey(const ValueKey('accion-recordatorio')), findsOneWidget);
     });
 

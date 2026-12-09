@@ -17,12 +17,15 @@ import '../../../logica/finanzas.dart';
 import '../../apariencia/widgets/controles_apariencia.dart';
 import '../../apariencia/widgets/escena_viva.dart';
 import '../../apariencia/widgets/movimiento.dart';
-import '../../clientes_finanzas/widgets/indicador_ganancia.dart';
+import '../../clientes_finanzas/widgets/indicador_ganancia.dart' show IndicadorGanancia;
 
 /// Finanzas del mes en el Dashboard (DERCAS 9 y 11): cobrado, gastos y
 /// Ganancia Neta del mes de los eventos Confirmados o Finalizados.
 class ResumenFinanciero extends ConsumerStatefulWidget {
-  const ResumenFinanciero({super.key, required this.eventos, required this.hoy, this.estilo = EstiloRubro.calido});
+  const ResumenFinanciero({super.key, required this.eventos, required this.hoy, this.estilo = EstiloRubro.calido, this.pie});
+
+  /// Contenido al final de la tarjeta (en Inicio, la fila de la Caja).
+  final Widget? pie;
 
   /// Estilo del rubro para el degradado de la tarjeta (solo paleta oficial).
   final EstiloRubro estilo;
@@ -93,53 +96,106 @@ class _ResumenFinancieroState extends ConsumerState<ResumenFinanciero> {
     );
     final cargando = gastos == null && _error == null;
     final mover = hayMovimiento(context, ref);
+    final cifras = textos.titleMedium?.copyWith(
+      fontWeight: FontWeight.w700,
+      color: context.colorTexto,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
     return TarjetaProfunda(
       key: const ValueKey('resumen-financiero'),
       estilo: widget.estilo,
       child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Finanzas de $mes', style: textos.titleMedium),
-            const SizedBox(height: 12),
-            Text('Ganancia Neta Real', style: textos.bodySmall),
-            if (cargando)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 8),
-                child: LinearProgressIndicator(),
-              )
-            else
-              FittedBox(
-                alignment: Alignment.centerLeft,
-                fit: BoxFit.scaleDown,
-                child: _error != null
-                    ? Text('—', key: const ValueKey('finanzas-ganancia'), style: textos.headlineMedium)
-                    : CifraAnimada(
-                        centavos: resumen.gananciaCentavos,
-                        activo: mover,
-                        claveTexto: const ValueKey('finanzas-ganancia'),
-                        estilo: textos.headlineMedium?.copyWith(fontWeight: FontWeight.w700, color: context.colorTexto),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            Expanded(child: Text('Ganancia Neta Real', style: textos.labelLarge)),
+            Text(mes, style: textos.bodySmall),
+          ]),
+          if (cargando)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: LinearProgressIndicator(minHeight: 4),
+            )
+          else
+            FittedBox(
+              alignment: Alignment.centerLeft,
+              fit: BoxFit.scaleDown,
+              child: _error != null
+                  ? Text('—', key: const ValueKey('finanzas-ganancia'), style: textos.headlineMedium)
+                  : CifraAnimada(
+                      centavos: resumen.gananciaCentavos,
+                      activo: mover,
+                      claveTexto: const ValueKey('finanzas-ganancia'),
+                      estilo: textos.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: context.colorTexto,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
-              ),
-            if (_error != null)
-              Text('No pudimos leer los gastos: ${ErroresApp.mensajeFirebase(_error!)}', style: textos.bodySmall),
-            const SizedBox(height: 12),
-            FilaMonto('Cobrado', Dinero.formatear(resumen.cobradoCentavos), clave: 'finanzas-cobrado'),
-            FilaMonto(
-              'Gastos y ayudantes',
-              cargando ? '…' : '− ${Dinero.formatear(resumen.gastosCentavos)}',
-              clave: 'finanzas-gastos',
+                    ),
             ),
-            const SizedBox(height: 12),
-            if (!cargando && _error == null) IndicadorGanancia(rentabilidad: resumen.comoRentabilidad),
-            const SizedBox(height: 8),
-            Text(
-              resumen.eventos == 0
-                  ? 'Aún no hay eventos confirmados o finalizados este mes.'
-                  : '${resumen.eventos} ${resumen.eventos == 1 ? 'evento confirmado o finalizado' : 'eventos confirmados o finalizados'} este mes.',
-              style: textos.bodySmall,
+          if (_error != null)
+            Text('No pudimos leer los gastos: ${ErroresApp.mensajeFirebase(_error!)}', style: textos.bodySmall),
+          const SizedBox(height: 12),
+          // Cobrado y Gastos lado a lado, separados por una línea fina.
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _Dato(
+                    'Cobrado',
+                    Dinero.formatear(resumen.cobradoCentavos),
+                    clave: 'finanzas-cobrado',
+                    estilo: cifras,
+                  ),
+                ),
+                VerticalDivider(width: 24, thickness: 1, color: context.colorBorde),
+                Expanded(
+                  child: _Dato(
+                    'Gastos',
+                    cargando ? '…' : '− ${Dinero.formatear(resumen.gastosCentavos)}',
+                    clave: 'finanzas-gastos',
+                    estilo: cifras,
+                  ),
+                ),
+              ],
             ),
+          ),
+          if (!cargando && _error == null && resumen.eventos > 0) ...[
+            const SizedBox(height: 12),
+            IndicadorGanancia(rentabilidad: resumen.comoRentabilidad),
           ],
+          if (widget.pie case final pie?) ...[
+            const SizedBox(height: 8),
+            Divider(height: 1, color: context.colorBorde),
+            pie,
+          ],
+        ],
       ),
     );
   }
+}
+
+/// Etiqueta pequeña sobre una cifra de ancho fijo.
+class _Dato extends StatelessWidget {
+  const _Dato(this.etiqueta, this.valor, {required this.clave, this.estilo});
+
+  final String etiqueta;
+  final String valor;
+  final String clave;
+  final TextStyle? estilo;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(etiqueta, style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(valor, key: ValueKey<String>(clave), style: estilo),
+          ),
+        ],
+      );
 }

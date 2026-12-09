@@ -15,6 +15,7 @@ import '../../../datos/modelos/evento.dart';
 import '../../../datos/modelos/gasto.dart';
 import '../../../datos/repositorios/gastos_repositorio.dart';
 import '../../../datos/servicios/operacion_local.dart';
+import '../../../logica/cotizacion.dart' show MetodosPago;
 import '../../../logica/apariencia.dart';
 import '../../../logica/presupuesto_mensual.dart';
 import '../../apariencia/widgets/controles_apariencia.dart';
@@ -29,9 +30,23 @@ List<String> eventosDeCaja(List<Evento> eventos, String hoy) =>
 /// fijado por el dueño (guardado en el teléfono) frente a los gastos reales
 /// del mes, con desglose por categoría y alerta Coral al pasar el 80 %.
 class TarjetaCajaMes extends ConsumerStatefulWidget {
-  const TarjetaCajaMes({super.key, required this.eventos, required this.hoy, this.estilo = EstiloRubro.calido});
+  const TarjetaCajaMes({
+    super.key,
+    required this.eventos,
+    required this.hoy,
+    this.estilo = EstiloRubro.calido,
+    this.compacta = false,
+    this.enHoja = false,
+  });
 
   final List<Evento> eventos;
+
+  /// Una sola fila "Caja de mes: Disponible $X · Ver detalle" que abre el
+  /// detalle en una hoja inferior (Inicio).
+  final bool compacta;
+
+  /// Detalle completo sin el fondo de tarjeta (dentro de la hoja inferior).
+  final bool enHoja;
 
   /// fechaClave de hoy (Ecuador).
   final String hoy;
@@ -90,6 +105,13 @@ class _TarjetaCajaMesState extends ConsumerState<TarjetaCajaMes> {
     ));
   }
 
+  Map<String, int> _cobrosDelMes() => MetodosPago.sumar([
+        for (final e in widget.eventos)
+          for (final p in e.pagos)
+            if (Fechas.fechaClave(p.fecha.toDate()).startsWith(widget.hoy.substring(0, 7)))
+              (metodo: p.metodoPago, centavos: p.montoCentavos),
+      ]);
+
   @override
   Widget build(BuildContext context) {
     final uid = uidSesion(ref);
@@ -108,10 +130,8 @@ class _TarjetaCajaMesState extends ConsumerState<TarjetaCajaMes> {
       },
       hoy: widget.hoy,
     );
-    return TarjetaProfunda(
-      key: const ValueKey('caja-mes'),
-      estilo: widget.estilo,
-      child: Column(
+    if (widget.compacta) return _fila(context, caja, cargando, mes);
+    final contenido = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(children: [
@@ -126,9 +146,7 @@ class _TarjetaCajaMesState extends ConsumerState<TarjetaCajaMes> {
                 label: const Text('Ajustar'),
               ),
           ]),
-          const SizedBox(height: 4),
-          Text('Presupuesto operativo: mobiliario, pasajes, fletes y ayudantes.', style: textos.bodySmall),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           if (cargando)
             const LinearProgressIndicator()
           else if (_error != null)
@@ -137,11 +155,106 @@ class _TarjetaCajaMesState extends ConsumerState<TarjetaCajaMes> {
             _SinTope(alFijar: () => _ajustar(uid, 0), gastado: caja.gastadoCentavos)
           else
             _ConTope(caja: caja),
+          // Cobros del mes por método (v2.23): Efectivo vs. Transferencia.
+          if (_cobrosDelMes() case final cobros when cobros.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Divider(height: 1, color: context.colorBorde),
+            const SizedBox(height: 8),
+            Text('Cobrado este mes', style: textos.labelLarge),
+            const SizedBox(height: 4),
+            for (final MapEntry(:key, :value) in cobros.entries)
+              FilaMonto(MetodosPago.etiqueta(key), Dinero.formatear(value), clave: 'caja-cobro-${key.isEmpty ? 'otro' : key}'),
+          ],
         ],
+      );
+    if (widget.enHoja) return KeyedSubtree(key: const ValueKey('caja-mes'), child: contenido);
+    return TarjetaProfunda(key: const ValueKey('caja-mes'), estilo: widget.estilo, child: contenido);
+  }
+
+  /// Fila compacta de Inicio: disponible, barra fina y acceso al detalle.
+  Widget _fila(BuildContext context, EstadoCaja caja, bool cargando, String mes) {
+    final textos = Theme.of(context).textTheme;
+    final valor = cargando || _error != null
+        ? '…'
+        : !caja.tieneTope
+            ? 'Gastado ${Dinero.formatear(caja.gastadoCentavos)} · sin tope'
+            : '${caja.disponibleCentavos >= 0 ? 'Disponible' : 'Excedido'} ${Dinero.formatear(caja.disponibleCentavos.abs())}';
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        key: const ValueKey('caja-fila'),
+        borderRadius: BorderRadius.circular(Medidas.radioControl),
+        onTap: () => abrirDetalleCaja(context, widget.eventos, widget.hoy),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: Medidas.espacioS),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Etiqueta pequeña arriba y cifra abajo: cabe a 360 dp junto al micrófono.
+                Row(children: [
+                  Icon(Icons.savings_outlined, size: 20, color: context.colorTexto),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Caja de $mes', style: textos.bodySmall),
+                        Text(
+                          valor,
+                          key: const ValueKey('caja-resumen'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textos.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text('Ver detalle', style: textos.labelLarge?.copyWith(color: context.colorTexto)),
+                  Icon(Icons.chevron_right, color: context.colorTexto),
+                ]),
+                if (!cargando && _error == null && caja.tieneTope) ...[
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: LinearProgressIndicator(
+                      value: caja.fraccionBarra,
+                      minHeight: 4,
+                      color: caja.enAlerta ? ColoresEventa.coral : ColoresEventa.terciario,
+                      backgroundColor: context.colorSuave,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
 }
+
+/// Hoja inferior con el detalle de la Caja: barra, por categoría, ajustar
+/// tope y cobrado del mes por método (v2.23).
+Future<void> abrirDetalleCaja(BuildContext context, List<Evento> eventos, String hoy) => showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (c) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.85),
+          child: SingleChildScrollView(
+            key: const ValueKey('caja-hoja'),
+            padding: const EdgeInsets.fromLTRB(Medidas.espacioM, 0, Medidas.espacioM, Medidas.espacioL),
+            child: TarjetaCajaMes(eventos: eventos, hoy: hoy, enHoja: true),
+          ),
+        ),
+      ),
+    );
 
 class _SinTope extends StatelessWidget {
   const _SinTope({required this.alFijar, required this.gastado});
@@ -154,8 +267,7 @@ class _SinTope extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Fija un tope mensual (por ejemplo \$500) y te avisaremos antes de pasarte. '
-            'Este mes llevas ${Dinero.formatear(gastado)} en gastos.',
+            'Llevas ${Dinero.formatear(gastado)} en gastos. Fija un tope y te avisamos antes de pasarte.',
           ),
           const SizedBox(height: 12),
           Align(
@@ -190,7 +302,7 @@ class _ConTope extends ConsumerWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(999),
             child: SizedBox(
-              height: 14,
+              height: 6,
               child: Stack(children: [
                 Positioned.fill(child: ColoredBox(color: context.colorSuave)),
                 // Barra Gastado vs. Disponible: crece suavemente hasta su valor.
@@ -211,14 +323,17 @@ class _ConTope extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 8),
-        FilaMonto('Gastado (${caja.porcentaje} %)', Dinero.formatear(caja.gastadoCentavos), clave: 'caja-gastado'),
-        FilaMonto(
-          disponible >= 0 ? 'Disponible' : 'Excedido',
-          Dinero.formatear(disponible.abs()),
-          clave: 'caja-disponible',
-          destacada: true,
-        ),
-        FilaMonto('Tope del mes', Dinero.formatear(caja.topeCentavos), clave: 'caja-tope'),
+        Row(children: [
+          Expanded(child: _Cifra('Gastado · ${caja.porcentaje} %', Dinero.formatear(caja.gastadoCentavos), 'caja-gastado')),
+          Expanded(
+            child: _Cifra(
+              disponible >= 0 ? 'Disponible' : 'Excedido',
+              Dinero.formatear(disponible.abs()),
+              'caja-disponible',
+            ),
+          ),
+          Expanded(child: _Cifra('Tope', Dinero.formatear(caja.topeCentavos), 'caja-tope')),
+        ]),
         if (caja.enAlerta) ...[
           const SizedBox(height: 8),
           // Coral con texto Azul noche (DERCAS 19.3) y siempre con ícono.
@@ -294,4 +409,36 @@ Future<int?> pedirTope(BuildContext context, int actual) {
       ),
     ),
   );
+}
+
+/// Cifra compacta de la Caja: etiqueta pequeña y monto de ancho fijo.
+class _Cifra extends StatelessWidget {
+  const _Cifra(this.etiqueta, this.valor, this.clave);
+
+  final String etiqueta;
+  final String valor;
+  final String clave;
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(etiqueta, style: textos.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            valor,
+            key: ValueKey<String>(clave),
+            style: textos.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }

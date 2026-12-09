@@ -263,10 +263,15 @@ void main() {
       expect(find.text('Stock de Silla Tiffany actualizado: 60 unidades.'), findsOneWidget);
 
       await escribir(tester, 'Ana me pagó 300 dólares');
+      // Pregunta el método (v2.23) antes de mostrar la tarjeta.
+      expect(find.text('¿Te pagó en efectivo o por transferencia?'), findsOneWidget);
+      await escribir(tester, 'me depositó');
       expect(find.text('Pagado completo'), findsOneWidget);
+      expect(find.text('Transferencia'), findsOneWidget);
       await pulsar(tester, find.byKey(const ValueKey('asistente-confirmar')));
       final ev = eventos.eventos.single;
-      expect((ev.estado, ev.totalPagadoCentavos, ev.pagos.single.montoCentavos), (EstadosEvento.confirmado, 50000, 30000));
+      expect((ev.estado, ev.totalPagadoCentavos, ev.pagos.single.montoCentavos, ev.pagos.single.metodoPago),
+          (EstadosEvento.confirmado, 50000, 30000, 'transferencia'));
     });
 
     testWidgets('disponibilidad del día sin confundir la frase con un cliente', (tester) async {

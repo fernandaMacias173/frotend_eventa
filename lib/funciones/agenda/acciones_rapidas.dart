@@ -12,6 +12,7 @@ import '../../logica/perfil_rubro.dart';
 import '../clientes_finanzas/pantallas/pantalla_clientes.dart'
     show proveedorAbrirEnlace;
 import '../cotizador/acciones_evento.dart';
+import '../cotizador/widgets/selector_metodo_pago.dart';
 import '../cotizador/datos_operacion.dart';
 import 'pantallas/pantalla_hoja_ruta.dart';
 
@@ -50,10 +51,11 @@ Future<void> escribirWhatsapp(
   DatosOperacion datos,
   Evento e, {
   bool? cobro,
+  String? mensaje,
 }) async {
   final numero = whatsappDe(datos, e);
   final conCobro = cobro ?? puedeCobrar(e);
-  final texto = conCobro
+  final texto = mensaje ?? (conCobro
       ? MensajesWhatsapp.cobro(
           cliente: e.clienteNombre,
           negocio: datos.negocio.nombre,
@@ -64,7 +66,7 @@ Future<void> escribirWhatsapp(
           cliente: e.clienteNombre,
           negocio: datos.negocio.nombre,
           fechaClave: e.fechaClave,
-        );
+        ));
   final enlace = MensajesWhatsapp.enlace(numero, texto);
   if (enlace == null) {
     avisar(
@@ -153,35 +155,44 @@ Future<void> cobrarEvento(
         nota: 'Saldo',
       );
     case _OpcionCobro.abono:
-      final monto = await pedirMontoAbono(context, e.saldoCentavos);
-      if (monto != null && context.mounted) {
-        await registrarPago(context, ref, datos, e, monto, nota: 'Abono');
+      final abono = await pedirMontoAbono(context, e.saldoCentavos);
+      if (abono != null && context.mounted) {
+        await registrarPago(context, ref, datos, e, abono.monto, nota: 'Abono', metodoPago: abono.metodo);
       }
     case _OpcionCobro.whatsapp:
       await escribirWhatsapp(context, ref, datos, e, cobro: true);
   }
 }
 
-/// Monto de un abono, validado (> 0).
-Future<int?> pedirMontoAbono(BuildContext context, int saldo) {
+/// Monto de un abono, validado (> 0), y cómo se pagó (v2.23).
+Future<({int monto, String metodo})?> pedirMontoAbono(BuildContext context, int saldo) {
   final campo = TextEditingController();
   String? error;
-  return showDialog<int>(
+  var metodo = MetodosPago.efectivo;
+  return showDialog<({int monto, String metodo})>(
     context: context,
     builder: (c) => StatefulBuilder(
       builder: (c, actualizar) => AlertDialog(
         title: const Text('Registrar abono'),
-        content: TextField(
-          key: const ValueKey('monto-abono'),
-          controller: campo,
-          autofocus: true,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(
-            labelText: 'Monto',
-            prefixText: '\$ ',
-            helperText: 'Saldo pendiente: ${Dinero.formatear(saldo)}',
-            errorText: error,
-          ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              key: const ValueKey('monto-abono'),
+              controller: campo,
+              autofocus: true,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                labelText: 'Monto',
+                prefixText: '\$ ',
+                helperText: 'Saldo pendiente: ${Dinero.formatear(saldo)}',
+                errorText: error,
+              ),
+            ),
+            const SizedBox(height: 16),
+            SelectorMetodoPago(metodo: metodo, alCambiar: (m) => actualizar(() => metodo = m)),
+          ],
         ),
         actions: [
           TextButton(
@@ -196,7 +207,7 @@ Future<int?> pedirMontoAbono(BuildContext context, int saldo) {
                 actualizar(() => error = 'Escribe un monto mayor que 0.');
                 return;
               }
-              Navigator.pop(c, v);
+              Navigator.pop(c, (monto: v, metodo: metodo));
             },
             child: const Text('Registrar'),
           ),

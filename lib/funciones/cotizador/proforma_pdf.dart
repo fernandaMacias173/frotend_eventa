@@ -33,6 +33,7 @@ PdfColor _c(int argb) => PdfColor.fromInt(argb);
 final _primario = _c(ColoresEventa.primario.toARGB32());
 final _secundario = _c(ColoresEventa.secundario.toARGB32());
 final _fondo = _c(ColoresEventa.fondo.toARGB32());
+final _superficie = _c(ColoresEventa.superficie.toARGB32());
 
 /// Proforma de 2 páginas: cotización + cláusulas (DERCAS 13). Marca blanca:
 /// logo del negocio o sus iniciales, nunca el logo de EventaFlex.
@@ -253,34 +254,63 @@ class ProformaPdf {
     border: pw.TableBorder(horizontalInside: pw.BorderSide(color: _fondo)),
   );
 
+  /// Totales de la proforma: solo lo que se cobra al cliente. Los gastos
+  /// operativos del evento (Gastos, DERCAS 11) nunca aparecen aquí.
   static pw.Widget _totales(Evento e) {
     final subtotal = e.items.fold<int>(0, (s, l) => s + l.subtotalCentavos);
-    pw.Widget fila(String t, int v, {bool fuerte = false}) => pw.Row(
-      mainAxisAlignment: pw.MainAxisAlignment.end,
-      children: [
-        pw.SizedBox(
-          width: 120,
-          child: pw.Text(t, style: pw.TextStyle(fontWeight: fuerte ? pw.FontWeight.bold : null)),
-        ),
-        pw.SizedBox(
-          width: 90,
-          child: pw.Text(
+    pw.Widget fila(String t, int v, {bool fuerte = false, PdfColor? fondo, PdfColor? texto}) => pw.Container(
+      width: 250,
+      padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: fondo == null ? null : pw.BoxDecoration(color: fondo, borderRadius: pw.BorderRadius.circular(6)),
+      child: pw.Row(
+        children: [
+          pw.Expanded(
+            child: pw.Text(t, style: pw.TextStyle(fontWeight: fuerte ? pw.FontWeight.bold : null, color: texto)),
+          ),
+          pw.Text(
             Dinero.formatear(v),
             textAlign: pw.TextAlign.right,
-            style: pw.TextStyle(fontWeight: fuerte ? pw.FontWeight.bold : null, color: fuerte ? _primario : null),
+            style: pw.TextStyle(fontWeight: fuerte ? pw.FontWeight.bold : null, color: texto ?? (fuerte ? _primario : null)),
           ),
-        ),
-      ],
+        ],
+      ),
     );
     return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.end,
       children: [
-        fila('Subtotal', subtotal),
+        fila('Subtotal productos', subtotal),
         if (e.descuentoCentavos > 0) fila('Descuento', -e.descuentoCentavos),
-        fila('TOTAL', e.totalCentavos, fuerte: true),
-        fila('Anticipo / pagado', e.totalPagadoCentavos),
-        fila('Saldo', e.saldoCentavos, fuerte: true),
+        // Transporte cobrado al cliente o de cortesía (v2.23).
+        if (e.envio.gratis)
+          fila('Envío gratis / Cortesía', 0)
+        else if (e.envio.cobrado)
+          fila('Transporte / Envío${e.envio.concepto.isEmpty ? '' : ' (${e.envio.concepto})'}', e.envio.costoCentavos),
+        pw.SizedBox(height: 4),
+        // Texto blanco solo sobre Azul noche; sobre Lila, Azul noche (19.3).
+        fila('TOTAL A PAGAR', e.totalCentavos, fuerte: true, fondo: _primario, texto: _superficie),
+        pw.SizedBox(height: 4),
+        fila('Anticipo abonado', e.totalPagadoCentavos),
+        // Método de pago de lo abonado (v2.23): "Efectivo $20,00 · Transferencia $30,00".
+        if (_porMetodo(e) case final detalle?)
+          pw.Container(
+            width: 250,
+            padding: const pw.EdgeInsets.symmetric(horizontal: 10),
+            child: pw.Text(detalle, textAlign: pw.TextAlign.right, style: const pw.TextStyle(fontSize: 8)),
+          ),
+        pw.SizedBox(height: 2),
+        fila('SALDO PENDIENTE', e.saldoCentavos, fuerte: true, fondo: _secundario, texto: _primario),
       ],
     );
+  }
+
+  /// Suma de pagos por método, o null si no hay pagos.
+  static String? _porMetodo(Evento e) {
+    final suma = <String, int>{};
+    for (final p in e.pagos) {
+      suma.update(MetodosPago.etiqueta(p.metodoPago), (v) => v + p.montoCentavos, ifAbsent: () => p.montoCentavos);
+    }
+    if (suma.isEmpty) return null;
+    return [for (final MapEntry(:key, :value) in suma.entries) '$key ${Dinero.formatear(value)}'].join(' · ');
   }
 
   static pw.Widget _pie() => pw.Column(

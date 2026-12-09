@@ -13,8 +13,13 @@ import '../../agenda/widgets/ubicacion_entrega.dart';
 
 /// Crear o editar un cliente. Devuelve un mensaje al cerrar.
 class PantallaCliente extends ConsumerStatefulWidget {
-  const PantallaCliente({super.key, this.cliente});
+  const PantallaCliente({super.key, this.cliente, this.umbralRecurrente = 1, this.umbralVip = 5});
   final Cliente? cliente;
+
+  /// Umbrales del perfil (DERCAS 10) para recalcular la categoría al
+  /// marcar o desmarcar "Cliente VIP".
+  final int umbralRecurrente;
+  final int umbralVip;
 
   @override
   ConsumerState<PantallaCliente> createState() => _PantallaClienteState();
@@ -33,6 +38,7 @@ class _PantallaClienteState extends ConsumerState<PantallaCliente> {
   );
   late final _notas = TextEditingController(text: widget.cliente?.notas);
   late Coordenadas? _gps = widget.cliente?.gps;
+  late bool _vipManual = widget.cliente?.esVipManual ?? false;
   bool _guardando = false;
   String? _error;
 
@@ -64,8 +70,14 @@ class _PantallaClienteState extends ConsumerState<PantallaCliente> {
       notas: _notas.text,
       latitud: _gps?.latitud,
       longitud: _gps?.longitud,
-      categoria: widget.cliente?.categoria ?? 'nuevo',
+      categoria: ReglasClientes.categoria(
+        totalEventos: widget.cliente?.totalEventos ?? 0,
+        umbralRecurrente: widget.umbralRecurrente,
+        umbralVip: widget.umbralVip,
+        esVipManual: _vipManual,
+      ),
       totalEventos: widget.cliente?.totalEventos ?? 0,
+      esVipManual: _vipManual,
     );
     try {
       final resultado = _editando
@@ -172,6 +184,22 @@ class _PantallaClienteState extends ConsumerState<PantallaCliente> {
                         ReglasClientes.validarLargo(v, ReglasClientes.maxNotas),
                     maximo: ReglasClientes.maxNotas,
                     lineas: 2,
+                  ),
+                  // VIP manual (v2.24): encendido manda VIP; apagado, la
+                  // categoría vuelve a calcularse por eventos (DERCAS 10).
+                  Card(
+                    margin: const EdgeInsets.only(bottom: 16),
+                    child: SwitchListTile(
+                      key: const ValueKey('cliente-vip-manual'),
+                      value: _vipManual,
+                      onChanged: _guardando ? null : (v) => setState(() => _vipManual = v),
+                      secondary: const Icon(Icons.workspace_premium_outlined),
+                      title: const Text('Cliente VIP'),
+                      subtitle: Text(_vipManual
+                          ? 'Marcado a mano: siempre será VIP.'
+                          : 'Automático: será VIP con ${widget.umbralVip} eventos confirmados o finalizados '
+                              '(lleva ${widget.cliente?.totalEventos ?? 0}).'),
+                    ),
                   ),
                   // Aviso LOPDP: datos personales bajo responsabilidad del dueño (DERCAS 18).
                   const Text(

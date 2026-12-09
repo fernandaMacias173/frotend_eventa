@@ -54,7 +54,6 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
   List<TrabajoPortafolio> _trabajos = const [];
   var _incluirPortafolio = false;
 
-  int get _cantidad => _personalizada ? _marcados.length : _activos.length;
 
   bool get _conTrabajos => _incluirPortafolio && _trabajos.isNotEmpty;
 
@@ -86,6 +85,16 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
   /// Todo en el dispositivo; las fotos que no se puedan descargar (sin red)
   /// salen con el marcador de su categoría.
   Future<Uint8List?> _generar() async {
+    // Sin productos activos (ni trabajos) no se arma un PDF vacío.
+    final sinProductos = _personalizada
+        ? !_activos.any((p) => _marcados.contains(p.id))
+        : _activos.isEmpty;
+    if (sinProductos && !_conTrabajos) {
+      _avisar(_activos.isEmpty
+          ? 'No tienes productos activos. Agrega o activa artículos en Catálogo para crear el PDF.'
+          : 'Marca al menos un producto para crear el catálogo.');
+      return null;
+    }
     setState(() => _generando = true);
     try {
       final salida = ref.read(proveedorSalidaPdf);
@@ -152,7 +161,8 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
-    final listo = (_cantidad > 0 || _conTrabajos) && !_generando;
+    // Los botones quedan activos: si no hay productos, se explica con un aviso.
+    final listo = !_generando;
     return Scaffold(
       appBar: AppBar(title: const Text('Catálogo PDF')),
       body: ListView(

@@ -36,6 +36,28 @@ class MensajesWhatsapp {
       'Hola${_primerNombre(cliente)}${_firma(negocio)}. Te escribo por tu evento del '
       '${Fechas.conDiaSemana(fechaClave).toLowerCase()}.';
 
+  /// Envío de la cotización recién guardada (v2.23).
+  static String cotizacion({
+    required String cliente,
+    required String negocio,
+    required String fechaClave,
+    required int totalCentavos,
+  }) =>
+      'Hola${_primerNombre(cliente)}${_firma(negocio)}. Te comparto la cotización de tu evento del '
+      '${Fechas.conDiaSemana(fechaClave).toLowerCase()} por ${Dinero.formatear(totalCentavos)}. '
+      'Cualquier duda o cambio, me avisas por aquí. ¡Gracias!';
+
+  /// Aviso del día de entrega o retiro (v2.23).
+  static String movimiento({
+    required String cliente,
+    required String negocio,
+    required bool entrega,
+    required bool hoy,
+  }) =>
+      'Hola${_primerNombre(cliente)}${_firma(negocio)}. ${hoy ? 'Hoy' : 'Mañana'} '
+      '${entrega ? 'vamos con la entrega de tu pedido' : 'pasamos a retirar lo alquilado'}. '
+      'Te escribo cuando estemos en camino. ¡Gracias!';
+
   /// `https://wa.me/<dígitos>?text=<mensaje>`; null si no hay número.
   static Uri? enlace(String whatsapp, String texto) {
     final digitos = whatsapp.replaceAll(RegExp(r'[^0-9]'), '');

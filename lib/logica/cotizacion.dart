@@ -149,17 +149,96 @@ class LineaCotizacion {
 }
 
 class Totales {
-  const Totales({required this.subtotal, required this.descuento, required this.total});
+  const Totales({required this.subtotal, required this.descuento, required this.total, this.envio = 0});
   final int subtotal;
   final int descuento;
+
+  /// Envío cobrado al cliente (v2.23); 0 si es cortesía o no hay envío.
+  final int envio;
   final int total;
 
-  /// Descuento general sobre la suma de subtotales (DERCAS 13), sin pasar de ella.
-  factory Totales.de(List<LineaCotizacion> lineas, int descuentoCentavos) {
+  /// Descuento general sobre la suma de subtotales (DERCAS 13), sin pasar de
+  /// ella. El envío cobrado se suma después: el descuento no lo toca (v2.23).
+  factory Totales.de(List<LineaCotizacion> lineas, int descuentoCentavos, {Envio envio = Envio.ninguno}) {
     final subtotal = lineas.fold<int>(0, (s, l) => s + l.subtotalCentavos);
     final descuento = descuentoCentavos.clamp(0, subtotal);
-    return Totales(subtotal: subtotal, descuento: descuento, total: subtotal - descuento);
+    final cobrado = envio.cobradoCentavos;
+    return Totales(subtotal: subtotal, descuento: descuento, envio: cobrado, total: subtotal - descuento + cobrado);
   }
+}
+
+/// Transporte / envío de la cotización (DERCAS 13 y 22.1, v2.23). Es un
+/// cobro al cliente; los gastos de transporte del dueño van en `Gastos`.
+class Envio {
+  const Envio({this.gratis = false, this.costoCentavos = 0, this.concepto = ''});
+
+  /// Evento sin envío (los anteriores a v2.23).
+  static const ninguno = Envio();
+  static const cortesia = Envio(gratis: true);
+  static const maxConcepto = 80;
+  static const maxCentavos = 100000000;
+
+  final bool gratis;
+  final int costoCentavos;
+  final String concepto;
+
+  bool get cobrado => !gratis && costoCentavos > 0;
+  bool get definido => gratis || cobrado;
+  int get cobradoCentavos => cobrado ? costoCentavos : 0;
+
+  /// Error del envío a cobrar, o null si es válido (mismos límites que las reglas).
+  static String? validar({required String concepto, required int? centavos}) {
+    final c = concepto.trim();
+    if (centavos == null || centavos <= 0) return 'Escribe el monto del envío (mayor que 0).';
+    if (centavos > maxCentavos) return 'El monto del envío es demasiado alto.';
+    if (c.isEmpty) return 'Escribe el concepto o la zona del envío.';
+    if (c.length > maxConcepto) return 'El concepto admite hasta $maxConcepto caracteres.';
+    return null;
+  }
+
+  /// Campos de Firestore; vacío si no hay envío.
+  Map<String, Object> aMapa() => !definido
+      ? const {}
+      : {
+          'envioGratis': gratis,
+          'costoEnvioCentavos': cobradoCentavos,
+          'conceptoEnvio': gratis ? '' : concepto.trim(),
+        };
+
+  static const campos = ['envioGratis', 'costoEnvioCentavos', 'conceptoEnvio'];
+
+  factory Envio.deMapa(Map<String, dynamic> m) {
+    final gratis = m['envioGratis'] == true;
+    final costo = (m['costoEnvioCentavos'] as num?)?.toInt() ?? 0;
+    if (gratis) return cortesia;
+    return Envio(costoCentavos: costo, concepto: m['conceptoEnvio'] as String? ?? '');
+  }
+}
+
+/// Método de cada pago (v2.23). Vacío en pagos anteriores: "Sin especificar".
+class MetodosPago {
+  MetodosPago._();
+
+  static const efectivo = 'efectivo';
+  static const transferencia = 'transferencia';
+  static const todos = [efectivo, transferencia];
+
+  /// Suma lo cobrado por método, en el orden Efectivo, Transferencia y
+  /// Sin especificar; omite los métodos sin cobros.
+  static Map<String, int> sumar(Iterable<({String metodo, int centavos})> pagos) {
+    final suma = <String, int>{};
+    for (final p in pagos) {
+      final m = todos.contains(p.metodo) ? p.metodo : '';
+      suma[m] = (suma[m] ?? 0) + p.centavos;
+    }
+    return {for (final m in [...todos, '']) m: ?suma[m]};
+  }
+
+  static String etiqueta(String metodo) => switch (metodo) {
+        efectivo => 'Efectivo',
+        transferencia => 'Transferencia',
+        _ => 'Sin especificar',
+      };
 }
 
 /// Lo mínimo de un evento para calcular capacidad.

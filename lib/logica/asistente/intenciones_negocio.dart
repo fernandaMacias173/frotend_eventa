@@ -5,6 +5,14 @@ import 'texto_voz.dart';
 /// finanzas por periodo, pagos y stock. Lógica pura sobre texto ya
 /// normalizado con [TextoVoz.normalizar].
 class ReglasNegocioVoz {
+  /// "por transferencia", "me depositó" → transferencia; "en efectivo",
+  /// "en mano", "cash" → efectivo; si no lo dice, vacío (v2.23).
+  static String metodoPago(String t) {
+    if (RegExp(r'transferen|transfiri|deposit|por banco|al banco|a la cuenta').hasMatch(t)) return 'transferencia';
+    if (RegExp(r'efectivo|en mano|cash|en billete|al contado|en plata').hasMatch(t)) return 'efectivo';
+    return '';
+  }
+
   ReglasNegocioVoz._();
 
   /// Palabras que hablan de días o de la agenda, nunca de un artículo ni de
@@ -250,6 +258,10 @@ class ReglasNegocioVoz {
 
   /// Cliente del pago: "de Ana", "Ana me pagó", "del evento de Luis".
   static String clientePago(String resto) {
+    // "... en efectivo", "... por transferencia": el método no es parte del nombre (v2.23).
+    resto = resto
+        .replaceAll(RegExp(r' (?:en|por|con|al|a la|via) (?:efectivo|transferencia|deposito|banco|cuenta|mano|cash)\b'), '')
+        .trim();
     final antes = RegExp(r'^(?:el |la |don |dona )?([a-z]+(?: [a-z]+)?) me (?:pago|pagaron|abono|abonaron|deposito|depositaron|transfirio|transfirieron|dio|dieron|adelanto|adelantaron)\b')
         .firstMatch(resto);
     if (antes != null && !palabrasDia.contains(antes.group(1)!.split(' ').first)) return antes.group(1)!;

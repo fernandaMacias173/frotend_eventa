@@ -17,6 +17,11 @@ import '../../../logica/hoja_ruta.dart';
 import '../../../logica/modalidad_cobro.dart';
 import '../../../logica/perfil_rubro.dart';
 import '../../../logica/ubicacion.dart';
+import '../../../core/tema/colores_contexto.dart';
+import '../../../core/tema/medidas.dart';
+import '../../../logica/agenda_operativa.dart' show MensajesWhatsapp;
+import '../../agenda/acciones_rapidas.dart' show escribirWhatsapp, whatsappDe;
+import '../../agenda/widgets/boton_whatsapp.dart';
 import '../../agenda/widgets/ubicacion_entrega.dart';
 import '../../catalogo/widgets/filtro_categorias.dart';
 import '../../clientes_finanzas/widgets/insignia_categoria.dart';
@@ -70,6 +75,10 @@ class _FormularioState extends ConsumerState<_Formulario> {
   Coordenadas? _gps;
   final _notas = TextEditingController();
   final _descuento = TextEditingController();
+  // Transporte / envío cobrado al cliente (v2.23).
+  _ModoEnvio _modoEnvio = _ModoEnvio.ninguno;
+  final _conceptoEnvio = TextEditingController();
+  final _montoEnvio = TextEditingController();
   final _lineas = <String, LineaCotizacion>{};
   String? _categoria;
   bool _guardando = false;
@@ -92,6 +101,13 @@ class _FormularioState extends ConsumerState<_Formulario> {
       if (e.descuentoCentavos > 0) {
         _descuento.text = Dinero.aTextoEditable(e.descuentoCentavos);
       }
+      _modoEnvio = e.envio.gratis
+          ? _ModoEnvio.gratis
+          : (e.envio.cobrado ? _ModoEnvio.cobrar : _ModoEnvio.ninguno);
+      if (e.envio.cobrado) {
+        _conceptoEnvio.text = e.envio.concepto;
+        _montoEnvio.text = Dinero.aTextoEditable(e.envio.costoCentavos);
+      }
       for (final l in e.items) {
         _lineas[l.inventarioId] = l;
       }
@@ -107,7 +123,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
 
   @override
   void dispose() {
-    for (final c in [_direccion, _notas, _descuento]) {
+    for (final c in [_direccion, _notas, _descuento, _conceptoEnvio, _montoEnvio]) {
       c.dispose();
     }
     super.dispose();
@@ -190,8 +206,16 @@ class _FormularioState extends ConsumerState<_Formulario> {
   }
 
   int get _descuentoCentavos => Dinero.aCentavos(_descuento.text) ?? 0;
+  Envio get _envio => switch (_modoEnvio) {
+        _ModoEnvio.ninguno => Envio.ninguno,
+        _ModoEnvio.gratis => Envio.cortesia,
+        _ModoEnvio.cobrar => Envio(
+            costoCentavos: Dinero.aCentavos(_montoEnvio.text) ?? 0,
+            concepto: _conceptoEnvio.text.trim(),
+          ),
+      };
   Totales get _totales =>
-      Totales.de(_lineas.values.toList(), _descuentoCentavos);
+      Totales.de(_lineas.values.toList(), _descuentoCentavos, envio: _envio);
 
   String? get _alerta => _fechaClave == null || _lineas.isEmpty
       ? null
@@ -210,6 +234,24 @@ class _FormularioState extends ConsumerState<_Formulario> {
     if (_descuento.text.trim().isNotEmpty &&
         Dinero.aCentavos(_descuento.text) == null) {
       return 'Revisa el descuento (ej.: 10,50).';
+    }
+    if (_modoEnvio == _ModoEnvio.cobrar) {
+      final error = Envio.validar(concepto: _conceptoEnvio.text, centavos: Dinero.aCentavos(_montoEnvio.text));
+      if (error != null) return error;
+    }
+    // Con pagos, el nuevo total no puede cambiar el estado sin registrar el
+    // pago (DERCAS 15): así el estado sigue coherente con lo pagado.
+    final previo = widget.evento ?? _guardado;
+    if (previo != null && previo.totalPagadoCentavos > 0) {
+      final estado = EstadosEvento.porPagos(
+        actual: previo.estado,
+        totalCentavos: _totales.total,
+        pagadoCentavos: previo.totalPagadoCentavos,
+      );
+      if (estado != previo.estado) {
+        return 'Con ese total el pedido pasaría a ${EstadosEvento.etiquetas[estado]}. '
+            'Ya está pagado ${Dinero.formatear(previo.totalPagadoCentavos)}: ajusta los artículos o el envío.';
+      }
     }
     // Un Borrador se valida contra el disponible actual (DERCAS 14).
     return _alerta;
@@ -247,6 +289,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
       direccionReferencia: _direccion.text.trim(),
       latitud: _gps?.latitud,
       longitud: _gps?.longitud,
+      envio: _envio,
     );
     try {
       final existe = previo != null || _guardadoId != null;
@@ -284,9 +327,10 @@ class _FormularioState extends ConsumerState<_Formulario> {
     _clienteNombre = '';
     _fechaClave = null;
     _lineas.clear();
-    for (final c in [_direccion, _notas, _descuento]) {
+    for (final c in [_direccion, _notas, _descuento, _conceptoEnvio, _montoEnvio]) {
       c.clear();
     }
+    _modoEnvio = _ModoEnvio.ninguno;
     _error = null;
   });
 
@@ -296,6 +340,55 @@ class _FormularioState extends ConsumerState<_Formulario> {
     }
     return null;
   }
+
+  /// Transporte / Envío (v2.23): sin envío, cortesía o cobrado al cliente.
+  Widget _selectorEnvio(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Transporte / Envío', style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 8),
+          SegmentedButton<_ModoEnvio>(
+            key: const ValueKey('envio-modo'),
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(value: _ModoEnvio.ninguno, label: Text('Sin envío')),
+              ButtonSegment(value: _ModoEnvio.gratis, label: Text('Gratis'), icon: Icon(Icons.card_giftcard_outlined)),
+              ButtonSegment(value: _ModoEnvio.cobrar, label: Text('Cobrar'), icon: Icon(Icons.local_shipping_outlined)),
+            ],
+            selected: {_modoEnvio},
+            onSelectionChanged: (v) => setState(() => _modoEnvio = v.first),
+          ),
+          if (_modoEnvio == _ModoEnvio.cobrar) ...[
+            const SizedBox(height: 12),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: TextField(
+                    key: const ValueKey('envio-concepto'),
+                    controller: _conceptoEnvio,
+                    maxLength: Envio.maxConcepto,
+                    onChanged: (_) => setState(() {}),
+                    decoration: const InputDecoration(labelText: 'Zona o concepto', counterText: ''),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 2,
+                  child: TextField(
+                    key: const ValueKey('envio-monto'),
+                    controller: _montoEnvio,
+                    onChanged: (_) => setState(() {}),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: const InputDecoration(labelText: 'Monto', prefixText: '\$ '),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      );
 
   Widget _seccion(String titulo, List<Widget> hijos) => Padding(
     padding: const EdgeInsets.only(bottom: 16),
@@ -444,9 +537,15 @@ class _FormularioState extends ConsumerState<_Formulario> {
                 prefixText: '\$ ',
               ),
             ),
-            const SizedBox(height: 8),
-            _Linea('Subtotal', t.subtotal),
+            const SizedBox(height: 16),
+            _selectorEnvio(context),
+            const SizedBox(height: 12),
+            _Linea('Subtotal productos', t.subtotal),
             if (t.descuento > 0) _Linea('Descuento', -t.descuento),
+            if (_modoEnvio == _ModoEnvio.gratis)
+              const _Linea('Envío gratis / Cortesía', 0, clave: 'resumen-envio')
+            else if (t.envio > 0)
+              _Linea('Transporte / Envío', t.envio, clave: 'resumen-envio'),
             _Linea('Total', t.total, clave: 'cotizacion-total', fuerte: true),
             const SizedBox(height: 8),
             TextField(
@@ -508,6 +607,9 @@ class _FormularioState extends ConsumerState<_Formulario> {
   }
 }
 
+/// Transporte de la cotización (v2.23).
+enum _ModoEnvio { ninguno, gratis, cobrar }
+
 class _Linea extends StatelessWidget {
   const _Linea(this.texto, this.centavos, {this.clave, this.fuerte = false});
   final String texto;
@@ -530,7 +632,11 @@ class _Linea extends StatelessWidget {
             child: Text(
               Dinero.formatear(centavos),
               key: clave == null ? null : ValueKey<String>(clave!),
-              style: estilo,
+              // Cifras de ancho fijo: los montos quedan alineados.
+              style: estilo?.copyWith(
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
         ),
@@ -552,19 +658,50 @@ class _Acciones extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Card(
-    color: ColoresEventa.terciario,
+    // Superficie con borde fino Menta (éxito, 19.3) para que el botón Menta
+    // de WhatsApp destaque.
+    color: context.colorTarjeta,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(Medidas.radioTarjeta),
+      side: const BorderSide(color: ColoresEventa.terciario, width: 1.5),
+    ),
     child: Padding(
       padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Cotización guardada · ${EstadosEvento.etiquetas[evento.estado]}',
-            style: const TextStyle(
-              color: ColoresEventa.primario,
-              fontWeight: FontWeight.w600,
+          Row(children: [
+            const Icon(Icons.check_circle, color: ColoresEventa.terciario),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Cotización guardada · ${EstadosEvento.etiquetas[evento.estado]}',
+                style: TextStyle(color: context.colorTexto, fontWeight: FontWeight.w600),
+              ),
             ),
-          ),
+          ]),
+          const SizedBox(height: 8),
+          // WhatsApp con mensaje listo (v2.23): el PDF se comparte aparte.
+          if (whatsappDe(datos, evento).isNotEmpty)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: BotonWhatsapp(
+                key: const ValueKey('whatsapp-cotizacion'),
+                texto: 'Enviar por WhatsApp',
+                alTocar: () => escribirWhatsapp(
+                  context,
+                  ref,
+                  datos,
+                  evento,
+                  mensaje: MensajesWhatsapp.cotizacion(
+                    cliente: evento.clienteNombre,
+                    negocio: datos.negocio.nombre,
+                    fechaClave: evento.fechaClave,
+                    totalCentavos: evento.totalCentavos,
+                  ),
+                ),
+              ),
+            ),
           Wrap(
             spacing: 8,
             children: [

@@ -11,6 +11,7 @@ import '../../../logica/agenda_operativa.dart';
 import '../../../logica/hoja_ruta.dart';
 import '../../../logica/perfil_rubro.dart';
 import '../../agenda/acciones_rapidas.dart';
+import '../../agenda/widgets/boton_whatsapp.dart';
 import '../../cotizador/datos_operacion.dart';
 
 /// "Hoy y mañana: entregas y retiros" (DERCAS v2.17): qué hay que llevar o
@@ -109,6 +110,20 @@ class _EntregasRetirosState extends ConsumerState<EntregasRetiros> {
               alTocar: () => _abrir(eventos[m.eventoId]!),
               // Sin sesión no hay dónde guardar el cierre.
               alCerrar: uidSesion(ref) == null ? null : () => _cerrar(eventos[m.eventoId]!),
+              alWhatsapp: whatsappDe(widget.datos, eventos[m.eventoId]!).isEmpty
+                  ? null
+                  : () => escribirWhatsapp(
+                        context,
+                        ref,
+                        widget.datos,
+                        eventos[m.eventoId]!,
+                        mensaje: MensajesWhatsapp.movimiento(
+                          cliente: eventos[m.eventoId]!.clienteNombre,
+                          negocio: widget.datos.negocio.nombre,
+                          entrega: m.tipo == TipoMovimiento.entrega,
+                          hoy: m.fechaClave == widget.hoy,
+                        ),
+                      ),
             ),
       ],
     );
@@ -137,6 +152,7 @@ class _Fila extends StatelessWidget {
     required this.rubro,
     required this.alTocar,
     required this.alCerrar,
+    this.alWhatsapp,
   });
 
   final MovimientoDia movimiento;
@@ -148,6 +164,9 @@ class _Fila extends StatelessWidget {
 
   /// Cierre rápido (v2.18); null si no se puede guardar.
   final VoidCallback? alCerrar;
+
+  /// Aviso por WhatsApp al cliente (v2.23); null si no tiene número.
+  final VoidCallback? alWhatsapp;
 
   @override
   Widget build(BuildContext context) {
@@ -226,7 +245,14 @@ class _Fila extends StatelessWidget {
             ],
           ],
         ),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: alWhatsapp == null
+            ? const Icon(Icons.chevron_right)
+            : BotonWhatsapp(
+                key: ValueKey('whatsapp-movimiento-${evento.id}'),
+                compacto: true,
+                texto: 'Avisar por WhatsApp',
+                alTocar: alWhatsapp,
+              ),
       ),
     );
   }

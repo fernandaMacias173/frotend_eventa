@@ -10,6 +10,7 @@ import '../../datos/repositorios/catalogo_repositorio.dart';
 import '../../datos/repositorios/eventos_repositorio.dart';
 import '../../logica/cotizacion.dart';
 import 'datos_operacion.dart';
+import 'widgets/selector_metodo_pago.dart';
 import 'proforma_pdf.dart';
 
 void avisar(BuildContext context, String mensaje) {
@@ -81,7 +82,11 @@ Future<bool> registrarPago(
   Evento evento,
   int montoCentavos, {
   String nota = '',
+  String? metodoPago,
 }) async {
+  // Método del pago (v2.23): si no se eligió antes, se pregunta aquí.
+  final metodo = metodoPago ?? await pedirMetodoPago(context, montoCentavos);
+  if (metodo == null || !context.mounted) return false;
   final pagado = evento.totalPagadoCentavos + montoCentavos;
   final nuevo = estadoTrasPagos(evento, pagado);
   if (EstadosEvento.bloqueaCapacidad(nuevo) && !EstadosEvento.bloqueaCapacidad(evento.estado)) {
@@ -107,6 +112,7 @@ Future<bool> registrarPago(
     montoCentavos: montoCentavos,
     fecha: Timestamp.now(),
     nota: nota,
+    metodoPago: metodo,
   );
   try {
     final r = await ref.read(proveedorEventosRepositorio).cambiar(
