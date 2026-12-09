@@ -137,6 +137,8 @@ class _PantallaClientesState extends ConsumerState<PantallaClientes> {
         esVipManual: c.esVipManual,
       );
       return Scaffold(
+        // Transparente: se ve el fondo del rubro (19.7).
+        backgroundColor: Colors.transparent,
         floatingActionButton: FloatingActionButton.extended(
           key: const ValueKey('nuevo-cliente'),
           onPressed: _abrirFormulario,

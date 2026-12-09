@@ -12,6 +12,7 @@ import '../../agenda/pantallas/pantalla_agenda.dart';
 import '../../apariencia/pantallas/pantalla_apariencia.dart';
 import '../../apariencia/widgets/controles_apariencia.dart';
 import '../../apariencia/widgets/escena_viva.dart' show hayMovimiento;
+import '../../apariencia/widgets/fondo_rubro.dart';
 import '../../apariencia/widgets/microfono_arrastrable.dart';
 import '../../asistente/panel_asistente.dart';
 import '../../catalogo/pantallas/pantalla_catalogo.dart';
@@ -205,7 +206,14 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
           ),
           Expanded(
             child: Stack(children: [
-              Positioned.fill(child: _perfil ? const PantallaPerfil() : _contenido(context)),
+              Positioned.fill(
+                child: _perfil
+                    ? const PantallaPerfil()
+                    // Cotizador, Catálogo y Clientes llevan el ambiente del rubro (19.7).
+                    : _conTemaRubro.contains(_indice)
+                        ? FondoRubro(child: _contenido(context))
+                        : _contenido(context),
+              ),
               if (!_perfil && _conAsistente.contains(_indice))
                 Positioned.fill(
                   child: MicrofonoArrastrable(alAbrir: () => abrirAsistente(context)),
@@ -216,6 +224,9 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
       ),
     ),
   );
+
+  /// Pestañas con fondo y marca de agua del rubro.
+  static const _conTemaRubro = {2, 3, 4};
 
   Widget _contenido(BuildContext context) => switch (_indice) {
     0 => PantallaDashboard(

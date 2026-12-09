@@ -107,6 +107,7 @@ class _PestanaPortafolioState extends ConsumerState<PestanaPortafolio> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+        backgroundColor: Colors.transparent,
         floatingActionButton: FloatingActionButton.extended(
           key: const ValueKey('nuevo-trabajo'),
           onPressed: _abrir,

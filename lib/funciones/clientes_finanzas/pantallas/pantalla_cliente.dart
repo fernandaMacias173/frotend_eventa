@@ -10,6 +10,7 @@ import '../../../datos/repositorios/clientes_repositorio.dart';
 import '../../../logica/clientes.dart';
 import '../../../logica/ubicacion.dart';
 import '../../agenda/widgets/ubicacion_entrega.dart';
+import '../../apariencia/widgets/fondo_rubro.dart';
 
 /// Crear o editar un cliente. Devuelve un mensaje al cerrar.
 class PantallaCliente extends ConsumerStatefulWidget {
@@ -123,7 +124,9 @@ class _PantallaClienteState extends ConsumerState<PantallaCliente> {
   );
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  // Ambiente del rubro detrás del formulario (19.7).
+  Widget build(BuildContext context) => FondoRubro(child: Scaffold(
+    backgroundColor: Colors.transparent,
     appBar: AppBar(title: Text(_editando ? 'Editar cliente' : 'Nuevo cliente')),
     body: SafeArea(
       child: Center(
@@ -222,5 +225,5 @@ class _PantallaClienteState extends ConsumerState<PantallaCliente> {
         ),
       ),
     ),
-  );
+  ));
 }
