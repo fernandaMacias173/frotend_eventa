@@ -3,6 +3,15 @@ class Catalogo {
   Catalogo._();
 
   static const maxNombre = 80;
+
+  /// Fotos por artículo (v2.26): 1 en las categorías normales y hasta 3 en
+  /// "Combos" (también "Combos dulces"), en cualquier rubro.
+  static const maxFotosCombo = 3;
+  /// "Combo", "Combos", " COMBOS " o "Combos dulces": sin importar
+  /// mayúsculas ni espacios.
+  static bool esCombo(String categoria) =>
+      categoria.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim().startsWith('combo');
+  static int maxFotos(String categoria) => esCombo(categoria) ? maxFotosCombo : 1;
   static const maxDescripcion = 300;
 
   static const reglasCobro = <String, String>{

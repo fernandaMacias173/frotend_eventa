@@ -3,6 +3,7 @@ import 'package:eventaflex/core/tema/tema_app.dart';
 import 'package:eventaflex/core/utilidades/dinero.dart';
 import 'package:eventaflex/datos/modelos/cliente.dart';
 import 'package:eventaflex/datos/modelos/evento.dart';
+import 'package:eventaflex/datos/modelos/item_inventario.dart';
 import 'package:eventaflex/datos/repositorios/catalogo_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/clientes_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/eventos_repositorio.dart';
@@ -172,6 +173,34 @@ void main() {
 
     await pulsar(tester, find.byKey(const ValueKey('whatsapp-cotizacion')));
     expect(abiertos.single.host, 'wa.me');
-    expect(abiertos.single.queryParameters['text'], contains(r'por $30,00'));
+    // v2.26: cotización detallada (artículos, total y cómo reservar).
+    expect(abiertos.single.queryParameters['text'], contains(r'Total: $30,00'));
+    expect(abiertos.single.queryParameters['text'], contains('• 1 Torta de chocolate'));
+  });
+
+  testWidgets('Cotizador v2.26: venta cruzada con un toque', (tester) async {
+    const combo = ItemInventario(id: 'combo', nombre: 'Combo cumpleaños', categoria: 'Combos', precioCentavos: 4000);
+    final clientes = ClientesFalso([const Cliente(id: 'k1', nombre: 'Ana Vera', whatsapp: '+593991111111')]);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        proveedorPerfilRepositorio.overrideWithValue(PerfilFalso(negocio: negocioPrueba())),
+        proveedorCatalogoRepositorio.overrideWithValue(CatalogoFalso([torta, combo])),
+        proveedorClientesRepositorio.overrideWithValue(clientes),
+        proveedorEventosRepositorio.overrideWithValue(EventosFalso(null, clientes)),
+        proveedorGastosRepositorio.overrideWithValue(GastosFalso()),
+        proveedorRecordatoriosRepositorio.overrideWithValue(RecordatoriosFalso()),
+        proveedorServicioNotificaciones.overrideWithValue(NotificacionesFalsas()),
+        proveedorSalidaPdf.overrideWithValue(SalidaPdfFalsa()),
+      ],
+      child: MaterialApp(theme: TemaEventa.claro, home: const PantallaPrincipal()),
+    ));
+    await tester.pumpAndSettle();
+    await pulsar(tester, find.byKey(const ValueKey('destino-2')));
+    expect(find.byKey(const ValueKey('venta-cruzada')), findsNothing);
+    await pulsar(tester, find.byKey(const ValueKey('agregar-torta')));
+    // Sin historial de ventas: sugiere el Combo.
+    await pulsar(tester, find.byKey(const ValueKey('sugerencia-combo')));
+    expect(tester.widget<Text>(find.byKey(const ValueKey('cotizacion-total'))).data, Dinero.formatear(6500));
+    expect(find.byKey(const ValueKey('venta-cruzada')), findsNothing);
   });
 }

@@ -216,6 +216,8 @@ extension _Consultas on Asistente {
       );
 
   static const _ejemplos = [
+    '"¿Qué se alquila más?", "¿Qué me conviene promocionar?"',
+    '"Mensaje de seguimiento para Ana", "Recuérdale el saldo a Luis", "Confirma la entrega a Carla"',
     '"Crea un pedido para Ana de 20 sillas y 2 mesas para el sábado"',
     '"¿Tengo el día disponible mañana?", "¿Qué días tengo libres esta semana?"',
     '"¿Hay sillas disponibles?", "¿Me alcanza para 30 mesas?", "¿Qué materiales tengo?"',
@@ -245,6 +247,7 @@ extension _Consultas on Asistente {
           lineas: const [
             '"Crea un pedido para Ana de 20 sillas y 2 mesas para el sábado"',
             '"¿Tengo el día libre mañana?", "¿Hay sillas disponibles?"',
+            '"¿Qué se alquila más?", "Mensaje de seguimiento para Ana"',
             '"Registra al cliente Carlos Pérez con teléfono 0991234567"',
             '"¿Quién es mi cliente más fiel?", "Dame un resumen del negocio"',
             '"¿Cómo uso la Agenda?", "Pon modo oscuro"',

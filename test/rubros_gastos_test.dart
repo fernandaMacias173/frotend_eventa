@@ -18,6 +18,7 @@ import 'package:eventaflex/logica/cotizacion.dart';
 import 'package:eventaflex/logica/finanzas.dart';
 import 'package:eventaflex/logica/hoja_ruta.dart';
 import 'package:eventaflex/logica/perfil_rubro.dart';
+import 'package:eventaflex/logica/catalogo.dart';
 import 'package:eventaflex/logica/rubros.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 // Compatibilidad con F0: material_ui no es una dependencia aprobada.
@@ -124,16 +125,18 @@ void main() {
     const iconos = {
       mobiliario: [Icons.chair_outlined, Icons.table_restaurant_outlined, Icons.texture_outlined, Icons.festival_outlined, Icons.inventory_2_outlined],
       reposteria: [Icons.cake_outlined, Icons.bakery_dining_outlined, Icons.icecream_outlined, Icons.local_drink_outlined, Icons.cookie_outlined],
-      catering: [Icons.restaurant_outlined, Icons.room_service_outlined, Icons.wine_bar_outlined, Icons.icecream_outlined, Icons.dinner_dining_outlined],
-      decoracion: [Icons.celebration_outlined, Icons.bubble_chart_outlined, Icons.local_florist_outlined, Icons.chair_alt_outlined, Icons.emoji_objects_outlined],
-      Rubros.otro: [Icons.apartment_outlined, Icons.bed_outlined, Icons.pool_outlined, Icons.restaurant_outlined, Icons.card_giftcard_outlined],
+      catering: [Icons.restaurant_outlined, Icons.room_service_outlined, Icons.wine_bar_outlined, Icons.icecream_outlined, Icons.dinner_dining_outlined, Icons.inventory_2_outlined],
+      decoracion: [Icons.celebration_outlined, Icons.bubble_chart_outlined, Icons.local_florist_outlined, Icons.chair_alt_outlined, Icons.emoji_objects_outlined, Icons.inventory_2_outlined],
+      Rubros.otro: [Icons.apartment_outlined, Icons.bed_outlined, Icons.pool_outlined, Icons.restaurant_outlined, Icons.card_giftcard_outlined, Icons.inventory_2_outlined],
     };
     for (final MapEntry(key: rubro, value: esperados) in iconos.entries) {
       test('$rubro: cada categoría sugerida tiene su ícono propio', () {
         final cats = Rubros.categoriasSugeridas(rubro);
-        expect(cats, hasLength(5));
+        // v2.26: "Combos" en todos los rubros (Mobiliario y Repostería ya la tenían).
+        expect(cats, hasLength(esperados.length));
+        expect(cats.any(Catalogo.esCombo), isTrue);
         expect([for (final c in cats) iconoSugerido(c, rubro)], esperados);
-        expect({for (final c in cats) iconoCategoria(c, rubro: rubro)}, hasLength(5));
+        expect({for (final c in cats) iconoCategoria(c, rubro: rubro)}, hasLength(cats.length));
       });
     }
 
@@ -151,7 +154,7 @@ void main() {
           ['Tortas', 'Bocadillos', 'Postres', 'Bebidas', 'Combos dulces', 'Sillas', 'Vajilla propia']);
       // Sin duplicados al compartir nombres (Postres, Bebidas, Paquetes).
       expect(Rubros.alCambiarRubro(Rubros.categoriasSugeridas(reposteria), catering),
-          ['Menús', 'Entradas', 'Bebidas', 'Postres', 'Paquetes']);
+          ['Menús', 'Entradas', 'Bebidas', 'Postres', 'Paquetes', 'Combos']);
       // Las sugeridas antes de v2.18 también se reconocen.
       expect(Rubros.alCambiarRubro(['Arcos', 'Temáticos'], decoracion), Rubros.categoriasSugeridas(decoracion));
     });

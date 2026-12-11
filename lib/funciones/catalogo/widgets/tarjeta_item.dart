@@ -11,6 +11,7 @@ import '../../../core/utilidades/dinero.dart';
 import '../../../datos/modelos/item_inventario.dart';
 import '../../../logica/catalogo.dart';
 import '../../../logica/modalidad_cobro.dart';
+import 'collage_fotos.dart';
 import 'icono_categoria.dart';
 
 class TarjetaItem extends StatelessWidget {
@@ -32,6 +33,9 @@ class TarjetaItem extends StatelessWidget {
   final VoidCallback alEditar;
   final ValueChanged<bool> alCambiarActivo;
   final VoidCallback alEliminar;
+
+  /// Fotos 2 y 3: solo los Combos las muestran (collage, v2.26).
+  List<String> get _extras => Catalogo.esCombo(item.categoria) ? item.fotosExtra : const [];
 
   Widget _acciones() => Row(
         mainAxisSize: MainAxisSize.min,
@@ -62,7 +66,7 @@ class TarjetaItem extends StatelessWidget {
           children: [
             AspectRatio(
               aspectRatio: 4 / 3,
-              child: _Foto(item.fotoPath, item.categoria, rubro: rubro, tamano: null),
+              child: _Foto(item.fotoPath, item.categoria, rubro: rubro, tamano: null, extras: _extras),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 8, 4, 0),
@@ -109,7 +113,7 @@ class TarjetaItem extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _Foto(item.fotoPath, item.categoria, rubro: rubro),
+                  _Foto(item.fotoPath, item.categoria, rubro: rubro, extras: _extras),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -205,8 +209,9 @@ class InsigniaPrecio extends StatelessWidget {
 }
 
 class _Foto extends ConsumerWidget {
-  const _Foto(this.url, this.categoria, {this.rubro = '', this.tamano = 64});
+  const _Foto(this.url, this.categoria, {this.rubro = '', this.tamano = 64, this.extras = const []});
   final String url;
+  final List<String> extras;
   final String rubro;
 
   /// Lado del cuadro; null = ocupa el espacio del padre (vitrina).
@@ -228,7 +233,9 @@ class _Foto extends ConsumerWidget {
         borderRadius: tamano == null ? null : BorderRadius.circular(12),
       ),
       clipBehavior: Clip.antiAlias,
-      child: url.startsWith('https://')
+      child: url.startsWith('https://') && extras.isNotEmpty
+          ? CollageFotos(urls: [url, ...extras], alFallar: icono)
+          : url.startsWith('https://')
           ? Image.network(
               url,
               fit: BoxFit.cover,

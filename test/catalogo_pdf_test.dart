@@ -74,7 +74,7 @@ void main() {
         );
 
     for (final plantilla in PlantillaCatalogo.values) {
-      test('${plantilla.nombre}: portada + productos, con y sin precios, en menos de 3 s', () async {
+      test('${plantilla.nombre}: encabezado + productos, con y sin precios, en menos de 3 s', () async {
         final reloj = Stopwatch()..start();
         final con = await generar(OpcionesCatalogo(plantilla: plantilla, titulo: 'Propuesta para Boda'),
             fotos: {'p1': png});
@@ -82,13 +82,31 @@ void main() {
         reloj.stop();
         for (final b in [con, sin]) {
           expect(String.fromCharCodes(b.take(5)), '%PDF-');
-          expect(_paginas(b), greaterThanOrEqualTo(2));
+          // v2.26: sin hoja de portada aparte; 4 productos caben en una hoja.
+          expect(_paginas(b), greaterThanOrEqualTo(1));
         }
         expect(reloj.elapsedMilliseconds, lessThan(3000));
         final salida = Platform.environment['CATALOGO_PDF_SALIDA'];
         if (salida != null) File('$salida/${plantilla.name}.pdf').writeAsBytesSync(con);
       });
     }
+
+    test('v2.26: 6 productos (3 filas de 2) caben en la primera hoja; el 7.º pasa a la siguiente', () async {
+      List<ProductoCatalogo> n(int c) => [
+            for (var i = 0; i < c; i++)
+              ProductoCatalogo(id: 'k$i', nombre: 'Producto con nombre largo $i', categoria: 'Decoración',
+                  precioCentavos: 1000 + i, descripcion: 'Descripción de prueba ' * 8),
+          ];
+      for (final plantilla in [PlantillaCatalogo.editorialMenta, PlantillaCatalogo.festivaCoral, PlantillaCatalogo.temporadaFestividades]) {
+        Future<int> paginas(int c) async {
+          final o = OpcionesCatalogo(plantilla: plantilla);
+          return _paginas(await CatalogoPdf.generar(
+              negocio: negocioPrueba(), fichas: FichasCatalogo.fichas(n(c), o), opciones: o, hoy: '2026-12-11'));
+        }
+        expect(await paginas(6), 1, reason: plantilla.nombre);
+        expect(await paginas(7), 2, reason: plantilla.nombre);
+      }
+    });
 
     test('selección parcial genera menos páginas que un catálogo grande', () async {
       final muchos = [
@@ -103,7 +121,7 @@ void main() {
 
       final todo = await paginas(null);
       final dos = await paginas({'m1', 'm2'});
-      expect(dos, 2);
+      expect(dos, 1, reason: 'v2.26: el encabezado y 2 tarjetas caben en una sola hoja');
       expect(todo, greaterThan(dos));
     });
 
@@ -157,7 +175,7 @@ void main() {
         final b = await CatalogoPdf.generar(
             negocio: negocioPrueba(), fichas: FichasCatalogo.fichas(_productos, o), opciones: o, hoy: '2026-12-05', logo: png);
         expect(reloj.elapsedMilliseconds, lessThan(3000));
-        expect(_paginas(b), greaterThanOrEqualTo(2), reason: '${t?.nombre}');
+        expect(_paginas(b), greaterThanOrEqualTo(1), reason: '${t?.nombre}');
       }
     });
   });

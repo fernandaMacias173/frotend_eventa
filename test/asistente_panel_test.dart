@@ -191,7 +191,8 @@ void main() {
     expect(voz.dichas, isEmpty);
     await pulsar(tester, find.byKey(const ValueKey('asistente-voz')));
     await escribir(tester, '¿Cuánto debe Ana Vera?');
-    expect(voz.dichas, [r'Ana Vera te debe $300,00.']);
+    // v2.26: también lee el detalle (TextoHablado lo limpia antes de hablar).
+    expect(voz.dichas, ['Ana Vera te debe \$300,00.\nEvento del 14/12/2026: \$300,00']);
   });
 
   testWidgets('"Pon modo oscuro" y "activa las figuras de fondo" se aplican al instante', (tester) async {

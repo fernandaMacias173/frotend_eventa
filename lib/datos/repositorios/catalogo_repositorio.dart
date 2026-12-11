@@ -65,6 +65,8 @@ class CatalogoRepositorioFirebase implements CatalogoRepositorio {
       ...item.camposEditables(),
       // Si deja de ser `stock`, se quita stockTotal (las reglas lo exigen así).
       if (item.control != 'stock') 'stockTotal': FieldValue.delete(),
+      // Sin fotos extra (o ya no es Combo): se quita el campo (v2.26).
+      if (item.fotosExtra.isEmpty) 'fotosExtra': FieldValue.delete(),
       'actualizadoEn': FieldValue.serverTimestamp(),
     }),
   );

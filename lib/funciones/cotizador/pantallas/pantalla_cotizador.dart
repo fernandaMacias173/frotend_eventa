@@ -12,7 +12,9 @@ import '../../../datos/modelos/cliente.dart';
 import '../../../datos/modelos/evento.dart';
 import '../../../datos/repositorios/eventos_repositorio.dart';
 import '../../../datos/servicios/operacion_local.dart';
+import '../../../logica/analisis_ventas.dart';
 import '../../../logica/cotizacion.dart';
+import '../../../datos/servicios/seguridad_servicio.dart';
 import '../../../logica/hoja_ruta.dart';
 import '../../../logica/modalidad_cobro.dart';
 import '../../../logica/perfil_rubro.dart';
@@ -227,6 +229,76 @@ class _FormularioState extends ConsumerState<_Formulario> {
             excluirId: widget.evento?.id ?? _guardadoId,
           ),
         );
+
+  List<VentaEvento> get _ventas => [
+        for (final e in _datos.eventos)
+          if (e.id != (widget.evento?.id ?? _guardadoId))
+            VentaEvento(estado: e.estado, fechaClave: e.fechaClave, lineas: e.items, totalCentavos: e.totalCentavos),
+      ];
+
+  /// Venta cruzada (v2.26): lo que suele ir con lo elegido, con un toque se
+  /// agrega 1 unidad. No sugiere lo agotado ese día.
+  Widget _ventaCruzada(BuildContext context) {
+    if (_lineas.isEmpty) return const SizedBox.shrink();
+    final porId = {for (final i in _datos.items) i.id: i};
+    final libres = _fechaClave == null ? null : _datos.libres(_fechaClave!, excluirId: widget.evento?.id ?? _guardadoId);
+    final ids = AnalisisVentas.complementos(
+      elegidos: _lineas.keys.toSet(),
+      eventos: _ventas,
+      catalogo: [
+        for (final i in _datos.items)
+          ArticuloVenta(id: i.id, nombre: i.nombre, categoria: i.categoria, activo: i.activo && (libres?[i.id] ?? 1) > 0),
+      ],
+    );
+    if (ids.isEmpty) return const SizedBox.shrink();
+    final textos = Theme.of(context).textTheme;
+    return Padding(
+      key: const ValueKey('venta-cruzada'),
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            const Icon(Icons.auto_awesome_outlined, size: 18),
+            const SizedBox(width: 6),
+            Text('Suele ir con esto', style: textos.titleSmall),
+          ]),
+          const SizedBox(height: 6),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final id in ids)
+              ActionChip(
+                key: ValueKey('sugerencia-$id'),
+                avatar: const Icon(Icons.add, size: 18),
+                label: Text(porId[id]!.nombre),
+                onPressed: () => setState(() => _lineas[id] = ListaArticulos.nueva(porId[id]!)),
+              ),
+          ]),
+        ],
+      ),
+    );
+  }
+
+  /// Compara el total con la venta promedio del negocio (v2.26). Se oculta
+  /// con "Proteger Finanzas" activo.
+  Widget _comparaTicket(BuildContext context, int total) {
+    if (total <= 0) return const SizedBox.shrink();
+    final uid = uidSesion(ref);
+    if (uid != null && ref.watch(proveedorSeguridad(uid)).finanzasBloqueadas) return const SizedBox.shrink();
+    final promedio = AnalisisVentas.ticketPromedio(_ventas);
+    if (promedio == null || promedio <= 0) return const SizedBox.shrink();
+    final texto = total >= promedio
+        ? 'Tu venta promedio es ${Dinero.formatear(promedio)}: esta cotización va por encima.'
+        : 'Tu venta promedio es ${Dinero.formatear(promedio)}. Un complemento puede acercarla.';
+    return Padding(
+      key: const ValueKey('cotizacion-ticket'),
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(children: [
+        Icon(total >= promedio ? Icons.trending_up : Icons.lightbulb_outline, size: 18),
+        const SizedBox(width: 6),
+        Expanded(child: Text(texto, style: Theme.of(context).textTheme.bodySmall)),
+      ]),
+    );
+  }
 
   String? _validar() {
     if (_clienteId == null) return 'Elige el cliente.';
@@ -516,6 +588,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
                     l == null ? _lineas.remove(item.id) : _lineas[item.id] = l,
               ),
             ),
+            _ventaCruzada(context),
           ]),
           _seccion('4. Resumen', [
             // Desglose exacto por línea: "5 Carpas × 2 días" (DERCAS v2.9).
@@ -548,6 +621,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
             else if (t.envio > 0)
               _Linea('Transporte / Envío', t.envio, clave: 'resumen-envio'),
             _Linea('Total', t.total, clave: 'cotizacion-total', fuerte: true),
+            _comparaTicket(context, t.total),
             const SizedBox(height: 8),
             TextField(
               key: const ValueKey('cotizacion-notas'),
@@ -694,10 +768,12 @@ class _Acciones extends ConsumerWidget {
                   ref,
                   datos,
                   evento,
-                  mensaje: MensajesWhatsapp.cotizacion(
+                  // v2.26: con el detalle de artículos y cómo reservar.
+                  mensaje: MensajesWhatsapp.cotizacionDetallada(
                     cliente: evento.clienteNombre,
                     negocio: datos.negocio.nombre,
                     fechaClave: evento.fechaClave,
+                    lineas: evento.items,
                     totalCentavos: evento.totalCentavos,
                   ),
                 ),

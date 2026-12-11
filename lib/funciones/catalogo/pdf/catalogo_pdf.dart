@@ -117,6 +117,10 @@ class _Datos {
   pw.Widget foto(FichaCatalogo f, {required double alto, required PdfColor fondo, required PdfColor icono, bool conTexto = true}) {
     final img = fotos[f.id];
     if (img != null) {
+      final extras = [
+        for (var n = 1; n <= f.fotosExtra.length; n++) ?fotos[FichaCatalogo.claveExtra(f.id, n)],
+      ];
+      if (extras.isNotEmpty) return collage([img, ...extras], alto: alto);
       return pw.SizedBox(height: alto, width: double.infinity, child: pw.Image(img, fit: pw.BoxFit.cover));
     }
     final tamIcono = alto * (conTexto ? 0.28 : 0.42);
@@ -134,8 +138,142 @@ class _Datos {
     );
   }
 
-  /// Contenido en filas de dos tarjetas (Menta y Festiva).
-  List<pw.Widget> cuadricula(pw.Widget Function(FichaCatalogo) tarjeta, {double separacion = 14}) => [
+  /// Collage de un Combo (v2.26), igual que en la app: 2 fotos lado a lado;
+  /// 3 con una grande a la izquierda y dos apiladas a la derecha.
+  pw.Widget collage(List<pw.ImageProvider> imgs, {required double alto}) {
+    const sep = 2.0;
+    pw.Widget img(pw.ImageProvider i, double h) =>
+        pw.SizedBox(height: h, width: double.infinity, child: pw.Image(i, fit: pw.BoxFit.cover));
+    final mitad = (alto - sep) / 2;
+    return pw.SizedBox(
+      height: alto,
+      child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+        pw.Expanded(child: img(imgs[0], alto)),
+        pw.SizedBox(width: sep),
+        pw.Expanded(
+          child: imgs.length == 2
+              ? img(imgs[1], alto)
+              : pw.Column(children: [img(imgs[1], mitad), pw.SizedBox(height: sep), img(imgs[2], mitad)]),
+        ),
+      ]),
+    );
+  }
+
+  // ------------------------------------------------ Diseño compacto (v2.26)
+  // Tarjetas de alto fijo en 2 columnas: 3 filas (6 productos) por hoja,
+  // también en la primera, que además lleva el encabezado del negocio. Cada fila es
+  // un bloque indivisible: nunca queda una tarjeta cortada entre dos hojas.
+
+  static const altoFoto = 112.0;
+  static const altoTexto = 92.0;
+  static const altoEncabezado = 104.0;
+
+  /// Tarjeta compacta: foto (o collage del Combo) a todo el ancho arriba y,
+  /// debajo, nombre en negrita, categoría discreta, descripción de 2 líneas
+  /// y el precio destacado.
+  pw.Widget tarjeta(
+    FichaCatalogo f, {
+    required PdfColor fondo,
+    required PdfColor chip,
+    required PdfColor fondoMarcador,
+    required PdfColor iconoMarcador,
+    PdfColor? borde,
+    PdfColor? pildora,
+    PdfColor? franja,
+    double radio = Medidas.radioControl,
+  }) {
+    final cuerpo = pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
+      if (franja != null) pw.Container(height: 4, color: franja),
+      // La franja sale del alto de la foto: todas las tarjetas miden lo mismo.
+      foto(f, alto: altoFoto - (franja == null ? 0 : 4), fondo: fondoMarcador, icono: iconoMarcador),
+      pw.Container(
+        height: altoTexto,
+        padding: const pw.EdgeInsets.fromLTRB(10, 7, 10, 8),
+        child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+          pw.Text(f.nombre, style: estilo(11.5, fuente: fuentes.bold), maxLines: 2),
+          pw.SizedBox(height: 4),
+          pw.Container(
+            padding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+            decoration: pw.BoxDecoration(color: chip, borderRadius: pw.BorderRadius.circular(5)),
+            child: pw.Text(f.categoria.toUpperCase(), style: estilo(6.5, fuente: fuentes.semi, espaciado: 0.6), maxLines: 1),
+          ),
+          if (f.descripcion.isNotEmpty) ...[
+            pw.SizedBox(height: 4),
+            pw.Text(f.descripcion, style: estilo(8), maxLines: 2),
+          ],
+          pw.Spacer(),
+          if (f.precio != null)
+            pildora == null
+                ? pw.Text(f.precio!, style: estilo(13.5, fuente: fuentes.bold))
+                : pw.Container(
+                    padding: const pw.EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                    decoration: pw.BoxDecoration(color: pildora, borderRadius: pw.BorderRadius.circular(10)),
+                    child: pw.Text(f.precio!, style: estilo(12, fuente: fuentes.bold)),
+                  ),
+        ]),
+      ),
+    ]);
+    return pw.Container(
+      decoration: pw.BoxDecoration(
+        color: fondo,
+        borderRadius: pw.BorderRadius.circular(radio),
+        border: borde == null ? null : pw.Border.all(color: borde, width: 0.6),
+      ),
+      child: pw.ClipRRect(horizontalRadius: radio, verticalRadius: radio, child: cuerpo),
+    );
+  }
+
+  /// Encabezado del negocio en la primera hoja (la portada compacta, 12.3):
+  /// logo, nombre, título y vigencia en una franja, sin hoja aparte.
+  pw.Widget encabezado({
+    required pw.Widget fondo,
+    required PdfColor texto,
+    required PdfColor acento,
+    PdfColor? bordeLogo,
+    pw.Widget? etiqueta,
+  }) {
+    final detalle = [
+      if (negocio.rubro.isNotEmpty) negocio.rubro,
+      ?vigencia,
+    ].join('  ·  ');
+    return pw.Container(
+      height: altoEncabezado,
+      margin: const pw.EdgeInsets.only(bottom: 10),
+      child: pw.Stack(fit: pw.StackFit.expand, overflow: pw.Overflow.clip, children: [
+        fondo,
+        pw.Padding(
+          padding: const pw.EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          child: pw.Row(children: [
+            logoNegocio(72, borde: bordeLogo),
+            pw.SizedBox(width: 18),
+            pw.Expanded(
+              child: pw.Column(
+                mainAxisAlignment: pw.MainAxisAlignment.center,
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  if (etiqueta != null) ...[etiqueta, pw.SizedBox(height: 6)],
+                  pw.Text(negocio.nombre, style: estilo(10, color: texto, fuente: fuentes.semi, espaciado: 1.5), maxLines: 1),
+                  pw.SizedBox(height: 4),
+                  pw.Text(titulo, style: estilo(19, color: texto, fuente: fuentes.bold), maxLines: 2),
+                  pw.SizedBox(height: 7),
+                  pw.Container(width: 40, height: 3, color: acento),
+                  if (detalle.isNotEmpty) ...[
+                    pw.SizedBox(height: 7),
+                    pw.Text(detalle, style: estilo(8.5, color: texto), maxLines: 1),
+                  ],
+                ],
+              ),
+            ),
+          ]),
+        ),
+      ]),
+    );
+  }
+
+  /// Contenido en filas de dos tarjetas.
+  List<pw.Widget> cuadricula(pw.Widget Function(FichaCatalogo) tarjeta, {double separacion = 10, List<FichaCatalogo>? lista}) {
+    final fichas = lista ?? this.fichas;
+    return [
         for (var i = 0; i < fichas.length; i += 2)
           pw.Padding(
             padding: pw.EdgeInsets.only(bottom: separacion),
@@ -146,6 +284,7 @@ class _Datos {
             ]),
           ),
       ];
+  }
 
   pw.Widget sinProductos() => pw.Text('No hay productos seleccionados.', style: estilo(11));
 
@@ -321,12 +460,16 @@ class FotosPdf {
   FotosPdf._();
   static final _cache = <String, Uint8List>{};
 
+  /// v2.27: la orden de soporte de re-sincronizar vacía esta caché.
+  static void limpiar() => _cache.clear();
+
   static Future<Uint8List?> obtener(String url) async {
     if (url.isEmpty) return null;
     final enCache = _cache[url];
     if (enCache != null) return enCache;
+    // v2.26: proporción 2:1 de la foto de las tarjetas compactas.
     final jpg = url.contains('res.cloudinary.com')
-        ? url.replaceFirst('/image/upload/', '/image/upload/f_jpg,q_75,w_480,h_360,c_fill/')
+        ? url.replaceFirst('/image/upload/', '/image/upload/f_jpg,q_75,w_640,h_320,c_fill/')
         : url;
     try {
       final r = await http.get(Uri.parse(jpg)).timeout(const Duration(seconds: 5));

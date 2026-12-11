@@ -54,15 +54,25 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
   late String _fotoPath = widget.item?.fotoPath ?? '';
   XFile? _fotoNueva;
   Uint8List? _bytesFoto;
+
+  /// Fotos 2 y 3 de un Combo (v2.26): ya subidas (url) o nuevas (bytes).
+  late final List<_FotoExtra> _extras = [
+    for (final u in widget.item?.fotosExtra ?? const <String>[]) _FotoExtra(url: u),
+  ];
+  bool get _esCombo => Catalogo.esCombo(_categoria ?? '');
+  bool get _hayPrincipal => _bytesFoto != null || _fotoPath.isNotEmpty;
+  int get _totalFotos => (_hayPrincipal ? 1 : 0) + _extras.length;
   bool _guardando = false;
   String? _error;
 
   bool get _editando => widget.item != null;
 
   /// La categoría actual se conserva aunque ya no esté en el perfil.
+  /// "Combos" está siempre disponible, en cualquier rubro (v2.26).
   List<String> get _opcionesCategoria => {
     ...widget.categorias,
     if (widget.item != null && widget.item!.categoria.isNotEmpty) widget.item!.categoria,
+    if (!widget.categorias.any(Catalogo.esCombo)) 'Combos',
   }.toList();
 
   @override
@@ -93,6 +103,61 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
     }
   }
 
+  /// Combos: elige varias fotos a la vez hasta completar 3 (v2.26).
+  Future<void> _elegirFotosCombo() async {
+    final libres = Catalogo.maxFotosCombo - _totalFotos;
+    if (libres <= 0) return;
+    try {
+      final archivos = libres == 1
+          ? [?await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1024, maxHeight: 1024, imageQuality: 80)]
+          : await ImagePicker().pickMultiImage(maxWidth: 1024, maxHeight: 1024, imageQuality: 80, limit: libres);
+      if (archivos.isEmpty) return;
+      final nuevas = <_FotoExtra>[
+        for (final a in archivos.take(libres)) _FotoExtra(bytes: await a.readAsBytes(), nombre: a.name),
+      ];
+      if (!mounted) return;
+      final quedan = libres - nuevas.length;
+      setState(() {
+        if (!_hayPrincipal) {
+          final p = nuevas.removeAt(0);
+          _bytesFoto = p.bytes;
+          _fotoNueva = XFile.fromData(p.bytes!, name: p.nombre);
+        }
+        _extras.addAll(nuevas);
+        _error = null;
+      });
+      if (archivos.length > libres) {
+        _mostrarError('Un combo lleva máximo ${Catalogo.maxFotosCombo} fotos.');
+      } else if (quedan > 0) {
+        // Si la galería solo dejó elegir una, se pueden ir sumando de a una.
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(
+            content: Text('Foto agregada. Puedes sumar ${quedan == 1 ? '1 más' : '$quedan más'} con "Agregar otra foto".'),
+          ));
+      }
+    } catch (_) {
+      _mostrarError('No se pudo abrir la galería.');
+    }
+  }
+
+  /// Quita la foto [indice] del collage (0 = principal; la siguiente ocupa su lugar).
+  void _quitarFotoCombo(int indice) => setState(() {
+    if (indice == 0 && _hayPrincipal) {
+      _bytesFoto = null;
+      _fotoNueva = null;
+      _fotoPath = '';
+      if (_extras.isNotEmpty) {
+        final p = _extras.removeAt(0);
+        _fotoPath = p.url;
+        _bytesFoto = p.bytes;
+        _fotoNueva = p.bytes == null ? null : XFile.fromData(p.bytes!, name: p.nombre);
+      }
+    } else {
+      _extras.removeAt(_hayPrincipal ? indice - 1 : indice);
+    }
+  });
+
   /// Error visible en el formulario y en un SnackBar.
   void _mostrarError(String mensaje) {
     if (!mounted) return;
@@ -120,6 +185,21 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
           destino: LogoNegocio.catalogo,
         );
       }
+      // Solo un Combo guarda fotos extra; si dejó de serlo, se quitan.
+      final extras = <String>[];
+      if (_esCombo) {
+        for (final f in _extras.take(Catalogo.maxFotosCombo - 1)) {
+          extras.add(f.bytes == null
+              ? f.url
+              : await ref.read(proveedorLogoRepositorio).subir(
+                  bytes: f.bytes!,
+                  nombre: f.nombre,
+                  destino: LogoNegocio.catalogo,
+                ));
+        }
+      }
+      // Sin principal, la primera extra pasa a ser la principal.
+      if (foto.isEmpty && extras.isNotEmpty) foto = extras.removeAt(0);
       final item = ItemInventario(
         id: widget.item?.id ?? repositorio.nuevoId(),
         nombre: _nombre.text,
@@ -131,6 +211,7 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
         stockTotal: _control == 'stock' ? int.parse(_stock.text.trim()) : null,
         descuentosVolumen: widget.item?.descuentosVolumen ?? const [],
         fotoPath: foto,
+        fotosExtra: extras,
         activo: _activo,
       );
       final resultado = _editando
@@ -171,6 +252,37 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (_esCombo) ...[
+                      _EditorCollage(
+                        fotos: [
+                          if (_hayPrincipal) _FotoExtra(url: _fotoPath, bytes: _bytesFoto),
+                          ..._extras,
+                        ],
+                        habilitado: !_guardando,
+                        alQuitar: _quitarFotoCombo,
+                        alAgregar: _guardando || _totalFotos >= Catalogo.maxFotosCombo ? null : _elegirFotosCombo,
+                      ),
+                      const SizedBox(height: 8),
+                      FilledButton.tonalIcon(
+                        key: const ValueKey('item-fotos-combo'),
+                        onPressed: _guardando || _totalFotos >= Catalogo.maxFotosCombo ? null : _elegirFotosCombo,
+                        icon: const Icon(Icons.add_photo_alternate_outlined),
+                        label: Text(_totalFotos == 0
+                            ? 'Agregar fotos (hasta ${Catalogo.maxFotosCombo})'
+                            : _totalFotos >= Catalogo.maxFotosCombo
+                                ? 'Combo completo (${Catalogo.maxFotosCombo}/${Catalogo.maxFotosCombo})'
+                                : 'Agregar otra foto ($_totalFotos/${Catalogo.maxFotosCombo})'),
+                      ),
+                    ] else ...[
+                    if (_extras.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          'Solo los Combos llevan varias fotos: al guardar se queda la principal.',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
                     _VistaFoto(bytes: _bytesFoto, url: _fotoPath),
                     TextButton.icon(
                       onPressed: _guardando ? null : _elegirFoto,
@@ -193,6 +305,7 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
                         icon: const Icon(Icons.hide_image_outlined),
                         label: const Text('Quitar foto'),
                       ),
+                    ],
                     espacio,
                     TextFormField(
                       key: const ValueKey('item-nombre'),
@@ -420,6 +533,85 @@ class _VistaFoto extends StatelessWidget {
             ? Image.network(url, fit: BoxFit.cover, errorBuilder: (_, _, _) => icono)
             : icono,
       ),
+    );
+  }
+}
+
+/// Foto de un Combo en edición: ya guardada ([url]) o recién elegida ([bytes]).
+class _FotoExtra {
+  const _FotoExtra({this.url = '', this.bytes, this.nombre = 'foto.jpg'});
+  final String url;
+  final Uint8List? bytes;
+  final String nombre;
+}
+
+/// Collage editable de un Combo: hasta 3 miniaturas, cada una con "quitar".
+class _EditorCollage extends StatelessWidget {
+  const _EditorCollage({required this.fotos, required this.habilitado, required this.alQuitar, this.alAgregar});
+  final List<_FotoExtra> fotos;
+  final bool habilitado;
+  final ValueChanged<int> alQuitar;
+
+  /// Toque en un hueco libre: agrega fotos (null si ya hay 3).
+  final VoidCallback? alAgregar;
+
+  /// Hueco libre con "+": se puede tocar para sumar otra foto.
+  Widget _hueco(BuildContext context, int i) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: AspectRatio(
+          aspectRatio: 1,
+          child: Material(
+            color: context.colorSuave,
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              key: ValueKey('hueco-foto-$i'),
+              borderRadius: BorderRadius.circular(12),
+              onTap: alAgregar,
+              child: Icon(Icons.add_photo_alternate_outlined, color: context.colorTexto),
+            ),
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      key: const ValueKey('item-collage'),
+      children: [
+        for (var i = 0; i < fotos.length; i++)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: fotos[i].bytes != null
+                          ? Image.memory(fotos[i].bytes!, fit: BoxFit.cover)
+                          : Image.network(fotos[i].url, fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => ColoredBox(color: context.colorSuave)),
+                    ),
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: IconButton.filledTonal(
+                        key: ValueKey('quitar-foto-$i'),
+                        tooltip: 'Quitar foto',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: habilitado ? () => alQuitar(i) : null,
+                        icon: const Icon(Icons.close, size: 18),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        for (var i = fotos.length; i < Catalogo.maxFotosCombo; i++) Expanded(child: _hueco(context, i)),
+      ],
     );
   }
 }

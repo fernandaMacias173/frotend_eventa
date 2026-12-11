@@ -15,19 +15,19 @@ class AvisosVoz {
   /// Saludo cercano, con ejemplos del rubro del negocio.
   static String saludo(String rubro) => switch (PerfilRubro.tipoDe(rubro)) {
         TipoRubro.mobiliario =>
-          '¡Hola! Soy tu asistente. Te ayudo a cotizar mesas y sillas, ver qué tienes libre cada día, '
+          '¡Hola! Soy Flexi, tu asistente. Te ayudo a cotizar mesas y sillas, ver qué tienes libre cada día, '
               'registrar abonos y gastos, y no perderte ninguna entrega.',
         TipoRubro.reposteria =>
-          '¡Hola! Soy tu asistente. Te ayudo a anotar pedidos de tortas y postres, revisar cuántos pedidos '
+          '¡Hola! Soy Flexi, tu asistente. Te ayudo a anotar pedidos de tortas y postres, revisar cuántos pedidos '
               'llevas por día, registrar abonos y gastos de insumos.',
         TipoRubro.catering =>
-          '¡Hola! Soy tu asistente. Te ayudo a cotizar menús por persona, revisar tus banquetes de la semana, '
+          '¡Hola! Soy Flexi, tu asistente. Te ayudo a cotizar menús por persona, revisar tus banquetes de la semana, '
               'registrar abonos y los gastos de cocina.',
         TipoRubro.decoracion =>
-          '¡Hola! Soy tu asistente. Te ayudo a cotizar decoraciones, ver tus montajes de la semana, '
+          '¡Hola! Soy Flexi, tu asistente. Te ayudo a cotizar decoraciones, ver tus montajes de la semana, '
               'registrar abonos y los gastos de cada evento.',
         TipoRubro.otro =>
-          '¡Hola! Soy tu asistente. Te ayudo a cotizar, revisar tu agenda y tu inventario, '
+          '¡Hola! Soy Flexi, tu asistente. Te ayudo a cotizar, revisar tu agenda y tu inventario, '
               'registrar clientes, abonos y gastos.',
       };
 

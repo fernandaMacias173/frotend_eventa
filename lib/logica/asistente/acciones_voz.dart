@@ -275,6 +275,16 @@ class RespuestaApariencia extends RespuestaAsistente {
   final CambioApariencia cambio;
 }
 
+/// Mensaje listo para WhatsApp (v2.26). Flexi no envía nada: el dueño lo
+/// revisa y lo envía él mismo desde WhatsApp (RF-06).
+class RespuestaWhatsapp extends RespuestaAsistente {
+  const RespuestaWhatsapp(super.texto, {required this.mensaje, required this.whatsapp, required this.cliente});
+
+  final String mensaje;
+  final String whatsapp;
+  final String cliente;
+}
+
 /// El dueño confirmó por voz: la interfaz ejecuta [confirmada].
 class RespuestaEjecutar extends RespuestaAsistente {
   const RespuestaEjecutar(super.texto, this.confirmada);

@@ -43,6 +43,7 @@ class SolicitudNegocio {
     required this.mensaje,
     this.correoContacto = '',
     this.telefonoContacto = '',
+    this.subtipo = '',
   });
 
   final String nombreNegocio;
@@ -51,6 +52,9 @@ class SolicitudNegocio {
   final String mensaje;
   final String correoContacto;
   final String telefonoContacto;
+
+  /// v2.27: tipo del reporte técnico; solo se envía con categoría técnica.
+  final String subtipo;
 
   /// Campos del contrato para `origen: app_autenticada`; el contacto vacío
   /// no se envía (las reglas lo validan solo si existe).
@@ -64,6 +68,7 @@ class SolicitudNegocio {
         'estado': 'abierto',
         if (correoContacto.trim().isNotEmpty) 'correoContacto': correoContacto.trim(),
         if (telefonoContacto.trim().isNotEmpty) 'telefonoContacto': telefonoContacto.trim(),
+        if (categoria == 'tecnico' && subtipo.isNotEmpty) 'subtipo': subtipo,
       };
 }
 

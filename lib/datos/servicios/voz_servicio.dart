@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
+import '../../logica/asistente/texto_hablado.dart';
+
 enum EstadoMicrofono { listo, denegado, noDisponible }
 
 /// Voz del dispositivo (F13, DERCAS 19.6): reconocimiento nativo y lectura
@@ -85,12 +87,39 @@ class ServicioVozDispositivo implements ServicioVoz {
   @override
   Future<void> detener() => _stt.stop();
 
+  /// v2.26: la voz se configura una sola vez (antes se cambiaba el idioma
+  /// en cada respuesta y el motor se reiniciaba a media frase).
+  Future<void>? _configuracion;
+
+  /// Turno de lectura: cada respuesta nueva o [callar] lo invalida, así una
+  /// respuesta vieja nunca se mezcla con la nueva.
+  int _turno = 0;
+
+  Future<void> _configurar() => _configuracion ??= () async {
+    final ec = await _tts.isLanguageAvailable('es-EC');
+    await _tts.setLanguage(ec == true ? 'es-EC' : 'es-ES');
+    // Android: 0,5 es la velocidad normal; un poco más pausada se entiende mejor.
+    await _tts.setSpeechRate(0.48);
+    await _tts.setPitch(1.0);
+    await _tts.setVolume(1.0);
+    try {
+      // Android: los fragmentos de una misma respuesta van en fila (sin cortes).
+      await _tts.setQueueMode(1);
+    } catch (_) {}
+  }();
+
   @override
   Future<void> hablar(String texto) async {
+    final turno = ++_turno;
+    final fragmentos = TextoHablado.fragmentos(texto);
     try {
-      final ec = await _tts.isLanguageAvailable('es-EC');
-      await _tts.setLanguage(ec == true ? 'es-EC' : 'es-ES');
-      await _tts.speak(texto);
+      await _configurar();
+      // Calla la respuesta anterior antes de empezar: nunca dos voces a la vez.
+      await _tts.stop();
+      for (final f in fragmentos) {
+        if (turno != _turno) return;
+        await _tts.speak(f);
+      }
     } catch (e) {
       // La lectura en voz alta es opcional: si falla, el texto sigue visible.
       debugPrint('No se pudo leer en voz alta: $e');
@@ -99,6 +128,7 @@ class ServicioVozDispositivo implements ServicioVoz {
 
   @override
   Future<void> callar() async {
+    _turno++;
     try {
       await _tts.stop();
     } catch (_) {}

@@ -28,6 +28,7 @@ class ProductoCatalogo {
     this.descripcion = '',
     this.reglaCobro = 'unidad',
     this.fotoPath = '',
+    this.fotosExtra = const [],
     this.activo = true,
   });
 
@@ -38,6 +39,9 @@ class ProductoCatalogo {
   final String descripcion;
   final String reglaCobro;
   final String fotoPath;
+
+  /// Fotos 2 y 3 de un Combo (v2.26): el PDF las muestra en collage.
+  final List<String> fotosExtra;
   final bool activo;
 
   /// `$15,00 / día`, `$1,50 c/u` (mismo formato que el Cotizador).
@@ -139,6 +143,7 @@ class FichaCatalogo {
     required this.descripcion,
     required this.precio,
     required this.fotoPath,
+    this.fotosExtra = const [],
     required this.marcador,
   });
 
@@ -148,7 +153,11 @@ class FichaCatalogo {
   final String descripcion;
   final String? precio;
   final String fotoPath;
+  final List<String> fotosExtra;
   final TipoMarcador marcador;
+
+  /// Clave de la foto extra [n] (1 o 2) en el mapa de fotos descargadas.
+  static String claveExtra(String id, int n) => '$id#$n';
 }
 
 class FichasCatalogo {
@@ -174,6 +183,7 @@ class FichasCatalogo {
             descripcion: breve(p.descripcion),
             precio: o.mostrarPrecios ? p.precioTexto : null,
             fotoPath: p.fotoPath,
+            fotosExtra: p.fotoPath.isEmpty ? const [] : p.fotosExtra.take(2).toList(),
             marcador: CatalogoPdfReglas.marcador(p.categoria),
           ),
       ];

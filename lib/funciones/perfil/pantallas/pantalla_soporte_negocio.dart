@@ -12,6 +12,7 @@ import '../../../datos/repositorios/catalogo_repositorio.dart' show ResultadoEsc
 import '../../../datos/repositorios/perfil_repositorio.dart';
 import '../../../datos/repositorios/soporte_repositorio.dart';
 import '../../../logica/soporte.dart';
+import '../../../logica/soporte_remoto.dart';
 
 /// Soporte interno del negocio con sesión (DERCAS 7.4, 9 y v2.11; F8): el
 /// dueño elige la categoría y el nivel de emergencia y ve sus respuestas.
@@ -29,7 +30,8 @@ class _PantallaSoporteNegocioState extends ConsumerState<PantallaSoporteNegocio>
   late final Stream<Negocio?> _negocio = ref.read(proveedorPerfilRepositorio).observar();
   late Stream<List<TicketSoporte>> _tickets = ref.read(proveedorSoporteRepositorio).observarPropias();
   String _categoria = 'tecnico';
-  String _prioridad = CategoriaSoporte.prioridadSugerida('tecnico');
+  String _subtipo = 'otro';
+  String _prioridad = SubtipoTecnico.prioridad('otro');
   bool _prioridadElegida = false;
   bool _enviando = false;
   bool _telefonoListo = false;
@@ -41,6 +43,10 @@ class _PantallaSoporteNegocioState extends ConsumerState<PantallaSoporteNegocio>
     super.dispose();
   }
 
+  /// Emergencia sugerida: en lo técnico la decide el tipo de falla (v2.27).
+  String get _sugerida =>
+      _categoria == 'tecnico' ? SubtipoTecnico.prioridad(_subtipo) : CategoriaSoporte.prioridadSugerida(_categoria);
+
   Future<void> _enviar(Negocio negocio) async {
     FocusScope.of(context).unfocus();
     if (!_form.currentState!.validate()) return;
@@ -50,6 +56,7 @@ class _PantallaSoporteNegocioState extends ConsumerState<PantallaSoporteNegocio>
             nombreNegocio: negocio.nombre,
             categoria: _categoria,
             prioridad: _prioridad,
+            subtipo: _subtipo,
             mensaje: _mensaje.text,
             correoContacto: negocio.correo,
             telefonoContacto: _telefono.text,
@@ -59,7 +66,7 @@ class _PantallaSoporteNegocioState extends ConsumerState<PantallaSoporteNegocio>
       _mensaje.clear();
       setState(() {
         _prioridadElegida = false;
-        _prioridad = CategoriaSoporte.prioridadSugerida(_categoria);
+        _prioridad = _sugerida;
       });
       _avisar(envio.resultado == ResultadoEscritura.pendiente
           ? 'Solicitud $referencia guardada. Se enviará al volver la conexión.'
@@ -119,9 +126,27 @@ class _PantallaSoporteNegocioState extends ConsumerState<PantallaSoporteNegocio>
             onChanged: (v) => setState(() {
               _categoria = v ?? _categoria;
               // Solo se sugiere mientras el dueño no haya elegido otro nivel.
-              if (!_prioridadElegida) _prioridad = CategoriaSoporte.prioridadSugerida(_categoria);
+              if (!_prioridadElegida) _prioridad = _sugerida;
             }),
           ),
+          if (_categoria == 'tecnico') ...[
+            const SizedBox(height: 16),
+            // v2.27: reporte técnico clasificado para el panel de soporte.
+            DropdownButtonFormField<String>(
+              key: const ValueKey('soporte-subtipo'),
+              initialValue: _subtipo,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: '¿Qué está fallando?'),
+              items: [
+                for (final MapEntry(:key, :value) in SubtipoTecnico.etiquetas.entries)
+                  DropdownMenuItem(value: key, child: Text(value, overflow: TextOverflow.ellipsis)),
+              ],
+              onChanged: (v) => setState(() {
+                _subtipo = v ?? _subtipo;
+                if (!_prioridadElegida) _prioridad = _sugerida;
+              }),
+            ),
+          ],
           const SizedBox(height: 16),
           Text('Nivel de emergencia', style: textos.labelLarge),
           const SizedBox(height: 8),

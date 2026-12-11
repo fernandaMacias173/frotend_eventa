@@ -32,6 +32,14 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appLabel"] = "eventaflex"
+        // APK de prueba (v2.26): con EVENTAFLEX_PRUEBA=1 se instala junto a la
+        // app original (otro paquete y otro nombre) y no la sobrescribe.
+        if (System.getenv("EVENTAFLEX_PRUEBA") == "1") {
+            applicationIdSuffix = ".prueba"
+            versionNameSuffix = "-prueba"
+            manifestPlaceholders["appLabel"] = "EventaFlex Prueba"
+        }
     }
 
     buildTypes {

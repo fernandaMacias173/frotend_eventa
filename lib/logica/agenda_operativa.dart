@@ -58,6 +58,60 @@ class MensajesWhatsapp {
       '${entrega ? 'vamos con la entrega de tu pedido' : 'pasamos a retirar lo alquilado'}. '
       'Te escribo cuando estemos en camino. ¡Gracias!';
 
+  static String _detalle(List<LineaCotizacion> lineas) => [
+        for (final l in lineas.take(8)) '• ${l.cantidad} ${l.nombre}',
+        if (lineas.length > 8) '• y ${lineas.length - 8} artículos más',
+      ].join('\n');
+
+  // ------------------------------------------------ Captación (v2.26)
+  // Mensajes para cerrar ventas: claros, cálidos y con un siguiente paso.
+
+  /// Cotización con el detalle de artículos, el total y cómo reservar.
+  static String cotizacionDetallada({
+    required String cliente,
+    required String negocio,
+    required String fechaClave,
+    required List<LineaCotizacion> lineas,
+    required int totalCentavos,
+  }) =>
+      'Hola${_primerNombre(cliente)}${_firma(negocio)} 😊\n'
+      'Esta es tu cotización para el ${Fechas.conDiaSemana(fechaClave).toLowerCase()}:\n'
+      '${_detalle(lineas)}\n'
+      'Total: ${Dinero.formatear(totalCentavos)}\n'
+      'Con un anticipo te separo la fecha. Si quieres ajustamos algo para que se acomode a tu presupuesto.';
+
+  /// Seguimiento a un cliente que aún no decide.
+  static String seguimiento({
+    required String cliente,
+    required String negocio,
+    required String fechaClave,
+  }) =>
+      'Hola${_primerNombre(cliente)}${_firma(negocio)}. ¿Pudiste revisar la cotización para tu evento del '
+      '${Fechas.conDiaSemana(fechaClave).toLowerCase()}? Por ahora tengo esa fecha disponible y con un anticipo '
+      'te la dejo separada. Si tienes dudas o quieres cambiar algo, dime y lo armamos juntos.';
+
+  /// Pedido del anticipo para reservar la fecha.
+  static String anticipo({
+    required String cliente,
+    required String negocio,
+    required String fechaClave,
+    required int totalCentavos,
+  }) =>
+      'Hola${_primerNombre(cliente)}${_firma(negocio)}. Para dejar reservada la fecha del '
+      '${Fechas.conDiaSemana(fechaClave).toLowerCase()} (total ${Dinero.formatear(totalCentavos)}) '
+      'solo necesito un anticipo. Puede ser en efectivo o por transferencia. Me avisas y te lo confirmo al instante.';
+
+  /// Confirmación de la entrega con el detalle del pedido.
+  static String confirmacionEntrega({
+    required String cliente,
+    required String negocio,
+    required String fechaClave,
+    required List<LineaCotizacion> lineas,
+  }) =>
+      'Hola${_primerNombre(cliente)}${_firma(negocio)}. Te confirmo la entrega de tu pedido para el '
+      '${Fechas.conDiaSemana(fechaClave).toLowerCase()}:\n${_detalle(lineas)}\n'
+      '¿Me confirmas la dirección y una hora en la que haya alguien para recibir? ¡Gracias!';
+
   /// `https://wa.me/<dígitos>?text=<mensaje>`; null si no hay número.
   static Uri? enlace(String whatsapp, String texto) {
     final digitos = whatsapp.replaceAll(RegExp(r'[^0-9]'), '');

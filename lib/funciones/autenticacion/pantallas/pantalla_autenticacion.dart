@@ -15,6 +15,8 @@ import '../../../logica/validacion_autenticacion.dart';
 import '../../perfil/widgets/selector_rubro.dart';
 import '../widgets/campo_contrasena.dart';
 import 'pantalla_ayuda_acceso.dart';
+import 'pantalla_codigo_soporte.dart';
+import 'pantalla_recuperar_whatsapp.dart';
 import '../widgets/consentimientos_registro.dart';
 import '../widgets/decoracion_acceso.dart';
 import '../widgets/marco_autenticacion.dart';
@@ -53,6 +55,56 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
 
   /// Refresca cada segundo el tiempo restante del bloqueo.
   Timer? _reloj;
+  bool _comprobando = false;
+
+  Future<void> _abrirCodigoSoporte() => _volverConCorreo(
+        Navigator.of(context).push<String>(
+          MaterialPageRoute(builder: (_) => PantallaCodigoSoporte(correoInicial: _correo.text)),
+        ),
+      );
+
+  /// v2.27: sin acceso al correo, soporte envía el código por WhatsApp.
+  Future<void> _abrirRecuperarWhatsapp() => _volverConCorreo(
+        Navigator.of(context).push<String>(
+          MaterialPageRoute(builder: (_) => PantallaRecuperarWhatsapp(datoInicial: _correo.text)),
+        ),
+      );
+
+  /// Tras canjear un código, vuelve al inicio de sesión con ese correo.
+  Future<void> _volverConCorreo(Future<String?> ruta) async {
+    final correo = await ruta;
+    if (!mounted || correo == null) return;
+    if (_vista != _Vista.inicio) _cambiar(_Vista.inicio);
+    // Contraseña nueva elegida: el bloqueo local ya no tiene sentido.
+    await ref.read(proveedorIntentos.notifier).reiniciar();
+    if (!mounted) return;
+    setState(() {
+      _correo.text = correo;
+      _contrasena.clear();
+      _error = null;
+    });
+  }
+
+  Future<void> _comprobarDesbloqueo() async {
+    final correo = _correo.text.trim();
+    if (ValidacionAutenticacion.correo(correo) != null) {
+      _avisarBreve('Escribe tu correo para comprobar el desbloqueo.');
+      return;
+    }
+    setState(() => _comprobando = true);
+    final r = await ref.read(proveedorIntentos.notifier).comprobarDesbloqueo(correo);
+    if (!mounted) return;
+    setState(() => _comprobando = false);
+    _avisarBreve(switch (r) {
+      true => 'Soporte desbloqueó tu acceso. Ya puedes intentarlo de nuevo.',
+      false => 'Aún no hay un desbloqueo para este correo. Si ya hablaste con soporte, espera un momento.',
+      null => 'No pudimos comprobarlo. Revisa tu conexión e inténtalo de nuevo.',
+    });
+  }
+
+  void _avisarBreve(String texto) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(texto)));
 
   bool get _registro => _vista == _Vista.registro;
   bool get _recuperacion => _vista == _Vista.recuperacion;
@@ -288,6 +340,16 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
                     ),
                   ),
                 ),
+              if (_vista == _Vista.inicio)
+                // v2.27: canje del código de un solo uso que envía soporte.
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    key: const ValueKey('codigo-soporte'),
+                    onPressed: _cargando ? null : _abrirCodigoSoporte,
+                    child: const Text('Tengo un código de soporte'),
+                  ),
+                ),
               if (_registro) ...[
                 const SizedBox(height: 8),
                 const Text('Al menos 6 caracteres.'),
@@ -304,6 +366,18 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
                 onResponsable: (v) => setState(() => _responsable = v),
               ),
             ],
+            if (_recuperacion) ...[
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                key: const ValueKey('recuperar-whatsapp'),
+                onPressed: _cargando ? null : _abrirRecuperarWhatsapp,
+                icon: const Icon(Icons.chat_outlined),
+                label: const Text(
+                  'No tengo acceso a mi correo (Recuperar por WhatsApp)',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
             if (bloqueado) ...[
               const SizedBox(height: 16),
               _AvisoError(
@@ -311,6 +385,16 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
                 mensaje: 'Por tu seguridad bloqueamos el ingreso tras varios intentos fallidos. '
                     'Podrás intentarlo de nuevo en ${ControlIntentos.textoRestante(intentos.restante)}. '
                     'Si olvidaste tu contraseña, puedes recuperarla.',
+              ),
+              // v2.27: si soporte ya anuló el bloqueo, se reintenta enseguida.
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  key: const ValueKey('ya-desbloquearon'),
+                  onPressed: _comprobando ? null : _comprobarDesbloqueo,
+                  icon: const Icon(Icons.lock_open_outlined),
+                  label: const Text('Ya me desbloquearon'),
+                ),
               ),
             ] else if (_error != null) ...[
               const SizedBox(height: 16),

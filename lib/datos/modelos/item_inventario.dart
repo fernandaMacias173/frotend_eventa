@@ -11,6 +11,7 @@ class ItemInventario {
     this.stockTotal,
     this.descuentosVolumen = const <Map<String, dynamic>>[],
     this.fotoPath = '',
+    this.fotosExtra = const <String>[],
     this.activo = true,
   });
 
@@ -24,7 +25,14 @@ class ItemInventario {
   final int? stockTotal;
   final List<Map<String, dynamic>> descuentosVolumen;
   final String fotoPath;
+
+  /// Solo Combos (v2.26): hasta 2 fotos más; `fotoPath` sigue siendo la
+  /// principal para que lo anterior (PDF, cotizador) funcione igual.
+  final List<String> fotosExtra;
   final bool activo;
+
+  /// Todas las fotos en orden: la principal primero.
+  List<String> get fotos => [if (fotoPath.isNotEmpty) fotoPath, ...fotosExtra.where((f) => f.isNotEmpty)];
 
   /// Campos editables; `stockTotal` solo existe si el control es `stock`.
   Map<String, Object> camposEditables() => {
@@ -35,6 +43,7 @@ class ItemInventario {
     'reglaCobro': reglaCobro,
     'control': control,
     'fotoPath': fotoPath,
+    if (fotosExtra.isNotEmpty) 'fotosExtra': fotosExtra,
     'activo': activo,
     if (control == 'stock') 'stockTotal': stockTotal ?? 0,
   };
@@ -55,6 +64,7 @@ class ItemInventario {
                 .map((m) => Map<String, dynamic>.from(m))
                 .toList(),
         fotoPath: mapa['fotoPath'] as String? ?? '',
+        fotosExtra: ((mapa['fotosExtra'] as List?) ?? const []).whereType<String>().toList(),
         activo: mapa['activo'] as bool? ?? true,
       );
 
@@ -70,6 +80,7 @@ class ItemInventario {
     stockTotal: total,
     descuentosVolumen: descuentosVolumen,
     fotoPath: fotoPath,
+    fotosExtra: fotosExtra,
     activo: activo,
   );
 
@@ -84,6 +95,7 @@ class ItemInventario {
     stockTotal: stockTotal,
     descuentosVolumen: descuentosVolumen,
     fotoPath: fotoPath,
+    fotosExtra: fotosExtra,
     activo: activo ?? this.activo,
   );
 }

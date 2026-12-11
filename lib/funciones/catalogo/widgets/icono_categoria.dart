@@ -27,6 +27,7 @@ const _porRubro = <TipoRubro, Map<String, IconData>>{
     'bebidas': Icons.wine_bar_outlined,
     'postres': Icons.icecream_outlined,
     'paquetes': Icons.dinner_dining_outlined,
+    'combos': Icons.inventory_2_outlined, // v2.26: Combos en todos los rubros
   },
   TipoRubro.decoracion: {
     'temáticas': Icons.celebration_outlined,
@@ -34,6 +35,7 @@ const _porRubro = <TipoRubro, Map<String, IconData>>{
     'flores': Icons.local_florist_outlined,
     'mobiliario': Icons.chair_alt_outlined,
     'paquetes': Icons.emoji_objects_outlined,
+    'combos': Icons.inventory_2_outlined, // v2.26: Combos en todos los rubros
   },
   TipoRubro.otro: {
     'salones': Icons.apartment_outlined,
@@ -41,6 +43,7 @@ const _porRubro = <TipoRubro, Map<String, IconData>>{
     'piscina': Icons.pool_outlined,
     'comida': Icons.restaurant_outlined,
     'paquetes': Icons.card_giftcard_outlined,
+    'combos': Icons.inventory_2_outlined, // v2.26: Combos en todos los rubros
   },
 };
 
