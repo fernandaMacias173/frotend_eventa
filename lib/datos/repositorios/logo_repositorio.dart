@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../../logica/logo_negocio.dart';
+import '../servicios/preparar_imagen.dart';
 
 /// Sube el logo comercial del negocio a Cloudinary (DERCAS 22.2, v2.5).
 abstract class LogoRepositorio {
@@ -36,6 +37,18 @@ class LogoRepositorioCloudinary implements LogoRepositorio {
   }) async {
     final uid = _auth.currentUser?.uid;
     if (uid == null) throw FirebaseAuthException(code: 'user-token-expired');
+    if (bytes.isEmpty) throw const LogoException('La imagen está vacía.');
+    // v2.26: se mira el contenido real, no el nombre. El selector de Android
+    // entrega fotos ya pasadas a JPG con nombre ".heic", ".avif", ".jfif" o
+    // sin extensión; lo que no sea JPG, PNG o WEBP se convierte aquí.
+    final lista = await prepararImagen(bytes, nombre, maxBytes: destino.maxBytes);
+    if (lista == null) {
+      throw const LogoException(
+        'No pudimos abrir esa foto. Prueba con otra o toma una captura de pantalla de ella.',
+      );
+    }
+    bytes = lista.bytes;
+    nombre = lista.nombre;
     final error = LogoNegocio.validarArchivo(
       bytes: bytes.length,
       nombre: nombre,

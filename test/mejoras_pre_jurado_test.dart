@@ -1,5 +1,9 @@
 import 'package:eventaflex/core/tema/tema_app.dart';
+import 'dart:typed_data';
+
 import 'package:eventaflex/datos/modelos/item_inventario.dart';
+import 'package:eventaflex/datos/servicios/preparar_imagen.dart';
+import 'package:eventaflex/logica/formato_imagen.dart';
 import 'package:eventaflex/funciones/catalogo/pantallas/pantalla_item.dart';
 import 'package:eventaflex/funciones/catalogo/widgets/collage_fotos.dart';
 import 'package:eventaflex/funciones/catalogo/widgets/tarjeta_item.dart';
@@ -147,6 +151,53 @@ void main() {
           id: 's', nombre: 'Silla', categoria: 'Sillas', precioCentavos: 100, fotoPath: _url1, fotosExtra: [_url2]));
       await tester.pump();
       expect(find.byType(CollageFotos), findsNothing);
+    });
+  });
+
+  group('Fotos del selector de Android (.heic, .avif, .jfif o sin extensión)', () {
+    // Cabeceras reales de cada formato (primeros bytes).
+    final jpg = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10, ...'JFIF'.codeUnits, 0]);
+    final png = Uint8List.fromList([0x89, ...'PNG'.codeUnits, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0]);
+    final webp = Uint8List.fromList([...'RIFF'.codeUnits, 0, 0, 0, 0, ...'WEBP'.codeUnits]);
+    Uint8List ftyp(String marca) => Uint8List.fromList([0, 0, 0, 0x18, ...'ftyp'.codeUnits, ...marca.codeUnits, 0, 0, 0, 0]);
+    // GIF de 1×1: el teléfono lo abre pero Cloudinary/las reglas no lo aceptan.
+    final gif = Uint8List.fromList([
+      0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 1, 0, 1, 0, 0x80, 0, 0, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0x21, 0xF9, 4, 1, 0, 0, 0, 0,
+      0x2C, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 0x44, 1, 0, 0x3B,
+    ]);
+
+    test('el formato sale del contenido, no del nombre', () {
+      expect(FormatoImagen.detectar(jpg), FormatoImagen.jpg);
+      expect(FormatoImagen.detectar(png), FormatoImagen.png);
+      expect(FormatoImagen.detectar(webp), FormatoImagen.webp);
+      expect(FormatoImagen.detectar(ftyp('heic')), FormatoImagen.heic);
+      expect(FormatoImagen.detectar(ftyp('mif1')), FormatoImagen.heic);
+      expect(FormatoImagen.detectar(ftyp('avif')), FormatoImagen.avif);
+      expect(FormatoImagen.detectar(gif), FormatoImagen.desconocido);
+      expect(FormatoImagen.detectar(const []), FormatoImagen.desconocido);
+      expect(FormatoImagen.nombreCon('IMG_20.heic', FormatoImagen.jpg), 'IMG_20.jpg');
+      expect(FormatoImagen.nombreCon('foto.jfif', FormatoImagen.jpg), 'foto.jpg');
+      expect(FormatoImagen.nombreCon('1000012345', FormatoImagen.jpg), '1000012345.jpg');
+      expect(FormatoImagen.nombreCon('', FormatoImagen.png), 'foto.png');
+    });
+
+    test('un JPG con nombre .heic, .avif, .jfif o sin extensión se sube tal cual', () async {
+      for (final nombre in ['a.heic', 'b.avif', 'c.jfif', '1000012345', 'd.JPEG']) {
+        final r = (await prepararImagen(jpg, nombre, maxBytes: 1000000))!;
+        expect(r.bytes, same(jpg));
+        expect(r.nombre, endsWith('.jpg'), reason: nombre);
+      }
+      expect((await prepararImagen(webp, 'x.tmp', maxBytes: 1000000))!.nombre, 'x.webp');
+    });
+
+    testWidgets('lo que el teléfono abre pero no se puede subir se convierte a PNG', (tester) async {
+      final r = await tester.runAsync(() => prepararImagen(gif, 'animada.gif', maxBytes: 1000000));
+      expect(r, isNotNull);
+      expect(FormatoImagen.detectar(r!.bytes), FormatoImagen.png);
+      expect(r.nombre, 'animada.png');
+      // Lo que no es imagen no se sube.
+      final basura = await tester.runAsync(() => prepararImagen(Uint8List.fromList([1, 2, 3, 4]), 'x.jpg', maxBytes: 1000000));
+      expect(basura, isNull);
     });
   });
 
