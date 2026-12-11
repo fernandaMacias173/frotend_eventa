@@ -37,6 +37,11 @@ void main() {
       expect(Catalogo.maxFotos('Combos'), 3);
       expect(Catalogo.maxFotos('Combos dulces'), 3);
       expect(Catalogo.maxFotos(' combos '), 3);
+      // "Combo" o "Combos", sin importar mayúsculas ni espacios.
+      for (final c in ['Combo', 'combo', ' COMBO ', 'Combos  dulces', '\tCombos\n']) {
+        expect(Catalogo.esCombo(c), isTrue, reason: c);
+      }
+      expect(Catalogo.esCombo('Mesas'), isFalse);
       for (final c in ['Sillas', 'Paquetes', 'Tortas', '']) {
         expect(Catalogo.maxFotos(c), 1, reason: c);
       }
@@ -90,11 +95,25 @@ void main() {
       );
       await abrirItem(tester, combo, const ['Sillas']);
       expect(find.byKey(const ValueKey('item-collage')), findsOneWidget);
-      expect(find.text('Añadir fotos del combo (2/3)'), findsOneWidget);
+      expect(find.text('Agregar otra foto (2/3)'), findsOneWidget);
       // Quitar la principal: la segunda pasa a su lugar.
       await tester.tap(find.byKey(const ValueKey('quitar-foto-0')));
       await tester.pump();
-      expect(find.text('Añadir fotos del combo (1/3)'), findsOneWidget);
+      expect(find.text('Agregar otra foto (1/3)'), findsOneWidget);
+      // Los huecos libres también sirven para sumar fotos.
+      expect(find.byKey(const ValueKey('hueco-foto-1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('hueco-foto-2')), findsOneWidget);
+    });
+
+    testWidgets('combo con 3 fotos: botón "Combo completo" deshabilitado', (tester) async {
+      const combo = ItemInventario(
+        id: 'c', nombre: 'Combo', categoria: 'combo', precioCentavos: 100,
+        fotoPath: _url1, fotosExtra: [_url2, _url3],
+      );
+      await abrirItem(tester, combo, const ['combo']);
+      expect(find.text('Combo completo (3/3)'), findsOneWidget);
+      expect(tester.widget<ButtonStyleButton>(find.byKey(const ValueKey('item-fotos-combo'))).onPressed, isNull);
+      expect(find.byKey(const ValueKey('hueco-foto-2')), findsNothing);
     });
 
     testWidgets('"Combos" se ofrece aunque el perfil no la tenga', (tester) async {
@@ -104,7 +123,7 @@ void main() {
       expect(find.text('Combos').last, findsOneWidget);
       await tester.tap(find.text('Combos').last);
       await tester.pumpAndSettle();
-      expect(find.text('Añadir fotos del combo (0/3)'), findsOneWidget);
+      expect(find.text('Agregar fotos (hasta 3)'), findsOneWidget);
     });
 
     testWidgets('la tarjeta del catálogo muestra el collage solo en Combos', (tester) async {

@@ -116,6 +116,7 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
         for (final a in archivos.take(libres)) _FotoExtra(bytes: await a.readAsBytes(), nombre: a.name),
       ];
       if (!mounted) return;
+      final quedan = libres - nuevas.length;
       setState(() {
         if (!_hayPrincipal) {
           final p = nuevas.removeAt(0);
@@ -125,7 +126,16 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
         _extras.addAll(nuevas);
         _error = null;
       });
-      if (archivos.length > libres) _mostrarError('Un combo lleva máximo ${Catalogo.maxFotosCombo} fotos.');
+      if (archivos.length > libres) {
+        _mostrarError('Un combo lleva máximo ${Catalogo.maxFotosCombo} fotos.');
+      } else if (quedan > 0) {
+        // Si la galería solo dejó elegir una, se pueden ir sumando de a una.
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(
+            content: Text('Foto agregada. Puedes sumar ${quedan == 1 ? '1 más' : '$quedan más'} con "Agregar otra foto".'),
+          ));
+      }
     } catch (_) {
       _mostrarError('No se pudo abrir la galería.');
     }
@@ -250,12 +260,18 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
                         ],
                         habilitado: !_guardando,
                         alQuitar: _quitarFotoCombo,
+                        alAgregar: _guardando || _totalFotos >= Catalogo.maxFotosCombo ? null : _elegirFotosCombo,
                       ),
-                      TextButton.icon(
+                      const SizedBox(height: 8),
+                      FilledButton.tonalIcon(
                         key: const ValueKey('item-fotos-combo'),
                         onPressed: _guardando || _totalFotos >= Catalogo.maxFotosCombo ? null : _elegirFotosCombo,
                         icon: const Icon(Icons.add_photo_alternate_outlined),
-                        label: Text('Añadir fotos del combo ($_totalFotos/${Catalogo.maxFotosCombo})'),
+                        label: Text(_totalFotos == 0
+                            ? 'Agregar fotos (hasta ${Catalogo.maxFotosCombo})'
+                            : _totalFotos >= Catalogo.maxFotosCombo
+                                ? 'Combo completo (${Catalogo.maxFotosCombo}/${Catalogo.maxFotosCombo})'
+                                : 'Agregar otra foto ($_totalFotos/${Catalogo.maxFotosCombo})'),
                       ),
                     ] else ...[
                     if (_extras.isNotEmpty)
@@ -531,14 +547,34 @@ class _FotoExtra {
 
 /// Collage editable de un Combo: hasta 3 miniaturas, cada una con "quitar".
 class _EditorCollage extends StatelessWidget {
-  const _EditorCollage({required this.fotos, required this.habilitado, required this.alQuitar});
+  const _EditorCollage({required this.fotos, required this.habilitado, required this.alQuitar, this.alAgregar});
   final List<_FotoExtra> fotos;
   final bool habilitado;
   final ValueChanged<int> alQuitar;
 
+  /// Toque en un hueco libre: agrega fotos (null si ya hay 3).
+  final VoidCallback? alAgregar;
+
+  /// Hueco libre con "+": se puede tocar para sumar otra foto.
+  Widget _hueco(BuildContext context, int i) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: AspectRatio(
+          aspectRatio: 1,
+          child: Material(
+            color: context.colorSuave,
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              key: ValueKey('hueco-foto-$i'),
+              borderRadius: BorderRadius.circular(12),
+              onTap: alAgregar,
+              child: Icon(Icons.add_photo_alternate_outlined, color: context.colorTexto),
+            ),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
-    if (fotos.isEmpty) return const _VistaFoto(bytes: null, url: '');
     return Row(
       key: const ValueKey('item-collage'),
       children: [
@@ -574,7 +610,7 @@ class _EditorCollage extends StatelessWidget {
               ),
             ),
           ),
-        for (var i = fotos.length; i < Catalogo.maxFotosCombo; i++) const Expanded(child: SizedBox()),
+        for (var i = fotos.length; i < Catalogo.maxFotosCombo; i++) Expanded(child: _hueco(context, i)),
       ],
     );
   }

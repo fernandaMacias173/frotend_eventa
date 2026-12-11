@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker_android/image_picker_android.dart';
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 
 import 'core/tema/tema_app.dart';
 import 'datos/repositorios/autenticacion_repositorio.dart';
@@ -16,6 +18,10 @@ import 'funciones/autenticacion/pantallas/pantalla_bienvenida.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Combos con varias fotos (v2.26): el selector de fotos de Android sí
+  // respeta la selección múltiple; la galería de Samsung solo deja una.
+  final selector = ImagePickerPlatform.instance;
+  if (selector is ImagePickerAndroid) selector.useAndroidPhotoPicker = true;
   try {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
