@@ -58,7 +58,7 @@ class _MicrofonoArrastrableState extends ConsumerState<MicrofonoArrastrable> {
               child: FloatingActionButton(
                 key: const ValueKey('abrir-asistente'),
                 heroTag: 'asistente',
-                tooltip: 'Asistente por voz',
+                tooltip: 'Flexi, tu asistente',
                 onPressed: widget.alAbrir,
                 child: const Icon(Icons.mic_none),
               ),

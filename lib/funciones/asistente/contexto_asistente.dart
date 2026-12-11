@@ -65,6 +65,7 @@ ContextoVoz contextoAsistente(
       ],
       limiteProduccion: d.negocio.limiteProduccionDiario,
       rubro: d.negocio.rubro,
+      nombreNegocio: d.negocio.nombre,
       gastos: [
         for (final lista in gastos?.values ?? const <List<Gasto>>[])
           for (final g in lista) MovimientoVoz(Fechas.fechaClave(g.fecha.toDate()), g.montoCentavos),

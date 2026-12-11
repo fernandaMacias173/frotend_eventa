@@ -117,6 +117,10 @@ class _Datos {
   pw.Widget foto(FichaCatalogo f, {required double alto, required PdfColor fondo, required PdfColor icono, bool conTexto = true}) {
     final img = fotos[f.id];
     if (img != null) {
+      final extras = [
+        for (var n = 1; n <= f.fotosExtra.length; n++) ?fotos[FichaCatalogo.claveExtra(f.id, n)],
+      ];
+      if (extras.isNotEmpty) return collage([img, ...extras], alto: alto);
       return pw.SizedBox(height: alto, width: double.infinity, child: pw.Image(img, fit: pw.BoxFit.cover));
     }
     final tamIcono = alto * (conTexto ? 0.28 : 0.42);
@@ -130,6 +134,27 @@ class _Datos {
           pw.SizedBox(height: 6),
           pw.Text(f.categoria, style: estilo(8, color: icono, fuente: fuentes.semi), maxLines: 1),
         ],
+      ]),
+    );
+  }
+
+  /// Collage de un Combo (v2.26), igual que en la app: 2 fotos lado a lado;
+  /// 3 con una grande a la izquierda y dos apiladas a la derecha.
+  pw.Widget collage(List<pw.ImageProvider> imgs, {required double alto}) {
+    const sep = 2.0;
+    pw.Widget img(pw.ImageProvider i, double h) =>
+        pw.SizedBox(height: h, width: double.infinity, child: pw.Image(i, fit: pw.BoxFit.cover));
+    final mitad = (alto - sep) / 2;
+    return pw.SizedBox(
+      height: alto,
+      child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+        pw.Expanded(child: img(imgs[0], alto)),
+        pw.SizedBox(width: sep),
+        pw.Expanded(
+          child: imgs.length == 2
+              ? img(imgs[1], alto)
+              : pw.Column(children: [img(imgs[1], mitad), pw.SizedBox(height: sep), img(imgs[2], mitad)]),
+        ),
       ]),
     );
   }

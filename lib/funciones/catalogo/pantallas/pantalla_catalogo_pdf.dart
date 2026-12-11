@@ -13,6 +13,7 @@ import '../../../datos/servicios/apariencia_servicio.dart';
 import '../../../logica/catalogo_pdf.dart';
 import '../../../logica/portafolio.dart';
 import '../../cotizador/proforma_pdf.dart';
+import '../../../logica/catalogo.dart';
 import '../pdf/catalogo_pdf.dart';
 import '../widgets/selector_plantilla.dart';
 import 'pantalla_vista_catalogo.dart';
@@ -25,6 +26,7 @@ ProductoCatalogo productoDe(ItemInventario i) => ProductoCatalogo(
       descripcion: i.descripcion,
       reglaCobro: i.reglaCobro,
       fotoPath: i.fotoPath,
+      fotosExtra: Catalogo.esCombo(i.categoria) ? i.fotosExtra : const [],
       activo: i.activo,
     );
 
@@ -118,6 +120,12 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
           salida.foto(f.fotoPath).then((b) {
             if (b != null) fotos[f.id] = b;
           }),
+        // Combos: fotos 2 y 3 para el collage (v2.26).
+        for (final f in fichas)
+          for (var n = 0; n < f.fotosExtra.length; n++)
+            salida.foto(f.fotosExtra[n]).then((b) {
+              if (b != null) fotos[FichaCatalogo.claveExtra(f.id, n + 1)] = b;
+            }),
         // Las fotos del portafolio están en el teléfono: funcionan sin red.
         for (final t in trabajos)
           repo.foto(porId[t.id]!).then((b) {

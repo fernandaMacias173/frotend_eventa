@@ -8,6 +8,8 @@ import '../perfil_rubro.dart' show PerfilRubro, TipoRubro;
 import '../apariencia.dart' show Temporadas;
 import '../plan_notificaciones.dart' show ValidacionRecordatorio;
 import '../presupuesto_mensual.dart';
+import '../agenda_operativa.dart' show MensajesWhatsapp;
+import '../analisis_ventas.dart';
 import '../../core/constantes/guias_secciones.dart';
 import 'apariencia_voz.dart';
 import 'fechas_voz.dart';
@@ -21,6 +23,7 @@ part 'avisos_voz.dart';
 part 'consultas_voz.dart';
 part 'negocio_voz.dart';
 part 'registros_voz.dart';
+part 'ventas_voz.dart';
 
 class ClienteVoz {
   const ClienteVoz({
@@ -118,7 +121,11 @@ class ContextoVoz {
     this.limiteProduccion = 0,
     this.gastos = const [],
     this.rubro = '',
+    this.nombreNegocio = '',
   });
+
+  /// Nombre del negocio: firma de los mensajes de WhatsApp (v2.26).
+  final String nombreNegocio;
 
   final String hoy;
   final DateTime ahora;
@@ -478,6 +485,10 @@ class Asistente {
           ..metodoPago = ReglasNegocioVoz.metodoPago(i.texto);
         _tramite = tr;
         return _avanzar(tr, ctx);
+      case TipoIntencion.recomendarVentas:
+        return _recomendar(ctx);
+      case TipoIntencion.mensajeCliente:
+        return _mensajeCliente(i, ctx);
       case TipoIntencion.confirmar:
         return const RespuestaInfo('No hay nada pendiente por confirmar.');
       case TipoIntencion.cancelar:

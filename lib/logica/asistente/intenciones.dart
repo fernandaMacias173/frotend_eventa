@@ -37,6 +37,9 @@ enum TipoIntencion {
   consultarFinanzas,
   consultarPendientes,
   registrarPago,
+  // v2.26: Flexi analiza ventas y prepara mensajes de WhatsApp.
+  recomendarVentas,
+  mensajeCliente,
   desconocido,
 }
 
@@ -135,6 +138,38 @@ class AnalizadorIntenciones {
     r'(?:pedido|cotizacion|proforma|orden)(?: nuevo| nueva)?\b|^(?:pedido|cotizacion|proforma) (?:para|de|a nombre)',
   );
 
+  /// v2.26: "mensaje de seguimiento para Ana", "recuérdale el saldo a
+  /// Luis", "confirma la entrega a Carla", "pídele el anticipo a Ana".
+  static final _mensajeCliente = RegExp(
+    r'\b(?:mensaje|whatsapp|wasap|escribele|escribirle|redacta(?:me)?)\b.*\b(?:seguimiento|recordatorio|saldo|anticipo|abono|pago|entrega|confirm\w*|cotizacion|proforma)\b'
+    r'|\b(?:recuerdale|recordarle|cobrale|hazle|dale|confirmale|pidele)\b.*\b(?:seguimiento|saldo|pago|anticipo|abono|entrega|cotizacion)\b'
+    r'|\bhaz (?:un )?seguimiento\b|\bseguimiento (?:a|al|para)\b|\bconfirma(?:le)? (?:la )?entrega\b',
+  );
+
+  /// Clase de mensaje pedido (v2.26).
+  static String tipoMensaje(String t) {
+    if (RegExp(r'anticipo|reserv|separ').hasMatch(t)) return 'anticipo';
+    if (RegExp(r'saldo|cobr|pago|abono|debe').hasMatch(t)) return 'saldo';
+    if (RegExp(r'entrega|confirm').hasMatch(t)) return 'entrega';
+    if (RegExp(r'cotizacion|proforma|detalle').hasMatch(t)) return 'cotizacion';
+    return 'seguimiento';
+  }
+
+  /// Cliente del mensaje: lo que va tras "para"/"a" al final, o lo que queda
+  /// sin las palabras de orden.
+  static String clienteMensaje(String t) {
+    final m = RegExp(r'\b(?:para|a|al)(?: la| el)?(?: cliente| clienta)? ([a-z][a-z ]*)$').firstMatch(t);
+    final candidato = m == null ? '' : TextoVoz.recortar(m.group(1)!);
+    final quitar = RegExp(
+      r'\b(?:mensaje|whatsapp|wasap|escribele|escribirle|redacta|redactame|prepara|preparame|envia|enviale|manda|mandale|un|una|el|la|los|de|del|para|a|al|por|con|su|sus|mi|cliente|clienta'
+      r'|seguimiento|recordatorio|saldo|anticipo|abono|pago|entrega|confirmacion|confirma|confirmale|cotizacion|proforma|detalle|detallada'
+      r'|recuerdale|recordarle|cobrale|hazle|haz|dale|pidele|que|pendiente|evento|pedido)\b',
+    );
+    String limpio(String x) => TextoVoz.recortar(x.replaceAll(quitar, ' ').replaceAll(RegExp(r'\s+'), ' ').trim());
+    final c = limpio(candidato);
+    return c.isNotEmpty ? c : limpio(t);
+  }
+
   static final _reglasTexto = <(TipoIntencion, RegExp)>[
     (TipoIntencion.saludo, RegExp(r'^(?:hola|holi|buenas|buenos dias|buenas tardes|buenas noches|hey|que tal|saludos)(?: (?:asistente|eventaflex|que tal|como estas))*$')),
     (TipoIntencion.agradecer, RegExp(r'^(?:muchas |mil )?gracias(?: (?:asistente|por todo|por la ayuda|eventaflex))*$')),
@@ -142,6 +177,15 @@ class AnalizadorIntenciones {
     (TipoIntencion.ayuda, RegExp(r'^(?:ayuda|que puedes hacer|que sabes hacer|como funciona|como te uso|como uso la app|guia rapida|tutorial|que haces)')),
     (TipoIntencion.cambiarApariencia, AparienciaVoz.pide),
     (TipoIntencion.crearPedido, _pedido),
+    (TipoIntencion.mensajeCliente, _mensajeCliente),
+    // v2.26: "¿qué se alquila más?", "¿qué me conviene promocionar?".
+    (TipoIntencion.recomendarVentas, RegExp(
+      r'\bque (?:es lo que )?(?:se )?(?:alquila|alquilo|vende|vendo|renta|rento|piden|pide|sale)(?:n)? mas\b'
+      r'|\b(?:lo )?mas (?:alquilado|vendido|pedido|rentado)\b|\bproductos? (?:estrella|top)\b'
+      r'|\b(?:que|cual) (?:producto |combo |articulo )?(?:me )?(?:deja|da|genera|produce) mas\b'
+      r'|\bque (?:me )?(?:conviene|deberia|debo|puedo) promocionar\b|\bque promociono\b|\brecomienda(?:me|s|ciones?)?\b|\brecomendacion(?:es)?\b'
+      r'|\banaliza (?:mi |el )?negocio\b|\b(?:ideas|consejos?) para vender\b',
+    )),
     (TipoIntencion.consultarClienteFiel, RegExp(
       r'clientes? (?:mas )?(?:fiel(?:es)?|frecuentes?|leal(?:es)?|importantes?|recurrentes?|top)|mejor(?:es)? clientes?'
       r'|quien (?:me )?(?:compra|contrata|pide|alquila) mas|(?:principal|primer) cliente',
@@ -182,6 +226,7 @@ class AnalizadorIntenciones {
       TipoIntencion.guiaSeccion,
       TipoIntencion.ayuda,
       TipoIntencion.cambiarApariencia,
+      TipoIntencion.mensajeCliente,
     ])
       (t, _re(t)),
     (TipoIntencion.registrarCliente, ReglasNegocioVoz.esRegistroCliente),
@@ -189,6 +234,7 @@ class AnalizadorIntenciones {
     (TipoIntencion.ajustarStock, ReglasNegocioVoz.esAjusteStock),
     for (final t in [
       TipoIntencion.consultarClienteFiel,
+      TipoIntencion.recomendarVentas,
       TipoIntencion.ajustarCaja,
       TipoIntencion.consultarCaja,
       TipoIntencion.resumenNegocio,
@@ -284,6 +330,8 @@ class AnalizadorIntenciones {
             sujeto: ReglasNegocioVoz.clientePago(r),
           );
         }(),
+      TipoIntencion.mensajeCliente => Intencion(
+          tipo: tipo, texto: t, fecha: fecha, sujeto: clienteMensaje(fecha.resto), concepto: tipoMensaje(t)),
       _ => Intencion(tipo: tipo, texto: t, fecha: fecha),
     };
   }

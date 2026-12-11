@@ -11,6 +11,10 @@ import '../../core/utilidades/fechas.dart';
 import '../../datos/modelos/gasto.dart';
 import '../../datos/repositorios/gastos_repositorio.dart';
 import '../../datos/servicios/apariencia_servicio.dart';
+import '../../datos/servicios/conexion_servicio.dart';
+import '../../logica/agenda_operativa.dart' show MensajesWhatsapp;
+import '../agenda/widgets/boton_whatsapp.dart';
+import '../clientes_finanzas/pantallas/pantalla_clientes.dart' show proveedorAbrirEnlace;
 import '../../datos/servicios/operacion_local.dart';
 import '../../datos/servicios/seguridad_servicio.dart';
 import '../../datos/servicios/voz_servicio.dart';
@@ -23,7 +27,7 @@ import 'ejecutor_asistente.dart';
 import 'widgets/burbuja_asistente.dart';
 import 'widgets/tarjeta_confirmacion.dart';
 
-/// Abre el asistente operativo por voz y texto (F13, DERCAS 19.6).
+/// Abre a Flexi, el asistente operativo por voz y texto (F13, DERCAS 19.6, v2.26).
 Future<void> abrirAsistente(BuildContext context) => showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -75,6 +79,11 @@ class _PanelAsistenteState extends ConsumerState<PanelAsistente> {
   bool _leerEnVoz = false;
   bool _guardando = false;
 
+  /// Sin red (v2.26): Flexi sigue funcionando con los datos guardados y lo
+  /// avisa con amabilidad; nunca bloquea la app.
+  bool _sinRed = false;
+  StreamSubscription<bool>? _subRed;
+
   /// Se guarda al iniciar: en dispose ya no se puede usar `ref`.
   late final ServicioVoz _voz;
 
@@ -82,6 +91,12 @@ class _PanelAsistenteState extends ConsumerState<PanelAsistente> {
   void initState() {
     super.initState();
     _voz = ref.read(proveedorServicioVoz);
+    _subRed = ref.read(proveedorConexion).hayRed().listen(
+          (hay) {
+            if (mounted && _sinRed == hay) setState(() => _sinRed = !hay);
+          },
+          onError: (_) {},
+        );
     // Empieza a leer el tope de la Caja del mes desde el teléfono.
     final uid = uidSesion(ref);
     if (uid != null) ref.read(proveedorTope(uid));
@@ -90,6 +105,7 @@ class _PanelAsistenteState extends ConsumerState<PanelAsistente> {
   @override
   void dispose() {
     _subGastos?.cancel();
+    _subRed?.cancel();
     _texto.dispose();
     _scroll.dispose();
     if (_escuchando) _voz.detener();
@@ -135,11 +151,28 @@ class _PanelAsistenteState extends ConsumerState<PanelAsistente> {
     // Preferencia del teléfono (19.7): se aplica en el acto y se guarda.
     if (r is RespuestaApariencia) ref.read(proveedorApariencia.notifier).aplicar(r.cambio.sobre);
     _agregar(_Mensaje.asistente(r));
-    _decir(r.texto);
+    _decir(r.texto, lineas: r is RespuestaInfo ? r.lineas : const []);
   }
 
-  void _decir(String texto) {
-    if (_leerEnVoz) _voz.hablar(texto);
+  /// Lee la respuesta y, si hay, sus primeras líneas (v2.26: el texto se
+  /// limpia de viñetas y símbolos antes de hablar; ver TextoHablado).
+  void _decir(String texto, {List<String> lineas = const []}) {
+    if (_leerEnVoz) _voz.hablar([texto, ...lineas.take(4)].join('\n'));
+  }
+
+  Future<void> _abrirWhatsapp(RespuestaWhatsapp r) async {
+    final enlace = MensajesWhatsapp.enlace(r.whatsapp, r.mensaje);
+    var ok = false;
+    if (enlace != null) {
+      try {
+        ok = await ref.read(proveedorAbrirEnlace)(enlace);
+      } catch (_) {}
+    }
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No se pudo abrir WhatsApp en este teléfono.')),
+      );
+    }
   }
 
   Future<void> _ejecutar(AccionConfirmada c) async {
@@ -214,7 +247,7 @@ class _PanelAsistenteState extends ConsumerState<PanelAsistente> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 8, 4),
             child: Row(children: [
-              Expanded(child: Text('Asistente', style: textos.titleLarge)),
+              Expanded(child: Text('Flexi', style: textos.titleLarge)),
               IconButton(
                 key: const ValueKey('asistente-voz'),
                 tooltip: _leerEnVoz ? 'Silenciar respuestas' : 'Leer respuestas en voz alta',
@@ -226,12 +259,27 @@ class _PanelAsistenteState extends ConsumerState<PanelAsistente> {
                 icon: Icon(_leerEnVoz ? Icons.volume_up : Icons.volume_off_outlined),
               ),
               IconButton(
-                tooltip: 'Cerrar asistente',
+                tooltip: 'Cerrar Flexi',
                 onPressed: () => Navigator.pop(context),
                 icon: const Icon(Icons.close),
               ),
             ]),
           ),
+          if (_sinRed)
+            Padding(
+              key: const ValueKey('flexi-sin-red'),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Row(children: [
+                const Icon(Icons.cloud_off_outlined, size: 18),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Estás sin internet. Sigo respondiendo con tus datos guardados y lo que anotes se sincroniza al volver la conexión.',
+                    style: textos.bodySmall,
+                  ),
+                ),
+              ]),
+            ),
           Expanded(child: _conversacion(context)),
           if (_escuchando)
             Padding(
@@ -273,6 +321,7 @@ class _PanelAsistenteState extends ConsumerState<PanelAsistente> {
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final ejemplo in const [
               '¿Qué eventos tengo?',
+              '¿Qué se alquila más?',
               'Dame un resumen del negocio',
               '¿Quién es mi cliente más fiel?',
               '¿Cuánto me deben?',
@@ -322,6 +371,28 @@ class _PanelAsistenteState extends ConsumerState<PanelAsistente> {
                       },
                     ),
                 ]),
+              ),
+            if (r is RespuestaWhatsapp)
+              Card(
+                key: const ValueKey('flexi-mensaje'),
+                margin: const EdgeInsets.only(bottom: 8),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SelectableText(r.mensaje),
+                      const SizedBox(height: 10),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: BotonWhatsapp(
+                          texto: 'Abrir en WhatsApp',
+                          alTocar: () => _abrirWhatsapp(r),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             if (r is RespuestaInfo && r.ofreceBorrador && vigente)
               Align(

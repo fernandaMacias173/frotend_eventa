@@ -19,12 +19,12 @@ class Rubros {
   static const sugerencias = <String, List<String>>{
     'Eventos y Alquiler de Mobiliario': ['Sillas', 'Mesas', 'Mantelería', 'Carpas', 'Combos'],
     'Repostería y Postres': ['Tortas', 'Bocadillos', 'Postres', 'Bebidas', 'Combos dulces'],
-    'Catering y Banquetes': ['Menús', 'Entradas', 'Bebidas', 'Postres', 'Paquetes'],
-    'Decoración': ['Temáticas', 'Globos', 'Flores', 'Mobiliario', 'Paquetes'],
+    'Catering y Banquetes': ['Menús', 'Entradas', 'Bebidas', 'Postres', 'Paquetes', 'Combos'],
+    'Decoración': ['Temáticas', 'Globos', 'Flores', 'Mobiliario', 'Paquetes', 'Combos'],
   };
 
   /// "Otro personalizado" (salones, locales, quintas con piscina o estadía).
-  static const sugerenciasOtro = ['Salones', 'Estadía', 'Piscina', 'Comida', 'Paquetes'];
+  static const sugerenciasOtro = ['Salones', 'Estadía', 'Piscina', 'Comida', 'Paquetes', 'Combos'];
 
   /// Todas las categorías que la app ha sugerido alguna vez (también las
   /// anteriores a v2.18), para reconocerlas al cambiar de rubro.

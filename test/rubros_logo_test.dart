@@ -12,10 +12,10 @@ void main() {
       expect(Rubros.categoriasSugeridas('Repostería y Postres'),
           ['Tortas', 'Bocadillos', 'Postres', 'Bebidas', 'Combos dulces']);
       expect(Rubros.categoriasSugeridas('Catering y Banquetes'),
-          ['Menús', 'Entradas', 'Bebidas', 'Postres', 'Paquetes']);
-      expect(Rubros.categoriasSugeridas('Decoración'), ['Temáticas', 'Globos', 'Flores', 'Mobiliario', 'Paquetes']);
+          ['Menús', 'Entradas', 'Bebidas', 'Postres', 'Paquetes', 'Combos']);
+      expect(Rubros.categoriasSugeridas('Decoración'), ['Temáticas', 'Globos', 'Flores', 'Mobiliario', 'Paquetes', 'Combos']);
       // Otro personalizado: salones y quintas; si suena a comida, repostería.
-      expect(Rubros.categoriasSugeridas('Quinta Los Almendros'), ['Salones', 'Estadía', 'Piscina', 'Comida', 'Paquetes']);
+      expect(Rubros.categoriasSugeridas('Quinta Los Almendros'), ['Salones', 'Estadía', 'Piscina', 'Comida', 'Paquetes', 'Combos']);
       expect(Rubros.categoriasSugeridas(Rubros.otro), Rubros.sugerenciasOtro);
       expect(Rubros.categoriasSugeridas('Bocaditos de Ana'), Rubros.categoriasSugeridas('Repostería y Postres'));
     });
