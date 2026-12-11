@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
@@ -11,6 +12,7 @@ import 'package:image_picker_platform_interface/image_picker_platform_interface.
 import 'core/tema/tema_app.dart';
 import 'datos/repositorios/autenticacion_repositorio.dart';
 import 'datos/servicios/apariencia_servicio.dart';
+import 'datos/servicios/resincronizacion_servicio.dart';
 import 'logica/apariencia.dart';
 import 'firebase_options.dart';
 import 'funciones/autenticacion/pantallas/acceso_negocio.dart';
@@ -44,6 +46,8 @@ Future<void> main() async {
     );
     return;
   }
+  // v2.27: si soporte pidió limpiar la caché, se hace antes de usar Firestore.
+  await Resincronizacion.limpiarSiCorresponde(FirebaseFirestore.instance);
   await activarAppCheck();
   runApp(const ProviderScope(child: EventaFlexApp()));
 }

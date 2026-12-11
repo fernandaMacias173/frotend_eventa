@@ -7,6 +7,7 @@ import '../../../core/utilidades/errores.dart';
 import '../../../datos/modelos/negocio.dart';
 import '../../../datos/repositorios/autenticacion_repositorio.dart';
 import '../../../datos/repositorios/perfil_repositorio.dart';
+import '../../../datos/servicios/resincronizacion_servicio.dart';
 import '../../dashboard/pantallas/pantalla_principal.dart';
 import '../../perfil/widgets/estado_perfil.dart';
 
@@ -20,6 +21,31 @@ class AccesoNegocio extends ConsumerStatefulWidget {
 
 class _AccesoNegocioState extends ConsumerState<AccesoNegocio> {
   late Stream<Negocio?> _negocio;
+
+  /// Última orden de re-sincronización revisada (v2.27).
+  int? _ordenVista;
+
+  /// Aplica la orden de soporte una sola vez y avisa al dueño.
+  void _revisarOrden(Negocio? negocio) {
+    final orden = negocio?.resincronizarEn;
+    final ms = orden?.millisecondsSinceEpoch;
+    if (ms == null || ms == _ordenVista) return;
+    _ordenVista = ms;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        final aplicada = await ref.read(proveedorResincronizacion)(orden);
+        if (aplicada && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Soporte reinició la sincronización de tus datos. '
+                'La próxima vez que abras la app se limpiará su memoria temporal.'),
+          ));
+        }
+      } catch (_) {
+        // Sin red: se reintenta con el siguiente cambio del negocio.
+        _ordenVista = null;
+      }
+    });
+  }
 
   @override
   void initState() {
@@ -43,6 +69,7 @@ class _AccesoNegocioState extends ConsumerState<AccesoNegocio> {
   Widget build(BuildContext context) => StreamBuilder<Negocio?>(
     stream: _negocio,
     builder: (context, estado) {
+      if (!estado.hasError) _revisarOrden(estado.data);
       if (!estado.hasError &&
           estado.connectionState != ConnectionState.waiting &&
           estado.data?.estado == 'activo') {

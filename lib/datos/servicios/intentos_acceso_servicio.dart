@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../logica/intentos_acceso.dart';
 import 'eliminacion_cuenta.dart' show urlWorkerEventaFlex;
+import 'soporte_remoto_servicio.dart';
 
 /// Aviso al Worker cuando se activa el bloqueo (DERCAS v2.21). Ligero y sin
 /// datos de sesión: solo el correo escrito y el tipo de acceso.
@@ -109,6 +110,19 @@ class ControladorIntentos extends Notifier<EstadoIntentos> {
 
   /// Ingreso correcto: el contador vuelve a cero.
   Future<void> reiniciar() => _guardar(const EstadoIntentos());
+
+  /// v2.27: pregunta al Worker si soporte anuló este bloqueo. Si es así, el
+  /// contador vuelve a cero. Devuelve null si no se pudo consultar.
+  Future<bool?> comprobarDesbloqueo(String correo) async {
+    final hasta = state.bloqueoHasta;
+    if (!bloqueado || hasta == null) return true;
+    final r = await ref.read(proveedorSoporteRemotoApp).desbloqueado(
+          correo: correo,
+          desde: hasta.subtract(ControlIntentos.duracionBloqueo),
+        );
+    if (r == true) await reiniciar();
+    return r;
+  }
 }
 
 final proveedorIntentos = NotifierProvider<ControladorIntentos, EstadoIntentos>(ControladorIntentos.new);

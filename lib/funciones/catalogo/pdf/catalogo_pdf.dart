@@ -460,6 +460,9 @@ class FotosPdf {
   FotosPdf._();
   static final _cache = <String, Uint8List>{};
 
+  /// v2.27: la orden de soporte de re-sincronizar vacía esta caché.
+  static void limpiar() => _cache.clear();
+
   static Future<Uint8List?> obtener(String url) async {
     if (url.isEmpty) return null;
     final enCache = _cache[url];

@@ -19,6 +19,7 @@ class Negocio {
     required this.consentimientos,
     required this.creadoEn,
     required this.actualizadoEn,
+    this.resincronizarEn,
   });
 
   final String nombre;
@@ -37,6 +38,10 @@ class Negocio {
   final Map<String, Timestamp> consentimientos;
   final Timestamp creadoEn;
   final Timestamp actualizadoEn;
+
+  /// v2.27: orden de soporte para reconectar y limpiar la caché local. Solo
+  /// la escribe el Worker; la app nunca la guarda (no va en [aMapa]).
+  final Timestamp? resincronizarEn;
 
   Map<String, dynamic> aMapa() => <String, dynamic>{
         'nombre': nombre,
@@ -109,6 +114,7 @@ class Negocio {
         consentimientos: consentimientos,
         creadoEn: creadoEn,
         actualizadoEn: actualizadoEn,
+        resincronizarEn: resincronizarEn,
       );
 
   factory Negocio.desdeMapa(Map<String, dynamic> mapa) {
@@ -135,6 +141,7 @@ class Negocio {
           .map((clave, valor) => MapEntry(clave, valor as Timestamp)),
       creadoEn: mapa['creadoEn'] as Timestamp? ?? Timestamp.now(),
       actualizadoEn: mapa['actualizadoEn'] as Timestamp? ?? Timestamp.now(),
+      resincronizarEn: mapa['resincronizarEn'] as Timestamp?,
     );
   }
 }
