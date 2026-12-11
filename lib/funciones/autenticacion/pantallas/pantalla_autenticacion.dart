@@ -16,6 +16,7 @@ import '../../perfil/widgets/selector_rubro.dart';
 import '../widgets/campo_contrasena.dart';
 import 'pantalla_ayuda_acceso.dart';
 import 'pantalla_codigo_soporte.dart';
+import 'pantalla_recuperar_whatsapp.dart';
 import '../widgets/consentimientos_registro.dart';
 import '../widgets/decoracion_acceso.dart';
 import '../widgets/marco_autenticacion.dart';
@@ -56,11 +57,24 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
   Timer? _reloj;
   bool _comprobando = false;
 
-  Future<void> _abrirCodigoSoporte() async {
-    final correo = await Navigator.of(context).push<String>(
-      MaterialPageRoute(builder: (_) => PantallaCodigoSoporte(correoInicial: _correo.text)),
-    );
+  Future<void> _abrirCodigoSoporte() => _volverConCorreo(
+        Navigator.of(context).push<String>(
+          MaterialPageRoute(builder: (_) => PantallaCodigoSoporte(correoInicial: _correo.text)),
+        ),
+      );
+
+  /// v2.27: sin acceso al correo, soporte envía el código por WhatsApp.
+  Future<void> _abrirRecuperarWhatsapp() => _volverConCorreo(
+        Navigator.of(context).push<String>(
+          MaterialPageRoute(builder: (_) => PantallaRecuperarWhatsapp(datoInicial: _correo.text)),
+        ),
+      );
+
+  /// Tras canjear un código, vuelve al inicio de sesión con ese correo.
+  Future<void> _volverConCorreo(Future<String?> ruta) async {
+    final correo = await ruta;
     if (!mounted || correo == null) return;
+    if (_vista != _Vista.inicio) _cambiar(_Vista.inicio);
     // Contraseña nueva elegida: el bloqueo local ya no tiene sentido.
     await ref.read(proveedorIntentos.notifier).reiniciar();
     if (!mounted) return;
@@ -350,6 +364,18 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
                 onTerminos: (v) => setState(() => _terminos = v),
                 onPrivacidad: (v) => setState(() => _privacidad = v),
                 onResponsable: (v) => setState(() => _responsable = v),
+              ),
+            ],
+            if (_recuperacion) ...[
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                key: const ValueKey('recuperar-whatsapp'),
+                onPressed: _cargando ? null : _abrirRecuperarWhatsapp,
+                icon: const Icon(Icons.chat_outlined),
+                label: const Text(
+                  'No tengo acceso a mi correo (Recuperar por WhatsApp)',
+                  textAlign: TextAlign.center,
+                ),
               ),
             ],
             if (bloqueado) ...[

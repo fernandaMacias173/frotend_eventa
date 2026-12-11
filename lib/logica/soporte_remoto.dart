@@ -54,3 +54,29 @@ class SubtipoTecnico {
         _ => 'media',
       };
 }
+
+/// "No tengo acceso a mi correo (Recuperar por WhatsApp)" (v2.27).
+class RecuperacionWhatsapp {
+  RecuperacionWhatsapp._();
+
+  /// Correo o teléfono con que se registró el negocio.
+  static String? validar(String? valor) {
+    final t = (valor ?? '').trim();
+    if (t.isEmpty) return 'Escribe el correo o el teléfono con que registraste tu negocio.';
+    if (t.contains('@')) {
+      return RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(t) && t.length <= 100
+          ? null
+          : 'Revisa el correo: debe tener un formato como nombre@dominio.com.';
+    }
+    final digitos = t.replaceAll(RegExp(r'\D'), '').length;
+    return digitos >= 7 && digitos <= 15 && RegExp(r'^[+\d\s()-]{7,20}$').hasMatch(t)
+        ? null
+        : 'Revisa el teléfono: usa solo dígitos, espacios, + o guiones.';
+  }
+
+  static String mensaje(String dato) =>
+      'Hola, soporte de EventaFlex. No tengo acceso al correo de mi cuenta y necesito un '
+      'código de recuperación. Mi negocio está registrado con: ${dato.trim()}';
+
+  static Uri enlace(String numero, String mensaje) => Uri.https('wa.me', '/$numero', {'text': mensaje});
+}

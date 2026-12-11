@@ -6,6 +6,7 @@ import 'package:eventaflex/datos/repositorios/autenticacion_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/soporte_repositorio.dart';
 import 'package:eventaflex/datos/servicios/intentos_acceso_servicio.dart';
 import 'package:eventaflex/datos/servicios/soporte_remoto_servicio.dart';
+import 'package:eventaflex/funciones/clientes_finanzas/pantallas/pantalla_clientes.dart' show proveedorAbrirEnlace;
 import 'package:eventaflex/logica/soporte_remoto.dart';
 import 'package:eventaflex/main.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -35,6 +36,14 @@ class _RemotoFalso implements SoporteRemotoApp {
   bool? desbloqueo = true;
   final canjes = <(String, String, String)>[];
   final consultas = <(String, DateTime)>[];
+  ResultadoVerificacion verificacion = const ResultadoVerificacion(EstadoVerificacion.existe, whatsapp: '593900000000');
+  final verificados = <String>[];
+
+  @override
+  Future<ResultadoVerificacion> verificarNegocio(String dato) async {
+    verificados.add(dato);
+    return verificacion;
+  }
 
   @override
   Future<ResultadoCanje> canjear({required String correo, required String codigo, required String clave}) async {
@@ -87,6 +96,41 @@ void main() {
     });
   });
 
+  group('cliente del Worker: verificar negocio', () {
+    test('existe → número del Worker; no existe, 429 o sin red se distinguen', () async {
+      var respuesta = http.Response('{"existe":true,"whatsapp":"593900000000"}', 200);
+      late http.Request pedido;
+      final s = SoporteRemotoWorkerApp(
+        urlBase: 'https://w.ejemplo.test',
+        cliente: MockClient((r) async {
+          pedido = r;
+          return respuesta;
+        }),
+      );
+      final ok = await s.verificarNegocio(' ana@ejemplo.test ');
+      expect((ok.estado, ok.whatsapp), (EstadoVerificacion.existe, '593900000000'));
+      expect(pedido.url.path, '/cuenta/verificar-negocio');
+      expect(pedido.headers['Authorization'], isNull);
+      expect(jsonDecode(pedido.body), {'dato': 'ana@ejemplo.test'});
+      respuesta = http.Response('{"existe":false}', 200);
+      expect((await s.verificarNegocio('x@y.test')).estado, EstadoVerificacion.noExiste);
+      respuesta = http.Response('{"existe":true,"whatsapp":"<script>"}', 200);
+      expect((await s.verificarNegocio('x@y.test')).estado, EstadoVerificacion.noDisponible);
+      respuesta = http.Response('{}', 429);
+      expect((await s.verificarNegocio('x@y.test')).estado, EstadoVerificacion.demasiados);
+      final sinRed = SoporteRemotoWorkerApp(urlBase: 'https://w.ejemplo.test', cliente: MockClient((_) => throw Exception()));
+      expect((await sinRed.verificarNegocio('x@y.test')).estado, EstadoVerificacion.sinConexion);
+    });
+
+    test('validación y mensaje prellenado', () {
+      expect(RecuperacionWhatsapp.validar(''), isNotNull);
+      expect(RecuperacionWhatsapp.validar('ana@ejemplo.test'), isNull);
+      expect(RecuperacionWhatsapp.validar('+593 99 123 4567'), isNull);
+      expect(RecuperacionWhatsapp.validar('123'), isNotNull);
+      expect(RecuperacionWhatsapp.mensaje(' ana@ejemplo.test '), endsWith('registrado con: ana@ejemplo.test'));
+    });
+  });
+
   group('cliente del Worker', () {
     test('canje: POST sin sesión con el código normalizado; 400 y sin red se distinguen', () async {
       final pedidos = <http.Request>[];
@@ -135,9 +179,11 @@ void main() {
     final inicio = DateTime.utc(2026, 12, 6, 15);
     late _RemotoFalso remoto;
     late DateTime ahora;
+    late List<Uri> enlaces;
 
     setUp(() {
       SharedPreferences.setMockInitialValues({});
+      enlaces = [];
       remoto = _RemotoFalso();
       ahora = inicio;
     });
@@ -149,6 +195,10 @@ void main() {
           proveedorAlertaIntentos.overrideWithValue(_AlertaMuda()),
           proveedorRelojAcceso.overrideWithValue(() => ahora),
           proveedorSoporteRemotoApp.overrideWithValue(remoto),
+          proveedorAbrirEnlace.overrideWithValue((uri) async {
+            enlaces.add(uri);
+            return true;
+          }),
         ],
         child: const EventaFlexApp(),
       ));
@@ -178,6 +228,40 @@ void main() {
       expect(find.byKey(const ValueKey('codigo-exito')), findsOneWidget);
       await pulsar(tester, campo('codigo-volver-login'));
       expect(campo('validar'), findsOneWidget);
+    });
+
+    testWidgets('recuperar por WhatsApp: sin negocio no abre WhatsApp; con negocio abre el número del Worker', (tester) async {
+      await abrir(tester);
+      await pulsar(tester, campo('olvide-contrasena'));
+      await pulsar(tester, campo('recuperar-whatsapp'));
+      await tester.enterText(campo('whatsapp-dato'), 'abc');
+      await pulsar(tester, campo('whatsapp-verificar'));
+      expect(find.textContaining('Revisa el teléfono'), findsOneWidget);
+      expect(remoto.verificados, isEmpty);
+
+      remoto.verificacion = const ResultadoVerificacion(EstadoVerificacion.noExiste);
+      await tester.enterText(campo('whatsapp-dato'), 'nadie@ejemplo.test');
+      await pulsar(tester, campo('whatsapp-verificar'));
+      expect(find.byKey(const ValueKey('whatsapp-error')), findsOneWidget);
+      expect(find.textContaining('No hay ningún negocio activo'), findsOneWidget);
+      expect(enlaces, isEmpty, reason: 'sin negocio no se abre WhatsApp');
+
+      remoto.verificacion = const ResultadoVerificacion(EstadoVerificacion.existe, whatsapp: '593900000000');
+      await tester.enterText(campo('whatsapp-dato'), '099 123 4567');
+      await pulsar(tester, campo('whatsapp-verificar'));
+      expect(remoto.verificados.last, '099 123 4567');
+      expect(enlaces.single.host, 'wa.me');
+      expect(enlaces.single.path, '/593900000000');
+      expect(enlaces.single.queryParameters['text'], contains('099 123 4567'));
+      expect(find.byKey(const ValueKey('whatsapp-enviado')), findsOneWidget);
+      await pulsar(tester, campo('whatsapp-ya-tengo-codigo'));
+      expect(campo('codigo-codigo'), findsOneWidget);
+    });
+
+    testWidgets('el inicio de sesión sigue mostrando "Tengo un código de soporte"', (tester) async {
+      await abrir(tester);
+      expect(campo('codigo-soporte'), findsOneWidget);
+      expect(campo('recuperar-whatsapp'), findsNothing, reason: 'solo en "¿Olvidaste tu contraseña?"');
     });
 
     testWidgets('bloqueado: "Ya me desbloquearon" consulta al Worker y reabre el ingreso', (tester) async {

@@ -6,6 +6,16 @@ import 'package:http/http.dart' as http;
 import '../../logica/soporte_remoto.dart';
 import 'eliminacion_cuenta.dart' show urlWorkerEventaFlex;
 
+/// Resultado de "Recuperar por WhatsApp" (v2.27). [whatsapp] solo llega
+/// cuando el negocio existe y está activo.
+enum EstadoVerificacion { existe, noExiste, demasiados, sinConexion, noDisponible }
+
+class ResultadoVerificacion {
+  const ResultadoVerificacion(this.estado, {this.whatsapp});
+  final EstadoVerificacion estado;
+  final String? whatsapp;
+}
+
 /// Resultado del canje de un código de soporte (v2.27).
 enum ResultadoCanje { actualizada, codigoInvalido, demasiados, sinConexion, noDisponible }
 
@@ -17,6 +27,10 @@ abstract class SoporteRemotoApp {
   /// true si soporte anuló el bloqueo que empezó en [desde]; null si no se
   /// pudo consultar (sin red o sin servicio).
   Future<bool?> desbloqueado({required String correo, required DateTime desde});
+
+  /// ¿Hay un negocio activo con este correo o teléfono? El Worker, si existe,
+  /// registra la solicitud en Soporte y devuelve el WhatsApp de soporte.
+  Future<ResultadoVerificacion> verificarNegocio(String dato);
 }
 
 class SoporteRemotoWorkerApp implements SoporteRemotoApp {
@@ -55,6 +69,26 @@ class SoporteRemotoWorkerApp implements SoporteRemotoApp {
       };
     } catch (_) {
       return ResultadoCanje.sinConexion;
+    }
+  }
+
+  @override
+  Future<ResultadoVerificacion> verificarNegocio(String dato) async {
+    if (!disponible) return const ResultadoVerificacion(EstadoVerificacion.noDisponible);
+    try {
+      final r = await _post('/cuenta/verificar-negocio', {'dato': dato.trim()});
+      if (r.statusCode == 429) return const ResultadoVerificacion(EstadoVerificacion.demasiados);
+      if (r.statusCode == 400) return const ResultadoVerificacion(EstadoVerificacion.noExiste);
+      if (r.statusCode != 200) return const ResultadoVerificacion(EstadoVerificacion.noDisponible);
+      final d = jsonDecode(r.body);
+      if (d is! Map) return const ResultadoVerificacion(EstadoVerificacion.noDisponible);
+      if (d['existe'] != true) return const ResultadoVerificacion(EstadoVerificacion.noExiste);
+      final numero = d['whatsapp'];
+      return numero is String && RegExp(r'^\d{8,15}$').hasMatch(numero)
+          ? ResultadoVerificacion(EstadoVerificacion.existe, whatsapp: numero)
+          : const ResultadoVerificacion(EstadoVerificacion.noDisponible);
+    } catch (_) {
+      return const ResultadoVerificacion(EstadoVerificacion.sinConexion);
     }
   }
 
