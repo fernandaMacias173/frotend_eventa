@@ -1,0 +1,461 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+// Compatibilidad con F0: material_ui no es una dependencia aprobada.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../../core/utilidades/dinero.dart';
+import '../../../core/utilidades/fechas.dart';
+import '../../../datos/servicios/maqueta_local.dart';
+import '../../../datos/servicios/operacion_local.dart';
+import '../../../logica/maqueta/plantilla_maqueta.dart';
+import '../../cotizador/datos_operacion.dart';
+import '../maqueta_controlador.dart';
+import '../widgets/dialogos_maqueta.dart';
+import '../widgets/encabezado_maqueta.dart';
+import '../widgets/hoja_del_catalogo.dart';
+import '../widgets/lienzo.dart';
+import '../widgets/panel_articulos.dart';
+import '../widgets/vista_plantillas.dart';
+import 'pantalla_recorte.dart';
+
+/// Maqueta Visual (DERCAS 12.7): se abre desde el Cotizador y devuelve un
+/// [ResultadoMaqueta] con "Añadir a Cotización". Lee catálogo y agenda; no
+/// escribe en Firestore.
+class PantallaMaqueta extends ConsumerStatefulWidget {
+  const PantallaMaqueta({super.key, this.fechaClave, this.excluirId});
+
+  /// Fecha que ya tenía la cotización (si la hay).
+  final String? fechaClave;
+
+  /// Evento que se está editando: no cuenta contra su propio stock.
+  final String? excluirId;
+
+  @override
+  ConsumerState<PantallaMaqueta> createState() => _PantallaMaquetaState();
+}
+
+class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
+  late final String _uid = uidSesion(ref) ?? 'local';
+  late final MaquetaControlador _c = ref.read(proveedorMaqueta(_uid));
+  final _captura = GlobalKey();
+  final _panel = GlobalKey();
+  final _selector = ImagePicker();
+  bool _exportando = false;
+  MaquetaLocal? _local;
+  String _rubro = '';
+
+  /// Fotos de espacios ya usadas como fondo (en el teléfono, 12.7).
+  List<String> _fondos = [];
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.fechaClave != null) _c.fechaClave = widget.fechaClave;
+    _abrirLocal();
+  }
+
+  Future<void> _abrirLocal() async {
+    try {
+      final local = await ref.read(proveedorAbrirMaquetaLocal)(_uid);
+      final recortes = await local.cargarRecortes();
+      final plantillas = await local.cargarPlantillas();
+      final fondos = await local.cargarFondos();
+      if (!mounted) return;
+      _local = local;
+      _c.cargarGuardado(recortes: recortes, plantillas: plantillas);
+      setState(() => _fondos = fondos);
+    } catch (_) {
+      if (mounted) _aviso('No se pudieron abrir los recortes y plantillas guardados en el teléfono.');
+    }
+  }
+
+  /// Los avisos salen encima del panel, para no tapar lo que se sigue tocando.
+  void _aviso(String texto) {
+    final panel = _panel.currentContext?.findRenderObject() as RenderBox?;
+    final alto = panel != null && panel.hasSize ? panel.size.height : null;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(texto),
+        behavior: alto == null ? null : SnackBarBehavior.floating,
+        margin: alto == null ? null : EdgeInsets.fromLTRB(16, 0, 16, alto + 76),
+      ));
+  }
+
+  Future<String?> _elegirFoto(ImageSource origen, {double maxLado = 2000}) async {
+    try {
+      return (await _selector.pickImage(source: origen, maxWidth: maxLado, maxHeight: maxLado, imageQuality: 90))?.path;
+    } catch (_) {
+      _aviso('No se pudo abrir la ${origen == ImageSource.camera ? 'cámara' : 'galería'}. Revisa los permisos de la app.');
+      return null;
+    }
+  }
+
+  Future<String?> _opciones(List<(String clave, IconData icono, String texto, String? detalle)> opciones) =>
+      showModalBottomSheet<String>(
+        context: context,
+        builder: (context) => SafeArea(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            for (final (clave, icono, texto, detalle) in opciones)
+              ListTile(
+                key: ValueKey('maqueta-opcion-$clave'),
+                leading: Icon(icono),
+                title: Text(texto),
+                subtitle: detalle == null ? null : Text(detalle),
+                onTap: () => Navigator.pop(context, clave),
+              ),
+          ]),
+        ),
+      );
+
+  Future<void> _elegirFecha() async {
+    final hoy = DateTime.now();
+    final actual = _c.fechaClave == null ? hoy : DateTime.parse(_c.fechaClave!);
+    final dia = await showDatePicker(
+      context: context,
+      initialDate: actual.isBefore(hoy) ? hoy : actual,
+      firstDate: DateTime(hoy.year, hoy.month, hoy.day),
+      lastDate: DateTime(hoy.year + 3),
+      helpText: 'Fecha del evento',
+    );
+    if (dia != null) _c.cambiarFecha(Fechas.fechaClave(Fechas.mediodiaEcuador(dia)));
+  }
+
+  Future<void> _subirFoto() async {
+    final opcion = await _opciones([
+      ('galeria', Icons.photo_library_outlined, 'Elegir de la galería', null),
+      ('camara', Icons.photo_camera_outlined, 'Tomar una foto', null),
+      ('guardadas', Icons.collections_bookmark_outlined, 'Del Catálogo',
+          _fondos.isEmpty ? 'Fotos de espacios que ya subiste' : '${_fondos.length} ${_fondos.length == 1 ? 'foto guardada' : 'fotos guardadas'}'),
+      ('ejemplo', Icons.yard_outlined, 'Usar el patio de ejemplo', null),
+    ]);
+    if (opcion == null || !mounted) return;
+    if (opcion == 'ejemplo') return _c.cambiarFondo(null);
+    if (opcion == 'guardadas') {
+      final elegida = await elegirFondoGuardado(context, _fondos);
+      if (elegida != null) _c.cambiarFondo(elegida);
+      return;
+    }
+    final ruta = await _elegirFoto(opcion == 'camara' ? ImageSource.camera : ImageSource.gallery);
+    if (ruta == null) return;
+    _c.cambiarFondo(ruta);
+    // Se guarda en el teléfono para reutilizarla; nunca se sube (LOPDP).
+    try {
+      final local = _local;
+      if (local == null) return;
+      final guardada = await local.guardarFondo(ruta);
+      final fondos = await local.cargarFondos();
+      if (!mounted) return;
+      setState(() => _fondos = fondos);
+      if (_c.fotoFondo == ruta) _c.cambiarFondo(guardada);
+    } catch (_) {
+      if (mounted) _aviso('No se pudo guardar la foto del espacio para otras maquetas.');
+    }
+  }
+
+  String _sinUnidades(ArticuloMaqueta a) => a.item.control == 'produccion'
+      ? mensajeProduccionLlena(_c.pedidosProduccion, _c.limiteProduccion)
+      : mensajeAgotado(a.item.nombre, _c.maximo(a));
+
+  void _colocar(ArticuloMaqueta a) {
+    if (!_c.agregar(a)) _aviso(_sinUnidades(a));
+  }
+
+  void _duplicar() {
+    final e = _c.elementoSeleccionado;
+    if (e != null && !_c.duplicarSeleccionado()) _aviso(_sinUnidades(e.articulo));
+  }
+
+  /// Recorta y guarda el PNG en el teléfono ligado al artículo (12.7).
+  Future<void> _recortar(ArticuloMaqueta a, Future<Uint8List> Function() bytes) async {
+    final r = await Navigator.of(context).push<ResultadoRecorte>(
+      MaterialPageRoute(builder: (_) => PantallaRecorte(titulo: a.item.nombre, cargarBytes: bytes)),
+    );
+    if (r == null || !mounted) return;
+    final local = _local;
+    if (local == null) return _aviso('No se pudo guardar el recorte en el teléfono.');
+    try {
+      final guardado = await local.guardarRecorte(a.id, r.ruta, r.proporcion);
+      _c.ponerRecorte(a.id, guardado);
+      _aviso('Recorte guardado para ${a.item.nombre}.');
+    } catch (_) {
+      if (mounted) _aviso('No se pudo guardar el recorte en el teléfono.');
+    } finally {
+      unawaited(File(r.ruta).delete().then((_) {}, onError: (_) {}));
+    }
+  }
+
+  Future<Uint8List> _descargar(String url) async {
+    final r = await http.get(Uri.parse(url)).timeout(const Duration(seconds: 20));
+    if (r.statusCode != 200) throw http.ClientException('HTTP ${r.statusCode}');
+    return r.bodyBytes;
+  }
+
+  Future<void> _recortarDesde(ArticuloMaqueta a, ImageSource origen) async {
+    final ruta = await _elegirFoto(origen, maxLado: ladoMaximoRecorte.toDouble());
+    if (ruta == null || !mounted) return;
+    await _recortar(a, () => File(ruta).readAsBytes());
+  }
+
+  /// Mantener presionado un artículo: opciones de su recorte.
+  Future<void> _opcionesArticulo(ArticuloMaqueta a) async {
+    final opcion = await _opciones([
+      if (a.tieneFoto) ('foto', Icons.content_cut, 'Recortar la foto del catálogo', 'Quita el fondo con el borrador'),
+      ('galeria', Icons.photo_library_outlined, 'Recortar una foto de la galería', null),
+      ('camara', Icons.photo_camera_outlined, 'Tomar una foto y recortarla', null),
+      if (a.recorte != null) ('quitar', Icons.hide_image_outlined, 'Quitar el recorte', 'Vuelve a la foto o al dibujo'),
+    ]);
+    if (opcion == null || !mounted) return;
+    switch (opcion) {
+      case 'foto':
+        await _recortar(a, () => _descargar(a.item.fotoPath));
+      case 'galeria':
+        await _recortarDesde(a, ImageSource.gallery);
+      case 'camara':
+        await _recortarDesde(a, ImageSource.camera);
+      case 'quitar':
+        try {
+          await _local?.quitarRecorte(a.id);
+          _c.ponerRecorte(a.id, null);
+        } catch (_) {
+          _aviso('No se pudo quitar el recorte.');
+        }
+    }
+  }
+
+  /// "+ Agregar": del catálogo, o una foto nueva que se recorta para un artículo.
+  Future<void> _agregar() async {
+    final opcion = await _opciones([
+      ('catalogo', Icons.collections_bookmark_outlined, 'Del Catálogo', 'Tus artículos con sus fotos y recortes'),
+      ('galeria', Icons.photo_library_outlined, 'Elegir de la galería', 'Recórtala para uno de tus artículos'),
+      ('camara', Icons.photo_camera_outlined, 'Tomar una foto', 'Recórtala para uno de tus artículos'),
+    ]);
+    if (opcion == null || !mounted) return;
+    if (opcion == 'catalogo') {
+      final e = await elegirDelCatalogo(context, _c, rubro: _rubro);
+      if (e == null || !mounted) return;
+      return e.recortar ? _recortar(e.articulo, () => _descargar(e.articulo.item.fotoPath)) : _colocar(e.articulo);
+    }
+    final origen = opcion == 'camara' ? ImageSource.camera : ImageSource.gallery;
+    final ruta = await _elegirFoto(origen, maxLado: ladoMaximoRecorte.toDouble());
+    if (ruta == null || !mounted) return;
+    final e = await elegirDelCatalogo(context, _c, rubro: _rubro, soloElegir: true);
+    if (e == null || !mounted) return;
+    await _recortar(e.articulo, () => File(ruta).readAsBytes());
+    if (mounted && _c.buscar(e.articulo.id)?.recorte != null) _colocar(_c.buscar(e.articulo.id)!);
+  }
+
+  void _editarPresupuesto() => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (_) => PanelPresupuesto(controlador: _c),
+      );
+
+  Future<void> _guardarPlantillas() async {
+    try {
+      await _local?.guardarPlantillas(_c.plantillas);
+    } catch (_) {
+      if (mounted) _aviso('No se pudieron guardar las plantillas en el teléfono.');
+    }
+  }
+
+  Future<void> _guardar() async {
+    if (_c.elementos.isEmpty) return _aviso('Agrega al menos un artículo antes de guardar.');
+    final nombre = await showDialog<String>(context: context, builder: (_) => DialogoGuardar(controlador: _c));
+    if (nombre == null) return;
+    _c.guardarPlantilla(nombre);
+    await _guardarPlantillas();
+    if (mounted) _aviso('Plantilla guardada: $nombre. La encuentras en Mis plantillas.');
+  }
+
+  void _usarPlantilla(PlantillaMaqueta p) {
+    final omitidos = _c.usarPlantilla(p);
+    if (omitidos > 0) {
+      _aviso('Se omitieron $omitidos ${omitidos == 1 ? 'artículo' : 'artículos'} de "${p.nombre}": '
+          'ya no están en el catálogo o no hay unidades ese día.');
+    }
+  }
+
+  Future<void> _quitarPlantilla(PlantillaMaqueta p) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('¿Borrar "${p.nombre}"?'),
+        content: const Text('Se borra solo de este teléfono.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
+          FilledButton(key: const ValueKey('maqueta-confirmar-borrar'), onPressed: () => Navigator.pop(context, true), child: const Text('Borrar')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    _c.quitarPlantilla(p);
+    await _guardarPlantillas();
+  }
+
+  /// Captura solo el fondo y los artículos (sin medidor ni selección).
+  Future<void> _exportar() async {
+    if (_c.elementos.isEmpty) return _aviso('Agrega artículos al lienzo antes de exportar.');
+    setState(() => _exportando = true);
+    try {
+      _c.seleccionar(null);
+      await WidgetsBinding.instance.endOfFrame;
+      final limite = _captura.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final imagen = await limite.toImage(pixelRatio: 2.5);
+      final bytes = await imagen.toByteData(format: ui.ImageByteFormat.png);
+      imagen.dispose();
+      final archivo = File('${(await getTemporaryDirectory()).path}/maqueta_${DateTime.now().millisecondsSinceEpoch}.png');
+      await archivo.writeAsBytes(bytes!.buffer.asUint8List());
+      await SharePlus.instance.share(ShareParams(
+        files: [XFile(archivo.path, mimeType: 'image/png')],
+        text: 'Así quedaría la decoración de tu evento. Total todo incluido: ${Dinero.formatear(_c.resumen.total)} '
+            '(artículos, envío y montaje).',
+      ));
+    } catch (_) {
+      if (mounted) _aviso('No se pudo generar la imagen. Inténtalo de nuevo.');
+    } finally {
+      if (mounted) setState(() => _exportando = false);
+    }
+  }
+
+  void _cotizar() {
+    if (_c.elementos.isEmpty) return _aviso('Agrega artículos al lienzo para armar la cotización.');
+    Navigator.pop(context, _c.resultado);
+  }
+
+  Future<void> _vaciar() async {
+    if (_c.elementos.isEmpty) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('¿Vaciar el lienzo?'),
+        content: const Text('Se quitan todos los artículos colocados. Tus plantillas y recortes se conservan.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
+          FilledButton(key: const ValueKey('maqueta-confirmar-vaciar'), onPressed: () => Navigator.pop(context, true), child: const Text('Vaciar')),
+        ],
+      ),
+    );
+    if (ok == true) _c.vaciar();
+  }
+
+  /// Categorías con artículos activos, en el orden del perfil.
+  List<String> _categorias(DatosOperacion d) {
+    final usadas = {for (final i in d.items.where((i) => i.activo)) i.categoria};
+    return [...d.negocio.categorias.where(usadas.contains), ...usadas.where((c) => !d.negocio.categorias.contains(c))];
+  }
+
+  void _sincronizar(DatosOperacion d) {
+    final fecha = _c.fechaClave;
+    final produccion = d.items.where((i) => i.activo && i.control == 'produccion').firstOrNull;
+    final cap = fecha == null || produccion == null
+        ? null
+        : d.capacidad(fechaClave: fecha, lineas: [MaquetaControlador.lineaDe(produccion, 1)], excluirId: widget.excluirId);
+    _c.actualizarDatos(
+      items: d.items,
+      // Sin fecha se usa el stock total del catálogo (DERCAS 12.7).
+      libres: fecha == null ? d.stockTotales : d.libres(fecha, excluirId: widget.excluirId),
+      produccionLlena: cap?.superaProduccion ?? false,
+      pedidosProduccion: cap?.pedidosProduccion ?? 0,
+      limiteProduccion: cap?.limiteProduccion ?? 0,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(
+          title: const Text('Maqueta visual'),
+          actions: [
+            ListenableBuilder(
+              listenable: _c,
+              builder: (_, _) => IconButton(
+                key: const ValueKey('maqueta-modo-rapido'),
+                isSelected: _c.modoRapido,
+                tooltip: _c.modoRapido ? 'Modo rápido activo: volver a las fotos' : 'Modo rápido: boceto solo con dibujos',
+                icon: const Icon(Icons.draw_outlined),
+                selectedIcon: const Icon(Icons.draw),
+                onPressed: () {
+                  _c.alternarModoRapido();
+                  _aviso(_c.modoRapido ? 'Modo rápido: todo se dibuja sin fotos.' : 'Se muestran tus recortes y fotos.');
+                },
+              ),
+            ),
+            IconButton(
+              key: const ValueKey('maqueta-ajustes-presupuesto'),
+              tooltip: 'Presupuesto del cliente',
+              icon: const Icon(Icons.tune),
+              onPressed: _editarPresupuesto,
+            ),
+            IconButton(
+              key: const ValueKey('maqueta-vaciar'),
+              tooltip: 'Vaciar el lienzo',
+              icon: const Icon(Icons.layers_clear_outlined),
+              onPressed: _vaciar,
+            ),
+          ],
+        ),
+        body: ConDatos(
+          builder: (context, datos) => ListenableBuilder(
+            listenable: _c,
+            builder: (context, _) {
+              _rubro = datos.negocio.rubro;
+              _sincronizar(datos);
+              final categorias = _categorias(datos);
+              if (_c.categoria != null && !categorias.contains(_c.categoria)) _c.categoria = null;
+              final espacio = _c.modo == ModoMaqueta.miEspacio;
+              return Column(children: [
+                Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 4), child: SelectorModo(controlador: _c)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: BarraFecha(controlador: _c, alElegir: _elegirFecha),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                    child: espacio
+                        ? Lienzo(
+                            controlador: _c,
+                            claveCaptura: _captura,
+                            alSubirFoto: _subirFoto,
+                            alEditarPresupuesto: _editarPresupuesto,
+                            alDuplicar: _duplicar,
+                          )
+                        : VistaPlantillas(controlador: _c, alUsar: _usarPlantilla, alQuitar: _quitarPlantilla),
+                  ),
+                ),
+                if (espacio) ...[
+                  const SizedBox(height: 10),
+                  SafeArea(
+                    top: false,
+                    child: PanelArticulos(
+                      key: _panel,
+                      controlador: _c,
+                      categorias: categorias,
+                      rubro: _rubro,
+                      exportando: _exportando,
+                      alColocar: _colocar,
+                      alOpcionesArticulo: _opcionesArticulo,
+                      alAgregar: _agregar,
+                      alGuardar: _guardar,
+                      alExportar: _exportar,
+                      alCotizar: _cotizar,
+                    ),
+                  ),
+                ],
+              ]);
+            },
+          ),
+        ),
+      );
+}

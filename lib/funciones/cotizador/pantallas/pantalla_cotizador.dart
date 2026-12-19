@@ -28,6 +28,8 @@ import '../../apariencia/widgets/fondo_rubro.dart';
 import '../../agenda/widgets/ubicacion_entrega.dart';
 import '../../catalogo/widgets/filtro_categorias.dart';
 import '../../clientes_finanzas/widgets/insignia_categoria.dart';
+import '../../maqueta/maqueta_controlador.dart' show ResultadoMaqueta;
+import '../../maqueta/pantallas/pantalla_maqueta.dart';
 import '../acciones_evento.dart';
 import '../cotizacion_pendiente.dart';
 import '../datos_operacion.dart';
@@ -300,6 +302,35 @@ class _FormularioState extends ConsumerState<_Formulario> {
     );
   }
 
+  /// Abre la Maqueta Visual (12.7) y suma lo que se armó en el lienzo: la
+  /// cantidad de cada artículo pasa a ser la de la maqueta; los demás
+  /// artículos de la cotización se conservan.
+  Future<void> _abrirMaqueta() async {
+    final r = await Navigator.of(context).push<ResultadoMaqueta>(
+      MaterialPageRoute(
+        builder: (_) => PantallaMaqueta(fechaClave: _fechaClave, excluirId: widget.evento?.id ?? _guardadoId),
+      ),
+    );
+    if (r == null || !mounted) return;
+    final porId = {for (final i in _datos.items) i.id: i};
+    var unidades = 0;
+    setState(() {
+      for (final MapEntry(key: id, value: n) in r.cantidades.entries) {
+        final item = porId[id];
+        if (item == null) continue;
+        _lineas[id] = (_lineas[id] ?? ListaArticulos.nueva(item)).con(cantidad: n);
+        unidades += n;
+      }
+      _fechaClave ??= r.fechaClave;
+      if (_modoEnvio == _ModoEnvio.ninguno && r.envioCentavos > 0) {
+        _modoEnvio = _ModoEnvio.cobrar;
+        _conceptoEnvio.text = 'Envío y montaje';
+        _montoEnvio.text = Dinero.aTextoEditable(r.envioCentavos);
+      }
+    });
+    avisar(context, 'Se añadieron $unidades ${unidades == 1 ? 'unidad' : 'unidades'} desde la maqueta. Revisa el resumen.');
+  }
+
   String? _validar() {
     if (_clienteId == null) return 'Elige el cliente.';
     if (_fechaClave == null) return 'Elige la fecha del evento.';
@@ -558,6 +589,16 @@ class _FormularioState extends ConsumerState<_Formulario> {
             if (PerfilRubro.usaHoraServicio(rubro)) _horaServicio(),
           ]),
           _seccion('3. Artículos del catálogo', [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                key: const ValueKey('cotizacion-maqueta'),
+                onPressed: _abrirMaqueta,
+                icon: const Icon(Icons.view_in_ar_outlined),
+                label: const Text('Maqueta visual'),
+              ),
+            ),
+            const SizedBox(height: 8),
             // Combos rápidos guardados en el teléfono (v2.17).
             if (uidSesion(ref) case final uid?)
               BarraCombos(
