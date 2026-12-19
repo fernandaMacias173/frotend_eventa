@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
+import '../../../logica/maqueta/fondo_liso.dart';
 import '../../../logica/maqueta/recorte_maqueta.dart';
 
 /// Recorte listo: PNG con transparencia en la carpeta temporal.
@@ -31,14 +32,25 @@ Future<ui.Image> _imagenDesde(Uint8List pixelesPremultiplicados, int ancho, int 
   return c.future;
 }
 
-/// "Quitar fondo" con el borrador manual (DERCAS 12.7). Todo ocurre en el
-/// teléfono: la imagen no se sube a ningún servicio.
+typedef QuitarFondo = Future<FondoLiso> Function(Uint8List rgba, int ancho, int alto, int tolerancia);
+
+FondoLiso _fondoLisoAislado(({Uint8List rgba, int ancho, int alto, int tolerancia}) a) =>
+    quitarFondoLiso(a.rgba, a.ancho, a.alto, tolerancia: a.tolerancia);
+
+/// Corre el fondo automático en otro hilo para no congelar la pantalla.
+Future<FondoLiso> quitarFondoEnSegundoPlano(Uint8List rgba, int ancho, int alto, int tolerancia) =>
+    compute(_fondoLisoAislado, (rgba: rgba, ancho: ancho, alto: alto, tolerancia: tolerancia));
+
+/// "Quitar fondo" (DERCAS 12.7): automático para fondos lisos (v2.29) y
+/// borrador manual para retocar. Todo ocurre en el teléfono: la imagen no
+/// se sube a ningún servicio.
 class PantallaRecorte extends StatefulWidget {
   const PantallaRecorte({
     super.key,
     required this.titulo,
     required this.cargarBytes,
     this.carpetaTemporal = getTemporaryDirectory,
+    this.quitarFondo = quitarFondoEnSegundoPlano,
   });
 
   /// Nombre del artículo al que pertenece el recorte.
@@ -47,6 +59,9 @@ class PantallaRecorte extends StatefulWidget {
   /// Bytes de la foto (galería, cámara o foto del catálogo ya descargada).
   final Future<Uint8List> Function() cargarBytes;
   final Future<Directory> Function() carpetaTemporal;
+
+  /// En las pruebas se ejecuta en el mismo hilo.
+  final QuitarFondo quitarFondo;
 
   @override
   State<PantallaRecorte> createState() => _PantallaRecorteState();
@@ -63,6 +78,12 @@ class _PantallaRecorteState extends State<PantallaRecorte> {
   final _repintar = ValueNotifier<int>(0);
   int _ancho = 0, _alto = 0;
 
+  /// Máscara del fondo automático (null = foto completa).
+  Uint8List? _base;
+  int _tolerancia = toleranciaFondoPorDefecto;
+
+  /// Resultado del automático para mostrar al dueño.
+  String? _estadoAuto;
   final _trazos = <Trazo>[];
   Trazo? _actual;
   ui.Image? _vista;
@@ -118,10 +139,11 @@ class _PantallaRecorteState extends State<PantallaRecorte> {
     return archivo;
   }
 
-  /// Máscara desde cero: opaca más todos los trazos. Solo al deshacer o
-  /// restablecer.
+  /// Máscara desde cero: la del fondo automático (o opaca) más todos los
+  /// trazos. Solo al deshacer, restablecer o cambiar la tolerancia.
   Uint8List _mascaraDesdeCero() {
-    final m = Uint8List(_ancho * _alto)..fillRange(0, _ancho * _alto, 255);
+    final base = _base;
+    final m = base != null ? Uint8List.fromList(base) : (Uint8List(_ancho * _alto)..fillRange(0, _ancho * _alto, 255));
     for (final t in _trazos) {
       aplicarTrazo(m, _ancho, _alto, t);
     }
@@ -155,7 +177,29 @@ class _PantallaRecorteState extends State<PantallaRecorte> {
 
   void _restablecer() {
     _trazos.clear();
+    _base = null;
+    _estadoAuto = null;
+    _tolerancia = toleranciaFondoPorDefecto;
     _recomponer();
+  }
+
+  /// "Quitar fondo automático": los retoques del borrador se conservan.
+  Future<void> _automatico() async {
+    final rgba = _rgba;
+    if (rgba == null) return;
+    setState(() => _ocupado = true);
+    try {
+      final r = await widget.quitarFondo(rgba, _ancho, _alto, _tolerancia);
+      if (!mounted) return;
+      _base = r.encontrado ? r.mascara : null;
+      _estadoAuto = r.encontrado
+          ? 'Fondo quitado. Si quedó algo, sube la tolerancia o retoca con el borrador.'
+          : 'No encontré un fondo liso en esta foto. Usa el borrador manual.';
+      await _recomponer();
+    } catch (_) {
+      if (mounted) setState(() => _ocupado = false);
+      _aviso('No se pudo quitar el fondo. Usa el borrador manual.');
+    }
   }
 
   ({double x, double y}) _aImagen(Offset p) => (
@@ -215,6 +259,7 @@ class _PantallaRecorteState extends State<PantallaRecorte> {
             color: context.colorTarjeta,
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              ..._controlesAutomatico(cargada),
               ..._controlesManual(),
               const SizedBox(height: 8),
               Row(children: [
@@ -295,6 +340,39 @@ class _PantallaRecorteState extends State<PantallaRecorte> {
           ]),
         );
       });
+
+  List<Widget> _controlesAutomatico(bool cargada) => [
+        FilledButton.tonalIcon(
+          key: const ValueKey('recorte-automatico'),
+          onPressed: cargada && !_ocupado ? _automatico : null,
+          icon: const Icon(Icons.auto_fix_high),
+          label: const Text('Quitar fondo automático'),
+        ),
+        if (_estadoAuto != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(_estadoAuto!,
+                key: const ValueKey('recorte-estado-automatico'),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colorTexto, height: 1.35)),
+          ),
+        if (_base != null)
+          Row(children: [
+            const Text('Tolerancia', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            Expanded(
+              child: Slider(
+                key: const ValueKey('recorte-tolerancia'),
+                value: _tolerancia.toDouble(),
+                max: 100,
+                divisions: 20,
+                label: '$_tolerancia',
+                onChanged: _ocupado ? null : (v) => setState(() => _tolerancia = v.round()),
+                // Se recalcula al soltar, no en cada movimiento del dedo.
+                onChangeEnd: _ocupado ? null : (_) => _automatico(),
+              ),
+            ),
+          ]),
+        const SizedBox(height: 8),
+      ];
 
   List<Widget> _controlesManual() => [
         Row(children: [

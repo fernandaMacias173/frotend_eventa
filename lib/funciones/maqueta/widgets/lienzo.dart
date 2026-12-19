@@ -116,7 +116,7 @@ class _LienzoState extends State<Lienzo> {
                   Flexible(
                     child: _Chip(
                       icono: Icons.sell_outlined,
-                      texto: '${sel.articulo.item.nombre} ${Dinero.formatear(sel.articulo.item.precioCentavos)}',
+                      texto: '${sel.articulo.nombre} ${Dinero.formatear(sel.articulo.precioCentavos)}',
                       alTocar: null,
                     ),
                   ),

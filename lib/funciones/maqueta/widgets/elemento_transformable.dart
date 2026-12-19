@@ -88,7 +88,7 @@ class _ElementoTransformableState extends State<ElementoTransformable> {
               width: t.width,
               height: t.height,
               child: Semantics(
-                label: _e.articulo.item.nombre,
+                label: _e.articulo.nombre,
                 button: true,
                 selected: sel,
                 child: GestureDetector(

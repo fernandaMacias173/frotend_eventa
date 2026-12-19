@@ -66,6 +66,14 @@ class PanelArticulos extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 8),
             children: [
               _Pestana(etiqueta: 'Todas', icono: Icons.apps_outlined, clave: 'todas', activa: c.categoria == null, alTocar: () => c.cambiarCategoria(null)),
+              if (c.piezas.isNotEmpty)
+                _Pestana(
+                  etiqueta: 'Mis piezas',
+                  icono: Icons.sell_outlined,
+                  clave: 'piezas',
+                  activa: c.categoria == MaquetaControlador.categoriaPiezas,
+                  alTocar: () => c.cambiarCategoria(MaquetaControlador.categoriaPiezas),
+                ),
               for (final cat in categorias)
                 _Pestana(
                   etiqueta: cat,
@@ -236,16 +244,16 @@ class _Articulo extends StatelessWidget {
       ),
       child: ClipOval(child: VistaArticulo(articulo, modoRapido: modoRapido, miniatura: true, rubro: rubro)),
     );
-    // Insignia de recorte guardado en el teléfono.
+    // Insignia: precio propio (pieza) o recorte guardado en el teléfono.
     final conRecorte = articulo.recorte != null && !modoRapido;
     return Semantics(
       button: true,
       label: agotado
-          ? '${item.nombre}, ${produccion ? 'día lleno' : 'agotado'}'
-          : 'Colocar ${item.nombre}, ${Dinero.formatear(item.precioCentavos)}${disponible == null ? '' : ', quedan $disponible'}',
+          ? '${articulo.nombre}, ${produccion ? 'día lleno' : 'agotado'}'
+          : 'Colocar ${articulo.nombre}, ${Dinero.formatear(articulo.precioCentavos)}${disponible == null ? '' : ', quedan $disponible'}',
       excludeSemantics: true,
       child: InkWell(
-        key: ValueKey('maqueta-articulo-${item.id}'),
+        key: ValueKey('maqueta-articulo-${articulo.id}'),
         borderRadius: BorderRadius.circular(14),
         onTap: alTocar,
         onLongPress: alMantener,
@@ -254,29 +262,30 @@ class _Articulo extends StatelessWidget {
           child: Column(children: [
             Stack(clipBehavior: Clip.none, children: [
               agotado ? Opacity(opacity: 0.5, child: ColorFiltered(colorFilter: _gris, child: circulo)) : circulo,
-              if (conRecorte)
-                const Positioned(
+              if (conRecorte || articulo.esPieza)
+                Positioned(
                   right: -2,
                   bottom: -2,
                   child: CircleAvatar(
                     radius: 10,
-                    backgroundColor: ColoresEventa.terciario,
-                    child: Icon(Icons.content_cut, size: 12, color: ColoresEventa.primario, semanticLabel: 'Con recorte'),
+                    backgroundColor: articulo.esPieza ? ColoresEventa.secundario : ColoresEventa.terciario,
+                    child: Icon(articulo.esPieza ? Icons.sell : Icons.content_cut,
+                        size: 12, color: ColoresEventa.primario, semanticLabel: articulo.esPieza ? 'Precio propio' : 'Con recorte'),
                   ),
                 ),
             ]),
             const SizedBox(height: 5),
-            Text(item.nombre,
+            Text(articulo.nombre,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: context.colorTexto.withValues(alpha: agotado ? .6 : 1))),
             // Agotado: la insignia ocupa el lugar del precio (cabe con letra grande).
             if (!agotado)
-              Text(Dinero.formatear(item.precioCentavos), maxLines: 1, style: TextStyle(fontSize: 11, color: context.colorTexto.withValues(alpha: .7))),
+              Text(Dinero.formatear(articulo.precioCentavos), maxLines: 1, style: TextStyle(fontSize: 11, color: context.colorTexto.withValues(alpha: .7))),
             if (agotado)
               Container(
-                key: ValueKey('maqueta-agotado-${item.id}'),
+                key: ValueKey('maqueta-agotado-${articulo.id}'),
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(color: ColoresEventa.coral, borderRadius: BorderRadius.circular(6)),
                 child: Text(produccion ? 'Día lleno' : 'Agotado',
@@ -284,7 +293,7 @@ class _Articulo extends StatelessWidget {
               )
             else if (disponible != null)
               Container(
-                key: ValueKey('maqueta-disp-${item.id}'),
+                key: ValueKey('maqueta-disp-${articulo.id}'),
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: disponible! <= 3
                     ? BoxDecoration(color: ColoresEventa.ambar, borderRadius: BorderRadius.circular(6))

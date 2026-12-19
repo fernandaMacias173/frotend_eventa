@@ -73,7 +73,12 @@ class BarraCombos extends ConsumerWidget {
     final combo = ReglasCombos.desdeSeleccion(
       DateTime.now().microsecondsSinceEpoch.toString(),
       nombre,
-      lineas.values,
+      // Las piezas con precio propio no van a los combos: estos guardan
+      // solo artículos del catálogo (v2.17).
+      [
+        for (final MapEntry(:key, :value) in lineas.entries)
+          if (ClavesLinea.esPrincipal(key, value)) value,
+      ],
     );
     final ok = await ref.read(proveedorCombos(uid).notifier).agregar(combo);
     if (context.mounted) {
