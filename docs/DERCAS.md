@@ -1,6 +1,6 @@
 # DERCAS
 **Documento de Especificación de Requisitos y Características del Sistema**
-**Proyecto:** EventaFlex | **Versión:** 2.29 | **Ubicación:** Chone, Manabí, Ecuador
+**Proyecto:** EventaFlex | **Versión:** 2.30 | **Ubicación:** Chone, Manabí, Ecuador
 
 > Este documento es la **fuente de verdad** del proyecto. Todo agente de IA debe leerlo antes de desarrollar cualquier funcionalidad. Si algo no está aquí, no se inventa: se pregunta.
 >
@@ -48,6 +48,8 @@
 
 > **Versión 2.27 (cambio autorizado por la responsable del proyecto, 2026-12-11; rama `mejoras-pre-jurado`):** **soporte técnico remoto** del superadministrador, sin Cloud Functions y sin que el superadmin conozca contraseñas ni lea subcolecciones (23, RN-04, LOPDP). Todo pasa por el Worker (24), con un registro de cada acción en `AuditoriaSoporte`. (1) **Código de recuperación de un solo uso** (decisión de la responsable: en lugar de una contraseña temporal visible): desde la ficha del negocio, el panel genera un código de 8 símbolos que vence en 30 minutos y admite 5 intentos, y lo copia o lo envía por WhatsApp. En la app, "Tengo un código de soporte" pide correo, código y la contraseña nueva **que elige el dueño**. El Worker la fija y cierra las sesiones anteriores. Solo se guarda el hash del código, en `Recuperaciones/{uid}`. (2) **Actualizar correo de acceso:** el Worker cambia el correo en Auth y en `Negocios.correo`. Rechaza correos en uso. (3) **Desbloquear acceso:** el bloqueo de 15 minutos (v2.21) sigue en el dispositivo. El superadmin lo anula desde la ficha o desde la alerta en "Seguridad" (la alerta queda atendida y sin correo). El Worker anota la hora en `BloqueosAcceso`, y la app, con "Ya me desbloquearon", pregunta si su bloqueo fue anulado. (4) **Limpiar caché y re-sincronizar:** el Worker pone `Negocios.resincronizarEn`. La app reconecta Firestore, vacía las cachés de imágenes y, solo si ya subió los cambios pendientes, borra la caché local de Firestore en el siguiente arranque. Nunca pierde datos sin sincronizar. (5) **Contacto por WhatsApp** al teléfono registrado del negocio, con mensaje prellenado (enlace `wa.me`, sin API de WhatsApp Business). (6) **Reportes técnicos:** `Soporte` añade `subtipo` (`sincronizacion`, `almacenamiento`, `red`, `otro`) solo con categoría técnica; el tipo sugiere la emergencia (sincronización → Crítica, red → Baja, los demás → Media). La bandeja del panel filtra los reportes técnicos y muestra su tipo. Se aprueba `url_launcher` (6.2) también en el panel. Las acciones no se aplican sobre negocios en borrado ni sobre cuentas de superadmin; el código y el desbloqueo exigen un negocio activo.
 
+> **Versión 2.30 (cambio autorizado por la responsable del proyecto, 2026-12-19; rama `feature/app-web-clientes`):** **App Web de clientes** (5.1): los dueños que pagan usan EventaFlex desde la computadora con su misma cuenta, en un sitio aparte del panel (`https://eventaflex-app.web.app`). (1) **Sin registro en la web:** solo inicio de sesión con correo y contraseña. (2) **Acceso pagado:** nuevo campo `Negocios.accesoWeb`, que solo cambia el superadministrador (7.2, 22.1). Sin él, la web explica que es una función de pago, ofrece contacto por WhatsApp y no carga datos. (3) **Sesión web marcada:** el Worker comprueba el acceso y entrega una sesión con `canal: 'web'`, y las reglas exigen `accesoWeb` a esas sesiones (23, 24.3). (4) **App Check con Play Integrity** será obligatorio al publicar la app móvil en Play Store (24.3). (5) **Maqueta y Portafolio sincronizados** entre teléfono y computadora (12.2, 12.7, 22.1); las fotos del espacio del cliente siguen sin subirse. (6) **Entrada separada** `lib/main_web.dart`: la app móvil conserva `lib/main.dart`. El pago se gestiona fuera del sistema (26). La app web se entrega por etapas (5.1).
+
 > **Versión 2.29 (cambio autorizado por la responsable del proyecto, 2026-12-19; rama `feature/maqueta-precio-y-fondo`):** en la **Maqueta Visual (12.7)**: (1) **piezas con precio propio** ("Mis piezas"): una foto nueva recortada se guarda en el teléfono como **pieza nueva** por categoría (producto que aún no está en el `Inventario`; sin límite o con un tope local opcional) o **basada en un artículo** del Inventario (descuenta su stock), siempre con nombre y precio libres para la cotización y sin cambiar el `Inventario`; entra al Cotizador como una línea separada. (2) **Quitar fondo automático** local para fondos lisos, sin internet ni servicios de pago, retocable con el borrador. No cambia Firestore, las reglas ni `BACK`.
 
 > **Versión 2.28 (cambio autorizado por la responsable del proyecto, 2026-12-19; rama `feature/maqueta-visual`):** **Maqueta Visual (12.7)**: boceto de la decoración sobre la foto del espacio del cliente, con los artículos reales del catálogo, presupuesto con semáforo, stock por fecha (14) y paso de las cantidades al Cotizador. Todo se guarda en el teléfono (recortes, fotos de espacios y plantillas): no hay campos, colecciones ni reglas nuevas en Firestore ni cambios en BACK.
@@ -73,7 +75,7 @@ Desarrollar una aplicación móvil inteligente con arquitectura cliente-servidor
 *   Garantizar la privacidad de los datos de los clientes finales y facilitar el cumplimiento de la LOPDP.
 
 ## 3. Alcance del sistema
-El sistema se compone de una aplicación móvil para el administrador del negocio (Android/iOS) y un panel web independiente para el superadministrador (`ADMIN`, Flutter Web). La app móvil gestiona pre-venta (proformas, portafolio), logística (agenda, ayudantes, recordatorios) y finanzas internas; el panel web solo administra cuentas de negocio y soporte, sin acceso a datos operativos.
+El sistema se compone de una aplicación móvil para el administrador del negocio (Android/iOS), su versión web de pago para computadora (v2.30, 5.1) y un panel web independiente para el superadministrador (`ADMIN`, Flutter Web). La app móvil gestiona pre-venta (proformas, portafolio), logística (agenda, ayudantes, recordatorios) y finanzas internas; el panel web solo administra cuentas de negocio y soporte, sin acceso a datos operativos.
 
 **Supuestos generales del sistema:**
 *   Idioma de la interfaz y de los documentos: español (Ecuador).
@@ -108,6 +110,19 @@ El perfil del negocio, el soporte y la eliminación de cuenta se acceden desde u
 
 El **catálogo PDF**, el **flyer publicitario** (v2.15) y las **tarjetas visuales** se generan desde **Catálogo y Portafolio**. La **ubicación de entrega** se captura en el cliente y se ajusta en la ficha logística del evento (Agenda). El **botón flotante de micrófono** está disponible en Dashboard, Agenda, Cotizador y Clientes y abre los flujos de voz.
 
+### 5.1. App Web de clientes (v2.30)
+Versión de EventaFlex para usar en el navegador de la computadora, con la misma cuenta y los mismos datos del teléfono. Es una **función de pago**. No es el panel `ADMIN` ni una página pública.
+*   **Sitio:** Firebase Hosting, en un sitio propio (`eventaflex-app.web.app`, sujeto a que el nombre esté libre), separado de `eventaflex.web.app`.
+*   **Código:** en `FRONT_MOVIL`, con entrada propia `lib/main_web.dart`. `lib/main.dart` sigue siendo la entrada de la app móvil oficial.
+*   **Acceso:** solo inicio de sesión con correo y contraseña, y recuperación por correo. **No hay botón ni ruta para crear cuentas**; el registro y sus consentimientos (18) se hacen en la app móvil. La recuperación por WhatsApp y el código de soporte siguen siendo del teléfono.
+*   **Sin acceso pagado:** muestra "El acceso web es una función de pago" con un botón para escribir por WhatsApp, no carga datos del negocio y cierra la sesión.
+*   **Negocio suspendido:** muestra que la cuenta está suspendida, con el mismo contacto, y cierra la sesión. La suspensión prevalece sobre el acceso pagado.
+*   **Corte en uso:** si el superadministrador suspende el negocio o quita `accesoWeb` con la web abierta, se ocultan los datos y se cierra la sesión.
+*   **Funciones:** las 5 secciones de la app, con diseño para computadora (menú lateral y uso del ancho disponible), incluidas **Maqueta (12.7) y Portafolio (12.2)**.
+*   **Solo en el teléfono:** huella o PIN (24.1), notificaciones locales (9) y eliminación de la cuenta (18).
+*   **Conexión:** la versión web requiere internet; no ofrece el modo offline del teléfono (16).
+*   **Etapas:** (1) DERCAS, reglas y Worker; (2) botón en el panel; (3) entrada web y control de acceso; (4) compatibilidad con el navegador; (5) Maqueta y Portafolio sincronizados; (6) diseño para computadora; (7) pruebas completas y publicación. Nada se publica sin autorización expresa.
+
 ## 6. Requisitos funcionales generales
 *   **RF-01 (Autenticación):** El sistema permitirá el registro, inicio de sesión, cierre de sesión y recuperación de contraseña por correo mediante Firebase Auth (correo y contraseña).
 *   **RF-02 (Offline-First):** El sistema guardará datos en caché local cuando no haya internet y sincronizará automáticamente al recuperar la red.
@@ -136,6 +151,7 @@ El panel `ADMIN` es una aplicación **Flutter Web independiente**, de uso exclus
 *   Tabla con `nombre`, `correo`, `telefono`, `rubro`, `creadoEn` (fecha de registro), `estado` y `ultimoAcceso` de cada documento principal `Negocios/{uid}` (v2.10).
 *   Búsqueda por nombre, correo o rubro y orden por fecha de último acceso.
 *   Acción **Suspender / Activar** con diálogo de confirmación; el panel solo modifica el campo `estado`. Un negocio suspendido no puede leer ni escribir sus datos hasta ser reactivado.
+*   Acción **Activar / Quitar acceso web** (v2.30) con diálogo de confirmación: cambia `accesoWeb` y registra quién y cuándo. La ficha muestra si el acceso está activo. Solo se usa después de publicar las reglas v2.30 (24.3).
 *   El panel no crea, no elimina y no edita ningún otro campo del negocio (el borrado total solo lo realiza el Worker de derecho al olvido).
 *   Ficha de negocio de **solo lectura** con los datos del documento principal: nombre, correo, teléfono, rubro, fecha de registro, estado y último acceso. No muestra clientes, eventos, inventario, finanzas ni archivos.
 
@@ -165,7 +181,7 @@ El panel `ADMIN` es una aplicación **Flutter Web independiente**, de uso exclus
 
 ### 7.6. Límites de acceso
 *   Solo lee el documento principal `Negocios/{uid}` y la colección `Soporte`.
-*   Solo modifica el campo `estado` de `Negocios/{uid}` y los campos de respuesta de `Soporte`.
+*   Solo modifica `estado` y `accesoWeb` (v2.30) de `Negocios/{uid}`, cada uno con su auditoría, y los campos de respuesta de `Soporte`.
 *   No lee ni escribe subcolecciones (Clientes, Eventos, Inventario, Portafolio, Recordatorios, Gastos) ni imágenes mediante Cloudinary o el Worker (RN-04 y sección 23).
 
 ## 8. Funcionalidades del Administrador de Negocio (Dueño)
@@ -240,6 +256,7 @@ Galería visual interna donde el usuario guarda fotos de sus mejores decoracione
 *   Los trabajos se **reordenan arrastrando** (mantener presionado o usar el asa). El primero se marca como destacado. El orden se guarda y se respeta en el catálogo PDF y en el flyer.
 *   Cada foto se puede compartir sola por el menú nativo (RF-06). Editar permite cambiar los datos o la foto; eliminar pide confirmación.
 *   **Almacenamiento provisional:** hasta que el Worker tenga la ruta privada del portafolio (B3), todo se guarda **solo en el teléfono**, en la carpeta privada de la app separada por uid. Funciona sin conexión y no es público. **No se sincroniza ni se respalda:** se pierde al desinstalar la app o cambiar de teléfono. No se escribe en `Negocios/{uid}/Portafolio` ni se sube a Cloudinary. Migrarlo al Worker requiere aprobar antes el contrato (22.1) y actualizar las reglas en `BACK`.
+*   **Sincronización (v2.30, etapa 5 de la App Web; hasta entonces rige el almacenamiento provisional):** los trabajos se guardan en `Negocios/{uid}/Portafolio` y sus fotos, como imágenes privadas mediante el Worker (22.2). Se ven iguales en el teléfono y en la computadora. Los trabajos que ya están en el teléfono se suben desde una versión nueva de la app móvil, sin borrar la copia local hasta confirmar la subida.
 
 ### 12.3. Catálogo promocional en PDF (v2.13 y v2.15; antes brochure de 1 página)
 *   Desde la pantalla de Catálogo, el botón **"Generar Catálogo PDF"** permite elegir **todo el catálogo activo** o una **selección personalizada** (casillas por producto), un interruptor **"Mostrar precios"** (activado por defecto) y un **título de portada** opcional (máximo 60 caracteres; vacío usa "Catálogo de productos y servicios").
@@ -317,6 +334,7 @@ Boceto rápido para mostrar al cliente cómo se verá la decoración y cuánto c
 *   **Plantillas:** "Guardar plantilla" guarda en el teléfono la composición (artículos, posiciones, presupuesto y envío) para reutilizarla; los artículos borrados del catálogo se omiten al cargarla y se respeta el stock.
 *   **Salidas:** "Exportar WhatsApp" comparte un PNG del lienzo por el menú nativo (RF-06; la app no publica nada). "Añadir a Cotización" pasa al Cotizador las cantidades por artículo (y la fecha si el Cotizador no tenía una); el Cotizador valida capacidad y guarda como siempre (RN-02). La maqueta **no escribe en Firestore**.
 *   **Privacidad (18):** la foto del espacio del cliente no se sube a ningún servidor; queda en la carpeta privada de la app, separada por cuenta (`uid`), y se borra al desinstalar la app.
+*   **Sincronización (v2.30, etapa 5 de la App Web; hasta entonces todo sigue solo en el teléfono):** los **recortes**, las **piezas** (con nombre, precio, categoría y tope) y las **plantillas** se sincronizan entre teléfono y computadora en `Negocios/{uid}/Maqueta` (22.1), y sus PNG, como imágenes privadas mediante el Worker (22.2). Las **fotos del espacio del cliente no se sincronizan** (18): cada dispositivo usa las suyas, y en la web se conservan solo mientras la maqueta está abierta. La composición en curso no escribe en Firestore; solo lo hacen las piezas, los recortes y las plantillas que el dueño guarda.
 *   **Fuera de alcance:** recorte con IA en la nube (Cloudinary o remove.bg). Se evaluará en una versión futura, con su costo y su aviso de privacidad.
 
 ## 13. Módulo Cotizador y Mini-Contratos
@@ -581,6 +599,7 @@ Según la fecha del dispositivo, la app cambia **sutilmente** detalles decorativ
 Arquitectura Cliente-Servidor. El trabajo se organiza en una **carpeta raíz** que contiene la documentación (`DERCAS.md`, `AGENTS.md`, `recursos/`) y tres repositorios:
 *   `FRONT_MOVIL`: aplicación móvil Flutter (presentación, UI, calculadora de cotización, generación de PDF, caché local).
 *   `BACK`: reglas Firestore, índices, Worker de imágenes y borrado, pruebas y scripts de administración.
+*   La App Web de clientes (v2.30) vive en `FRONT_MOVIL`, con entrada `lib/main_web.dart` y su propio sitio de Hosting (5.1).
 *   `ADMIN`: panel web del superadministrador, desarrollado en Flutter Web y publicado en Firebase Hosting. Consume únicamente el documento principal de `Negocios` y la colección `Soporte`.
 
 ### 20.3. Responsabilidades por módulo
@@ -600,7 +619,7 @@ Un cambio que afecte a más de un módulo se divide en tareas por repositorio y 
 *   **Viabilidad gratuita:** referencias conocidas: Cloudinary Free ofrece 25 créditos compartidos entre almacenamiento, transformaciones y transferencia; Workers Free publica 100 000 solicitudes/día, 10 ms de CPU por invocación y 128 MB de memoria. B3 debe comprobar alta sin tarjeta, cuotas vigentes, CPU real, privacidad y comportamiento al agotarlas. Si no alcanza, detener e informar: no activar pago ni rebajar seguridad.
 *   **Generación de catálogo PDF, flyer y tarjetas:** en el dispositivo con Flutter (motor PDF y captura de widgets con `RepaintBoundary`); sin servicios externos ni editor gráfico. El flyer y las fotos del portafolio se comparten con `share_plus`, y el portafolio provisional se guarda con `path_provider` (v2.15, paquetes aprobados).
 *   **Mapas y voz:** *deep links* del sistema y APIs nativas del dispositivo (`geolocator`, `speech_to_text`, `flutter_tts`); sin APIs de pago. Las indicaciones para ayudantes usan enlaces web gratuitos de Google Maps (v2.19; antes OpenStreetMap, v2.16).
-*   **Protección contra abuso (v2.19):** Firebase App Check con `firebase_app_check` (Play Integrity en Android; proveedor de depuración solo en *debug*; reCAPTCHA en el panel `ADMIN` cuando se configure su clave). Sin costo en Spark.
+*   **Protección contra abuso (v2.19):** Firebase App Check con `firebase_app_check` (Play Integrity en Android; proveedor de depuración solo en *debug*; reCAPTCHA en el panel `ADMIN` cuando se configure su clave). Sin costo en Spark. **(v2.30)** Su aplicación obligatoria se activa al publicar la app en Play Store (24.3).
 *   **Conexión (v2.19):** `connectivity_plus` (paquete aprobado en AGENTS §6.2) para el indicador de conexión.
 *   **Bloqueo local (v2.16):** `local_auth` (paquete oficial de Flutter, BSD-3) para huella o PIN del dispositivo.
 *   **Prototipado Visual:** Figma.
@@ -640,6 +659,9 @@ Los nombres de colecciones y campos de esta tabla son **obligatorios y exactos**
 | `estadoActualizadoEn` | Timestamp | (v2.19, auditoría) Hora del servidor (`request.time`) del último cambio de `estado` hecho por el superadministrador; ausente si nunca cambió. El dueño no puede modificarlo |
 | `estadoActualizadoPor` | string | (v2.19, auditoría) `uid` del superadministrador que hizo ese cambio (`request.auth.uid`); ausente si nunca cambió. El dueño no puede modificarlo |
 | `resincronizarEn` | Timestamp | (v2.27) Hora del servidor de la última orden de soporte "limpiar caché y re-sincronizar"; ausente si nunca se pidió. Solo la escribe el Worker; ni el dueño ni el superadmin desde el cliente |
+| `accesoWeb` | bool | (v2.30) Acceso pagado a la App Web (5.1). Ausente = `false`. Solo lo cambia el superadministrador; el dueño no puede crearlo, modificarlo ni borrarlo |
+| `accesoWebActualizadoEn` | Timestamp | (v2.30, auditoría) Hora del servidor (`request.time`) del último cambio de `accesoWeb`; ausente si nunca cambió |
+| `accesoWebActualizadoPor` | string | (v2.30, auditoría) `uid` del superadministrador que hizo ese cambio; ausente si nunca cambió |
 
 **`Negocios/{uid}/Inventario/{id}`**
 | Campo | Tipo | Detalle |
@@ -690,6 +712,12 @@ Los nombres de colecciones y campos de esta tabla son **obligatorios y exactos**
 
 **`Negocios/{uid}/Portafolio/{id}`**: `titulo` (string), `categoria` (string), `fotoPath` (string: URL HTTPS canónica del Worker para `negocios/{uid}/portafolio/{id}.jpg`, sin tokens ni firma).
 *   **v2.15 (provisional, solo en el teléfono):** mientras no exista la ruta del Worker, la app **no escribe** en esta subcolección. Guarda en el dispositivo un índice local con los mismos nombres más dos campos que todavía **no** forman parte del contrato de Firestore: `titulo`, `categoria`, `fotoPath` (nombre del archivo local), `orden` (int, 0 = el más destacado) y `fechaClave` (string `AAAA-MM-DD` u `''`). Antes de sincronizarlo, se aprobará aquí el contrato definitivo (`orden`, fecha) y se actualizarán las reglas de `BACK`, que hoy solo aceptan `titulo`, `categoria` y `fotoPath`.
+*   **Contrato propuesto (v2.30; se confirma y se añade a las reglas en la etapa 5, antes de escribir datos):** a los tres campos se suman `orden` (int ≥ 0) y `fechaClave` (string `AAAA-MM-DD` u `''`).
+
+**`Negocios/{uid}/Maqueta/{id}`** (v2.30, **contrato propuesto**: se confirma y se añade a las reglas en la etapa 5; hoy las reglas niegan esta subcolección): `tipo` (`recorte`, `pieza`, `plantilla`), `creadoEn` y `actualizadoEn`, más los campos de cada tipo:
+*   `recorte`: `inventarioId`, `fotoPath`, `proporcion` (number).
+*   `pieza`: `nombre` (1–60), `precioCentavos` (int > 0), `categoria`, `inventarioId` (opcional; ausente = pieza nueva), `tope` (int 1–9999, opcional; solo pieza nueva), `fotoPath`, `proporcion`.
+*   `plantilla`: `nombre` y la composición (artículos, posiciones, presupuesto y envío), **sin la foto del espacio**.
 
 **`Negocios/{uid}/Recordatorios/{id}`**: `eventoId` (string, opcional), `titulo` (string), `fechaHora` (Timestamp), `completado` (bool).
 
@@ -710,7 +738,7 @@ Prioridad automática del formulario público: "Perdí acceso a mi cuenta/correo
 *   **Fechas y zona horaria:** `fecha` es un Timestamp; `fechaClave` es el texto `AAAA-MM-DD` del día elegido por el usuario en hora de Ecuador. Toda consulta de agenda y capacidad se hace por `fechaClave`, nunca comparando Timestamps (evita errores por zona horaria).
 *   **IDs:** identificadores automáticos de Firestore, salvo `Negocios/{uid}`.
 *   **Logo comercial (excepción v2.5):** la app sube el logo directamente a Cloudinary (`POST https://api.cloudinary.com/v1_1/gfbufvrk/image/upload`, preset unsigned `eventaflex_logos`, `folder` `eventaflex/logos`, `public_id` `{uid}_{milisegundos}`), PNG/JPG/WEBP de hasta 500 000 bytes redimensionado a 512 px, y guarda la `secure_url` en `logoPath`. El logo queda **público** (cualquiera con la URL lo ve), lo cual es aceptable porque se muestra a los clientes en proformas y catálogo. **Riesgo aceptado:** el nombre del preset viaja en la app, por lo que cualquiera podría subir imágenes a esa carpeta y consumir cuota; se mitiga configurando en Cloudinary el preset con formatos permitidos (png, jpg, webp), tamaño máximo y carpeta fija. Las reglas solo aceptan URLs de la cuenta `gfbufvrk` cuyo archivo empiece por el uid del negocio. **v2.6:** las fotos del catálogo usan el mismo preset (carpeta `eventaflex/catalogo`, `public_id` `{uid}_cat_{milisegundos}`, JPEG/PNG/WEBP hasta 1 000 000 bytes) y quedan igualmente públicas; el portafolio no usa esta excepción.
-*   **Imágenes privadas:** conservar `logoPath`/`fotoPath`, sin añadir `logoUrl`/`fotoUrl`. Guardan URL estable del Worker, nunca URL pública/firmada de Cloudinary. Formato aceptado por las reglas para `logoPath`: `''` o `https://<host>/negocios/{uid}/logo/logo.png`, que es lo que devuelve el Worker (`ORIGEN_PUBLICO` + ruta). El host concreto aún no está fijado (el Worker no está desplegado): al desplegarlo se fijará `ORIGEN_PUBLICO`, se acotarán las reglas a ese host y la app solo enviará el token a ese origen configurado. `fotoPath` (catálogo/portafolio) mantiene su formato actual hasta definir su validación. `public_id` se deriva en servidor: `negocios/{uid}/logo/logo`, `negocios/{uid}/catalogo/{id}` y `negocios/{uid}/portafolio/{id}`, sin extensión.
+*   **Imágenes privadas:** conservar `logoPath`/`fotoPath`, sin añadir `logoUrl`/`fotoUrl`. Guardan URL estable del Worker, nunca URL pública/firmada de Cloudinary. Formato aceptado por las reglas para `logoPath`: `''` o `https://<host>/negocios/{uid}/logo/logo.png`, que es lo que devuelve el Worker (`ORIGEN_PUBLICO` + ruta). El host concreto aún no está fijado (el Worker no está desplegado): al desplegarlo se fijará `ORIGEN_PUBLICO`, se acotarán las reglas a ese host y la app solo enviará el token a ese origen configurado. `fotoPath` (catálogo/portafolio) mantiene su formato actual hasta definir su validación. `public_id` se deriva en servidor: `negocios/{uid}/logo/logo`, `negocios/{uid}/catalogo/{id}` y `negocios/{uid}/portafolio/{id}`, sin extensión. **v2.30 (propuesto, etapa 5):** se añade `negocios/{uid}/maqueta/{id}` (PNG con transparencia, hasta 1 000 000 bytes). Antes de usar las rutas de portafolio y maqueta hay que definir su validación, fijar `ORIGEN_PUBLICO`, comprobar los límites de Workers Free y Cloudinary Free, y confirmar que el borrado de cuenta (18) elimina también estas imágenes.
 *   **Límites decimales:** logo PNG hasta **500 000 bytes**; catálogo/portafolio JPEG hasta **1 000 000 bytes**. Comprimir antes de subir. Para el logo, el Worker ejecuta un **prefiltro acotado de firma PNG, chunk IHDR, tamaño máximo de 500 000 bytes y dimensiones de 1–256 px por lado, sin descomprimir**. Cloudinary realiza la validación y el procesamiento final como imagen privada (`type=authenticated`). El prefiltro no certifica la integridad del PNG ni la expansión del contenido comprimido; no se presenta como decodificador completo ni como garantía de cumplimiento de Workers Free. No aceptar SVG ni URLs arbitrarias del cliente. Este criterio no habilita todavía catálogo ni portafolio: su validación se definirá antes de integrarlos.
 *   **Ubicación:** `latitud` y `longitud` son `number` opcionales (grados decimales, WGS84). Nunca son obligatorias; si no hay coordenadas, `direccionReferencia` se usa para el *deep link*. No se guardan rutas ni historiales de ubicación.
 
@@ -726,6 +754,8 @@ Aislamiento Multi-tenant: se implementarán Reglas de Seguridad de Firestore que
 *   **`AlertasSeguridad` (v2.21):** solo el superadministrador lee. Ningún cliente crea ni borra. El superadministrador solo puede pasar una alerta `pendiente` a `atendida`, con `correo` vacío, `atendidaEn == request.time` y `atendidaPor == request.auth.uid`, sin tocar otros campos.
 *   Las reglas validan tipos y valores permitidos de los campos críticos (por ejemplo, `estado` solo `activo` o `suspendido`).
 *   **Auditoría (v2.19):** cuando el superadministrador cambia `estado`, debe escribir a la vez `estadoActualizadoEn == request.time` y `estadoActualizadoPor == request.auth.uid`. El dueño no puede crear ni modificar esos campos.
+*   **App Web (v2.30):** una sesión con el claim `canal: 'web'` solo lee y escribe si el negocio está `activo` **y** tiene `accesoWeb == true`; se aplica al documento principal, a todas las subcolecciones y a `Soporte`. Una sesión web no puede crear `Negocios/{uid}`. Las sesiones de la app móvil no llevan ese claim y no cambian.
+*   **`accesoWeb` (v2.30):** solo lo cambia el superadministrador, en una escritura separada del `estado`, con `accesoWebActualizadoEn == request.time` y `accesoWebActualizadoPor == request.auth.uid`. No puede venir en el registro.
 *   Nota de costo: comprobar el estado de suspensión dentro de las reglas agrega una lectura por operación; es aceptable para la escala del proyecto.
 
 ## 24. Seguridad y Protección de la Información
@@ -745,6 +775,13 @@ Las APIs administrativas Firestore con OAuth/IAM omiten las reglas: el Worker re
 *   La app y el panel cuentan en el dispositivo los intentos fallidos de inicio de sesión (credenciales incorrectas, cuenta deshabilitada, cuenta sin permisos en el panel o `too-many-requests`). Al quinto seguido, o con `too-many-requests`, el ingreso se bloquea 15 minutos y el contador vuelve a cero. Es una capa local que complementa el límite de Firebase Auth.
 *   Al activarse el bloqueo se envía `POST /seguridad/alerta-intentos` al Worker con `{ correo, tipoAcceso }`. Como no hay sesión, el Worker aplica límite por IP (binding gratuito de Cloudflare; sin él, la ruta falla cerrada), acepta solo esos dos campos y un cuerpo de hasta 1 KB, agrupa repeticiones en el mismo documento y responde siempre `202` para no revelar si el correo existe. El panel web solo puede llamar desde los orígenes de `ORIGENES_WEB`.
 *   Recuperación de contraseña con `sendPasswordResetEmail`, validando el formato del correo y con un mensaje neutro, exista o no la cuenta.
+
+### 24.3. Sesión de la App Web y App Check (v2.30)
+*   **Entrada:** la web inicia sesión con correo y contraseña y, **antes de leer ningún dato**, llama a `POST /cuenta/sesion-web` del Worker con ese ID token. El Worker solo acepta orígenes de `ORIGENES_WEB`, limita por IP, exige un inicio de sesión con contraseña de menos de 5 minutos y rechaza superadministradores, cuentas deshabilitadas y negocios en borrado.
+*   **Resultado:** con el negocio `activo` y `accesoWeb == true`, entrega un *custom token* de 5 minutos con `canal: 'web'`; la web lo canjea y la marca se conserva al renovar la sesión. Si no, responde el motivo (`suspendido`, `sin_acceso_web`…) y el WhatsApp de soporte (secreto `SOPORTE_WHATSAPP`), sin datos del negocio; la web cierra la sesión.
+*   **Orden obligatorio de publicación:** (1) reglas de Firestore; (2) Worker; (3) panel `ADMIN`; (4) activar `accesoWeb`; (5) App Web. Las reglas anteriores rechazan campos desconocidos: activar `accesoWeb` antes impediría al dueño guardar su perfil desde el teléfono.
+*   **Límite conocido:** las reglas no identifican desde qué programa se abre una sesión. Alguien con conocimientos técnicos podría iniciar sesión con un cliente propio, sin la marca, y entrar como si usara el teléfono, **solo a los datos de su propio negocio**. El aislamiento entre negocios no depende de esta marca.
+*   **App Check obligatorio al publicar en Play Store:** al distribuir la app móvil por Google Play se activará la aplicación obligatoria de App Check, con **Play Integrity** en Android. Hasta entonces no se exige, porque la app se instala por APK y Play Integrity podría rechazarla. Antes de activarla: registrar en Firebase la huella SHA-256 de la firma de Google Play, configurar App Check también en la App Web y en `ADMIN` (reCAPTCHA), revisar las métricas y confirmar que los usuarios ya tienen la versión de Play Store. App Check reduce los clientes no autorizados y complementa, no reemplaza, las reglas ni la sesión marcada; al activarlo se revisará si cierra por completo el límite anterior.
 
 ## 25. Criterios Generales de Aceptación
 1. El sistema genera un PDF incluyendo el logotipo del dueño del negocio, los ítems sumados, la cláusula de garantía (segunda página) y el aviso de privacidad LOPDP.
@@ -767,6 +804,8 @@ Las APIs administrativas Firestore con OAuth/IAM omiten las reglas: el Worker re
 17. (v2.17) Cada día con eventos muestra su etiqueta sin desbordar celdas de 360 dp, en modo claro y oscuro. Tocar ese día abre el panel del día con sus accesos. Las acciones rápidas miden al menos 48 dp. WhatsApp se abre con el mensaje prellenado y nunca se envía solo. Un combo se suma a la cotización con un toque y con los precios vigentes. "Hoy y mañana" lista las entregas y los retiros con el progreso del checklist.
 18. (v2.18) Cada rubro ve sus modalidades y categorías de gasto, y todo se guarda con los valores de `reglaCobro` y `tipo` que aceptan las reglas de `BACK`. En la ficha, Total cobrado − Total gastos = Ganancia neta real, exacta al centavo y sincronizada con Clientes y Finanzas. "Marcar recogido" o "Marcar cerrado" se guarda en el teléfono sin cambiar el `estado`. Las categorías circulares, las tarjetas de artículo y las métricas del Dashboard funcionan a 360 dp, con áreas táctiles de al menos 48 dp y solo con la paleta 19.3.
 
+19. (v2.30) La App Web no permite crear cuentas. Sin `accesoWeb`, o con el negocio suspendido, muestra el motivo con contacto por WhatsApp y no carga datos; las reglas rechazan esa sesión web. Quitar el acceso o suspender corta una sesión web abierta. La app móvil funciona igual con o sin `accesoWeb`. Los trabajos del Portafolio y las piezas, recortes y plantillas de la Maqueta se ven en el teléfono y en la computadora.
+
 ## 26. Restricciones del Sistema
 El sistema se abstiene de realizar conciliación bancaria automática o procesamiento con pasarelas de pago (Stripe, Kushki). Todo flujo de caja es gestionado como registro manual administrativo. No se usan bases de datos relacionales.
 
@@ -779,6 +818,7 @@ El sistema se abstiene de realizar conciliación bancaria automática o procesam
 *   **Tematización UI:** Dinámica, sutil e inteligente por lectura de fecha del dispositivo.
 *   **Control Financiero:** Módulo activo restando gastos e insumos de la venta bruta para obtener ganancia neta.
 *   **Repositorios Git:** Tres (3): `FRONT_MOVIL`, `BACK`, `ADMIN`. Documentación centralizada en la carpeta raíz.
+*   **App Web de clientes (v2.30):** función de pago activada a mano por el superadministrador, en un sitio de Hosting separado del panel, sin registro y con la misma cuenta del teléfono.
 *   **Panel de administración:** Flutter Web publicado en Firebase Hosting, mismo stack que la app móvil; solo superadministrador, sin datos operativos.
 *   **Superadministrador:** acceso limitado al documento principal de cada negocio y a Soporte; nunca a datos operativos.
 *   **Infraestructura sin tarjeta:** Auth/Firestore Spark, Cloudinary Free privado y Workers Free; sin R2 ni Cloud Functions. Aprobada condicionada a viabilidad B3 y protocolo B4, sin promesa de gratuidad ilimitada.
