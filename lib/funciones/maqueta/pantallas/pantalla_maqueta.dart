@@ -17,9 +17,11 @@ import '../../../core/utilidades/dinero.dart';
 import '../../../core/utilidades/fechas.dart';
 import '../../../datos/servicios/maqueta_local.dart';
 import '../../../datos/servicios/operacion_local.dart';
+import '../../../logica/maqueta/pieza_maqueta.dart';
 import '../../../logica/maqueta/plantilla_maqueta.dart';
 import '../../cotizador/datos_operacion.dart';
 import '../maqueta_controlador.dart';
+import '../widgets/dialogo_pieza.dart';
 import '../widgets/dialogos_maqueta.dart';
 import '../widgets/encabezado_maqueta.dart';
 import '../widgets/hoja_del_catalogo.dart';
@@ -54,6 +56,9 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
   MaquetaLocal? _local;
   String _rubro = '';
 
+  /// Categorías del perfil (y las que ya usan los artículos o piezas).
+  List<String> _categoriasNegocio = const [];
+
   /// Fotos de espacios ya usadas como fondo (en el teléfono, 12.7).
   List<String> _fondos = [];
 
@@ -70,9 +75,10 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
       final recortes = await local.cargarRecortes();
       final plantillas = await local.cargarPlantillas();
       final fondos = await local.cargarFondos();
+      final piezas = await local.cargarPiezas();
       if (!mounted) return;
       _local = local;
-      _c.cargarGuardado(recortes: recortes, plantillas: plantillas);
+      _c.cargarGuardado(recortes: recortes, plantillas: plantillas, piezas: piezas, rutaPieza: local.rutaPieza);
       setState(() => _fondos = fondos);
     } catch (_) {
       if (mounted) _aviso('No se pudieron abrir los recortes y plantillas guardados en el teléfono.');
@@ -165,7 +171,7 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
 
   String _sinUnidades(ArticuloMaqueta a) => a.item.control == 'produccion'
       ? mensajeProduccionLlena(_c.pedidosProduccion, _c.limiteProduccion)
-      : mensajeAgotado(a.item.nombre, _c.maximo(a));
+      : mensajeAgotado(a.nombre, _c.maximo(a));
 
   void _colocar(ArticuloMaqueta a) {
     if (!_c.agregar(a)) _aviso(_sinUnidades(a));
@@ -176,11 +182,16 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
     if (e != null && !_c.duplicarSeleccionado()) _aviso(_sinUnidades(e.articulo));
   }
 
+  Future<ResultadoRecorte?> _abrirRecorte(String titulo, Future<Uint8List> Function() bytes) =>
+      Navigator.of(context).push<ResultadoRecorte>(
+        MaterialPageRoute(builder: (_) => PantallaRecorte(titulo: titulo, cargarBytes: bytes)),
+      );
+
+  void _borrarTemporal(String ruta) => unawaited(File(ruta).delete().then((_) {}, onError: (_) {}));
+
   /// Recorta y guarda el PNG en el teléfono ligado al artículo (12.7).
   Future<void> _recortar(ArticuloMaqueta a, Future<Uint8List> Function() bytes) async {
-    final r = await Navigator.of(context).push<ResultadoRecorte>(
-      MaterialPageRoute(builder: (_) => PantallaRecorte(titulo: a.item.nombre, cargarBytes: bytes)),
-    );
+    final r = await _abrirRecorte(a.item.nombre, bytes);
     if (r == null || !mounted) return;
     final local = _local;
     if (local == null) return _aviso('No se pudo guardar el recorte en el teléfono.');
@@ -191,7 +202,7 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
     } catch (_) {
       if (mounted) _aviso('No se pudo guardar el recorte en el teléfono.');
     } finally {
-      unawaited(File(r.ruta).delete().then((_) {}, onError: (_) {}));
+      _borrarTemporal(r.ruta);
     }
   }
 
@@ -207,8 +218,10 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
     await _recortar(a, () => File(ruta).readAsBytes());
   }
 
-  /// Mantener presionado un artículo: opciones de su recorte.
+  /// Mantener presionado un artículo: opciones de su recorte; en una pieza,
+  /// editar su precio o borrarla.
   Future<void> _opcionesArticulo(ArticuloMaqueta a) async {
+    if (a.esPieza) return _opcionesPieza(a);
     final opcion = await _opciones([
       if (a.tieneFoto) ('foto', Icons.content_cut, 'Recortar la foto del catálogo', 'Quita el fondo con el borrador'),
       ('galeria', Icons.photo_library_outlined, 'Recortar una foto de la galería', null),
@@ -233,12 +246,101 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
     }
   }
 
-  /// "+ Agregar": del catálogo, o una foto nueva que se recorta para un artículo.
+  Future<void> _opcionesPieza(ArticuloMaqueta a) async {
+    final pieza = a.pieza!;
+    final opcion = await _opciones([
+      ('editar', Icons.edit_outlined, 'Editar precio y nombre',
+          '${Dinero.formatear(pieza.precioCentavos)} · ${pieza.esLibre ? 'pieza nueva: ${pieza.categoria}${pieza.tope == null ? '' : ', tope ${pieza.tope}'}' : 'basada en ${a.item.nombre}'}'),
+      ('borrar', Icons.delete_outline, 'Borrar pieza', 'Se quita de este teléfono y del lienzo'),
+    ]);
+    if (opcion == null || !mounted) return;
+    final local = _local;
+    if (opcion == 'editar') {
+      final datos = await _dialogoPieza(pieza: pieza);
+      if (datos == null) return;
+      final nueva = pieza.con(
+        inventarioId: datos.inventarioId,
+        categoria: datos.categoria,
+        tope: datos.tope,
+        nombre: datos.nombre,
+        precioCentavos: datos.precioCentavos,
+      );
+      try {
+        await local?.actualizarPieza(nueva);
+        _c.ponerPieza(nueva);
+      } catch (_) {
+        if (mounted) _aviso('No se pudo guardar la pieza en el teléfono.');
+      }
+      return;
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('¿Borrar "${pieza.nombre}"?'),
+        content: const Text('Se borra de este teléfono y sus unidades salen del lienzo. Tu catálogo no cambia.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
+          FilledButton(key: const ValueKey('maqueta-confirmar-borrar-pieza'), onPressed: () => Navigator.pop(context, true), child: const Text('Borrar')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await local?.quitarPieza(pieza);
+      _c.quitarPieza(pieza);
+    } catch (_) {
+      if (mounted) _aviso('No se pudo borrar la pieza.');
+    }
+  }
+
+  Future<DatosPieza?> _dialogoPieza({PiezaMaqueta? pieza, String? rutaFoto}) => showDialog<DatosPieza>(
+        context: context,
+        builder: (_) => DialogoPieza(
+          categorias: _categoriasNegocio,
+          articulos: _c.delCatalogo,
+          rutaFoto: rutaFoto,
+          pieza: pieza,
+        ),
+      );
+
+  /// Foto nueva → recorte → pieza nueva (categoría) o basada en un artículo,
+  /// con precio libre → "Mis piezas", colocada en el lienzo (v2.29).
+  Future<void> _crearPieza(ImageSource origen) async {
+    final ruta = await _elegirFoto(origen, maxLado: ladoMaximoRecorte.toDouble());
+    if (ruta == null || !mounted) return;
+    final r = await _abrirRecorte('Nueva pieza', () => File(ruta).readAsBytes());
+    if (r == null || !mounted) return;
+    try {
+      final datos = await _dialogoPieza(rutaFoto: r.ruta);
+      if (datos == null || !mounted) return;
+      final local = _local;
+      if (local == null) return _aviso('No se pudo guardar la pieza en el teléfono.');
+      final pieza = await local.crearPieza(
+        inventarioId: datos.inventarioId,
+        categoria: datos.categoria,
+        tope: datos.tope,
+        nombre: datos.nombre,
+        precioCentavos: datos.precioCentavos,
+        rutaPng: r.ruta,
+        proporcion: r.proporcion,
+      );
+      _c.ponerPieza(pieza);
+      final nueva = _c.buscar(pieza.clave);
+      if (nueva != null) _colocar(nueva);
+      if (mounted) _aviso('Pieza guardada en Mis piezas: ${pieza.nombre}, ${Dinero.formatear(pieza.precioCentavos)}.');
+    } catch (_) {
+      if (mounted) _aviso('No se pudo guardar la pieza en el teléfono.');
+    } finally {
+      _borrarTemporal(r.ruta);
+    }
+  }
+
+  /// "+ Agregar": del catálogo, o una foto nueva como pieza con precio propio.
   Future<void> _agregar() async {
     final opcion = await _opciones([
       ('catalogo', Icons.collections_bookmark_outlined, 'Del Catálogo', 'Tus artículos con sus fotos y recortes'),
-      ('galeria', Icons.photo_library_outlined, 'Elegir de la galería', 'Recórtala para uno de tus artículos'),
-      ('camara', Icons.photo_camera_outlined, 'Tomar una foto', 'Recórtala para uno de tus artículos'),
+      ('galeria', Icons.photo_library_outlined, 'Elegir de la galería', 'Nueva pieza con tu precio para la cotización'),
+      ('camara', Icons.photo_camera_outlined, 'Tomar una foto', 'Nueva pieza con tu precio para la cotización'),
     ]);
     if (opcion == null || !mounted) return;
     if (opcion == 'catalogo') {
@@ -246,13 +348,7 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
       if (e == null || !mounted) return;
       return e.recortar ? _recortar(e.articulo, () => _descargar(e.articulo.item.fotoPath)) : _colocar(e.articulo);
     }
-    final origen = opcion == 'camara' ? ImageSource.camera : ImageSource.gallery;
-    final ruta = await _elegirFoto(origen, maxLado: ladoMaximoRecorte.toDouble());
-    if (ruta == null || !mounted) return;
-    final e = await elegirDelCatalogo(context, _c, rubro: _rubro, soloElegir: true);
-    if (e == null || !mounted) return;
-    await _recortar(e.articulo, () => File(ruta).readAsBytes());
-    if (mounted && _c.buscar(e.articulo.id)?.recorte != null) _colocar(_c.buscar(e.articulo.id)!);
+    await _crearPieza(opcion == 'camara' ? ImageSource.camera : ImageSource.gallery);
   }
 
   void _editarPresupuesto() => showModalBottomSheet<void>(
@@ -412,7 +508,16 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
               _rubro = datos.negocio.rubro;
               _sincronizar(datos);
               final categorias = _categorias(datos);
-              if (_c.categoria != null && !categorias.contains(_c.categoria)) _c.categoria = null;
+              _categoriasNegocio = [
+                ...datos.negocio.categorias,
+                ...{...categorias, ..._c.categoriasUsadas}.where((c) => c.isNotEmpty && !datos.negocio.categorias.contains(c)),
+              ];
+              // Categoría borrada (o "Mis piezas" sin piezas): vuelve a Todas.
+              final cat = _c.categoria;
+              final valida = cat == null ||
+                  categorias.contains(cat) ||
+                  (cat == MaquetaControlador.categoriaPiezas && _c.piezas.isNotEmpty);
+              if (!valida) _c.categoria = null;
               final espacio = _c.modo == ModoMaqueta.miEspacio;
               return Column(children: [
                 Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 4), child: SelectorModo(controlador: _c)),

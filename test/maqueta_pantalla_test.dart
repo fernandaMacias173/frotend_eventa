@@ -12,8 +12,11 @@ import 'package:eventaflex/datos/repositorios/perfil_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/recordatorios_repositorio.dart';
 import 'package:eventaflex/datos/servicios/maqueta_local.dart';
 import 'package:eventaflex/datos/servicios/notificaciones_servicio.dart';
+import 'package:eventaflex/funciones/maqueta/maqueta_controlador.dart';
+import 'package:eventaflex/funciones/maqueta/widgets/dialogo_pieza.dart';
 import 'package:eventaflex/funciones/cotizador/proforma_pdf.dart';
 import 'package:eventaflex/funciones/dashboard/pantallas/pantalla_principal.dart';
+import 'package:eventaflex/logica/maqueta/pieza_maqueta.dart';
 import 'package:eventaflex/logica/maqueta/plantilla_maqueta.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -32,6 +35,7 @@ import 'modulo4_test.dart' show pulsar;
 class _LocalEnMemoria extends MaquetaLocal {
   _LocalEnMemoria() : super(Directory('no-se-usa'));
   List<PlantillaMaqueta> plantillas = [];
+  List<PiezaMaqueta> piezas = [];
 
   @override
   Future<Map<String, RecorteArticulo>> cargarRecortes() async => {};
@@ -41,6 +45,12 @@ class _LocalEnMemoria extends MaquetaLocal {
   Future<List<PlantillaMaqueta>> cargarPlantillas() async => plantillas;
   @override
   Future<void> guardarPlantillas(List<PlantillaMaqueta> p) async => plantillas = List.of(p);
+  @override
+  Future<List<PiezaMaqueta>> cargarPiezas() async => piezas;
+  @override
+  Future<void> actualizarPieza(PiezaMaqueta p) async => piezas = [for (final o in piezas) o.id == p.id ? p : o];
+  @override
+  String rutaPieza(PiezaMaqueta p) => 'no-existe/${p.archivo}';
 }
 
 /// Maqueta Visual desde el Cotizador (DERCAS 12.7).
@@ -50,14 +60,19 @@ void main() {
   );
   const torta = ItemInventario(id: 'torta', nombre: 'Torta de chocolate', categoria: 'Tortas', precioCentavos: 2500, control: 'produccion');
 
-  Future<_LocalEnMemoria> abrir(WidgetTester tester, {Size tamano = const Size(1080, 2340), double letra = 1}) async {
+  Future<_LocalEnMemoria> abrir(
+    WidgetTester tester, {
+    Size tamano = const Size(1080, 2340),
+    double letra = 1,
+    List<PiezaMaqueta> piezas = const [],
+  }) async {
     tester.view
       ..physicalSize = tamano
       ..devicePixelRatio = 2.75;
     tester.platformDispatcher.textScaleFactorTestValue = letra;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     addTearDown(tester.view.reset);
-    final local = _LocalEnMemoria();
+    final local = _LocalEnMemoria()..piezas = List.of(piezas);
     final clientes = ClientesFalso([const Cliente(id: 'k1', nombre: 'Ana Vera', whatsapp: '+593991111111')]);
     await tester.pumpWidget(ProviderScope(
       overrides: [
@@ -154,5 +169,152 @@ void main() {
     await pulsar(tester, find.byKey(const ValueKey('maqueta-modo-plantillas')));
     expect(find.byKey(const ValueKey('maqueta-sin-plantillas')), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('pieza con precio propio: comparte stock, se edita y entra como línea aparte', (tester) async {
+    const dorada = PiezaMaqueta(id: '7', inventarioId: 'silla', nombre: 'Silla dorada', precioCentavos: 350, archivo: 'p.png', proporcion: .6);
+    const empanadas = PiezaMaqueta(id: '9', categoria: 'Tortas', nombre: 'Empanadas', precioCentavos: 150, archivo: 'e.png', proporcion: 1);
+    final local = await abrir(tester, piezas: const [dorada, empanadas]);
+    await pulsar(tester, find.byKey(const ValueKey('cotizacion-maqueta')));
+
+    await pulsar(tester, find.byKey(const ValueKey('maqueta-categoria-piezas')));
+    expect(find.byKey(const ValueKey('maqueta-articulo-silla')), findsNothing);
+    final pieza = find.byKey(const ValueKey('maqueta-articulo-pieza:7'));
+
+    // Editar el precio: solo cambia la pieza, no el catálogo.
+    await tester.longPress(pieza);
+    await tester.pumpAndSettle();
+    await pulsar(tester, find.byKey(const ValueKey('maqueta-opcion-editar')));
+    await tester.enterText(find.byKey(const ValueKey('maqueta-pieza-precio')), '0');
+    await pulsar(tester, find.byKey(const ValueKey('maqueta-pieza-guardar')));
+    expect(find.text('Escribe el precio de la pieza (mayor que 0).'), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('maqueta-pieza-precio')), '4,25');
+    await tester.enterText(find.byKey(const ValueKey('maqueta-pieza-nombre')), '');
+    await pulsar(tester, find.byKey(const ValueKey('maqueta-pieza-guardar')));
+    expect(local.piezas.first.precioCentavos, 425);
+    expect(local.piezas.first.nombre, 'Silla Tiffany', reason: 'sin nombre se usa el del artículo');
+    expect(local.piezas.first.inventarioId, 'silla');
+
+    // Pieza nueva (sin artículo en el Inventario): sin límite de stock.
+    final pEmpanadas = find.byKey(const ValueKey('maqueta-articulo-pieza:9'));
+    await pulsar(tester, pEmpanadas);
+    await pulsar(tester, pEmpanadas);
+    expect(find.byKey(const ValueKey('maqueta-disp-pieza:9')), findsNothing);
+
+    // Stock compartido: 2 sillas libres (sin fecha, stock total).
+    await pulsar(tester, pieza);
+    await pulsar(tester, find.byKey(const ValueKey('maqueta-categoria-todas')));
+    await pulsar(tester, find.byKey(const ValueKey('maqueta-articulo-silla')));
+    expect(find.byKey(const ValueKey('maqueta-agotado-silla')), findsOneWidget);
+    expect(find.byKey(const ValueKey('maqueta-agotado-pieza:7')), findsOneWidget);
+
+    await pulsar(tester, find.byKey(const ValueKey('maqueta-cotizar')));
+    expect(find.byKey(const ValueKey('cotizacion-pieza-pieza:7')), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('resumen-pieza:7'))).data, Dinero.formatear(425));
+    expect(tester.widget<Text>(find.byKey(const ValueKey('resumen-silla'))).data, Dinero.formatear(200));
+    expect(find.byKey(const ValueKey('cotizacion-pieza-pieza:9')), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('resumen-pieza:9'))).data, Dinero.formatear(300));
+    // $2,00 + $4,25 + 2 × $1,50 + $60,00 de envío.
+    expect(tester.widget<Text>(find.byKey(const ValueKey('cotizacion-total'))).data, Dinero.formatear(6925));
+
+    // Quitar la pieza de la cotización deja la silla normal.
+    await pulsar(tester, find.byKey(const ValueKey('quitar-pieza-pieza:7')));
+    expect(find.byKey(const ValueKey('cotizacion-piezas')), findsOneWidget, reason: 'quedan las empanadas');
+    expect(tester.widget<Text>(find.byKey(const ValueKey('cotizacion-total'))).data, Dinero.formatear(6500));
+  });
+
+  testWidgets('tope de una pieza nueva: Agotado en la maqueta y en el Cotizador', (tester) async {
+    const empanadas = PiezaMaqueta(id: '9', categoria: 'Tortas', tope: 2, nombre: 'Empanadas', precioCentavos: 150, archivo: 'e.png', proporcion: 1);
+    await abrir(tester, piezas: const [empanadas]);
+    await pulsar(tester, find.byKey(const ValueKey('cotizacion-maqueta')));
+    final pieza = find.byKey(const ValueKey('maqueta-articulo-pieza:9'));
+    expect(tester.widget<Text>(find.descendant(of: find.byKey(const ValueKey('maqueta-disp-pieza:9')), matching: find.byType(Text))).data, 'Disp: 2');
+    await pulsar(tester, pieza);
+    await pulsar(tester, pieza);
+    expect(find.byKey(const ValueKey('maqueta-agotado-pieza:9')), findsOneWidget);
+    await pulsar(tester, pieza);
+    expect(find.text('Stock agotado: no puedes añadir más unidades de Empanadas (máximo disponible: 2).'), findsOneWidget);
+
+    await pulsar(tester, find.byKey(const ValueKey('maqueta-cotizar')));
+    expect(find.byKey(const ValueKey('cotizacion-pieza-agotado-pieza:9')), findsOneWidget);
+    expect(tester.widget<IconButton>(find.byKey(const ValueKey('mas-pieza-pieza:9'))).onPressed, isNull);
+    await pulsar(tester, find.byKey(const ValueKey('menos-pieza-pieza:9')));
+    expect(tester.widget<Text>(find.byKey(const ValueKey('cantidad-pieza-pieza:9'))).data, '1');
+    expect(find.byKey(const ValueKey('cotizacion-pieza-agotado-pieza:9')), findsNothing);
+    await pulsar(tester, find.byKey(const ValueKey('mas-pieza-pieza:9')));
+    expect(find.byKey(const ValueKey('cotizacion-pieza-agotado-pieza:9')), findsOneWidget);
+    // 2 × $1,50 + $60,00 de envío.
+    expect(tester.widget<Text>(find.byKey(const ValueKey('cotizacion-total'))).data, Dinero.formatear(6300));
+  });
+
+  group('Diálogo de pieza', () {
+    final silla0 = (MaquetaControlador()..actualizarDatos(items: const [silla], libres: const {})).buscar('silla')!;
+
+    Future<List<DatosPieza?>> abrirDialogo(WidgetTester tester, {List<ArticuloMaqueta>? articulos}) async {
+      final resultados = <DatosPieza?>[];
+      await tester.pumpWidget(MaterialApp(
+        theme: TemaEventa.claro,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => resultados.add(await showDialog<DatosPieza>(
+              context: context,
+              builder: (_) => DialogoPieza(categorias: const ['Bocaditos', 'Mobiliario'], articulos: articulos ?? [silla0]),
+            )),
+            child: const Text('abrir'),
+          ),
+        ),
+      ));
+      await pulsar(tester, find.text('abrir'));
+      return resultados;
+    }
+
+    testWidgets('pieza nueva: categoría, nombre y precio desde cero', (tester) async {
+      final r = await abrirDialogo(tester);
+      expect(tester.widget<TextField>(find.byKey(const ValueKey('maqueta-pieza-precio'))).controller!.text, isEmpty);
+      await pulsar(tester, find.byKey(const ValueKey('maqueta-pieza-guardar')));
+      expect(find.text('Escribe el nombre de la pieza.'), findsOneWidget);
+      expect(find.text('Escribe el precio de la pieza (mayor que 0).'), findsOneWidget);
+      await tester.enterText(find.byKey(const ValueKey('maqueta-pieza-nombre')), 'Empanadas');
+      await tester.enterText(find.byKey(const ValueKey('maqueta-pieza-precio')), '1,50');
+      await pulsar(tester, find.byKey(const ValueKey('maqueta-pieza-guardar')));
+      expect(r.single, (inventarioId: null, categoria: 'Bocaditos', nombre: 'Empanadas', precioCentavos: 150, tope: null));
+    });
+
+    testWidgets('basada en un artículo: precio libre, con atajo al del catálogo', (tester) async {
+      final r = await abrirDialogo(tester);
+      await pulsar(tester, find.byKey(const ValueKey('maqueta-pieza-tipo-articulo')));
+      await pulsar(tester, find.byKey(const ValueKey('maqueta-pieza-guardar')));
+      expect(find.text('Elige el artículo del Inventario.'), findsOneWidget);
+      await pulsar(tester, find.byKey(const ValueKey('maqueta-pieza-articulo')));
+      await pulsar(tester, find.text('Silla Tiffany · \$2,00').last);
+      expect(tester.widget<TextField>(find.byKey(const ValueKey('maqueta-pieza-precio'))).controller!.text, isEmpty,
+          reason: 'el precio no se jala del artículo');
+      await pulsar(tester, find.byKey(const ValueKey('maqueta-pieza-usar-precio-catalogo')));
+      expect(tester.widget<TextField>(find.byKey(const ValueKey('maqueta-pieza-precio'))).controller!.text, '2,00');
+      await pulsar(tester, find.byKey(const ValueKey('maqueta-pieza-limpiar-precio')));
+      await tester.enterText(find.byKey(const ValueKey('maqueta-pieza-precio')), '3');
+      await pulsar(tester, find.byKey(const ValueKey('maqueta-pieza-guardar')));
+      expect(find.byKey(const ValueKey('maqueta-pieza-tope')), findsNothing, reason: 'el tope es solo para pieza nueva');
+      expect(r.single, (inventarioId: 'silla', categoria: 'Mobiliario', nombre: 'Silla Tiffany', precioCentavos: 300, tope: null));
+    });
+
+    testWidgets('pieza nueva con tope: valida el número y lo devuelve', (tester) async {
+      final r = await abrirDialogo(tester);
+      await tester.enterText(find.byKey(const ValueKey('maqueta-pieza-nombre')), 'Empanadas');
+      await tester.enterText(find.byKey(const ValueKey('maqueta-pieza-precio')), '1,50');
+      await tester.enterText(find.byKey(const ValueKey('maqueta-pieza-tope')), '0');
+      await pulsar(tester, find.byKey(const ValueKey('maqueta-pieza-guardar')));
+      expect(find.text('Escribe una cantidad entera de 1 a 9999, o déjalo vacío.'), findsOneWidget);
+      expect(r, isEmpty);
+      await tester.enterText(find.byKey(const ValueKey('maqueta-pieza-tope')), '50');
+      await pulsar(tester, find.byKey(const ValueKey('maqueta-pieza-guardar')));
+      expect(r.single, (inventarioId: null, categoria: 'Bocaditos', nombre: 'Empanadas', precioCentavos: 150, tope: 50));
+    });
+
+    testWidgets('sin artículos en el Inventario solo se puede crear pieza nueva', (tester) async {
+      await abrirDialogo(tester, articulos: const []);
+      final boton = tester.widget<SegmentedButton<bool>>(find.byType(SegmentedButton<bool>));
+      expect(boton.segments.last.enabled, isFalse);
+    });
   });
 }

@@ -85,6 +85,10 @@ class _FormularioState extends ConsumerState<_Formulario> {
   final _conceptoEnvio = TextEditingController();
   final _montoEnvio = TextEditingController();
   final _lineas = <String, LineaCotizacion>{};
+
+  /// Tope local de las piezas nuevas que vinieron de la Maqueta (v2.29):
+  /// clave de la pieza → unidades máximas. No se guarda en Firestore.
+  final _topesPiezas = <String, int>{};
   String? _categoria;
   bool _guardando = false;
   String? _error;
@@ -113,9 +117,9 @@ class _FormularioState extends ConsumerState<_Formulario> {
         _conceptoEnvio.text = e.envio.concepto;
         _montoEnvio.text = Dinero.aTextoEditable(e.envio.costoCentavos);
       }
-      for (final l in e.items) {
-        _lineas[l.inventarioId] = l;
-      }
+      // Varias líneas del mismo artículo (piezas con precio propio, v2.29)
+      // no se pisan: cada una conserva su clave.
+      _lineas.addAll(ClavesLinea.desdeGuardadas(e.items, {for (final i in _datos.items) i.id: i.nombre}));
     } else {
       _fechaClave = widget.fechaInicial;
       final pendiente = ref.read(proveedorCotizacionPendiente);
@@ -245,7 +249,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
     final porId = {for (final i in _datos.items) i.id: i};
     final libres = _fechaClave == null ? null : _datos.libres(_fechaClave!, excluirId: widget.evento?.id ?? _guardadoId);
     final ids = AnalisisVentas.complementos(
-      elegidos: _lineas.keys.toSet(),
+      elegidos: {for (final l in _lineas.values) l.inventarioId},
       eventos: _ventas,
       catalogo: [
         for (final i in _datos.items)
@@ -302,9 +306,9 @@ class _FormularioState extends ConsumerState<_Formulario> {
     );
   }
 
-  /// Abre la Maqueta Visual (12.7) y suma lo que se armó en el lienzo: la
-  /// cantidad de cada artículo pasa a ser la de la maqueta; los demás
-  /// artículos de la cotización se conservan.
+  /// Abre la Maqueta Visual (12.7). Cada artículo toma la cantidad del
+  /// lienzo; las piezas con precio propio (v2.29) entran como líneas
+  /// separadas. Las demás líneas de la cotización se conservan.
   Future<void> _abrirMaqueta() async {
     final r = await Navigator.of(context).push<ResultadoMaqueta>(
       MaterialPageRoute(
@@ -315,12 +319,19 @@ class _FormularioState extends ConsumerState<_Formulario> {
     final porId = {for (final i in _datos.items) i.id: i};
     var unidades = 0;
     setState(() {
-      for (final MapEntry(key: id, value: n) in r.cantidades.entries) {
-        final item = porId[id];
-        if (item == null) continue;
-        _lineas[id] = (_lineas[id] ?? ListaArticulos.nueva(item)).con(cantidad: n);
-        unidades += n;
+      for (final MapEntry(key: clave, value: linea) in r.lineas.entries) {
+        final previa = _lineas[clave];
+        if (ClavesLinea.esPrincipal(clave, linea)) {
+          final item = porId[linea.inventarioId];
+          if (item == null) continue;
+          _lineas[clave] = (previa ?? ListaArticulos.nueva(item)).con(cantidad: linea.cantidad);
+        } else {
+          // Pieza: basada en un artículo o libre (sin artículo en el Inventario).
+          _lineas[clave] = linea.con(duracion: previa?.duracion);
+        }
+        unidades += linea.cantidad;
       }
+      _topesPiezas.addAll(r.topes);
       _fechaClave ??= r.fechaClave;
       if (_modoEnvio == _ModoEnvio.ninguno && r.envioCentavos > 0) {
         _modoEnvio = _ModoEnvio.cobrar;
@@ -329,6 +340,76 @@ class _FormularioState extends ConsumerState<_Formulario> {
       }
     });
     avisar(context, 'Se añadieron $unidades ${unidades == 1 ? 'unidad' : 'unidades'} desde la maqueta. Revisa el resumen.');
+  }
+
+  /// Líneas con nombre o precio propio (piezas de la maqueta, v2.29): no
+  /// están en la lista del catálogo; aquí se cambian sus unidades (sin pasar
+  /// el tope de una pieza nueva) o se quitan.
+  Widget _lineasPropias(BuildContext context) {
+    final propias = [
+      for (final MapEntry(:key, :value) in _lineas.entries)
+        if (!ClavesLinea.esPrincipal(key, value)) (key, value),
+    ];
+    if (propias.isEmpty) return const SizedBox.shrink();
+    final textos = Theme.of(context).textTheme;
+    return Padding(
+      key: const ValueKey('cotizacion-piezas'),
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Piezas con precio propio', style: textos.titleSmall),
+        for (final (clave, l) in propias) _filaPieza(context, clave, l),
+      ]),
+    );
+  }
+
+  Widget _filaPieza(BuildContext context, String clave, LineaCotizacion l) {
+    final tope = _topesPiezas[clave];
+    final agotado = tope != null && l.cantidad >= tope;
+    final textos = Theme.of(context).textTheme;
+    return Padding(
+      key: ValueKey('cotizacion-pieza-$clave'),
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(children: [
+        const Icon(Icons.sell_outlined),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(l.nombre, style: textos.bodyLarge),
+            Text(
+              '${Dinero.formatear(l.precioUnitarioCentavos)} c/u${tope == null ? '' : ' · tope $tope'}',
+              style: textos.bodySmall,
+            ),
+            if (agotado)
+              Container(
+                key: ValueKey('cotizacion-pieza-agotado-$clave'),
+                margin: const EdgeInsets.only(top: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(color: ColoresEventa.coral, borderRadius: BorderRadius.circular(6)),
+                child: const Text('Agotado', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: ColoresEventa.primario)),
+              ),
+          ]),
+        ),
+        IconButton(
+          key: ValueKey('menos-pieza-$clave'),
+          tooltip: 'Una unidad menos',
+          onPressed: l.cantidad <= 1 ? null : () => setState(() => _lineas[clave] = l.con(cantidad: l.cantidad - 1)),
+          icon: const Icon(Icons.remove_circle_outline),
+        ),
+        Text('${l.cantidad}', key: ValueKey('cantidad-pieza-$clave'), style: textos.titleMedium),
+        IconButton(
+          key: ValueKey('mas-pieza-$clave'),
+          tooltip: agotado ? 'Agotado: llegaste al tope' : 'Una unidad más',
+          onPressed: agotado ? null : () => setState(() => _lineas[clave] = l.con(cantidad: l.cantidad + 1)),
+          icon: const Icon(Icons.add_circle_outline),
+        ),
+        IconButton(
+          key: ValueKey('quitar-pieza-$clave'),
+          tooltip: 'Quitar de la cotización',
+          icon: const Icon(Icons.delete_outline),
+          onPressed: () => setState(() => _lineas.remove(clave)),
+        ),
+      ]),
+    );
   }
 
   String? _validar() {
@@ -431,6 +512,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
     _clienteNombre = '';
     _fechaClave = null;
     _lineas.clear();
+    _topesPiezas.clear();
     for (final c in [_direccion, _notas, _descuento, _conceptoEnvio, _montoEnvio]) {
       c.clear();
     }
@@ -629,15 +711,16 @@ class _FormularioState extends ConsumerState<_Formulario> {
                     l == null ? _lineas.remove(item.id) : _lineas[item.id] = l,
               ),
             ),
+            _lineasPropias(context),
             _ventaCruzada(context),
           ]),
           _seccion('4. Resumen', [
             // Desglose exacto por línea: "5 Carpas × 2 días" (DERCAS v2.9).
-            for (final l in _lineas.values)
+            for (final MapEntry(key: clave, value: l) in _lineas.entries)
               _Linea(
                 ModalidadCobro.desglose(l),
                 l.subtotalCentavos,
-                clave: 'resumen-${l.inventarioId}',
+                clave: 'resumen-$clave',
               ),
             if (_lineas.isNotEmpty) const Divider(),
             TextField(

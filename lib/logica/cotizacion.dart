@@ -340,15 +340,26 @@ class Capacidad {
     for (final e in cuentan) {
       if (e.fechaClave == fechaClave && e.tieneProduccion) pedidos++;
     }
-    final faltantes = <String, int>{};
+    // Varias líneas pueden ser del mismo artículo (piezas de la maqueta con
+    // precio propio, v2.29): se suman por día e inventarioId y el faltante
+    // se informa con el nombre de la primera línea de ese artículo.
+    final pedido = <String, Map<String, int>>{};
+    final nombres = <String, String>{};
     for (final l in lineas.where((l) => l.control == 'stock')) {
+      nombres.putIfAbsent(l.inventarioId, () => l.nombre);
       for (final dia in l.diasOcupados(fechaClave)) {
-        final disponible =
-            (stockTotales[l.inventarioId] ?? 0) - usado.en(dia, l.inventarioId);
-        if (l.cantidad > disponible) {
-          final previo = faltantes[l.nombre];
+        (pedido[dia] ??= {}).update(l.inventarioId, (n) => n + l.cantidad, ifAbsent: () => l.cantidad);
+      }
+    }
+    final faltantes = <String, int>{};
+    for (final MapEntry(key: dia, value: porItem) in pedido.entries) {
+      for (final MapEntry(key: id, value: cantidad) in porItem.entries) {
+        final disponible = (stockTotales[id] ?? 0) - usado.en(dia, id);
+        if (cantidad > disponible) {
+          final nombre = nombres[id]!;
+          final previo = faltantes[nombre];
           final libre = disponible < 0 ? 0 : disponible;
-          faltantes[l.nombre] = previo == null || libre < previo ? libre : previo;
+          faltantes[nombre] = previo == null || libre < previo ? libre : previo;
         }
       }
     }
@@ -412,4 +423,37 @@ class Metricas {
       proximos: proximos,
     );
   }
+}
+
+/// Claves del mapa de líneas del Cotizador (v2.29). Un artículo normal usa
+/// su `inventarioId`; las demás líneas del mismo artículo (piezas con precio
+/// propio) usan otra clave, para que no se pisen.
+class ClavesLinea {
+  /// Al reabrir una cotización guardada: la línea con el nombre del
+  /// catálogo (o, si ninguna lo tiene, la primera) toma el `inventarioId`;
+  /// las demás, `linea:<posición>`.
+  static Map<String, LineaCotizacion> desdeGuardadas(
+    List<LineaCotizacion> lineas,
+    Map<String, String> nombresCatalogo,
+  ) {
+    final principal = <String, int>{};
+    for (final (i, l) in lineas.indexed) {
+      // Pieza libre (v2.29): su id `pieza:<id>` no está en el Inventario.
+      if (l.inventarioId.startsWith('pieza:')) continue;
+      final actual = principal[l.inventarioId];
+      final coincide = l.nombre == nombresCatalogo[l.inventarioId];
+      if (actual == null || (coincide && lineas[actual].nombre != nombresCatalogo[l.inventarioId])) {
+        principal[l.inventarioId] = i;
+      }
+    }
+    return {
+      for (final (i, l) in lineas.indexed)
+        l.inventarioId.startsWith('pieza:') || principal[l.inventarioId] != i ? 'linea:$i' : l.inventarioId: l,
+    };
+  }
+
+  /// true si la clave es la de un artículo normal (no una pieza ni otra
+  /// línea del mismo artículo).
+  static bool esPrincipal(String clave, LineaCotizacion l) =>
+      clave == l.inventarioId && !l.inventarioId.startsWith('pieza:');
 }

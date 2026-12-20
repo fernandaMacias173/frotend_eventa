@@ -8,22 +8,47 @@ import '../../datos/modelos/item_inventario.dart';
 import '../../datos/servicios/maqueta_local.dart';
 import '../../logica/cotizacion.dart';
 import '../../logica/maqueta/dibujo_sugerido.dart';
+import '../../logica/maqueta/pieza_maqueta.dart';
 import '../../logica/maqueta/plantilla_maqueta.dart';
 import '../../logica/maqueta/presupuesto_maqueta.dart';
 
 enum ModoMaqueta { miEspacio, plantillas }
 
-/// Un artículo del catálogo real tal como se dibuja en la maqueta.
+/// Un artículo del catálogo real tal como se dibuja en la maqueta, o una
+/// pieza con precio propio basada en él (v2.29).
 class ArticuloMaqueta {
-  ArticuloMaqueta(this.item, {this.recorte}) : dibujo = dibujoSugerido(item.nombre, item.categoria);
+  ArticuloMaqueta(this.item, {this.recorte, this.pieza}) : dibujo = dibujoSugerido(item.nombre, item.categoria);
   final ItemInventario item;
   final RecorteArticulo? recorte;
+
+  /// Pieza con nombre y precio propios; null en un artículo normal.
+  final PiezaMaqueta? pieza;
 
   /// Dibujo vectorial de respaldo (y del modo rápido); null = ícono.
   final Dibujo? dibujo;
 
-  String get id => item.id;
-  bool get tieneFoto => item.fotoPath.startsWith('https://');
+  /// Clave en la maqueta y en el Cotizador: `inventarioId` o `pieza:<id>`.
+  String get id => pieza?.clave ?? item.id;
+  String get nombre => pieza?.nombre ?? item.nombre;
+  int get precioCentavos => pieza?.precioCentavos ?? item.precioCentavos;
+  bool get esPieza => pieza != null;
+  bool get tieneFoto => pieza == null && item.fotoPath.startsWith('https://');
+
+  /// Línea de cotización con [cantidad]. La pieza hereda regla de cobro y
+  /// control del artículo, con su nombre y precio y sin descuentos por
+  /// volumen (DERCAS 12.7).
+  LineaCotizacion linea(int cantidad) => LineaCotizacion(
+        inventarioId: item.id,
+        nombre: nombre,
+        precioUnitarioCentavos: precioCentavos,
+        reglaCobro: item.reglaCobro,
+        // Pieza libre: su tope es local; en la agenda no ocupa stock.
+        control: pieza?.esLibre == true ? 'ninguno' : item.control,
+        descuentosVolumen: pieza == null ? item.descuentosVolumen : const [],
+      ).con(cantidad: cantidad);
+
+  /// Tope de una pieza libre (null = sin límite o no es pieza libre).
+  int? get tope => pieza?.esLibre == true ? pieza!.tope : null;
 
   /// Ancho / alto con que se dibuja: el recorte manda; la foto se muestra
   /// como tarjeta cuadrada; el dibujo, con su proporción.
@@ -48,10 +73,13 @@ class ElementoLienzo {
 
 /// Lo que la maqueta entrega al Cotizador.
 class ResultadoMaqueta {
-  const ResultadoMaqueta({required this.cantidades, required this.fechaClave, required this.envioCentavos});
+  const ResultadoMaqueta({required this.lineas, required this.fechaClave, required this.envioCentavos, this.topes = const {}});
 
-  /// inventarioId → unidades en el lienzo.
-  final Map<String, int> cantidades;
+  /// Clave de pieza libre → su tope, para que el Cotizador lo respete.
+  final Map<String, int> topes;
+
+  /// Clave (`inventarioId` o `pieza:<id>`) → línea con las unidades del lienzo.
+  final Map<String, LineaCotizacion> lineas;
   final String? fechaClave;
   final int envioCentavos;
 }
@@ -62,6 +90,10 @@ class MaquetaControlador extends ChangeNotifier {
   final List<ElementoLienzo> _elementos = [];
   Map<String, ArticuloMaqueta> _articulos = {};
   Map<String, RecorteArticulo> _recortes = {};
+  List<PiezaMaqueta> _piezas = [];
+
+  /// PNG de cada pieza (lo da el almacén local).
+  String Function(PiezaMaqueta) _rutaPieza = (p) => p.archivo;
   List<PlantillaMaqueta> _plantillas = [];
   int _siguienteUid = 1;
 
@@ -90,11 +122,22 @@ class MaquetaControlador extends ChangeNotifier {
   List<PlantillaMaqueta> get plantillas => List.unmodifiable(_plantillas);
   Map<String, RecorteArticulo> get recortes => Map.unmodifiable(_recortes);
 
-  /// Artículos activos del catálogo, en el orden del catálogo.
+  /// Artículos activos del catálogo y luego las piezas.
   List<ArticuloMaqueta> get articulos => _articulos.values.toList();
 
-  List<ArticuloMaqueta> deCategoria(String? c) =>
-      c == null ? articulos : articulos.where((a) => a.item.categoria == c).toList();
+  /// Solo los artículos del catálogo (para ligar una pieza o un recorte).
+  List<ArticuloMaqueta> get delCatalogo => articulos.where((a) => !a.esPieza).toList();
+
+  List<ArticuloMaqueta> get piezas => articulos.where((a) => a.esPieza).toList();
+
+  /// Categoría especial de la barra con las piezas.
+  static const categoriaPiezas = '\u0000piezas';
+
+  List<ArticuloMaqueta> deCategoria(String? c) => switch (c) {
+        null => articulos,
+        categoriaPiezas => piezas,
+        _ => articulos.where((a) => !a.esPieza && a.item.categoria == c).toList(),
+      };
 
   ArticuloMaqueta? buscar(String id) => _articulos[id];
 
@@ -107,9 +150,8 @@ class MaquetaControlador extends ChangeNotifier {
     int pedidosProduccion = 0,
     int limiteProduccion = 0,
   }) {
-    _articulos = {
-      for (final i in items.where((i) => i.activo)) i.id: ArticuloMaqueta(i, recorte: _recortes[i.id]),
-    };
+    _items = {for (final i in items.where((i) => i.activo)) i.id: i};
+    _construirArticulos();
     _libres = libres;
     _produccionLlena = produccionLlena;
     this.pedidosProduccion = pedidosProduccion;
@@ -123,19 +165,73 @@ class MaquetaControlador extends ChangeNotifier {
     if (elementoSeleccionado == null) seleccionado = null;
   }
 
-  void cargarGuardado({required Map<String, RecorteArticulo> recortes, required List<PlantillaMaqueta> plantillas}) {
+  void cargarGuardado({
+    required Map<String, RecorteArticulo> recortes,
+    required List<PlantillaMaqueta> plantillas,
+    List<PiezaMaqueta> piezas = const [],
+    String Function(PiezaMaqueta)? rutaPieza,
+  }) {
     _recortes = Map.of(recortes);
     _plantillas = List.of(plantillas);
+    _piezas = List.of(piezas);
+    if (rutaPieza != null) _rutaPieza = rutaPieza;
     _refrescarArticulos();
     notifyListeners();
   }
 
+  Map<String, ItemInventario> _items = {};
+
+  /// Artículos activos y piezas cuyo artículo sigue activo.
+  void _construirArticulos() {
+    _articulos = {
+      for (final i in _items.values) i.id: ArticuloMaqueta(i, recorte: _recortes[i.id]),
+      for (final p in _piezas)
+        if (_basePieza(p) case final i?)
+          p.clave: ArticuloMaqueta(i, pieza: p, recorte: RecorteArticulo(_rutaPieza(p), p.proporcion)),
+    };
+  }
+
+  /// Artículo de una pieza: el del Inventario (debe seguir activo) o, en una
+  /// pieza libre, uno interno sin control de stock cuyo id es `pieza:<id>`.
+  /// No se guarda en Firestore (DERCAS 12.7, v2.29).
+  /// Con tope, el artículo interno es de `stock` con ese total, para que la
+  /// maqueta muestre "Disp" y "Agotado".
+  ItemInventario? _basePieza(PiezaMaqueta p) => p.esLibre
+      ? ItemInventario(
+          id: p.clave,
+          nombre: p.nombre,
+          categoria: p.categoria,
+          precioCentavos: p.precioCentavos,
+          control: p.tope == null ? 'ninguno' : 'stock',
+          stockTotal: p.tope,
+        )
+      : _items[p.inventarioId];
+
+  /// Categorías del negocio con artículos o piezas libres (para elegir la de
+  /// una pieza nueva). La pantalla las completa con las del perfil.
+  Set<String> get categoriasUsadas => {for (final a in articulos) a.item.categoria};
+
   void _refrescarArticulos() {
-    _articulos = {for (final a in _articulos.values) a.id: ArticuloMaqueta(a.item, recorte: _recortes[a.id])};
+    _construirArticulos();
+    _elementos.removeWhere((e) => !_articulos.containsKey(e.articulo.id));
     for (final e in _elementos) {
-      final a = _articulos[e.articulo.id];
-      if (a != null) e.articulo = a;
+      e.articulo = _articulos[e.articulo.id]!;
     }
+    if (elementoSeleccionado == null) seleccionado = null;
+  }
+
+  /// Agrega o reemplaza una pieza (mismo id).
+  void ponerPieza(PiezaMaqueta p) {
+    _piezas = [for (final o in _piezas) if (o.id != p.id) o, p];
+    _refrescarArticulos();
+    notifyListeners();
+  }
+
+  /// Quita la pieza y sus unidades del lienzo.
+  void quitarPieza(PiezaMaqueta p) {
+    _piezas = [for (final o in _piezas) if (o.id != p.id) o];
+    _refrescarArticulos();
+    notifyListeners();
   }
 
   void ponerRecorte(String inventarioId, RecorteArticulo? recorte) {
@@ -150,20 +246,22 @@ class MaquetaControlador extends ChangeNotifier {
 
   // --- Stock y presupuesto -------------------------------------------------
 
-  int usados(String id) => _elementos.where((e) => e.articulo.id == id).length;
+  /// Unidades colocadas del artículo [inventarioId], contando sus piezas:
+  /// comparten el stock del día.
+  int usados(String inventarioId) => _elementos.where((e) => e.articulo.item.id == inventarioId).length;
 
   /// Unidades que aún se pueden colocar (null = sin límite).
   int? disponible(ArticuloMaqueta a) => disponibleEnMaqueta(
         control: a.item.control,
-        libresDelDia: _libres[a.id],
-        usados: usados(a.id),
+        libresDelDia: a.tope ?? _libres[a.item.id],
+        usados: usados(a.item.id),
         produccionLlena: _produccionLlena,
       );
 
   /// Máximo de unidades del artículo ese día (para el aviso de agotado).
-  int maximo(ArticuloMaqueta a) => _libres[a.id] ?? 0;
+  int maximo(ArticuloMaqueta a) => a.tope ?? _libres[a.item.id] ?? 0;
 
-  /// inventarioId → cantidad, en el orden en que se colocaron.
+  /// Clave → cantidad, en el orden en que se colocaron.
   Map<String, int> get cantidades {
     final c = <String, int>{};
     for (final e in _elementos) {
@@ -177,7 +275,7 @@ class MaquetaControlador extends ChangeNotifier {
   int get materiales {
     var total = 0;
     for (final MapEntry(:key, :value) in cantidades.entries) {
-      total += lineaDe(_articulos[key]!.item, value).subtotalCentavos;
+      total += _articulos[key]!.linea(value).subtotalCentavos;
     }
     return total;
   }
@@ -193,7 +291,14 @@ class MaquetaControlador extends ChangeNotifier {
 
   ResumenPresupuesto get resumen => ResumenPresupuesto(presupuesto: presupuesto, envio: envio, materiales: materiales);
 
-  ResultadoMaqueta get resultado => ResultadoMaqueta(cantidades: cantidades, fechaClave: fechaClave, envioCentavos: envio);
+  ResultadoMaqueta get resultado => ResultadoMaqueta(
+        lineas: {for (final MapEntry(:key, :value) in cantidades.entries) key: _articulos[key]!.linea(value)},
+        fechaClave: fechaClave,
+        envioCentavos: envio,
+        topes: {
+          for (final a in articulos) a.id: ?a.tope,
+        },
+      );
 
   // --- Acciones ----------------------------------------------------------------
 
@@ -317,7 +422,7 @@ class MaquetaControlador extends ChangeNotifier {
     }
     var total = 0;
     for (final MapEntry(:key, :value) in c.entries) {
-      total += lineaDe(_articulos[key]!.item, value).subtotalCentavos;
+      total += _articulos[key]!.linea(value).subtotalCentavos;
     }
     return total;
   }

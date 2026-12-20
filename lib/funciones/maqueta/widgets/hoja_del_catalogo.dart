@@ -64,26 +64,22 @@ Future<T?> _hoja<T>(BuildContext context, {required String titulo, required Stri
     );
 
 /// "Del Catálogo": artículos reales con su recorte o foto. Tocar coloca;
-/// las tijeras recortan su foto del catálogo. Con [soloElegir] (foto nueva de
-/// galería o cámara) solo se elige a qué artículo pertenece.
+/// las tijeras recortan su foto del catálogo. Incluye las piezas.
 Future<EleccionArticulo?> elegirDelCatalogo(
   BuildContext context,
   MaquetaControlador c, {
   required String rubro,
-  bool soloElegir = false,
 }) =>
     _hoja<EleccionArticulo>(
       context,
-      titulo: soloElegir ? '¿De qué artículo es esta foto?' : 'Del Catálogo',
-      subtitulo: soloElegir
-          ? 'El recorte se guarda en este teléfono para ese artículo.'
-          : 'Tus artículos y fotos ya subidas. Con las tijeras recortas la foto del catálogo.',
+      titulo: 'Del Catálogo',
+      subtitulo: 'Tus artículos, piezas y fotos ya subidas. Con las tijeras recortas la foto del catálogo.',
       vacio: 'Todavía no tienes artículos activos. Créalos en la pestaña Catálogo.',
       celdas: [
         for (final a in c.articulos)
           Builder(builder: (context) {
             final disponible = c.disponible(a);
-            final agotado = disponible == 0 && !soloElegir;
+            final agotado = disponible == 0;
             return Stack(children: [
               Positioned.fill(
                 child: InkWell(
@@ -108,14 +104,14 @@ Future<EleccionArticulo?> elegirDelCatalogo(
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(a.item.nombre,
+                      Text(a.nombre,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colorTexto)),
                       Text(
                         agotado
                             ? 'Agotado'
-                            : '${Dinero.formatear(a.item.precioCentavos)}${disponible == null ? '' : ' · Disp: $disponible'}',
+                            : '${Dinero.formatear(a.precioCentavos)}${disponible == null ? '' : ' · Disp: $disponible'}',
                         maxLines: 1,
                         style: TextStyle(fontSize: 10.5, color: context.colorTexto.withValues(alpha: .7)),
                       ),
@@ -123,7 +119,7 @@ Future<EleccionArticulo?> elegirDelCatalogo(
                   ),
                 ),
               ),
-              if (!soloElegir && a.tieneFoto)
+              if (a.tieneFoto)
                 Positioned(
                   top: 2,
                   right: 2,

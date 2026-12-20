@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../logica/maqueta/pieza_maqueta.dart';
 import '../../logica/maqueta/plantilla_maqueta.dart';
 
 /// Recorte (PNG transparente) de un artículo, guardado en el teléfono.
@@ -134,6 +135,72 @@ class MaquetaLocal {
     final rutas = (await cargarFondos())..remove(ruta);
     await _borrar(ruta);
     await _escribirJson(_indiceFondos, [for (final r in rutas) _nombre(r)]);
+  }
+
+  // --- Piezas con precio propio (v2.29) -----------------------------------
+
+  File get _indicePiezas => File('${carpeta.path}/piezas.json');
+  Directory get _carpetaPiezas => Directory('${carpeta.path}/piezas');
+
+  /// Ruta del PNG de una pieza.
+  String rutaPieza(PiezaMaqueta p) => '${_carpetaPiezas.path}/${p.archivo}';
+
+  /// Piezas guardadas; se omiten las dañadas o sin su PNG.
+  Future<List<PiezaMaqueta>> cargarPiezas() async {
+    final json = await _leerJson(_indicePiezas);
+    if (json is! List) return [];
+    final piezas = <PiezaMaqueta>[];
+    for (final j in json.whereType<Map>()) {
+      try {
+        final p = PiezaMaqueta.desdeJson(j.cast<String, Object?>());
+        if (await File(rutaPieza(p)).exists()) piezas.add(p);
+      } on TypeError {
+        // Una pieza dañada no impide leer las demás.
+      }
+    }
+    return piezas;
+  }
+
+  Future<void> _guardarIndicePiezas(List<PiezaMaqueta> piezas) =>
+      _escribirJson(_indicePiezas, [for (final p in piezas) p.aJson()]);
+
+  /// Crea una pieza copiando el PNG recortado.
+  Future<PiezaMaqueta> crearPieza({
+    required String? inventarioId,
+    String categoria = '',
+    int? tope,
+    required String nombre,
+    required int precioCentavos,
+    required String rutaPng,
+    required double proporcion,
+  }) async {
+    await _carpetaPiezas.create(recursive: true);
+    final id = DateTime.now().microsecondsSinceEpoch.toString();
+    final pieza = PiezaMaqueta(
+      id: id,
+      inventarioId: inventarioId,
+      categoria: categoria,
+      tope: inventarioId == null ? tope : null,
+      nombre: nombre.trim(),
+      precioCentavos: precioCentavos,
+      archivo: 'pieza_$id.png',
+      proporcion: proporcion,
+    );
+    await File(rutaPng).copy(rutaPieza(pieza));
+    await _guardarIndicePiezas([...await cargarPiezas(), pieza]);
+    return pieza;
+  }
+
+  /// Cambia nombre o precio de una pieza (el PNG no cambia).
+  Future<void> actualizarPieza(PiezaMaqueta pieza) async {
+    final piezas = await cargarPiezas();
+    await _guardarIndicePiezas([for (final p in piezas) p.id == pieza.id ? pieza : p]);
+  }
+
+  Future<void> quitarPieza(PiezaMaqueta pieza) async {
+    final piezas = (await cargarPiezas())..removeWhere((p) => p.id == pieza.id);
+    await _guardarIndicePiezas(piezas);
+    await _borrar(rutaPieza(pieza));
   }
 
   // --- Plantillas -----------------------------------------------------------
