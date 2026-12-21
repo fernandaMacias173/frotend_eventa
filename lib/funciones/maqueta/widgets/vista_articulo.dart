@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'imagen_maqueta.dart';
 
 // Compatibilidad con F0: material_ui no es una dependencia aprobada.
 // ignore: deprecated_member_use
@@ -59,11 +59,10 @@ class VistaArticulo extends StatelessWidget {
 
     if (modoRapido) return dibujoOIcono();
     if (a.recorte != null) {
-      return Image.file(
-        File(a.recorte!.ruta),
+      return ImagenMaqueta(
+        ruta: a.recorte!.ruta,
         fit: miniatura ? BoxFit.contain : BoxFit.fill,
-        gaplessPlayback: true,
-        errorBuilder: (_, _, _) => dibujoOIcono(),
+        error: dibujoOIcono,
       );
     }
     if (a.tieneFoto) {
@@ -92,6 +91,6 @@ class FondoLienzo extends StatelessWidget {
   Widget build(BuildContext context) {
     const patio = CustomPaint(painter: PintorPatio(), child: SizedBox.expand());
     if (foto == null) return patio;
-    return Image.file(File(foto!), fit: BoxFit.cover, width: double.infinity, height: double.infinity, errorBuilder: (_, _, _) => patio);
+    return ImagenMaqueta(ruta: foto!, fit: BoxFit.cover, width: double.infinity, height: double.infinity, error: () => patio);
   }
 }

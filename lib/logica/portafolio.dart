@@ -69,6 +69,12 @@ class PortafolioReglas {
   PortafolioReglas._();
 
   static const maxTitulo = 60;
+
+  /// v2.31: tope de trabajos sincronizados por negocio (DERCAS 12.2).
+  static const maxTrabajos = 60;
+
+  /// Orden máximo que aceptan las reglas (`orden` 0–999).
+  static const maxOrden = 999;
   static const maxCategoria = 40;
 
   static String? validarTitulo(String? v) {

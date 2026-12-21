@@ -104,9 +104,10 @@ void main() {
     test('el recorte queda ligado al artículo y reemplaza al anterior', () async {
       final local = MaquetaLocal(carpeta);
       expect(await local.cargarRecortes(), isEmpty);
-      final png = File('${carpeta.path}/tmp.png')..writeAsBytesSync([1, 2, 3]);
-      final primero = await local.guardarRecorte('silla', png.path, 0.6);
-      final segundo = await local.guardarRecorte('silla', png.path, 0.7);
+      final png = Uint8List.fromList([1, 2, 3]);
+      final primero = await local.guardarRecorte('silla', png, 0.6);
+      final segundo = await local.guardarRecorte('silla', png, 0.7);
+      expect(File(segundo.ruta).readAsBytesSync(), [1, 2, 3]);
       expect(File(primero.ruta).existsSync(), isFalse, reason: 'el recorte viejo se borra');
       final leidos = await MaquetaLocal(carpeta).cargarRecortes();
       expect((leidos['silla']!.ruta, leidos['silla']!.proporcion), (segundo.ruta, 0.7));
@@ -117,9 +118,9 @@ void main() {
 
     test('fondos con tope y plantillas; un índice dañado no rompe la lectura', () async {
       final local = MaquetaLocal(carpeta);
-      final foto = File('${carpeta.path}/espacio.jpg')..writeAsBytesSync([9]);
+      final foto = Uint8List.fromList([9]);
       for (var i = 0; i < MaquetaLocal.maxFondos + 2; i++) {
-        await local.guardarFondo(foto.path);
+        await local.guardarFondo(foto);
       }
       expect((await local.cargarFondos()).length, MaquetaLocal.maxFondos);
       await local.guardarPlantillas(const [PlantillaMaqueta(nombre: 'A', presupuestoCentavos: 100, envioCentavos: 0, colocaciones: [])]);

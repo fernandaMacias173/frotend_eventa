@@ -1,22 +1,21 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 // Compatibilidad con F0: material_ui no es una dependencia aprobada.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:path_provider/path_provider.dart';
 
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
 import '../../../logica/maqueta/fondo_liso.dart';
 import '../../../logica/maqueta/recorte_maqueta.dart';
 
-/// Recorte listo: PNG con transparencia en la carpeta temporal.
+/// Recorte listo: PNG con transparencia, en memoria (v2.31: sin archivos
+/// temporales, así funciona igual en el teléfono y en la web).
 class ResultadoRecorte {
-  const ResultadoRecorte(this.ruta, this.proporcion);
-  final String ruta;
+  const ResultadoRecorte(this.png, this.proporcion);
+  final Uint8List png;
 
   /// Ancho / alto de la imagen final.
   final double proporcion;
@@ -49,7 +48,6 @@ class PantallaRecorte extends StatefulWidget {
     super.key,
     required this.titulo,
     required this.cargarBytes,
-    this.carpetaTemporal = getTemporaryDirectory,
     this.quitarFondo = quitarFondoEnSegundoPlano,
   });
 
@@ -58,7 +56,6 @@ class PantallaRecorte extends StatefulWidget {
 
   /// Bytes de la foto (galería, cámara o foto del catálogo ya descargada).
   final Future<Uint8List> Function() cargarBytes;
-  final Future<Directory> Function() carpetaTemporal;
 
   /// En las pruebas se ejecuta en el mismo hilo.
   final QuitarFondo quitarFondo;
@@ -129,14 +126,11 @@ class _PantallaRecorteState extends State<PantallaRecorte> {
     }
   }
 
-  Future<File> _escribirPng(Uint8List premultiplicado, int ancho, int alto, String nombre) async {
+  Future<Uint8List> _codificarPng(Uint8List premultiplicado, int ancho, int alto) async {
     final imagen = await _imagenDesde(premultiplicado, ancho, alto);
     final png = await imagen.toByteData(format: ui.ImageByteFormat.png);
     imagen.dispose();
-    final carpeta = await widget.carpetaTemporal();
-    final archivo = File('${carpeta.path}/${nombre}_${DateTime.now().microsecondsSinceEpoch}.png');
-    await archivo.writeAsBytes(png!.buffer.asUint8List());
-    return archivo;
+    return png!.buffer.asUint8List();
   }
 
   /// Máscara desde cero: la del fondo automático (o opaca) más todos los
@@ -217,8 +211,8 @@ class _PantallaRecorteState extends State<PantallaRecorte> {
         _aviso('No quedó nada visible. Toca Restablecer o usa Restaurar.');
         return;
       }
-      final archivo = await _escribirPng(recorte.rgba, recorte.ancho, recorte.alto, 'recorte');
-      if (mounted) Navigator.pop(context, ResultadoRecorte(archivo.path, recorte.ancho / recorte.alto));
+      final png = await _codificarPng(recorte.rgba, recorte.ancho, recorte.alto);
+      if (mounted) Navigator.pop(context, ResultadoRecorte(png, recorte.ancho / recorte.alto));
     } catch (_) {
       if (mounted) setState(() => _ocupado = false);
       _aviso('No se pudo guardar la imagen. Inténtalo de nuevo.');

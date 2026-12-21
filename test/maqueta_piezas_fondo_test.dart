@@ -135,8 +135,8 @@ void main() {
       final carpeta = await Directory.systemTemp.createTemp('piezas_');
       addTearDown(() => carpeta.delete(recursive: true));
       final local = MaquetaLocal(carpeta);
-      final png = File('${carpeta.path}/tmp.png')..writeAsBytesSync([1, 2, 3]);
-      final p = await local.crearPieza(inventarioId: 'silla', nombre: ' Silla dorada ', precioCentavos: 350, rutaPng: png.path, proporcion: 0.6);
+      final p = await local.crearPieza(
+          inventarioId: 'silla', nombre: ' Silla dorada ', precioCentavos: 350, png: Uint8List.fromList([1, 2, 3]), proporcion: 0.6);
       expect(p.nombre, 'Silla dorada');
       expect(File(local.rutaPieza(p)).readAsBytesSync(), [1, 2, 3]);
       await local.actualizarPieza(p.con(inventarioId: 'silla', categoria: '', nombre: p.nombre, precioCentavos: 400));

@@ -62,7 +62,6 @@ void main() {
                 builder: (_) => PantallaRecorte(
                   titulo: 'Nueva pieza',
                   cargarBytes: () async => png,
-                  carpetaTemporal: () async => carpeta,
                   quitarFondo: sinAislar,
                 ),
               ),
@@ -95,7 +94,8 @@ void main() {
     final r = resultados.single!;
     // 20×10 del objeto + 2 px de margen por lado.
     expect(r.proporcion, closeTo(24 / 14, 0.001));
-    expect(File(r.ruta).existsSync(), isTrue);
+    // Sin archivo temporal: el PNG vuelve en memoria (v2.31).
+    expect(r.png.sublist(1, 4), 'PNG'.codeUnits);
   });
 
   testWidgets('fondo recargado: avisa y no cambia la foto; Restablecer limpia', (tester) async {
