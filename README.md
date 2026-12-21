@@ -24,6 +24,19 @@ flutter test
 flutter build apk --debug
 ```
 
+## App Web de clientes (DERCAS 5.1, v2.30)
+
+La App Web usa su propia entrada, `lib/main_web.dart`. La app móvil sigue con `lib/main.dart`.
+
+```
+flutter build web -t lib/main_web.dart --dart-define=EVENTAFLEX_WORKER_URL=<url del Worker>
+```
+
+- No tiene registro: las cuentas se crean en el teléfono.
+- Tras la contraseña, el Worker (`/cuenta/sesion-web`) comprueba el acceso web y la suspensión. Sin permiso, la web muestra el motivo, ofrece WhatsApp de soporte y cierra la sesión.
+- El Worker solo acepta los orígenes de `ORIGENES_WEB`, así que desde `localhost` el navegador bloquea la verificación y la web muestra el aviso de conexión.
+- No se publica sin autorización: primero van las reglas y el Worker (ver `BACK/docs/acceso_web.md`).
+
 ## Autoría
 
 - **Autora:** Fernanda Macias

@@ -29,9 +29,20 @@ const mensajeRecuperacionNeutro =
     'Revisa también la carpeta de spam.';
 
 class PantallaAutenticacion extends ConsumerStatefulWidget {
-  const PantallaAutenticacion({super.key, this.registroInicial = false});
+  const PantallaAutenticacion({
+    super.key,
+    this.registroInicial = false,
+    this.permitirRegistro = true,
+    this.avisoInicial,
+  });
 
   final bool registroInicial;
+
+  /// false en la App Web (v2.30): las cuentas se crean solo en el teléfono.
+  final bool permitirRegistro;
+
+  /// Aviso que se muestra al abrir (p. ej. por qué se cerró la sesión web).
+  final String? avisoInicial;
 
   @override
   ConsumerState<PantallaAutenticacion> createState() =>
@@ -113,7 +124,8 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
   @override
   void initState() {
     super.initState();
-    if (widget.registroInicial) _vista = _Vista.registro;
+    if (widget.registroInicial && widget.permitirRegistro) _vista = _Vista.registro;
+    _error = widget.avisoInicial;
   }
 
   @override
@@ -240,7 +252,9 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
           ? 'Comienza con los datos de tu negocio.'
           : _recuperacion
           ? 'Ingresa el correo asociado a tu cuenta.'
-          : 'Ingresa con el correo de tu negocio.',
+          : widget.permitirRegistro
+          ? 'Ingresa con el correo de tu negocio.'
+          : 'Entra con la misma cuenta que usas en tu teléfono.',
       child: Form(
         key: _formulario,
         // Validación en vivo: cada campo se revisa en cuanto la persona escribe.
@@ -420,7 +434,14 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
                           : 'Validar acceso',
                     ),
             ),
-            if (_vista == _Vista.inicio) ...[
+            if (_vista == _Vista.inicio && !widget.permitirRegistro) ...[
+              const SizedBox(height: 16),
+              const Text(
+                '¿Aún no tienes cuenta? Créala en la app EventaFlex de tu teléfono.',
+                key: ValueKey('sin-registro-web'),
+                textAlign: TextAlign.center,
+              ),
+            ] else if (_vista == _Vista.inicio) ...[
               const SizedBox(height: 16),
               const Text('¿Aún no tienes cuenta?', textAlign: TextAlign.center),
               TextButton(
