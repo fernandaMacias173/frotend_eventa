@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../logica/maqueta/plantilla_maqueta.dart' show nombrePlantillaValido;
 import '../../logica/portafolio.dart';
 import '../repositorios/portafolio_repositorio.dart';
 import '../repositorios/portafolio_sincronizado.dart';
@@ -110,8 +111,10 @@ class MigracionSincronizacion {
     }
 
     final plantillasNube = await nube.cargarPlantillas();
-    final nombres = {for (final p in plantillasNube) p.nombre};
-    final nuevas = (await local.cargarPlantillas()).where((p) => !nombres.contains(p.nombre)).toList();
+    // Se comparan los nombres ya ajustados a 40: una plantilla local de nombre
+    // largo que ya subió (recortada) no se vuelve a copiar.
+    final nombres = {for (final p in plantillasNube) nombrePlantillaValido(p.nombre)};
+    final nuevas = (await local.cargarPlantillas()).where((p) => !nombres.contains(nombrePlantillaValido(p.nombre))).toList();
     final caben = (TopesMaqueta.plantillas - plantillasNube.length).clamp(0, nuevas.length);
     if (caben > 0) {
       await nube.guardarPlantillas([...plantillasNube, ...nuevas.take(caben)]);

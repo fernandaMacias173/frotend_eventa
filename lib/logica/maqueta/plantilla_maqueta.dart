@@ -21,6 +21,20 @@ class Colocacion {
       );
 }
 
+/// Largo máximo del nombre de una plantilla (DERCAS 22.1 v2.31: 1–40).
+const maxNombrePlantilla = 40;
+
+/// Nombre listo para guardar: sin espacios sobrantes y con 1 a 40 caracteres.
+/// Recorta por caracteres Unicode (runas), como cuentan las reglas de
+/// Firestore, para que una plantilla antigua con un nombre largo o con emojis
+/// no bloquee el guardado ni la migración de las demás.
+String nombrePlantillaValido(String nombre) {
+  final limpio = nombre.trim();
+  if (limpio.isEmpty) return 'Plantilla';
+  final runas = limpio.runes;
+  return runas.length <= maxNombrePlantilla ? limpio : String.fromCharCodes(runas.take(maxNombrePlantilla)).trim();
+}
+
 /// Composición guardada por el dueño para reutilizarla.
 class PlantillaMaqueta {
   const PlantillaMaqueta({
