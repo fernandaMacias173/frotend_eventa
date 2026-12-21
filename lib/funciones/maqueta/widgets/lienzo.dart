@@ -2,6 +2,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../../core/escritorio.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../maqueta_controlador.dart';
@@ -32,6 +33,17 @@ class Lienzo extends StatefulWidget {
 
   @override
   State<Lienzo> createState() => _LienzoState();
+}
+
+/// Ayuda del lienzo vacío. En la App Web se explica con el mouse (las
+/// manijas giran y cambian el tamaño); en el teléfono, con los dedos.
+String textoAyudaLienzo(BuildContext context) {
+  if (!ModoWeb.presente(context)) {
+    return 'Toca un artículo de abajo para colocarlo. Arrástralo con un dedo; con dos dedos cambias su tamaño y lo giras.';
+  }
+  final donde = Escritorio.activo(context) ? 'de la derecha' : 'de abajo';
+  return 'Haz clic en un artículo $donde para colocarlo y arrástralo con el mouse. '
+      'Al seleccionarlo, usa las manijas para girarlo o cambiar su tamaño.';
 }
 
 class _LienzoState extends State<Lienzo> {
@@ -85,11 +97,11 @@ class _LienzoState extends State<Lienzo> {
               ),
             ),
             if (c.elementos.isEmpty)
-              const Positioned(
+              Positioned(
                 left: 24,
                 right: 24,
                 bottom: 20,
-                child: IgnorePointer(child: _Pista('Toca un artículo de abajo para colocarlo. Arrástralo con un dedo; con dos dedos cambias su tamaño y lo giras.')),
+                child: IgnorePointer(child: _Pista(textoAyudaLienzo(context))),
               ),
             Positioned(
               right: 10,

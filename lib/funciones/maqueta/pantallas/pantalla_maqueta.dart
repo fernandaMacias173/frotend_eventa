@@ -531,6 +531,7 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
                   (cat == MaquetaControlador.categoriaPiezas && _c.piezas.isNotEmpty);
               if (!valida) _c.categoria = null;
               final espacio = _c.modo == ModoMaqueta.miEspacio;
+              if (Escritorio.activo(context)) return _escritorio(espacio, categorias);
               return Column(children: [
                 Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 4), child: SelectorModo(controlador: _c)),
                 Padding(
@@ -540,40 +541,71 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                    child: espacio
-                        ? Lienzo(
-                            controlador: _c,
-                            claveCaptura: _captura,
-                            alSubirFoto: _subirFoto,
-                            alEditarPresupuesto: _editarPresupuesto,
-                            alDuplicar: _duplicar,
-                          )
-                        : VistaPlantillas(controlador: _c, alUsar: _usarPlantilla, alQuitar: _quitarPlantilla),
+                    child: espacio ? _lienzo() : _plantillas(),
                   ),
                 ),
                 if (espacio) ...[
                   const SizedBox(height: 10),
-                  SafeArea(
-                    top: false,
-                    child: PanelArticulos(
-                      key: _panel,
-                      controlador: _c,
-                      categorias: categorias,
-                      rubro: _rubro,
-                      exportando: _exportando,
-                      alColocar: _colocar,
-                      alOpcionesArticulo: _opcionesArticulo,
-                      alAgregar: _agregar,
-                      alGuardar: _guardar,
-                      alExportar: _exportar,
-                      alCotizar: _cotizar,
-                    ),
-                  ),
+                  SafeArea(top: false, child: _panelArticulos(categorias)),
                 ],
               ]);
             },
           ),
         ),
         ),
+      );
+
+  Widget _lienzo() => Lienzo(
+        controlador: _c,
+        claveCaptura: _captura,
+        alSubirFoto: _subirFoto,
+        alEditarPresupuesto: _editarPresupuesto,
+        alDuplicar: _duplicar,
+      );
+
+  Widget _plantillas() => VistaPlantillas(controlador: _c, alUsar: _usarPlantilla, alQuitar: _quitarPlantilla);
+
+  Widget _panelArticulos(List<String> categorias, {bool vertical = false}) => PanelArticulos(
+        key: _panel,
+        controlador: _c,
+        categorias: categorias,
+        rubro: _rubro,
+        exportando: _exportando,
+        vertical: vertical,
+        alColocar: _colocar,
+        alOpcionesArticulo: _opcionesArticulo,
+        alAgregar: _agregar,
+        alGuardar: _guardar,
+        alExportar: _exportar,
+        alCotizar: _cotizar,
+      );
+
+  /// Computadora (App Web, 1024 px o más): el lienzo a la izquierda, con
+  /// proporción 4:3 que aprovecha el alto disponible, y el panel de
+  /// artículos en una columna fija a la derecha con scroll vertical. El
+  /// teléfono y la ventana angosta usan el diseño de siempre.
+  Widget _escritorio(bool espacio, List<String> categorias) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                SizedBox(width: 380, child: SelectorModo(controlador: _c)),
+                const SizedBox(width: 16),
+                Expanded(child: Align(alignment: Alignment.centerLeft, child: BarraFecha(controlador: _c, alElegir: _elegirFecha))),
+              ]),
+              const SizedBox(height: 14),
+              Expanded(
+                child: espacio
+                    ? Align(alignment: Alignment.topCenter, child: AspectRatio(aspectRatio: 4 / 3, child: _lienzo()))
+                    : _plantillas(),
+              ),
+            ]),
+          ),
+          if (espacio) ...[
+            const SizedBox(width: 20),
+            SizedBox(width: Escritorio.anchoPanelMaqueta, child: _panelArticulos(categorias, vertical: true)),
+          ],
+        ]),
       );
 }

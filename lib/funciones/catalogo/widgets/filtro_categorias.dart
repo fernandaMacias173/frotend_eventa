@@ -2,6 +2,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../../core/escritorio.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
 import 'icono_categoria.dart';
@@ -69,10 +70,14 @@ class _BotonCategoria extends StatelessWidget {
     child: InkWell(
       onTap: alTocar,
       borderRadius: BorderRadius.circular(16),
-      child: SizedBox(
-        width: 76,
+      // Computadora: el botón toma el ancho de su nombre (una línea) para que
+      // "Mesa de dulces" no se parta; en el teléfono sigue con 76 px.
+      child: ConstrainedBox(
+        constraints: Escritorio.activo(context)
+            ? const BoxConstraints(minWidth: 76, maxWidth: 200)
+            : const BoxConstraints.tightFor(width: 76),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+          padding: EdgeInsets.symmetric(horizontal: Escritorio.activo(context) ? 10 : 4, vertical: 4),
           child: Column(
             children: [
               AnimatedScale(
@@ -98,7 +103,7 @@ class _BotonCategoria extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 etiqueta,
-                maxLines: 2,
+                maxLines: Escritorio.activo(context) ? 1 : 2,
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(

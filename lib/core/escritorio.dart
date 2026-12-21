@@ -19,6 +19,9 @@ class Escritorio {
   /// Ancho máximo de la Maqueta (lienzo y panel de artículos).
   static const anchoMaqueta = 1400.0;
 
+  /// Ancho de la columna de artículos de la Maqueta en escritorio.
+  static const anchoPanelMaqueta = 340.0;
+
   /// Ancho del menú lateral fijo.
   static const anchoMenu = 248.0;
 
