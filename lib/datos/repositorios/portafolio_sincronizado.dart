@@ -1,3 +1,4 @@
+import '../../core/utilidades/foto_jpeg.dart';
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -72,8 +73,20 @@ class PortafolioSincronizado implements PortafolioRepositorio {
     );
   }
 
+  /// El Worker solo acepta JPEG de hasta 1 MB: se avisa antes de enviar, con
+  /// un mensaje claro, en lugar de esperar su rechazo.
+  static void validarFoto(Uint8List foto) {
+    if (!esJpeg(foto)) {
+      throw const ErrorImagenPrivada('La foto debe ser JPG. Elige otra foto o tómala con la cámara.');
+    }
+    if (foto.length > maxBytesFotoPortafolio) {
+      throw const ErrorImagenPrivada('La foto es muy pesada (máximo 1 MB). Elige otra foto.');
+    }
+  }
+
   /// Sube la foto y crea el trabajo con su id (también para la migración).
   Future<void> guardarConId(TrabajoPortafolio t, Uint8List foto) async {
+    validarFoto(foto);
     await imagenes.subir(rutaFoto(t.id), foto);
     final ahora = FieldValue.serverTimestamp();
     try {
@@ -87,7 +100,10 @@ class PortafolioSincronizado implements PortafolioRepositorio {
 
   @override
   Future<void> actualizar(TrabajoPortafolio trabajo, {Uint8List? foto}) async {
-    if (foto != null) await imagenes.subir(rutaFoto(trabajo.id), foto);
+    if (foto != null) {
+      validarFoto(foto);
+      await imagenes.subir(rutaFoto(trabajo.id), foto);
+    }
     await _col.doc(trabajo.id).update({..._mapa(trabajo), 'actualizadoEn': FieldValue.serverTimestamp()});
   }
 

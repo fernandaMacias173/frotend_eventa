@@ -74,6 +74,9 @@ class PortafolioEnMemoria implements PortafolioRepositorio {
 
 Uint8List b(List<int> v) => Uint8List.fromList(v);
 
+/// Foto del Portafolio con cabecera JPEG (FF D8 FF), como exige el Worker.
+Uint8List jpg(int n) => b([0xFF, 0xD8, 0xFF, n]);
+
 void main() {
   group('Capacidades', () {
     test('la web muestra Maqueta y Portafolio solo con la sincronización', () {
@@ -144,19 +147,19 @@ void main() {
     });
 
     test('sube la foto y guarda el contrato de 22.1', () async {
-      await repo.agregar(foto: b([1]), titulo: ' Boda ', categoria: 'Bodas', fechaClave: '2026-12-15');
+      await repo.agregar(foto: jpg(1), titulo: ' Boda ', categoria: 'Bodas', fechaClave: '2026-12-15');
       final doc = (await db.collection('Negocios/$uid/Portafolio').get()).docs.single;
       expect(doc.data()['titulo'], 'Boda');
       expect(doc.data()['fotoPath'], 'negocios/$uid/portafolio/${doc.id}.jpg');
       expect((doc.data()['orden'], doc.data()['fechaClave']), (0, '2026-12-15'));
       expect(doc.data().containsKey('creadoEn'), isTrue);
       final lista = await repo.observar().first;
-      expect(await repo.foto(lista.single), [1]);
+      expect(await repo.foto(lista.single), jpg(1));
     });
 
     test('si la subida falla no queda un trabajo sin foto', () async {
       img.fallarSubida = true;
-      await expectLater(repo.agregar(foto: b([1]), titulo: 'A', categoria: 'B'), throwsA(isA<ErrorImagenPrivada>()));
+      await expectLater(repo.agregar(foto: jpg(1), titulo: 'A', categoria: 'B'), throwsA(isA<ErrorImagenPrivada>()));
       expect((await db.collection('Negocios/$uid/Portafolio').get()).docs, isEmpty);
     });
 
@@ -164,7 +167,7 @@ void main() {
       for (var i = 0; i < PortafolioReglas.maxTrabajos; i++) {
         await db.doc('Negocios/$uid/Portafolio/t$i').set({'titulo': 'T$i', 'categoria': 'C', 'orden': i, 'fechaClave': '', 'fotoPath': 'negocios/$uid/portafolio/t$i.jpg'});
       }
-      await expectLater(repo.agregar(foto: b([1]), titulo: 'A', categoria: 'B'), throwsA(isA<StateError>()));
+      await expectLater(repo.agregar(foto: jpg(1), titulo: 'A', categoria: 'B'), throwsA(isA<StateError>()));
       expect(img.guardadas, isEmpty, reason: 'no se sube nada si no cabe');
       final lista = await repo.observar().first;
       await repo.reordenar(lista.reversed.toList());
@@ -253,7 +256,7 @@ void main() {
       final local = PortafolioEnMemoria([
         const TrabajoPortafolio(id: 'loc1', titulo: 'Boda', categoria: 'Bodas', fotoPath: 'loc1.jpg', orden: 0),
         const TrabajoPortafolio(id: 'loc2', titulo: 'XV', categoria: 'XV', fotoPath: 'loc2.jpg', orden: 1),
-      ], {'loc1': b([1]), 'loc2': b([2])});
+      ], {'loc1': jpg(1), 'loc2': jpg(2)});
       final marcas = MarcasFalsas();
       final m = MigracionSincronizacion(uid: uid, marcas: marcas);
 
@@ -264,7 +267,7 @@ void main() {
       img.fallarSubida = false;
       expect(await m.portafolio(local, nube), (subidos: 2, omitidos: 0));
       expect((await nube.leerTodos()).map((t) => t.id), ['loc1', 'loc2']);
-      expect(img.guardadas['negocios/$uid/portafolio/loc2.jpg'], [2]);
+      expect(img.guardadas['negocios/$uid/portafolio/loc2.jpg'], jpg(2));
       expect(local.trabajos, hasLength(2), reason: 'la copia local se conserva');
       expect(marcas.hechas, {m.clavePortafolio});
       expect(await m.portafolio(local, nube), (subidos: 0, omitidos: 0));
@@ -273,7 +276,7 @@ void main() {
     test('Portafolio: migra al abrir el repositorio y reintenta tras un fallo sin duplicar', () async {
       final db = FakeFirebaseFirestore();
       final img = ImagenesFalsas()..fallarSubida = true;
-      final local = PortafolioEnMemoria([const TrabajoPortafolio(id: 'loc1', titulo: 'Boda', categoria: 'B', fotoPath: 'f', orden: 0)], {'loc1': b([1])});
+      final local = PortafolioEnMemoria([const TrabajoPortafolio(id: 'loc1', titulo: 'Boda', categoria: 'B', fotoPath: 'f', orden: 0)], {'loc1': jpg(1)});
       final marcas = MarcasFalsas();
       final nube = PortafolioSincronizado(
         uid: uid,

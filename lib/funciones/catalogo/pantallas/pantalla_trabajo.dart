@@ -1,15 +1,20 @@
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 // Compatibilidad con F0: material_ui no es una dependencia aprobada.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/escritorio.dart';
+import '../../../core/plataforma.dart';
 import '../../../core/tema/colores_contexto.dart';
 import '../../../core/tema/medidas.dart';
 import '../../../core/utilidades/fechas.dart';
+import '../../../core/utilidades/foto_jpeg.dart';
 import '../../../datos/repositorios/portafolio_repositorio.dart';
+import '../../../datos/servicios/imagenes_privadas.dart' show ErrorImagenPrivada;
 import '../../../logica/portafolio.dart';
 import '../widgets/miniatura_trabajo.dart';
 
@@ -54,13 +59,18 @@ class _PantallaTrabajoState extends ConsumerState<PantallaTrabajo> {
         imageQuality: 80,
       );
       if (archivo == null) return;
-      final bytes = await archivo.readAsBytes();
+      final original = await archivo.readAsBytes();
+      // En la web el selector conserva PNG/WebP: se convierte a JPEG (v2.31).
+      final bytes = kIsWeb ? await fotoComoJpeg(original) : original;
       setState(() {
         _fotoNueva = bytes;
         _error = null;
       });
     } catch (_) {
-      setState(() => _error = 'No se pudo abrir la galería.');
+      if (!mounted) return;
+      setState(() => _error = kIsWeb
+          ? 'No se pudo abrir esa imagen. Prueba con una foto JPG o PNG.'
+          : 'No se pudo abrir la galería.');
     }
   }
 
@@ -98,8 +108,16 @@ class _PantallaTrabajoState extends ConsumerState<PantallaTrabajo> {
         await repo.agregar(foto: _fotoNueva!, titulo: _titulo.text, categoria: _categoria.text, fechaClave: _fecha);
       }
       if (mounted) Navigator.of(context).pop(_editando ? 'Trabajo actualizado.' : 'Trabajo guardado en tu portafolio.');
+    } on ErrorImagenPrivada catch (e) {
+      if (mounted) setState(() => _error = e.mensaje);
+    } on StateError catch (e) {
+      if (mounted) setState(() => _error = e.message);
     } catch (_) {
-      if (mounted) setState(() => _error = 'No se pudo guardar en este teléfono. Revisa el espacio disponible.');
+      if (mounted) {
+        setState(() => _error = ref.read(proveedorCapacidades).sincronizacion
+            ? 'No se pudo guardar el trabajo. Revisa tu conexión e inténtalo de nuevo.'
+            : 'No se pudo guardar en este teléfono. Revisa el espacio disponible.');
+      }
     } finally {
       if (mounted) setState(() => _guardando = false);
     }
@@ -108,19 +126,15 @@ class _PantallaTrabajoState extends ConsumerState<PantallaTrabajo> {
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(title: Text(_editando ? 'Editar trabajo' : 'Nuevo trabajo')),
-      body: Form(
-        key: _formulario,
-        child: ListView(
-          padding: const EdgeInsets.all(Medidas.espacioM),
-          children: [
-            _Foto(
-              bytes: _fotoNueva,
-              trabajo: widget.trabajo,
-              alTocar: _guardando ? null : _elegirFoto,
-            ),
-            const SizedBox(height: Medidas.espacioL),
+    final escritorio = Escritorio.activo(context);
+    final foto = _Foto(
+      bytes: _fotoNueva,
+      trabajo: widget.trabajo,
+      alTocar: _guardando ? null : _elegirFoto,
+      // En computadora la foto se ve completa, sin recortes.
+      completa: escritorio,
+    );
+    final campos = <Widget>[
             TextFormField(
               key: const ValueKey('titulo-trabajo'),
               controller: _titulo,
@@ -166,8 +180,40 @@ class _PantallaTrabajoState extends ConsumerState<PantallaTrabajo> {
               const SizedBox(height: Medidas.espacioM),
               Text(_error!, key: const ValueKey('error-trabajo'), style: textos.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error)),
             ],
-          ],
-        ),
+    ];
+    return Scaffold(
+      appBar: AppBar(title: Text(_editando ? 'Editar trabajo' : 'Nuevo trabajo')),
+      body: Form(
+        key: _formulario,
+        child: escritorio
+            // Computadora: foto a la izquierda en un recuadro equilibrado y
+            // el formulario a la derecha.
+            ? Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: Escritorio.anchoFormularioTrabajo),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Padding(
+                      padding: const EdgeInsets.all(Medidas.espacioL),
+                      child: SizedBox(
+                        key: const ValueKey('trabajo-columna-foto'),
+                        width: Escritorio.anchoFotoTrabajo,
+                        child: foto,
+                      ),
+                    ),
+                    Expanded(
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(0, Medidas.espacioL, Medidas.espacioL, Medidas.espacioL),
+                        children: campos,
+                      ),
+                    ),
+                  ]),
+                ),
+              )
+            : ListView(
+                padding: const EdgeInsets.all(Medidas.espacioM),
+                children: [foto, const SizedBox(height: Medidas.espacioL), ...campos],
+              ),
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
@@ -187,8 +233,10 @@ class _PantallaTrabajoState extends ConsumerState<PantallaTrabajo> {
 }
 
 class _Foto extends StatelessWidget {
-  const _Foto({required this.bytes, required this.trabajo, required this.alTocar});
+  const _Foto({required this.bytes, required this.trabajo, required this.alTocar, this.completa = false});
 
+  /// Computadora: la foto se muestra entera (contain) en lugar de recortada.
+  final bool completa;
   final Uint8List? bytes;
   final TrabajoPortafolio? trabajo;
   final VoidCallback? alTocar;
@@ -197,7 +245,7 @@ class _Foto extends StatelessWidget {
   Widget build(BuildContext context) {
     final Widget contenido;
     if (bytes != null) {
-      contenido = Image.memory(bytes!, fit: BoxFit.cover);
+      contenido = Image.memory(bytes!, key: const ValueKey('foto-trabajo-elegida'), fit: completa ? BoxFit.contain : BoxFit.cover);
     } else if (trabajo != null) {
       contenido = LayoutBuilder(builder: (_, c) => MiniaturaTrabajo(trabajo: trabajo!, tam: c.maxWidth));
     } else {
