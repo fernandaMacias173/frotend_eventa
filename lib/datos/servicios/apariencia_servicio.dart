@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -89,7 +90,8 @@ final proveedorApariencia = NotifierProvider<ControladorApariencia, Apariencia>(
 
 /// En `flutter test` el movimiento continuo se apaga para que las pruebas
 /// puedan esperar a que la pantalla quede quieta.
-final bool enPruebas = Platform.environment.containsKey('FLUTTER_TEST');
+// En el navegador no existe Platform.environment (App Web, v2.30).
+final bool enPruebas = !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
 
 /// ¿Se permite el movimiento continuo y las entradas animadas? Lo apagan el
 /// interruptor de Apariencia y las pruebas; además, cada widget respeta
