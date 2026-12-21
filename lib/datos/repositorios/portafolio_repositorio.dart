@@ -7,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../core/plataforma.dart';
 import '../../logica/portafolio.dart';
 
 /// Portafolio de trabajos realizados (DERCAS 12.2, v2.15).
@@ -163,4 +164,33 @@ class PortafolioLocal implements PortafolioRepositorio {
   }
 }
 
-final proveedorPortafolioRepositorio = Provider<PortafolioRepositorio>((ref) => PortafolioLocal());
+/// Navegador (v2.30): el Portafolio vive en el teléfono hasta la
+/// sincronización de la Etapa 5. Se ve vacío y no acepta cambios, así el
+/// catálogo PDF y el flyer funcionan sin "Trabajos realizados".
+class PortafolioNoDisponible implements PortafolioRepositorio {
+  const PortafolioNoDisponible();
+
+  static Never _soloTelefono() => throw UnsupportedError(textoSoloTelefono);
+
+  @override
+  Stream<List<TrabajoPortafolio>> observar() => Stream.value(const []);
+
+  @override
+  Future<void> agregar({required Uint8List foto, required String titulo, required String categoria, String fechaClave = ''}) async =>
+      _soloTelefono();
+
+  @override
+  Future<void> actualizar(TrabajoPortafolio trabajo, {Uint8List? foto}) async => _soloTelefono();
+
+  @override
+  Future<void> eliminar(String id) async => _soloTelefono();
+
+  @override
+  Future<void> reordenar(List<TrabajoPortafolio> enOrden) async => _soloTelefono();
+
+  @override
+  Future<Uint8List?> foto(TrabajoPortafolio trabajo) async => null;
+}
+
+final proveedorPortafolioRepositorio = Provider<PortafolioRepositorio>((ref) =>
+    ref.watch(proveedorCapacidades).archivosDelTelefono ? PortafolioLocal() : const PortafolioNoDisponible());

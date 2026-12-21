@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 
+import '../../core/plataforma.dart';
 import 'operacion_local.dart';
 
 enum ResultadoBloqueo { aprobado, cancelado, noDisponible, error }
@@ -56,7 +57,19 @@ class ServicioBiometricoLocal implements ServicioBiometrico {
   }
 }
 
-final proveedorServicioBiometrico = Provider<ServicioBiometrico>((ref) => ServicioBiometricoLocal());
+/// En el navegador no hay huella ni PIN del dispositivo (v2.30).
+class ServicioBiometricoNoDisponible implements ServicioBiometrico {
+  const ServicioBiometricoNoDisponible();
+
+  @override
+  Future<bool> disponible() async => false;
+
+  @override
+  Future<ResultadoBloqueo> autenticar(String motivo) async => ResultadoBloqueo.noDisponible;
+}
+
+final proveedorServicioBiometrico = Provider<ServicioBiometrico>((ref) =>
+    ref.watch(proveedorCapacidades).bloqueoLocal ? ServicioBiometricoLocal() : const ServicioBiometricoNoDisponible());
 
 /// Estado del bloqueo en esta sesión de la app.
 class EstadoSeguridad {
