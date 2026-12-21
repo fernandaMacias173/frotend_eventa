@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/escritorio.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
 import '../../../core/tema/medidas.dart';
@@ -64,11 +65,13 @@ class PantallaDashboard extends ConsumerWidget {
       var orden = 0;
       // Entrada escalonada: cada bloque aparece un poco después del anterior.
       Widget entra(Widget w) => EntradaEscalonada(indice: orden++, activo: mover, child: w);
+      // Computadora (etapa 6): el día a la izquierda y el dinero a la derecha.
+      final escritorio = Escritorio.activo(context);
       return ListView(
         // El Dashboard es corto: se construye completo para que las cifras
         // y la escena no se reinicien al desplazarse.
         scrollCacheExtent: const ScrollCacheExtent.pixels(2000),
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+        padding: escritorio ? const EdgeInsets.fromLTRB(24, 0, 24, 48) : const EdgeInsets.fromLTRB(16, 0, 16, 96),
         children: [
           entra(CabeceraViva(nombre: datos.negocio.nombre, rubro: datos.negocio.rubro, hoy: hoy)),
           const SizedBox(height: 12),
@@ -93,6 +96,7 @@ class PantallaDashboard extends ConsumerWidget {
               ],
             ],
           )),
+          if (!escritorio) ...[
           const SizedBox(height: 16),
           // Vista operativa del día (v2.17).
           entra(EntregasRetiros(datos: datos, hoy: hoy)),
@@ -222,6 +226,142 @@ class PantallaDashboard extends ConsumerWidget {
                   trailing: InsigniaEstado(estado: e.estado),
                 ),
               ),
+          ] else ...[
+          const SizedBox(height: 16),
+          entra(LayoutBuilder(
+            builder: (context, c) {
+              // Carrusel deslizable de métricas (en pantallas anchas caben las 3).
+              // En teléfono, las dos primeras tarjetas (y su flecha ›) quedan a
+              // la izquierda de la franja del micrófono (v2.18): la lista tiene
+              // 16 dp de margen y se dejan 8 dp de aire antes del botón.
+              final ancho = c.maxWidth >= 600
+                  ? (c.maxWidth - 16) / 3
+                  : ((c.maxWidth + 16 - PosicionMicrofono.franjaDerecha - 8 - 8) / 2).clamp(112.0, c.maxWidth * 0.46);
+              final paleta = PaletaRubro.de(estilo);
+              // Métrica tocable (v2.18): con valor 0 explica en vez de navegar.
+              Widget tarjeta(String clave, IconData icono, String titulo, Widget valor, Color? fondo,
+                  {required bool vacia, required int destino, required String avisoVacio}) {
+                // Ámbar y Lila conservan su significado y llevan texto Azul noche.
+                final texto = fondo == null ? context.colorTexto : ColoresEventa.primario;
+                final ir = alIrA;
+                return Rebote(
+                  activo: mover,
+                  child: Material(
+                   type: MaterialType.transparency,
+                   child: InkWell(
+                   key: ValueKey('ir-$clave'),
+                   borderRadius: BorderRadius.circular(Medidas.radioTarjeta),
+                   onTap: ir == null ? null : () => vacia ? avisar(context, avisoVacio) : ir(destino),
+                   child: Ink(
+                    width: ancho,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: fondo,
+                      gradient: fondo == null ? paleta.degradado(oscuro: context.modoOscuro) : null,
+                      borderRadius: BorderRadius.circular(Medidas.radioTarjeta),
+                      border: Border.all(color: fondo == null ? context.colorBorde : ColoresEventa.superficie.withValues(alpha: 0.5)),
+                      boxShadow: context.modoOscuro
+                          ? null
+                          : [BoxShadow(color: (fondo ?? paleta.acentoA).withValues(alpha: 0.35), blurRadius: 14, offset: const Offset(0, 6))],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(children: [
+                          Icon(icono, color: texto),
+                          const Spacer(),
+                          if (ir != null) Icon(Icons.chevron_right, color: texto),
+                        ]),
+                        const SizedBox(height: 8),
+                        FittedBox(child: DefaultTextStyle.merge(style: textos.headlineSmall?.copyWith(color: texto), child: valor)),
+                        Text(titulo, style: textos.bodySmall?.copyWith(color: texto)),
+                      ],
+                    ),
+                  ),
+                  ),
+                  ),
+                );
+              }
+              final estiloValor = textos.headlineSmall;
+              return SingleChildScrollView(
+                key: const ValueKey('carrusel-metricas'),
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                clipBehavior: Clip.none,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    tarjeta('metrica-por-cobrar', Icons.account_balance_wallet_outlined, 'Por cobrar (reservas)',
+                        CifraAnimada(
+                          centavos: m.porCobrar,
+                          activo: mover,
+                          claveTexto: const ValueKey('metrica-por-cobrar'),
+                          estilo: estiloValor?.copyWith(color: ColoresEventa.primario),
+                        ),
+                        ColoresEventa.ambar,
+                        vacia: m.porCobrar == 0,
+                        destino: 4,
+                        avisoVacio: 'No tienes saldos por cobrar en tus reservas.'),
+                    const SizedBox(width: 8),
+                    tarjeta('metrica-pendientes', Icons.pending_actions_outlined, 'Cotizaciones pendientes',
+                        Text('${m.pendientes}', key: const ValueKey('metrica-pendientes')), ColoresEventa.secundario,
+                        vacia: m.pendientes == 0,
+                        destino: 1,
+                        avisoVacio: 'No tienes cotizaciones pendientes. Crea una en el Cotizador.'),
+                    const SizedBox(width: 8),
+                    tarjeta('metrica-clientes', Icons.people_outline, 'Clientes · VIP',
+                        Text('${datos.clientes.length} · $vip', key: const ValueKey('metrica-clientes')), null,
+                        vacia: datos.clientes.isEmpty,
+                        destino: 4,
+                        avisoVacio: 'Aún no tienes clientes. Se agregan al cotizar o desde Clientes y Finanzas.'),
+                  ],
+                ),
+              );
+            },
+          )),
+          const SizedBox(height: 20),
+          ColumnasEscritorio(
+            izquierda: [
+          // Vista operativa del día (v2.17).
+          entra(EntregasRetiros(datos: datos, hoy: hoy)),
+          entra(TableroAvisos(datos: datos, hoy: hoy)),
+            ],
+            derecha: [
+          // Finanzas y Caja del mes: ocultas si el dueño activó "Proteger Finanzas" (v2.16).
+          entra(CandadoFinanzas(
+            // Una sola tarjeta: Ganancia Neta, Cobrado/Gastos y la fila de la
+            // Caja, que abre su detalle en una hoja inferior.
+            child: ResumenFinanciero(
+              eventos: datos.eventos,
+              hoy: hoy,
+              estilo: estilo,
+              pie: TarjetaCajaMes(eventos: datos.eventos, hoy: hoy, compacta: true),
+            ),
+          )),
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('Próximos eventos agendados (${m.proximos})', style: textos.titleMedium),
+          const SizedBox(height: 8),
+          if (proximos.isEmpty)
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: Text('Sin eventos reservados por ahora. Registra un abono en la Agenda para reservar una fecha.'),
+              ),
+            )
+          else
+            for (final e in proximos.take(5))
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.event_outlined),
+                  title: Text(e.clienteNombre),
+                  subtitle: Text('${Fechas.larga(e.fechaClave)} · Saldo ${Dinero.formatear(e.saldoCentavos)}'),
+                  trailing: InsigniaEstado(estado: e.estado),
+                ),
+              ),
+              ]),
+            ],
+          ),
+          ],
         ],
       );
     },

@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/escritorio.dart';
 import '../../../core/tema/tema_app.dart';
 import '../../../datos/repositorios/sesion_web_repositorio.dart';
 import '../../../datos/servicios/apariencia_servicio.dart';
@@ -62,6 +63,8 @@ class _EventaFlexWebState extends ConsumerState<EventaFlexWeb> {
           theme: TemaEventa.claro,
           darkTheme: TemaEventa.oscuro,
           themeMode: cuenta?.web == true ? modo : ThemeMode.light,
+          // Etapa 6: menú lateral y columnas cuando la ventana es ancha.
+          builder: (context, child) => ModoWeb(child: child ?? const SizedBox.shrink()),
           home: Builder(builder: (context) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const Scaffold(body: Center(child: CircularProgressIndicator()));

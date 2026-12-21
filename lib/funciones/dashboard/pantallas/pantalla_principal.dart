@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/escritorio.dart';
 import '../../../core/plataforma.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
@@ -28,6 +29,7 @@ import '../../perfil/widgets/candado.dart';
 import '../../perfil/pantallas/pantalla_soporte_negocio.dart';
 import '../widgets/indicador_conexion.dart';
 import '../widgets/barra_destinos.dart';
+import '../widgets/menu_lateral.dart';
 import 'pantalla_dashboard.dart';
 
 class PantallaPrincipal extends ConsumerStatefulWidget {
@@ -102,7 +104,75 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
   @override
   Widget build(BuildContext context) => CandadoApp(child: _pantalla(context));
 
-  Widget _pantalla(BuildContext context) => Scaffold(
+  Widget _pantalla(BuildContext context) => Escritorio.activo(context) ? _escritorio(context) : _telefono(context);
+
+  void _irA(int indice) => setState(() {
+    _indice = indice;
+    _perfil = false;
+  });
+
+  /// Opciones de la cuenta en el menú lateral: las mismas del menú de perfil
+  /// del teléfono (en la web no hay Seguridad, v2.30).
+  List<OpcionCuenta> get _opcionesCuenta => [
+    (valor: 'perfil', etiqueta: 'Perfil del negocio', icono: Icons.storefront_outlined),
+    (valor: 'apariencia', etiqueta: 'Apariencia', icono: Icons.palette_outlined),
+    if (ref.read(proveedorCapacidades).bloqueoLocal)
+      (valor: 'seguridad', etiqueta: 'Seguridad', icono: Icons.lock_outline),
+    (valor: 'soporte', etiqueta: 'Soporte', icono: Icons.support_agent_outlined),
+    (valor: 'privacidad', etiqueta: 'Privacidad y cuenta', icono: Icons.privacy_tip_outlined),
+    (valor: 'acerca', etiqueta: 'Acerca de EventaFlex', icono: Icons.info_outline),
+    (valor: 'salir', etiqueta: 'Cerrar sesión', icono: Icons.logout),
+  ];
+
+  /// Computadora (DERCAS 5.1, etapa 6): menú lateral fijo y el contenido con
+  /// un ancho máximo legible, centrado en el espacio que queda.
+  Widget _escritorio(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MenuLateral(
+            indice: _indice,
+            perfilAbierto: _perfil,
+            seleccionar: _irA,
+            opciones: _opcionesCuenta,
+            alElegirOpcion: _menu,
+            habilitado: !_cerrando,
+          ),
+          Expanded(
+            child: Column(
+              children: [
+                const IndicadorConexion(),
+                AnchoLegible(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
+                    child: Row(children: [
+                      if (_perfil)
+                        IconButton(
+                          tooltip: 'Volver a ${titulosDestinos[_indice]}',
+                          onPressed: () => setState(() => _perfil = false),
+                          icon: const Icon(Icons.arrow_back),
+                        ),
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(_titulo, style: Theme.of(context).textTheme.headlineSmall),
+                        ),
+                      ),
+                      if (BotonGuia.guias[_titulo] case final guia?) BotonGuia(titulo: _titulo, texto: guia),
+                    ]),
+                  ),
+                ),
+                Expanded(child: _cuerpo(context)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _telefono(BuildContext context) => Scaffold(
     bottomNavigationBar: SafeArea(
       top: false,
       child: BarraDestinos(
@@ -207,26 +277,29 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
               ],
             ),
           ),
-          Expanded(
-            child: Stack(children: [
+          Expanded(child: _cuerpo(context)),
+        ],
+      ),
+    ),
+  );
+
+  /// Sección activa (o el Perfil) con el micrófono del asistente encima.
+  Widget _cuerpo(BuildContext context) => Stack(children: [
               Positioned.fill(
                 child: _perfil
-                    ? const PantallaPerfil()
+                    // En computadora el ancho se limita dentro del fondo, así el
+                    // ambiente del rubro cubre toda el área (en el teléfono no cambia).
+                    ? const AnchoLegible(child: PantallaPerfil())
                     // Cotizador, Catálogo y Clientes llevan el ambiente del rubro (19.7).
                     : _conTemaRubro.contains(_indice)
-                        ? FondoRubro(child: _contenido(context))
-                        : _contenido(context),
+                        ? FondoRubro(child: AnchoLegible(child: _contenido(context)))
+                        : AnchoLegible(child: _contenido(context)),
               ),
               if (!_perfil && _conAsistente.contains(_indice))
                 Positioned.fill(
                   child: MicrofonoArrastrable(alAbrir: () => abrirAsistente(context)),
                 ),
-            ]),
-          ),
-        ],
-      ),
-    ),
-  );
+            ]);
 
   /// Pestañas con fondo y marca de agua del rubro.
   static const _conTemaRubro = {2, 3, 4};
