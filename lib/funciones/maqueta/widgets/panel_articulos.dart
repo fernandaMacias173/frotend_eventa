@@ -18,6 +18,7 @@ class PanelArticulos extends StatelessWidget {
     required this.categorias,
     required this.rubro,
     required this.exportando,
+    this.vertical = false,
     required this.alColocar,
     required this.alOpcionesArticulo,
     required this.alAgregar,
@@ -31,6 +32,9 @@ class PanelArticulos extends StatelessWidget {
   final String rubro;
   final bool exportando;
 
+  /// Escritorio: columna lateral con scroll vertical en lugar del panel inferior.
+  final bool vertical;
+
   /// Colocar un artículo (la pantalla avisa si no hay unidades).
   final ValueChanged<ArticuloMaqueta> alColocar;
 
@@ -41,8 +45,123 @@ class PanelArticulos extends StatelessWidget {
   final VoidCallback alExportar;
   final VoidCallback alCotizar;
 
+  List<Widget> _pestanas(MaquetaControlador c) => [
+        _Pestana(etiqueta: 'Todas', icono: Icons.apps_outlined, clave: 'todas', activa: c.categoria == null, alTocar: () => c.cambiarCategoria(null)),
+        if (c.piezas.isNotEmpty)
+          _Pestana(
+            etiqueta: 'Mis piezas',
+            icono: Icons.sell_outlined,
+            clave: 'piezas',
+            activa: c.categoria == MaquetaControlador.categoriaPiezas,
+            alTocar: () => c.cambiarCategoria(MaquetaControlador.categoriaPiezas),
+          ),
+        for (final cat in categorias)
+          _Pestana(
+            etiqueta: cat,
+            icono: iconoCategoria(cat, rubro: rubro),
+            clave: cat,
+            activa: cat == c.categoria,
+            alTocar: () => c.cambiarCategoria(cat),
+          ),
+      ];
+
+  Widget _articulo(MaquetaControlador c, ArticuloMaqueta a) => _Articulo(
+        a,
+        disponible: c.disponible(a),
+        modoRapido: c.modoRapido,
+        rubro: rubro,
+        alTocar: () => alColocar(a),
+        alMantener: () => alOpcionesArticulo(a),
+      );
+
+  /// Columna lateral de escritorio: categorías arriba, artículos en
+  /// cuadrícula con scroll vertical y las tres acciones abajo, a lo ancho.
+  Widget _vertical(BuildContext context) {
+    final c = controlador;
+    final articulos = c.deCategoria(c.categoria);
+    return Container(
+      decoration: BoxDecoration(
+        color: context.colorTarjeta,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: context.colorBorde),
+        boxShadow: [BoxShadow(color: ColoresEventa.primario.withValues(alpha: .08), blurRadius: 16, offset: const Offset(0, 4))],
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+          child: Text('Artículos', style: Theme.of(context).textTheme.titleMedium),
+        ),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 128),
+          child: SingleChildScrollView(
+            key: const ValueKey('maqueta-categorias'),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Wrap(children: [for (final p in _pestanas(c)) SizedBox(height: 40, child: p)]),
+          ),
+        ),
+        Divider(height: 1, thickness: 1, color: ColoresEventa.secundario.withValues(alpha: .5)),
+        Expanded(
+          child: articulos.isEmpty
+              ? ListView(
+                  key: const ValueKey('maqueta-articulos'),
+                  padding: const EdgeInsets.all(14),
+                  children: [
+                    Align(alignment: Alignment.centerLeft, child: _BotonAgregar(alTocar: alAgregar)),
+                    const _SinArticulos(ancho: null),
+                  ],
+                )
+              : GridView.builder(
+                  key: const ValueKey('maqueta-articulos'),
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+                  gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 100,
+                    // La celda crece con el texto grande del sistema (132 px con letra normal).
+                    mainAxisExtent: 82 + 50 * MediaQuery.textScalerOf(context).scale(1),
+                    crossAxisSpacing: 8,
+                    mainAxisSpacing: 8,
+                  ),
+                  itemCount: articulos.length + 1,
+                  itemBuilder: (_, i) => Align(
+                    alignment: Alignment.topCenter,
+                    child: i == articulos.length ? _BotonAgregar(alTocar: alAgregar) : _articulo(c, articulos[i]),
+                  ),
+                ),
+        ),
+        Divider(height: 1, thickness: 1, color: ColoresEventa.secundario.withValues(alpha: .5)),
+        Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            OutlinedButton.icon(
+              key: const ValueKey('maqueta-guardar'),
+              onPressed: alGuardar,
+              icon: const Icon(Icons.save_outlined, size: 18),
+              label: const Text('Guardar plantilla'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              key: const ValueKey('maqueta-exportar'),
+              onPressed: exportando ? null : alExportar,
+              icon: exportando
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.share_outlined, size: 18),
+              label: const Text('Exportar WhatsApp'),
+            ),
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              key: const ValueKey('maqueta-cotizar'),
+              onPressed: alCotizar,
+              icon: const Icon(Icons.request_quote_outlined, size: 18),
+              label: const Text('Añadir a Cotización'),
+            ),
+          ]),
+        ),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (vertical) return _vertical(context);
     final c = controlador;
     final articulos = c.deCategoria(c.categoria);
     return Container(
@@ -347,11 +466,14 @@ class _BotonAgregar extends StatelessWidget {
 
 /// Categoría sin artículos activos.
 class _SinArticulos extends StatelessWidget {
-  const _SinArticulos();
+  const _SinArticulos({this.ancho = 200});
+
+  /// Null: todo el ancho disponible (columna de escritorio).
+  final double? ancho;
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: 200,
+        width: ancho,
         child: Padding(
           padding: const EdgeInsets.only(top: 14),
           child: Text(

@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/escritorio.dart';
 import '../../../core/utilidades/errores.dart';
 import '../../../datos/modelos/item_inventario.dart';
 import '../../../datos/modelos/negocio.dart';
@@ -126,16 +127,19 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
           children: [
             TabBar(
               onTap: (i) => setState(() => _pestana = i),
-              tabs: const [
+              // En computadora caben en una sola línea.
+              tabs: [
                 Tab(
-                  key: ValueKey('pestana-productos'),
+                  key: const ValueKey('pestana-productos'),
                   height: 56,
-                  child: Text('Productos /\nServicios', textAlign: TextAlign.center, maxLines: 2),
+                  child: Text(Escritorio.activo(context) ? 'Productos / Servicios' : 'Productos /\nServicios',
+                      textAlign: TextAlign.center, maxLines: 2),
                 ),
                 Tab(
-                  key: ValueKey('pestana-portafolio'),
+                  key: const ValueKey('pestana-portafolio'),
                   height: 56,
-                  child: Text('Portafolio\n(Trabajos Realizados)', textAlign: TextAlign.center, maxLines: 2),
+                  child: Text(Escritorio.activo(context) ? 'Portafolio (Trabajos Realizados)' : 'Portafolio\n(Trabajos Realizados)',
+                      textAlign: TextAlign.center, maxLines: 2),
                 ),
               ],
             ),
@@ -169,7 +173,11 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
           children: [
             EncabezadoNegocio(nombre: negocio.nombre, logoPath: negocio.logoPath, rubro: negocio.rubro),
             const SizedBox(height: 16),
-            if (consulta.hasData && consulta.data!.any((i) => i.activo)) ...[
+            if (consulta.hasData && consulta.data!.any((i) => i.activo) && Escritorio.activo(context)) ...[
+              // Computadora: las tres acciones en una fila, no apiladas a lo ancho.
+              Wrap(spacing: 8, runSpacing: 8, children: _acciones(negocio, consulta.data!)),
+              const SizedBox(height: 16),
+            ] else if (consulta.hasData && consulta.data!.any((i) => i.activo)) ...[
               FilledButton.icon(
                 key: const ValueKey('generar-catalogo-pdf'),
                 onPressed: () => Navigator.of(context).push(
@@ -214,6 +222,47 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
       },
     ),
   );
+
+  /// Las tres acciones del catálogo, para la fila de escritorio.
+  List<Widget> _acciones(Negocio negocio, List<ItemInventario> items) => [
+        FilledButton.icon(
+          key: const ValueKey('generar-catalogo-pdf'),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => PantallaCatalogoPdf(negocio: negocio, items: items)),
+          ),
+          icon: const Icon(Icons.picture_as_pdf_outlined),
+          label: const Text('Generar Catálogo PDF'),
+        ),
+        OutlinedButton.icon(
+          key: const ValueKey('crear-flyer'),
+          onPressed: () => _abrirFlyer(negocio),
+          icon: const Icon(Icons.auto_awesome_outlined),
+          label: const Text('Crear Flyer Publicitario (1 Imagen)'),
+        ),
+        OutlinedButton.icon(
+          key: const ValueKey('crear-tarjetas-estado'),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const PantallaTarjetasEstado()),
+          ),
+          icon: const Icon(Icons.crop_square_rounded),
+          label: const Text('Tarjetas para Estados (1:1)'),
+        ),
+      ];
+
+  /// Computadora: tantas tarjetas por fila como quepan sin bajar de [anchoMinimo].
+  static Widget _cuadricula(Key clave, double anchoMinimo, List<Widget> tarjetas) => LayoutBuilder(
+        builder: (context, c) {
+          const espacio = 12.0;
+          final columnas = ((c.maxWidth + espacio) / (anchoMinimo + espacio)).floor().clamp(2, 8);
+          final ancho = (c.maxWidth - espacio * (columnas - 1)) / columnas;
+          return Wrap(
+            key: clave,
+            spacing: espacio,
+            runSpacing: espacio,
+            children: [for (final t in tarjetas) SizedBox(width: ancho, child: t)],
+          );
+        },
+      );
 
   List<Widget> _contenido(Negocio negocio, AsyncSnapshot<List<ItemInventario>> consulta) {
     if (negocio.categorias.isEmpty) {
@@ -261,6 +310,14 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
               _ejecutar(_repo.cambiarActivo(item.id, activo), activo ? 'Artículo activado.' : 'Artículo desactivado.'),
           alEliminar: () => _eliminar(item),
         );
+    if (Escritorio.activo(context)) {
+      // Computadora: 4 o 5 vitrinas por fila (220–260 px) o 3 tarjetas de lista.
+      return [
+        vitrina
+            ? _cuadricula(const ValueKey('catalogo-vitrina'), 220, [for (final item in items) tarjeta(item)])
+            : _cuadricula(const ValueKey('catalogo-lista'), 360, [for (final item in items) tarjeta(item)]),
+      ];
+    }
     if (!vitrina) return [for (final item in items) tarjeta(item)];
     // Vitrina (v2.18): dos columnas con la foto como protagonista.
     return [
