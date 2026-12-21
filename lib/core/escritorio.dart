@@ -22,6 +22,10 @@ class Escritorio {
   /// Ancho de la columna de artículos de la Maqueta en escritorio.
   static const anchoPanelMaqueta = 340.0;
 
+  /// Formulario de un trabajo del Portafolio: foto a la izquierda y campos.
+  static const anchoFormularioTrabajo = 1040.0;
+  static const anchoFotoTrabajo = 460.0;
+
   /// Ancho del menú lateral fijo.
   static const anchoMenu = 248.0;
 
