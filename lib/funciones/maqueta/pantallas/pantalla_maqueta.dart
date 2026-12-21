@@ -11,6 +11,7 @@ import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/escritorio.dart';
 import '../../../core/plataforma.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../core/utilidades/fechas.dart';
@@ -509,7 +510,10 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
             ),
           ],
         ),
-        body: ConDatos(
+        // Computadora (etapa 6): lienzo y panel centrados con ancho máximo.
+        body: AnchoLegible(
+          maximo: Escritorio.anchoMaqueta,
+          child: ConDatos(
           builder: (context, datos) => ListenableBuilder(
             listenable: _c,
             builder: (context, _) {
@@ -569,6 +573,7 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
               ]);
             },
           ),
+        ),
         ),
       );
 }

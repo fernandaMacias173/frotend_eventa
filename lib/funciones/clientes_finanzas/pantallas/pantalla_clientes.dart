@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/escritorio.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/utilidades/errores.dart';
 import '../../../datos/modelos/cliente.dart';
@@ -162,6 +163,23 @@ class _PantallaClientesState extends ConsumerState<PantallaClientes> {
                     ))
                 .toList()
               ..sort((a, b) => a.nombre.toLowerCase().compareTo(b.nombre.toLowerCase()));
+            Widget tarjeta(Cliente c) =>
+                TarjetaCliente(
+                  key: ValueKey('cliente-${c.id}'),
+                  cliente: c,
+                  categoria: categoriaDe(c),
+                  alCotizar: () => widget.alCotizar(c),
+                  alWhatsapp: () => _abrir(
+                    ReglasClientes.enlaceWhatsapp(c.whatsapp),
+                    'No se pudo abrir WhatsApp.',
+                  ),
+                  alLlamar: () => _abrir(
+                    ReglasClientes.enlaceLlamada(c.whatsapp),
+                    'No se pudo abrir el teléfono.',
+                  ),
+                  alEditar: () => _abrirFormulario(c),
+                  alEliminar: () => _eliminar(c),
+                );
             return ListView(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
               children: [
@@ -208,24 +226,11 @@ class _PantallaClientesState extends ConsumerState<PantallaClientes> {
                         ? 'Aún no tienes clientes. Toca "Nuevo" para registrar el primero.'
                         : 'Ningún cliente coincide con la búsqueda o el filtro.',
                   )
+                // Computadora (etapa 6): dos columnas de tarjetas.
+                else if (Escritorio.activo(context) && lista.length > 1)
+                  CuadriculaEscritorio(hijos: [for (final c in lista) tarjeta(c)])
                 else
-                  for (final c in lista)
-                    TarjetaCliente(
-                      key: ValueKey('cliente-${c.id}'),
-                      cliente: c,
-                      categoria: categoriaDe(c),
-                      alCotizar: () => widget.alCotizar(c),
-                      alWhatsapp: () => _abrir(
-                        ReglasClientes.enlaceWhatsapp(c.whatsapp),
-                        'No se pudo abrir WhatsApp.',
-                      ),
-                      alLlamar: () => _abrir(
-                        ReglasClientes.enlaceLlamada(c.whatsapp),
-                        'No se pudo abrir el teléfono.',
-                      ),
-                      alEditar: () => _abrirFormulario(c),
-                      alEliminar: () => _eliminar(c),
-                    ),
+                  for (final c in lista) tarjeta(c),
               ],
             );
           },
