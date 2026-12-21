@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constantes/textos_legales.dart';
+import '../../../core/plataforma.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/medidas.dart';
 import '../../../core/utilidades/errores.dart';
@@ -144,6 +145,15 @@ class _PantallaPrivacidadCuentaState extends ConsumerState<PantallaPrivacidadCue
             const SizedBox(height: Medidas.espacioL),
             Text('Eliminar cuenta', style: textos.titleMedium),
             const SizedBox(height: Medidas.espacioS),
+            if (!ref.watch(proveedorCapacidades).eliminarCuenta)
+              // App Web (v2.30): el borrado total solo se hace desde el teléfono.
+              Text(
+                'Para eliminar tu cuenta y todos tus datos, usa la app EventaFlex de tu teléfono: '
+                'ahí te pediremos confirmar dos veces y tu contraseña.',
+                key: const ValueKey('eliminar-solo-telefono'),
+                style: textos.bodyMedium,
+              )
+            else ...[
             Text(
               'Borra tu negocio y todos tus datos de forma permanente. Te pediremos confirmar dos veces y tu contraseña.',
               style: textos.bodyMedium,
@@ -171,6 +181,7 @@ class _PantallaPrivacidadCuentaState extends ConsumerState<PantallaPrivacidadCue
                 key: const ValueKey('eliminando'),
                 style: textos.bodySmall,
               ),
+            ],
             ],
           ],
         ),

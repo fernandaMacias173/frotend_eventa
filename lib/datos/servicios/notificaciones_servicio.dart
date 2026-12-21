@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/data/latest_all.dart' as tz_datos;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../core/plataforma.dart';
 import '../../logica/plan_notificaciones.dart';
 
 /// Notificaciones locales del dispositivo (DERCAS 9): no usan internet ni
@@ -95,6 +96,23 @@ class ServicioNotificacionesLocal implements ServicioNotificaciones {
   }
 }
 
+/// Navegador (v2.30): sin notificaciones programadas; los avisos siguen en el Dashboard.
+class ServicioNotificacionesNulo implements ServicioNotificaciones {
+  const ServicioNotificacionesNulo();
+
+  /// null: no se ofrece "Activar notificaciones".
+  @override
+  Future<bool?> permitidas() async => null;
+
+  @override
+  Future<bool> pedirPermiso() async => false;
+
+  @override
+  Future<void> programar(List<NotificacionPlan> plan) async {}
+}
+
 final proveedorServicioNotificaciones = Provider<ServicioNotificaciones>(
-  (ref) => ServicioNotificacionesLocal(),
+  (ref) => ref.watch(proveedorCapacidades).notificaciones
+      ? ServicioNotificacionesLocal()
+      : const ServicioNotificacionesNulo(),
 );

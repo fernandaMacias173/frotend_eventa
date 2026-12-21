@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/plataforma.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
 import '../../../core/tema/medidas.dart';
@@ -106,7 +107,18 @@ class _PestanaPortafolioState extends ConsumerState<PestanaPortafolio> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    if (!ref.watch(proveedorCapacidades).archivosDelTelefono) {
+      return const EstadoPerfil(
+        key: ValueKey('portafolio-solo-telefono'),
+        mensaje: 'Tus trabajos realizados están guardados en tu teléfono. '
+            '$textoSoloTelefono',
+      );
+    }
+    return _contenido(context);
+  }
+
+  Widget _contenido(BuildContext context) => Scaffold(
         backgroundColor: Colors.transparent,
         floatingActionButton: FloatingActionButton.extended(
           key: const ValueKey('nuevo-trabajo'),

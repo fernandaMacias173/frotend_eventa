@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/plataforma.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../core/utilidades/errores.dart';
@@ -671,16 +672,19 @@ class _FormularioState extends ConsumerState<_Formulario> {
             if (PerfilRubro.usaHoraServicio(rubro)) _horaServicio(),
           ]),
           _seccion('3. Artículos del catálogo', [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                key: const ValueKey('cotizacion-maqueta'),
-                onPressed: _abrirMaqueta,
-                icon: const Icon(Icons.view_in_ar_outlined),
-                label: const Text('Maqueta visual'),
+            // La Maqueta guarda fotos en el teléfono; llega a la web en la Etapa 5.
+            if (ref.watch(proveedorCapacidades).archivosDelTelefono) ...[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  key: const ValueKey('cotizacion-maqueta'),
+                  onPressed: _abrirMaqueta,
+                  icon: const Icon(Icons.view_in_ar_outlined),
+                  label: const Text('Maqueta visual'),
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
+              const SizedBox(height: 8),
+            ],
             // Combos rápidos guardados en el teléfono (v2.17).
             if (uidSesion(ref) case final uid?)
               BarraCombos(

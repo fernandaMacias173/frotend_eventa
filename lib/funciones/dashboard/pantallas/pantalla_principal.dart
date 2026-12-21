@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/plataforma.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/errores.dart';
@@ -175,11 +176,13 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
                       value: 'apariencia',
                       child: Text('Apariencia'),
                     ),
-                    const PopupMenuItem(
-                      key: ValueKey('menu-seguridad'),
-                      value: 'seguridad',
-                      child: Text('Seguridad'),
-                    ),
+                    // Huella o PIN del teléfono: no existe en la web (v2.30).
+                    if (ref.read(proveedorCapacidades).bloqueoLocal)
+                      const PopupMenuItem(
+                        key: ValueKey('menu-seguridad'),
+                        value: 'seguridad',
+                        child: Text('Seguridad'),
+                      ),
                     const PopupMenuItem(
                       key: ValueKey('menu-soporte'),
                       value: 'soporte',
