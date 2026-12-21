@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/dinero.dart';
+import '../../../logica/maqueta/plantilla_maqueta.dart';
 import '../../../logica/maqueta/presupuesto_maqueta.dart';
 import '../maqueta_controlador.dart';
 import 'vista_articulo.dart';
@@ -106,8 +107,11 @@ class _PanelPresupuestoState extends State<PanelPresupuesto> {
 
 /// Nombre para "Guardar Plantilla", con el desglose a la vista.
 class DialogoGuardar extends StatefulWidget {
-  const DialogoGuardar({super.key, required this.controlador});
+  const DialogoGuardar({super.key, required this.controlador, this.sincronizada = false});
   final MaquetaControlador controlador;
+
+  /// v2.31: con la sincronización encendida la plantilla queda en la cuenta.
+  final bool sincronizada;
 
   @override
   State<DialogoGuardar> createState() => _DialogoGuardarState();
@@ -134,6 +138,7 @@ class _DialogoGuardarState extends State<DialogoGuardar> {
           controller: _nombre,
           autofocus: true,
           textCapitalization: TextCapitalization.sentences,
+          maxLength: maxNombrePlantilla,
           decoration: const InputDecoration(labelText: 'Nombre'),
           onChanged: (_) => setState(() {}),
         ),
@@ -142,14 +147,17 @@ class _DialogoGuardarState extends State<DialogoGuardar> {
         _fila('Envío y montaje', r.envio),
         _fila('Total todo incluido', r.total, fuerte: true),
         const SizedBox(height: 8),
-        Text('Se guarda solo en este teléfono, para reutilizarla en otras maquetas.',
+        Text(
+            widget.sincronizada
+                ? 'Se guarda en tu cuenta: la reutilizas en otras maquetas, en el teléfono y en la computadora.'
+                : 'Se guarda solo en este teléfono, para reutilizarla en otras maquetas.',
             style: TextStyle(fontSize: 12, color: context.colorTexto.withValues(alpha: .7))),
       ]),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
         FilledButton(
           key: const ValueKey('maqueta-confirmar-guardar'),
-          onPressed: valido ? () => Navigator.pop(context, _nombre.text.trim()) : null,
+          onPressed: valido ? () => Navigator.pop(context, nombrePlantillaValido(_nombre.text)) : null,
           child: const Text('Guardar'),
         ),
       ],

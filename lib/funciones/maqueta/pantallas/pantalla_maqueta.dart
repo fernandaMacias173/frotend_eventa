@@ -375,7 +375,7 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
 
   Future<void> _guardar() async {
     if (_c.elementos.isEmpty) return _aviso('Agrega al menos un artículo antes de guardar.');
-    final nombre = await showDialog<String>(context: context, builder: (_) => DialogoGuardar(controlador: _c));
+    final nombre = await showDialog<String>(context: context, builder: (_) => DialogoGuardar(controlador: _c, sincronizada: ref.read(proveedorCapacidades).sincronizacion));
     if (nombre == null) return;
     _c.guardarPlantilla(nombre);
     await _guardarPlantillas();

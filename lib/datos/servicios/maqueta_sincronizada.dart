@@ -231,7 +231,7 @@ class MaquetaSincronizada implements AlmacenMaqueta {
   Map<String, Object> _camposPlantilla(PlantillaMaqueta p) {
     final j = p.aJson();
     return {
-      'nombre': p.nombre,
+      'nombre': nombrePlantillaValido(p.nombre),
       'presupuestoCentavos': p.presupuestoCentavos,
       'envioCentavos': p.envioCentavos,
       'colocaciones': j['colocaciones']!,
