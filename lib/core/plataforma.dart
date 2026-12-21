@@ -10,7 +10,7 @@ class Capacidades {
   final bool web;
 
   /// v2.31: Maqueta y Portafolio sincronizados con Firestore y el Worker. Se
-  /// enciende al compilar (`--dart-define=EVENTAFLEX_SINCRONIZACION=1`) solo
+  /// enciende al compilar (`--dart-define=EVENTAFLEX_SINCRONIZACION=true`; con `=1` queda apagada) solo
   /// después de publicar las reglas y el Worker v2.31. Apagada, el teléfono
   /// sigue con sus archivos locales como hasta ahora.
   final bool sincronizacion;
