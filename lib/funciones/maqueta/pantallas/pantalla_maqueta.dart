@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -10,11 +9,13 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/plataforma.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../core/utilidades/fechas.dart';
+import '../../../datos/servicios/almacen_maqueta.dart';
+import '../../../datos/servicios/imagenes_privadas.dart' show ErrorImagenPrivada;
 import '../../../datos/servicios/maqueta_local.dart';
 import '../../../datos/servicios/operacion_local.dart';
 import '../../../logica/maqueta/pieza_maqueta.dart';
@@ -31,8 +32,9 @@ import '../widgets/vista_plantillas.dart';
 import 'pantalla_recorte.dart';
 
 /// Maqueta Visual (DERCAS 12.7): se abre desde el Cotizador y devuelve un
-/// [ResultadoMaqueta] con "Añadir a Cotización". Lee catálogo y agenda; no
-/// escribe en Firestore.
+/// [ResultadoMaqueta] con "Añadir a Cotización". La composición en curso no
+/// escribe en Firestore; con la sincronización (v2.31) sí se guardan las
+/// piezas, los recortes y las plantillas. Las fotos del espacio nunca se suben.
 class PantallaMaqueta extends ConsumerStatefulWidget {
   const PantallaMaqueta({super.key, this.fechaClave, this.excluirId});
 
@@ -53,7 +55,7 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
   final _panel = GlobalKey();
   final _selector = ImagePicker();
   bool _exportando = false;
-  MaquetaLocal? _local;
+  AlmacenMaqueta? _local;
   String _rubro = '';
 
   /// Categorías del perfil (y las que ya usan los artículos o piezas).
@@ -71,7 +73,7 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
 
   Future<void> _abrirLocal() async {
     try {
-      final local = await ref.read(proveedorAbrirMaquetaLocal)(_uid);
+      final local = await ref.read(proveedorAbrirAlmacenMaqueta)(_uid);
       final recortes = await local.cargarRecortes();
       final plantillas = await local.cargarPlantillas();
       final fondos = await local.cargarFondos();
@@ -81,7 +83,7 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
       _c.cargarGuardado(recortes: recortes, plantillas: plantillas, piezas: piezas, rutaPieza: local.rutaPieza);
       setState(() => _fondos = fondos);
     } catch (_) {
-      if (mounted) _aviso('No se pudieron abrir los recortes y plantillas guardados en el teléfono.');
+      if (mounted) _aviso('No se pudieron abrir tus recortes, piezas y plantillas. Revisa tu conexión.');
     }
   }
 
@@ -98,9 +100,18 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
       ));
   }
 
-  Future<String?> _elegirFoto(ImageSource origen, {double maxLado = 2000}) async {
+  /// Motivo claro del fallo: topes, conexión o permisos; si no, [generico].
+  static String _motivo(Object e, String generico) => switch (e) {
+        StateError(:final message) => message,
+        ErrorImagenPrivada(:final mensaje) => mensaje,
+        _ => generico,
+      };
+
+  /// Bytes de la foto elegida (v2.31: sin rutas de archivo, sirve también en la web).
+  Future<Uint8List?> _elegirFoto(ImageSource origen, {double maxLado = 2000}) async {
     try {
-      return (await _selector.pickImage(source: origen, maxWidth: maxLado, maxHeight: maxLado, imageQuality: 90))?.path;
+      final foto = await _selector.pickImage(source: origen, maxWidth: maxLado, maxHeight: maxLado, imageQuality: 90);
+      return await foto?.readAsBytes();
     } catch (_) {
       _aviso('No se pudo abrir la ${origen == ImageSource.camera ? 'cámara' : 'galería'}. Revisa los permisos de la app.');
       return null;
@@ -152,19 +163,20 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
       if (elegida != null) _c.cambiarFondo(elegida);
       return;
     }
-    final ruta = await _elegirFoto(opcion == 'camara' ? ImageSource.camera : ImageSource.gallery);
-    if (ruta == null) return;
-    _c.cambiarFondo(ruta);
-    // Se guarda en el teléfono para reutilizarla; nunca se sube (LOPDP).
+    final foto = await _elegirFoto(opcion == 'camara' ? ImageSource.camera : ImageSource.gallery);
+    if (foto == null) return;
+    // Se guarda en el teléfono (en la web, solo mientras la maqueta está
+    // abierta) para reutilizarla; nunca se sube (LOPDP, DERCAS 18).
+    final local = _local;
     try {
-      final local = _local;
-      if (local == null) return;
-      final guardada = await local.guardarFondo(ruta);
+      if (local == null) throw StateError('sin almacén');
+      final guardada = await local.guardarFondo(foto);
       final fondos = await local.cargarFondos();
       if (!mounted) return;
+      _c.cambiarFondo(guardada);
       setState(() => _fondos = fondos);
-      if (_c.fotoFondo == ruta) _c.cambiarFondo(guardada);
     } catch (_) {
+      _c.cambiarFondo(ImagenesEnMemoria.guardar(foto));
       if (mounted) _aviso('No se pudo guardar la foto del espacio para otras maquetas.');
     }
   }
@@ -187,22 +199,18 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
         MaterialPageRoute(builder: (_) => PantallaRecorte(titulo: titulo, cargarBytes: bytes)),
       );
 
-  void _borrarTemporal(String ruta) => unawaited(File(ruta).delete().then((_) {}, onError: (_) {}));
-
   /// Recorta y guarda el PNG en el teléfono ligado al artículo (12.7).
   Future<void> _recortar(ArticuloMaqueta a, Future<Uint8List> Function() bytes) async {
     final r = await _abrirRecorte(a.item.nombre, bytes);
     if (r == null || !mounted) return;
     final local = _local;
-    if (local == null) return _aviso('No se pudo guardar el recorte en el teléfono.');
+    if (local == null) return _aviso('No se pudo guardar el recorte.');
     try {
-      final guardado = await local.guardarRecorte(a.id, r.ruta, r.proporcion);
+      final guardado = await local.guardarRecorte(a.id, r.png, r.proporcion);
       _c.ponerRecorte(a.id, guardado);
       _aviso('Recorte guardado para ${a.item.nombre}.');
-    } catch (_) {
-      if (mounted) _aviso('No se pudo guardar el recorte en el teléfono.');
-    } finally {
-      _borrarTemporal(r.ruta);
+    } catch (e) {
+      if (mounted) _aviso(_motivo(e, 'No se pudo guardar el recorte.'));
     }
   }
 
@@ -213,9 +221,9 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
   }
 
   Future<void> _recortarDesde(ArticuloMaqueta a, ImageSource origen) async {
-    final ruta = await _elegirFoto(origen, maxLado: ladoMaximoRecorte.toDouble());
-    if (ruta == null || !mounted) return;
-    await _recortar(a, () => File(ruta).readAsBytes());
+    final foto = await _elegirFoto(origen, maxLado: ladoMaximoRecorte.toDouble());
+    if (foto == null || !mounted) return;
+    await _recortar(a, () async => foto);
   }
 
   /// Mantener presionado un artículo: opciones de su recorte; en una pieza,
@@ -240,8 +248,8 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
         try {
           await _local?.quitarRecorte(a.id);
           _c.ponerRecorte(a.id, null);
-        } catch (_) {
-          _aviso('No se pudo quitar el recorte.');
+        } catch (e) {
+          _aviso(_motivo(e, 'No se pudo quitar el recorte.'));
         }
     }
   }
@@ -268,8 +276,8 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
       try {
         await local?.actualizarPieza(nueva);
         _c.ponerPieza(nueva);
-      } catch (_) {
-        if (mounted) _aviso('No se pudo guardar la pieza en el teléfono.');
+      } catch (e) {
+        if (mounted) _aviso(_motivo(e, 'No se pudo guardar la pieza.'));
       }
       return;
     }
@@ -288,17 +296,17 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
     try {
       await local?.quitarPieza(pieza);
       _c.quitarPieza(pieza);
-    } catch (_) {
-      if (mounted) _aviso('No se pudo borrar la pieza.');
+    } catch (e) {
+      if (mounted) _aviso(_motivo(e, 'No se pudo borrar la pieza.'));
     }
   }
 
-  Future<DatosPieza?> _dialogoPieza({PiezaMaqueta? pieza, String? rutaFoto}) => showDialog<DatosPieza>(
+  Future<DatosPieza?> _dialogoPieza({PiezaMaqueta? pieza, Uint8List? png}) => showDialog<DatosPieza>(
         context: context,
         builder: (_) => DialogoPieza(
           categorias: _categoriasNegocio,
           articulos: _c.delCatalogo,
-          rutaFoto: rutaFoto,
+          png: png,
           pieza: pieza,
         ),
       );
@@ -306,32 +314,30 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
   /// Foto nueva → recorte → pieza nueva (categoría) o basada en un artículo,
   /// con precio libre → "Mis piezas", colocada en el lienzo (v2.29).
   Future<void> _crearPieza(ImageSource origen) async {
-    final ruta = await _elegirFoto(origen, maxLado: ladoMaximoRecorte.toDouble());
-    if (ruta == null || !mounted) return;
-    final r = await _abrirRecorte('Nueva pieza', () => File(ruta).readAsBytes());
+    final foto = await _elegirFoto(origen, maxLado: ladoMaximoRecorte.toDouble());
+    if (foto == null || !mounted) return;
+    final r = await _abrirRecorte('Nueva pieza', () async => foto);
     if (r == null || !mounted) return;
     try {
-      final datos = await _dialogoPieza(rutaFoto: r.ruta);
+      final datos = await _dialogoPieza(png: r.png);
       if (datos == null || !mounted) return;
       final local = _local;
-      if (local == null) return _aviso('No se pudo guardar la pieza en el teléfono.');
+      if (local == null) return _aviso('No se pudo guardar la pieza.');
       final pieza = await local.crearPieza(
         inventarioId: datos.inventarioId,
         categoria: datos.categoria,
         tope: datos.tope,
         nombre: datos.nombre,
         precioCentavos: datos.precioCentavos,
-        rutaPng: r.ruta,
+        png: r.png,
         proporcion: r.proporcion,
       );
       _c.ponerPieza(pieza);
       final nueva = _c.buscar(pieza.clave);
       if (nueva != null) _colocar(nueva);
       if (mounted) _aviso('Pieza guardada en Mis piezas: ${pieza.nombre}, ${Dinero.formatear(pieza.precioCentavos)}.');
-    } catch (_) {
-      if (mounted) _aviso('No se pudo guardar la pieza en el teléfono.');
-    } finally {
-      _borrarTemporal(r.ruta);
+    } catch (e) {
+      if (mounted) _aviso(_motivo(e, 'No se pudo guardar la pieza.'));
     }
   }
 
@@ -361,8 +367,8 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
   Future<void> _guardarPlantillas() async {
     try {
       await _local?.guardarPlantillas(_c.plantillas);
-    } catch (_) {
-      if (mounted) _aviso('No se pudieron guardar las plantillas en el teléfono.');
+    } catch (e) {
+      if (mounted) _aviso(_motivo(e, 'No se pudieron guardar las plantillas.'));
     }
   }
 
@@ -388,7 +394,9 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text('¿Borrar "${p.nombre}"?'),
-        content: const Text('Se borra solo de este teléfono.'),
+        content: Text(ref.read(proveedorCapacidades).sincronizacion
+            ? 'Se borra en el teléfono y en la web.'
+            : 'Se borra solo de este teléfono.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
           FilledButton(key: const ValueKey('maqueta-confirmar-borrar'), onPressed: () => Navigator.pop(context, true), child: const Text('Borrar')),
@@ -411,10 +419,10 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
       final imagen = await limite.toImage(pixelRatio: 2.5);
       final bytes = await imagen.toByteData(format: ui.ImageByteFormat.png);
       imagen.dispose();
-      final archivo = File('${(await getTemporaryDirectory()).path}/maqueta_${DateTime.now().millisecondsSinceEpoch}.png');
-      await archivo.writeAsBytes(bytes!.buffer.asUint8List());
+      final nombre = 'maqueta_${DateTime.now().millisecondsSinceEpoch}.png';
       await SharePlus.instance.share(ShareParams(
-        files: [XFile(archivo.path, mimeType: 'image/png')],
+        files: [XFile.fromData(bytes!.buffer.asUint8List(), mimeType: 'image/png', name: nombre)],
+        fileNameOverrides: [nombre],
         text: 'Así quedaría la decoración de tu evento. Total todo incluido: ${Dinero.formatear(_c.resumen.total)} '
             '(artículos, envío y montaje).',
       ));

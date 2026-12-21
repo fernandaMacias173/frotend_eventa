@@ -108,7 +108,7 @@ class _PestanaPortafolioState extends ConsumerState<PestanaPortafolio> {
 
   @override
   Widget build(BuildContext context) {
-    if (!ref.watch(proveedorCapacidades).archivosDelTelefono) {
+    if (!ref.watch(proveedorCapacidades).maquetaYPortafolio) {
       return const EstadoPerfil(
         key: ValueKey('portafolio-solo-telefono'),
         mensaje: 'Tus trabajos realizados están guardados en tu teléfono. '

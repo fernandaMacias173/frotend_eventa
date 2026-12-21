@@ -9,6 +9,10 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../core/plataforma.dart';
 import '../../logica/portafolio.dart';
+import '../servicios/imagenes_privadas.dart';
+import 'portafolio_sincronizado.dart';
+import '../servicios/migracion_sincronizacion.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 /// Portafolio de trabajos realizados (DERCAS 12.2, v2.15).
 ///
@@ -192,5 +196,21 @@ class PortafolioNoDisponible implements PortafolioRepositorio {
   Future<Uint8List?> foto(TrabajoPortafolio trabajo) async => null;
 }
 
-final proveedorPortafolioRepositorio = Provider<PortafolioRepositorio>((ref) =>
-    ref.watch(proveedorCapacidades).archivosDelTelefono ? PortafolioLocal() : const PortafolioNoDisponible());
+/// v2.31: con la sincronización encendida, el Portafolio vive en Firestore y
+/// el Worker (teléfono y web); si no, en el teléfono como hasta ahora.
+final proveedorPortafolioRepositorio = Provider<PortafolioRepositorio>((ref) {
+  final c = ref.watch(proveedorCapacidades);
+  if (c.sincronizacion) {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid != null) {
+      return PortafolioSincronizado(
+        uid: uid,
+        firestore: FirebaseFirestore.instance,
+        imagenes: ref.watch(proveedorImagenesPrivadas),
+        // Solo el teléfono tiene una copia local que subir.
+        migrar: c.web ? null : (nube) => MigracionSincronizacion(uid: uid).portafolio(PortafolioLocal(), nube),
+      );
+    }
+  }
+  return c.archivosDelTelefono ? PortafolioLocal() : const PortafolioNoDisponible();
+});

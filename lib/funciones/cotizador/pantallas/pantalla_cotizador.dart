@@ -673,7 +673,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
           ]),
           _seccion('3. Artículos del catálogo', [
             // La Maqueta guarda fotos en el teléfono; llega a la web en la Etapa 5.
-            if (ref.watch(proveedorCapacidades).archivosDelTelefono) ...[
+            if (ref.watch(proveedorCapacidades).maquetaYPortafolio) ...[
               Align(
                 alignment: Alignment.centerLeft,
                 child: OutlinedButton.icon(

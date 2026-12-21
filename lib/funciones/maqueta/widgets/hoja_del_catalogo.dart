@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'imagen_maqueta.dart';
 
 // Compatibilidad con F0: material_ui no es una dependencia aprobada.
 // ignore: deprecated_member_use
@@ -151,7 +151,7 @@ Future<String?> elegirFondoGuardado(BuildContext context, List<String> fondos) =
               onTap: () => Navigator.pop(context, ruta),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(14),
-                child: Image.file(File(ruta), fit: BoxFit.cover, cacheWidth: 300),
+                child: ImagenMaqueta(ruta: ruta, fit: BoxFit.cover, cacheWidth: 300),
               ),
             ),
           ),

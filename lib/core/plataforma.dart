@@ -5,9 +5,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Las pantallas preguntan aquí en lugar de revisar `kIsWeb` por su cuenta,
 /// y las pruebas pueden simular la web en el teléfono.
 class Capacidades {
-  const Capacidades({this.web = kIsWeb});
+  const Capacidades({this.web = kIsWeb, this.sincronizacion = sincronizacionActiva});
 
   final bool web;
+
+  /// v2.31: Maqueta y Portafolio sincronizados con Firestore y el Worker. Se
+  /// enciende al compilar (`--dart-define=EVENTAFLEX_SINCRONIZACION=1`) solo
+  /// después de publicar las reglas y el Worker v2.31. Apagada, el teléfono
+  /// sigue con sus archivos locales como hasta ahora.
+  final bool sincronizacion;
+
+  /// ¿Se muestran la Maqueta y el Portafolio? En el teléfono, siempre; en la
+  /// web, solo con la sincronización encendida.
+  bool get maquetaYPortafolio => !web || sincronizacion;
 
   /// Huella o PIN del teléfono (`local_auth`): no existe en el navegador.
   bool get bloqueoLocal => !web;
@@ -22,6 +32,8 @@ class Capacidades {
   /// con la sincronización de la Etapa 5 (DERCAS 12.2 y 12.7).
   bool get archivosDelTelefono => !web;
 }
+
+const sincronizacionActiva = bool.fromEnvironment('EVENTAFLEX_SINCRONIZACION');
 
 final proveedorCapacidades = Provider<Capacidades>((ref) => const Capacidades());
 

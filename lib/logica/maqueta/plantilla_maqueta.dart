@@ -28,14 +28,21 @@ class PlantillaMaqueta {
     required this.presupuestoCentavos,
     required this.envioCentavos,
     required this.colocaciones,
+    this.id,
   });
 
+  /// v2.31: id del documento sincronizado; null si solo está en el teléfono.
+  final String? id;
   final String nombre;
   final int presupuestoCentavos;
   final int envioCentavos;
   final List<Colocacion> colocaciones;
 
+  PlantillaMaqueta conId(String id) =>
+      PlantillaMaqueta(id: id, nombre: nombre, presupuestoCentavos: presupuestoCentavos, envioCentavos: envioCentavos, colocaciones: colocaciones);
+
   Map<String, Object> aJson() => {
+        'id': ?id,
         'nombre': nombre,
         'presupuesto': presupuestoCentavos,
         'envio': envioCentavos,
@@ -43,6 +50,7 @@ class PlantillaMaqueta {
       };
 
   static PlantillaMaqueta desdeJson(Map<String, Object?> j) => PlantillaMaqueta(
+        id: j['id'] as String?,
         nombre: j['nombre']! as String,
         presupuestoCentavos: (j['presupuesto']! as num).toInt(),
         envioCentavos: (j['envio']! as num).toInt(),

@@ -1,25 +1,25 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../logica/maqueta/pieza_maqueta.dart';
 import '../../logica/maqueta/plantilla_maqueta.dart';
+import '../../core/plataforma.dart';
+import 'almacen_maqueta.dart';
+import 'imagenes_privadas.dart';
+import 'maqueta_sincronizada.dart';
+import 'migracion_sincronizacion.dart';
 
-/// Recorte (PNG transparente) de un artículo, guardado en el teléfono.
-class RecorteArticulo {
-  const RecorteArticulo(this.ruta, this.proporcion);
-  final String ruta;
-
-  /// Ancho / alto del recorte.
-  final double proporcion;
-}
+export 'almacen_maqueta.dart' show AlmacenMaqueta, RecorteArticulo;
 
 /// Maqueta Visual (DERCAS 12.7): todo lo que la maqueta guarda vive en la
 /// carpeta privada de la app, separada por cuenta (`uid`). No se sube nada
 /// a Firestore ni a Cloudinary; se borra al desinstalar la app.
-class MaquetaLocal {
+class MaquetaLocal implements AlmacenMaqueta {
   MaquetaLocal(this.carpeta);
   final Directory carpeta;
 
@@ -60,6 +60,7 @@ class MaquetaLocal {
   Directory get _carpetaRecortes => Directory('${carpeta.path}/recortes');
 
   /// inventarioId → recorte. Se omiten los que perdieron su archivo.
+  @override
   Future<Map<String, RecorteArticulo>> cargarRecortes() async {
     final json = await _leerJson(_indiceRecortes);
     if (json is! Map) return {};
@@ -78,13 +79,14 @@ class MaquetaLocal {
         for (final MapEntry(:key, :value) in recortes.entries) key: {'archivo': _nombre(value.ruta), 'proporcion': value.proporcion},
       });
 
-  /// Copia el PNG recortado como recorte del artículo (reemplaza el anterior).
-  Future<RecorteArticulo> guardarRecorte(String inventarioId, String rutaPng, double proporcion) async {
+  /// Guarda el PNG recortado como recorte del artículo (reemplaza el anterior).
+  @override
+  Future<RecorteArticulo> guardarRecorte(String inventarioId, Uint8List png, double proporcion) async {
     await _carpetaRecortes.create(recursive: true);
     final recortes = await cargarRecortes();
     final anterior = recortes[inventarioId];
     final destino = '${_carpetaRecortes.path}/${inventarioId}_${DateTime.now().microsecondsSinceEpoch}.png';
-    await File(rutaPng).copy(destino);
+    await File(destino).writeAsBytes(png, flush: true);
     final nuevo = RecorteArticulo(destino, proporcion);
     recortes[inventarioId] = nuevo;
     await _guardarIndiceRecortes(recortes);
@@ -92,6 +94,7 @@ class MaquetaLocal {
     return nuevo;
   }
 
+  @override
   Future<void> quitarRecorte(String inventarioId) async {
     final recortes = await cargarRecortes();
     final anterior = recortes.remove(inventarioId);
@@ -108,6 +111,7 @@ class MaquetaLocal {
   Directory get _carpetaFondos => Directory('${carpeta.path}/fondos');
 
   /// Fotos de espacios, de la más reciente a la más vieja.
+  @override
   Future<List<String>> cargarFondos() async {
     final json = await _leerJson(_indiceFondos);
     if (json is! List) return [];
@@ -119,10 +123,11 @@ class MaquetaLocal {
     return rutas;
   }
 
-  Future<String> guardarFondo(String rutaOrigen) async {
+  @override
+  Future<String> guardarFondo(Uint8List foto) async {
     await _carpetaFondos.create(recursive: true);
     final destino = '${_carpetaFondos.path}/fondo_${DateTime.now().microsecondsSinceEpoch}.jpg';
-    await File(rutaOrigen).copy(destino);
+    await File(destino).writeAsBytes(foto, flush: true);
     final rutas = [destino, ...await cargarFondos()];
     while (rutas.length > maxFondos) {
       await _borrar(rutas.removeLast());
@@ -143,9 +148,11 @@ class MaquetaLocal {
   Directory get _carpetaPiezas => Directory('${carpeta.path}/piezas');
 
   /// Ruta del PNG de una pieza.
+  @override
   String rutaPieza(PiezaMaqueta p) => '${_carpetaPiezas.path}/${p.archivo}';
 
   /// Piezas guardadas; se omiten las dañadas o sin su PNG.
+  @override
   Future<List<PiezaMaqueta>> cargarPiezas() async {
     final json = await _leerJson(_indicePiezas);
     if (json is! List) return [];
@@ -164,14 +171,15 @@ class MaquetaLocal {
   Future<void> _guardarIndicePiezas(List<PiezaMaqueta> piezas) =>
       _escribirJson(_indicePiezas, [for (final p in piezas) p.aJson()]);
 
-  /// Crea una pieza copiando el PNG recortado.
+  /// Crea una pieza guardando el PNG recortado.
+  @override
   Future<PiezaMaqueta> crearPieza({
     required String? inventarioId,
     String categoria = '',
     int? tope,
     required String nombre,
     required int precioCentavos,
-    required String rutaPng,
+    required Uint8List png,
     required double proporcion,
   }) async {
     await _carpetaPiezas.create(recursive: true);
@@ -186,17 +194,19 @@ class MaquetaLocal {
       archivo: 'pieza_$id.png',
       proporcion: proporcion,
     );
-    await File(rutaPng).copy(rutaPieza(pieza));
+    await File(rutaPieza(pieza)).writeAsBytes(png, flush: true);
     await _guardarIndicePiezas([...await cargarPiezas(), pieza]);
     return pieza;
   }
 
   /// Cambia nombre o precio de una pieza (el PNG no cambia).
+  @override
   Future<void> actualizarPieza(PiezaMaqueta pieza) async {
     final piezas = await cargarPiezas();
     await _guardarIndicePiezas([for (final p in piezas) p.id == pieza.id ? pieza : p]);
   }
 
+  @override
   Future<void> quitarPieza(PiezaMaqueta pieza) async {
     final piezas = (await cargarPiezas())..removeWhere((p) => p.id == pieza.id);
     await _guardarIndicePiezas(piezas);
@@ -207,6 +217,7 @@ class MaquetaLocal {
 
   File get _indicePlantillas => File('${carpeta.path}/plantillas.json');
 
+  @override
   Future<List<PlantillaMaqueta>> cargarPlantillas() async {
     final json = await _leerJson(_indicePlantillas);
     if (json is! List) return [];
@@ -221,9 +232,32 @@ class MaquetaLocal {
     return plantillas;
   }
 
+  @override
   Future<void> guardarPlantillas(List<PlantillaMaqueta> plantillas) =>
       _escribirJson(_indicePlantillas, [for (final p in plantillas) p.aJson()]);
 }
 
 /// Abre el almacén de la cuenta; en pruebas se cambia por una carpeta temporal.
 final proveedorAbrirMaquetaLocal = Provider<Future<MaquetaLocal> Function(String uid)>((ref) => MaquetaLocal.abrir);
+
+/// Almacén que usa la pantalla (v2.31): el del teléfono o, con la
+/// sincronización encendida, el de Firestore y el Worker. En el teléfono las
+/// fotos del espacio siguen en su carpeta local; en la web, solo en memoria.
+final proveedorAbrirAlmacenMaqueta = Provider<Future<AlmacenMaqueta> Function(String uid)>((ref) {
+  final capacidades = ref.watch(proveedorCapacidades);
+  final abrirLocal = ref.watch(proveedorAbrirMaquetaLocal);
+  if (!capacidades.sincronizacion) return abrirLocal;
+  final imagenes = ref.watch(proveedorImagenesPrivadas);
+  return (uid) async {
+    final local = capacidades.web ? null : await abrirLocal(uid);
+    final nube = MaquetaSincronizada(uid: uid, firestore: FirebaseFirestore.instance, imagenes: imagenes, fondos: local);
+    if (local != null) {
+      // Sube una vez lo que había en el teléfono. Si falla, se reintenta la
+      // próxima vez; los archivos locales no se borran nunca.
+      try {
+        await MigracionSincronizacion(uid: uid).maqueta(local, nube);
+      } catch (_) {}
+    }
+    return nube;
+  };
+});

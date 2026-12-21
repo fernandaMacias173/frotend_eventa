@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 // Compatibilidad con F0: material_ui no es una dependencia aprobada.
 // ignore: deprecated_member_use
@@ -19,7 +19,7 @@ typedef DatosPieza = ({String? inventarioId, String categoria, String nombre, in
 /// stock). En las dos el precio es libre y solo vale para la cotización: el
 /// Inventario no cambia.
 class DialogoPieza extends StatefulWidget {
-  const DialogoPieza({super.key, required this.categorias, required this.articulos, this.rutaFoto, this.pieza});
+  const DialogoPieza({super.key, required this.categorias, required this.articulos, this.png, this.pieza});
 
   /// Categorías del negocio para una pieza nueva.
   final List<String> categorias;
@@ -28,7 +28,8 @@ class DialogoPieza extends StatefulWidget {
   final List<ArticuloMaqueta> articulos;
 
   /// Recorte nuevo (al crear) para la vista previa.
-  final String? rutaFoto;
+  /// Vista previa del recorte nuevo (v2.31: en memoria).
+  final Uint8List? png;
 
   /// Pieza existente (al editar).
   final PiezaMaqueta? pieza;
@@ -117,13 +118,13 @@ class _DialogoPiezaState extends State<DialogoPieza> {
       title: Text(widget.pieza == null ? 'Guardar pieza' : 'Editar pieza'),
       content: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (widget.rutaFoto != null)
+          if (widget.png != null)
             Container(
               height: 100,
               margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(color: ColoresEventa.fondo, borderRadius: BorderRadius.circular(12)),
               padding: const EdgeInsets.all(6),
-              child: Image.file(File(widget.rutaFoto!), fit: BoxFit.contain),
+              child: Image.memory(widget.png!, fit: BoxFit.contain),
             ),
           SegmentedButton<bool>(
             showSelectedIcon: false,
