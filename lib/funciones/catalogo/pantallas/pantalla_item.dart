@@ -16,6 +16,9 @@ import '../../../logica/catalogo.dart';
 import '../../../logica/logo_negocio.dart';
 import '../../../logica/modalidad_cobro.dart';
 import '../../../logica/perfil_rubro.dart';
+import '../../../core/textos_app.dart';
+import '../textos_catalogo.dart';
+import '../../cotizador/textos_cotizador.dart';
 
 /// Crear o editar un artículo/servicio. Devuelve un mensaje al cerrar.
 class PantallaItem extends ConsumerStatefulWidget {
@@ -84,6 +87,7 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
   }
 
   Future<void> _elegirFoto() async {
+    final sinGaleria = context.textos.noAbreGaleria;
     try {
       final archivo = await ImagePicker().pickImage(
         source: ImageSource.gallery,
@@ -99,7 +103,7 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
         _error = null;
       });
     } catch (_) {
-      _mostrarError('No se pudo abrir la galería.');
+      _mostrarError(sinGaleria);
     }
   }
 
@@ -127,17 +131,17 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
         _error = null;
       });
       if (archivos.length > libres) {
-        _mostrarError('Un combo lleva máximo ${Catalogo.maxFotosCombo} fotos.');
+        _mostrarError(context.textos.comboMaxFotos('${Catalogo.maxFotosCombo}'));
       } else if (quedan > 0) {
         // Si la galería solo dejó elegir una, se pueden ir sumando de a una.
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(
-            content: Text('Foto agregada. Puedes sumar ${quedan == 1 ? '1 más' : '$quedan más'} con "Agregar otra foto".'),
+            content: Text(quedan == 1 ? context.textos.fotoAgregadaUna : context.textos.fotoAgregadaVarias('$quedan')),
           ));
       }
     } catch (_) {
-      _mostrarError('No se pudo abrir la galería.');
+      _mostrarError(context.textos.noAbreGaleria);
     }
   }
 
@@ -220,10 +224,10 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
       if (!mounted) return;
       Navigator.of(context).pop(
         resultado == ResultadoEscritura.pendiente
-            ? 'Guardado en el dispositivo. Se sincronizará al volver la conexión.'
+            ? context.textos.guardadoDispositivo
             : _editando
-            ? 'Cambios guardados.'
-            : 'Artículo creado.',
+            ? context.textos.cambiosGuardados
+            : context.textos.articuloCreado,
       );
     } on LogoException catch (fallo) {
       _mostrarError(fallo.mensaje);
@@ -239,7 +243,7 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
     final espacio = const SizedBox(height: 16);
     return Scaffold(
       appBar: AppBar(
-        title: Text(_editando ? 'Editar artículo' : 'Nuevo artículo'),
+        title: Text(_editando ? context.textos.editarArticulo : context.textos.nuevoArticulo),
       ),
       body: SafeArea(
         child: Center(
@@ -268,17 +272,17 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
                         onPressed: _guardando || _totalFotos >= Catalogo.maxFotosCombo ? null : _elegirFotosCombo,
                         icon: const Icon(Icons.add_photo_alternate_outlined),
                         label: Text(_totalFotos == 0
-                            ? 'Agregar fotos (hasta ${Catalogo.maxFotosCombo})'
+                            ? context.textos.agregarFotosHasta('${Catalogo.maxFotosCombo}')
                             : _totalFotos >= Catalogo.maxFotosCombo
-                                ? 'Combo completo (${Catalogo.maxFotosCombo}/${Catalogo.maxFotosCombo})'
-                                : 'Agregar otra foto ($_totalFotos/${Catalogo.maxFotosCombo})'),
+                                ? context.textos.comboCompleto('${Catalogo.maxFotosCombo}')
+                                : context.textos.agregarOtraFoto('$_totalFotos', '${Catalogo.maxFotosCombo}')),
                       ),
                     ] else ...[
                     if (_extras.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Text(
-                          'Solo los Combos llevan varias fotos: al guardar se queda la principal.',
+                          context.textos.soloCombosVariasFotos,
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
@@ -289,8 +293,8 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
                       icon: const Icon(Icons.add_photo_alternate_outlined),
                       label: Text(
                         _bytesFoto != null || _fotoPath.isNotEmpty
-                            ? 'Cambiar foto'
-                            : 'Añadir foto (opcional)',
+                            ? context.textos.cambiarFoto
+                            : context.textos.anadirFotoOpcional,
                       ),
                     ),
                     if (_bytesFoto != null || _fotoPath.isNotEmpty)
@@ -303,7 +307,7 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
                                 _fotoPath = '';
                               }),
                         icon: const Icon(Icons.hide_image_outlined),
-                        label: const Text('Quitar foto'),
+                        label: Text(context.textos.quitarFoto),
                       ),
                     ],
                     espacio,
@@ -313,8 +317,8 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
                       enabled: !_guardando,
                       maxLength: Catalogo.maxNombre,
                       textCapitalization: TextCapitalization.sentences,
-                      validator: Catalogo.validarNombre,
-                      decoration: const InputDecoration(labelText: 'Nombre'),
+                      validator: (v) => validarNombreArticulo(context.textos, v),
+                      decoration: InputDecoration(labelText: context.textos.nombreEtiqueta),
                     ),
                     espacio,
                     TextFormField(
@@ -325,9 +329,9 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
                       minLines: 2,
                       maxLines: 4,
                       textCapitalization: TextCapitalization.sentences,
-                      validator: Catalogo.validarDescripcion,
-                      decoration: const InputDecoration(
-                        labelText: 'Descripción (opcional)',
+                      validator: (v) => validarDescripcionArticulo(context.textos, v),
+                      decoration: InputDecoration(
+                        labelText: context.textos.descripcionOpcional,
                       ),
                     ),
                     espacio,
@@ -336,8 +340,8 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
                       initialValue: _categoria,
                       isExpanded: true,
                       onChanged: _guardando ? null : (v) => setState(() => _categoria = v),
-                      validator: (v) => v == null ? 'Elige una categoría.' : null,
-                      decoration: const InputDecoration(labelText: 'Categoría'),
+                      validator: (v) => v == null ? context.textos.eligeCategoria : null,
+                      decoration: InputDecoration(labelText: context.textos.categoriaEtiqueta),
                       items: [
                         for (final c in _opcionesCategoria)
                           DropdownMenuItem(value: c, child: Text(c)),
@@ -353,12 +357,12 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
                         FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                       ],
                       validator: (v) => Dinero.aCentavos(v ?? '') == null
-                          ? 'Escribe un precio válido, por ejemplo 1.234,56'
+                          ? context.textos.precioInvalido
                           : null,
-                      decoration: const InputDecoration(
-                        labelText: 'Precio unitario',
+                      decoration: InputDecoration(
+                        labelText: context.textos.precioUnitario,
                         prefixText: r'$ ',
-                        helperText: 'Usa coma para los centavos: 25,50',
+                        helperText: context.textos.precioAyuda,
                       ),
                     ),
                     espacio,
@@ -372,9 +376,9 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
                     espacio,
                     _Lista(
                       clave: 'item-control',
-                      etiqueta: 'Capacidad disponible',
+                      etiqueta: context.textos.capacidadDisponible,
                       valor: _control,
-                      opciones: Catalogo.controles,
+                      opciones: {for (final k in Catalogo.controles.keys) k: controlCapacidad(context.textos, k)},
                       habilitado: !_guardando,
                       alCambiar: (v) => setState(() => _control = v),
                     ),
@@ -385,17 +389,17 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
                         controller: _stock,
                         enabled: !_guardando,
                         keyboardType: TextInputType.number,
-                        validator: Catalogo.validarStock,
-                        decoration: const InputDecoration(
-                          labelText: 'Unidades en stock',
+                        validator: (v) => validarStockArticulo(context.textos, v),
+                        decoration: InputDecoration(
+                          labelText: context.textos.unidadesStock,
                         ),
                       ),
                     ],
                     espacio,
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Activo'),
-                      subtitle: const Text('Los inactivos no aparecen en el cotizador.'),
+                      title: Text(context.textos.activo),
+                      subtitle: Text(context.textos.inactivosAyuda),
                       value: _activo,
                       onChanged: _guardando ? null : (v) => setState(() => _activo = v),
                     ),
@@ -407,7 +411,7 @@ class _PantallaItemState extends ConsumerState<PantallaItem> {
                     ElevatedButton(
                       key: const ValueKey('guardar-item'),
                       onPressed: _guardando ? null : _guardar,
-                      child: Text(_guardando ? 'Guardando…' : 'Guardar'),
+                      child: Text(_guardando ? context.textos.perfilGuardando : context.textos.botonGuardar),
                     ),
                   ],
                 ),
@@ -449,13 +453,13 @@ class _SelectorCobro extends StatelessWidget {
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
     final ayuda = perfil == PerfilCobro.alquiler
-        ? 'Por día o por hora: al cotizar indicarás la duración.'
-        : 'Precio fijo: al cotizar solo indicas la cantidad.';
+        ? context.textos.ayudaCobroAlquiler
+        : context.textos.ayudaCobroFijo;
     return Column(
       key: const ValueKey('item-regla'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('¿Cómo cobras este artículo?', style: textos.titleSmall),
+        Text(context.textos.comoCobras, style: textos.titleSmall),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -466,7 +470,7 @@ class _SelectorCobro extends StatelessWidget {
                 key: ValueKey('regla-$r'),
                 avatar: Icon(_icono(r), size: 18),
                 showCheckmark: false,
-                label: Text(PerfilRubro.etiquetaModalidad(r, rubro)),
+                label: Text(modalidadRubro(context.textos, r, rubro)),
                 selected: valor == r,
                 onSelected: habilitado ? (_) => alCambiar(r) : null,
                 selectedColor: ColoresEventa.secundario,
@@ -599,7 +603,7 @@ class _EditorCollage extends StatelessWidget {
                       right: 4,
                       child: IconButton.filledTonal(
                         key: ValueKey('quitar-foto-$i'),
-                        tooltip: 'Quitar foto',
+                        tooltip: context.textos.quitarFoto,
                         visualDensity: VisualDensity.compact,
                         onPressed: habilitado ? () => alQuitar(i) : null,
                         icon: const Icon(Icons.close, size: 18),

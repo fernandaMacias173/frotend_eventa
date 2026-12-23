@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../cotizador/proforma_pdf.dart';
+import '../../../core/textos_app.dart';
 
 /// Vista previa del catálogo antes de enviarlo (F10).
 class PantallaVistaCatalogo extends ConsumerWidget {
@@ -18,7 +19,7 @@ class PantallaVistaCatalogo extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final salida = ref.read(proveedorSalidaPdf);
     return Scaffold(
-      appBar: AppBar(title: const Text('Vista previa')),
+      appBar: AppBar(title: Text(context.textos.vistaPrevia)),
       body: salida.vista(bytes),
       bottomNavigationBar: SafeArea(
         child: Padding(
@@ -28,7 +29,7 @@ class PantallaVistaCatalogo extends ConsumerWidget {
             // Abre el menú nativo de compartir; WhatsApp es una de sus opciones.
             onPressed: () => salida.compartir(bytes, nombreArchivo),
             icon: const Icon(Icons.share_outlined),
-            label: const Text('Compartir por WhatsApp u otra app'),
+            label: Text(context.textos.compartirWhatsappOtra),
           ),
         ),
       ),

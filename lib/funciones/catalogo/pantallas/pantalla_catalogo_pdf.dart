@@ -17,6 +17,9 @@ import '../../../logica/catalogo.dart';
 import '../pdf/catalogo_pdf.dart';
 import '../widgets/selector_plantilla.dart';
 import 'pantalla_vista_catalogo.dart';
+import '../../../core/textos_app.dart';
+import '../../cotizador/textos_cotizador.dart';
+import '../../../core/utilidades/dinero.dart';
 
 ProductoCatalogo productoDe(ItemInventario i) => ProductoCatalogo(
       id: i.id,
@@ -93,8 +96,8 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
         : _activos.isEmpty;
     if (sinProductos && !_conTrabajos) {
       _avisar(_activos.isEmpty
-          ? 'No tienes productos activos. Agrega o activa artículos en Catálogo para crear el PDF.'
-          : 'Marca al menos un producto para crear el catálogo.');
+          ? context.textos.noProductosActivos
+          : context.textos.marcaUnProducto);
       return null;
     }
     setState(() => _generando = true);
@@ -143,7 +146,7 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
         fotosTrabajos: fotosTrabajos,
       );
     } catch (_) {
-      if (mounted) _avisar('No se pudo generar el catálogo. Intenta de nuevo.');
+      if (mounted) _avisar(context.textos.catalogoNoGenerado);
       return null;
     } finally {
       if (mounted) setState(() => _generando = false);
@@ -172,16 +175,16 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
     // Los botones quedan activos: si no hay productos, se explica con un aviso.
     final listo = !_generando;
     return Scaffold(
-      appBar: AppBar(title: const Text('Catálogo PDF')),
+      appBar: AppBar(title: Text(context.textos.catalogoPdf)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
-          Text('Productos', style: textos.titleMedium),
+          Text(context.textos.productos, style: textos.titleMedium),
           const SizedBox(height: 8),
           SegmentedButton<bool>(
-            segments: const [
-              ButtonSegment(value: false, label: Text('Todo el catálogo', key: ValueKey('alcance-todo'))),
-              ButtonSegment(value: true, label: Text('Selección', key: ValueKey('alcance-seleccion'))),
+            segments: [
+              ButtonSegment(value: false, label: Text(context.textos.todoCatalogo, key: const ValueKey('alcance-todo'))),
+              ButtonSegment(value: true, label: Text(context.textos.seleccion, key: const ValueKey('alcance-seleccion'))),
             ],
             selected: {_personalizada},
             onSelectionChanged: (s) => setState(() => _personalizada = s.first),
@@ -189,8 +192,8 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
           const SizedBox(height: 8),
           Text(
             _personalizada
-                ? '${_marcados.length} de ${_activos.length} productos marcados.'
-                : 'Incluye tus ${_activos.length} productos activos.',
+                ? context.textos.productosMarcados('${_marcados.length}', '${_activos.length}')
+                : context.textos.incluyeProductos('${_activos.length}'),
             key: const ValueKey('resumen-seleccion'),
           ),
           if (_personalizada) ..._lista(),
@@ -198,8 +201,8 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
           SwitchListTile(
             key: const ValueKey('mostrar-precios'),
             contentPadding: EdgeInsets.zero,
-            title: const Text('Mostrar precios'),
-            subtitle: const Text('Se leen del catálogo al generar el PDF.'),
+            title: Text(context.textos.mostrarPrecios),
+            subtitle: Text(context.textos.preciosAyuda),
             value: _mostrarPrecios,
             onChanged: (v) => setState(() => _mostrarPrecios = v),
           ),
@@ -207,11 +210,13 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
             SwitchListTile(
               key: const ValueKey('incluir-portafolio'),
               contentPadding: EdgeInsets.zero,
-              title: const Text('Incluir trabajos del Portafolio'),
+              title: Text(context.textos.incluirPortafolio),
               subtitle: Text(
-                'Agrega la sección "Trabajos realizados" con tus '
-                '${_trabajos.length > CatalogoPdfReglas.maxTrabajos ? '${CatalogoPdfReglas.maxTrabajos} primeros' : '${_trabajos.length}'} '
-                '${_trabajos.length == 1 ? 'trabajo' : 'trabajos'} (en tu orden).',
+                _trabajos.length > CatalogoPdfReglas.maxTrabajos
+                    ? context.textos.incluirPrimerosTrabajos('${CatalogoPdfReglas.maxTrabajos}')
+                    : _trabajos.length == 1
+                        ? context.textos.incluirUnTrabajo
+                        : context.textos.incluirTrabajos('${_trabajos.length}'),
               ),
               value: _incluirPortafolio,
               onChanged: (v) => setState(() => _incluirPortafolio = v),
@@ -222,14 +227,15 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
             controller: _titulo,
             maxLength: CatalogoPdfReglas.maxTitulo,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              labelText: 'Título de portada (opcional)',
-              hintText: 'Ej.: Propuesta para Boda',
-              helperText: 'Si lo dejas vacío: "${CatalogoPdfReglas.tituloPorDefecto}".',
+            decoration: InputDecoration(
+              labelText: context.textos.tituloPortada,
+              hintText: context.textos.tituloPortadaEjemplo,
+              // El título por defecto sale en el PDF: se traduce en el paso 4.
+              helperText: context.textos.siVacio(CatalogoPdfReglas.tituloPorDefecto),
             ),
           ),
           const SizedBox(height: 16),
-          Text('Plantilla', style: textos.titleMedium),
+          Text(context.textos.plantilla, style: textos.titleMedium),
           const SizedBox(height: 8),
           SelectorPlantilla(seleccionada: _plantilla, alElegir: (p) => setState(() => _plantilla = p)),
         ],
@@ -243,7 +249,7 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
                 key: const ValueKey('ver-vista-previa'),
                 onPressed: listo ? _vistaPrevia : null,
                 icon: const Icon(Icons.visibility_outlined),
-                label: const Text('Vista previa'),
+                label: Text(context.textos.vistaPrevia),
               ),
             ),
             const SizedBox(width: 12),
@@ -254,7 +260,7 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
                 icon: _generando
                     ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.share_outlined),
-                label: const Text('Compartir'),
+                label: Text(context.textos.compartir),
               ),
             ),
           ]),
@@ -271,7 +277,7 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
         child: TextButton(
           key: const ValueKey('marcar-todos'),
           onPressed: () => setState(() => todos ? _marcados.clear() : _marcados.addAll(_activos.map((p) => p.id))),
-          child: Text(todos ? 'Quitar todos' : 'Marcar todos'),
+          child: Text(todos ? context.textos.quitarTodos : context.textos.marcarTodos),
         ),
       ),
       for (final p in _activos)
@@ -281,7 +287,7 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
           value: _marcados.contains(p.id),
           onChanged: (v) => setState(() => v == true ? _marcados.add(p.id) : _marcados.remove(p.id)),
           title: Text(p.nombre),
-          subtitle: Text('${p.categoria} · ${p.precioTexto}'),
+          subtitle: Text('${p.categoria} · ${Dinero.formatear(p.precioCentavos)}${sufijoPrecio(context.textos, p.reglaCobro)}'),
         ),
     ];
   }

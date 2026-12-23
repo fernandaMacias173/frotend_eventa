@@ -8,6 +8,7 @@ import '../../../core/tema/medidas.dart';
 import '../../../logica/flyer.dart';
 import '../../../logica/portafolio.dart';
 import 'miniatura_trabajo.dart';
+import '../../../core/textos_app.dart';
 
 /// Fotos candidatas del flyer, en dos grupos (Productos y Portafolio). Cada
 /// una muestra su número de orden cuando está elegida (máximo 4).
@@ -51,8 +52,8 @@ class SelectorFotosFlyer extends StatelessWidget {
           const SizedBox(height: Medidas.espacioM),
         ]);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (trabajos.isNotEmpty) grupo('Portafolio (trabajos realizados)', [for (final t in trabajos) deTrabajo(t)]),
-      if (productos.isNotEmpty) grupo('Productos / Servicios', productos),
+      if (trabajos.isNotEmpty) grupo(context.textos.grupoPortafolio, [for (final t in trabajos) deTrabajo(t)]),
+      if (productos.isNotEmpty) grupo(context.textos.pestanaProductos, productos),
     ]);
   }
 }

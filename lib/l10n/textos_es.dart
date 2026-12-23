@@ -2461,4 +2461,576 @@ class TextosEs extends Textos {
 
   @override
   String get gastoTipoAyudante => 'Ayudante';
+
+  @override
+  String get eliminarArticuloPregunta => '¿Eliminar artículo?';
+
+  @override
+  String eliminarArticuloDetalle(String articulo) {
+    return 'Se eliminará \"$articulo\" de tu catálogo.';
+  }
+
+  @override
+  String get articuloEliminado => 'Artículo eliminado.';
+
+  @override
+  String get pestanaProductos => 'Productos / Servicios';
+
+  @override
+  String get pestanaProductosCorta => 'Productos /\nServicios';
+
+  @override
+  String get pestanaPortafolio => 'Portafolio (Trabajos Realizados)';
+
+  @override
+  String get pestanaPortafolioCorta => 'Portafolio\n(Trabajos Realizados)';
+
+  @override
+  String get generarCatalogoPdf => 'Generar Catálogo PDF';
+
+  @override
+  String get crearFlyer => 'Crear Flyer Publicitario (1 Imagen)';
+
+  @override
+  String get tarjetasEstados => 'Tarjetas para Estados (1:1)';
+
+  @override
+  String get sinCategoriasCatalogo =>
+      'Para crear artículos, primero define las categorías de tu negocio en tu perfil.';
+
+  @override
+  String get irAlPerfil => 'Ir al perfil';
+
+  @override
+  String get sinArticulos =>
+      'Aún no tienes artículos. Toca \"Nuevo\" para crear el primero.';
+
+  @override
+  String sinArticulosEn(String categoria) {
+    return 'No hay artículos en \"$categoria\".';
+  }
+
+  @override
+  String get articuloActivado => 'Artículo activado.';
+
+  @override
+  String get articuloDesactivado => 'Artículo desactivado.';
+
+  @override
+  String get activo => 'Activo';
+
+  @override
+  String get inactivo => 'Inactivo';
+
+  @override
+  String get filtroTodas => 'Todas';
+
+  @override
+  String categoriaValor(String categoria) {
+    return 'Categoría $categoria';
+  }
+
+  @override
+  String get noAbreGaleria => 'No se pudo abrir la galería.';
+
+  @override
+  String comboMaxFotos(String maximo) {
+    return 'Un combo lleva máximo $maximo fotos.';
+  }
+
+  @override
+  String get fotoAgregadaUna =>
+      'Foto agregada. Puedes sumar 1 más con \"Agregar otra foto\".';
+
+  @override
+  String fotoAgregadaVarias(String cantidad) {
+    return 'Foto agregada. Puedes sumar $cantidad más con \"Agregar otra foto\".';
+  }
+
+  @override
+  String get cambiosGuardados => 'Cambios guardados.';
+
+  @override
+  String get articuloCreado => 'Artículo creado.';
+
+  @override
+  String get editarArticulo => 'Editar artículo';
+
+  @override
+  String get nuevoArticulo => 'Nuevo artículo';
+
+  @override
+  String agregarFotosHasta(String maximo) {
+    return 'Agregar fotos (hasta $maximo)';
+  }
+
+  @override
+  String comboCompleto(String maximo) {
+    return 'Combo completo ($maximo/$maximo)';
+  }
+
+  @override
+  String agregarOtraFoto(String cantidad, String maximo) {
+    return 'Agregar otra foto ($cantidad/$maximo)';
+  }
+
+  @override
+  String get soloCombosVariasFotos =>
+      'Solo los Combos llevan varias fotos: al guardar se queda la principal.';
+
+  @override
+  String get cambiarFoto => 'Cambiar foto';
+
+  @override
+  String get anadirFotoOpcional => 'Añadir foto (opcional)';
+
+  @override
+  String get quitarFoto => 'Quitar foto';
+
+  @override
+  String get nombreEtiqueta => 'Nombre';
+
+  @override
+  String get descripcionOpcional => 'Descripción (opcional)';
+
+  @override
+  String get eligeCategoria => 'Elige una categoría.';
+
+  @override
+  String get categoriaEtiqueta => 'Categoría';
+
+  @override
+  String get precioInvalido => 'Escribe un precio válido, por ejemplo 1.234,56';
+
+  @override
+  String get precioUnitario => 'Precio unitario';
+
+  @override
+  String get precioAyuda => 'Usa coma para los centavos: 25,50';
+
+  @override
+  String get capacidadDisponible => 'Capacidad disponible';
+
+  @override
+  String get controlStock => 'Stock físico (unidades)';
+
+  @override
+  String get controlProduccion => 'Producción (cupo diario del perfil)';
+
+  @override
+  String get controlNinguno => 'Sin límite';
+
+  @override
+  String get unidadesStock => 'Unidades en stock';
+
+  @override
+  String get inactivosAyuda => 'Los inactivos no aparecen en el cotizador.';
+
+  @override
+  String get ayudaCobroAlquiler =>
+      'Por día o por hora: al cotizar indicarás la duración.';
+
+  @override
+  String get ayudaCobroFijo =>
+      'Precio fijo: al cotizar solo indicas la cantidad.';
+
+  @override
+  String get comoCobras => '¿Cómo cobras este artículo?';
+
+  @override
+  String get articuloSinNombre => 'Escribe el nombre del artículo o servicio.';
+
+  @override
+  String get stockInvalido => 'Escribe una cantidad entera mayor o igual a 0.';
+
+  @override
+  String get ordenNoGuardado =>
+      'No se pudo guardar el nuevo orden. Intenta de nuevo.';
+
+  @override
+  String get fotoNoEncontrada => 'No se encontró la foto en este teléfono.';
+
+  @override
+  String get eliminarTrabajoPregunta => '¿Eliminar trabajo?';
+
+  @override
+  String eliminarTrabajoDetalle(String trabajo) {
+    return 'Se eliminará \"$trabajo\" y su foto de este teléfono.';
+  }
+
+  @override
+  String get trabajoEliminado => 'Trabajo eliminado.';
+
+  @override
+  String get noSeEliminoReintenta => 'No se pudo eliminar. Intenta de nuevo.';
+
+  @override
+  String trabajosEnTelefono(String aviso) {
+    return 'Tus trabajos realizados están guardados en tu teléfono. $aviso';
+  }
+
+  @override
+  String get soloAppTelefono =>
+      'Por ahora esto está solo en la app de tu teléfono.';
+
+  @override
+  String get agregarTrabajo => 'Agregar trabajo';
+
+  @override
+  String get vitrinaTitulo => 'Tu vitrina de trabajos';
+
+  @override
+  String get vitrinaMensaje =>
+      'Guarda fotos de tus mejores eventos (sin precio) para mostrarlas a tus clientes. Toca \"Agregar trabajo\" para subir la primera.';
+
+  @override
+  String get ordenarAyuda =>
+      'Mantén presionado o arrastra el asa para ordenar: los primeros salen destacados en el catálogo PDF y en el flyer.';
+
+  @override
+  String get unTrabajoTelefono =>
+      '1 trabajo · Las fotos se guardan solo en este teléfono.';
+
+  @override
+  String trabajosTelefono(String cantidad) {
+    return '$cantidad trabajos · Las fotos se guardan solo en este teléfono.';
+  }
+
+  @override
+  String get opciones => 'Opciones';
+
+  @override
+  String get editar => 'Editar';
+
+  @override
+  String get compartirFoto => 'Compartir foto';
+
+  @override
+  String get arrastrarOrdenar => 'Arrastrar para ordenar';
+
+  @override
+  String get imagenNoAbre =>
+      'No se pudo abrir esa imagen. Prueba con una foto JPG o PNG.';
+
+  @override
+  String get eligeFotoTrabajo => 'Elige la foto del trabajo.';
+
+  @override
+  String get trabajoActualizado => 'Trabajo actualizado.';
+
+  @override
+  String get trabajoGuardado => 'Trabajo guardado en tu portafolio.';
+
+  @override
+  String get trabajoNoGuardadoRed =>
+      'No se pudo guardar el trabajo. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get trabajoNoGuardadoEspacio =>
+      'No se pudo guardar en este teléfono. Revisa el espacio disponible.';
+
+  @override
+  String get tituloBreve => 'Título breve';
+
+  @override
+  String get tituloBreveEjemplo => 'Ej.: Boda en jardín, 120 invitados';
+
+  @override
+  String get categoriaEjemplo => 'Ej.: Bodas';
+
+  @override
+  String get fechaEventoOpcional => 'Fecha del evento (opcional)';
+
+  @override
+  String get elegirFecha => 'Elegir fecha';
+
+  @override
+  String get quitarFecha => 'Quitar fecha';
+
+  @override
+  String get editarTrabajo => 'Editar trabajo';
+
+  @override
+  String get nuevoTrabajo => 'Nuevo trabajo';
+
+  @override
+  String get elegirFotoEvento => 'Elegir foto del evento';
+
+  @override
+  String get elegirFotoTrabajo => 'Elegir foto del trabajo';
+
+  @override
+  String get noProductosActivos =>
+      'No tienes productos activos. Agrega o activa artículos en Catálogo para crear el PDF.';
+
+  @override
+  String get marcaUnProducto =>
+      'Marca al menos un producto para crear el catálogo.';
+
+  @override
+  String get catalogoNoGenerado =>
+      'No se pudo generar el catálogo. Intenta de nuevo.';
+
+  @override
+  String get catalogoPdf => 'Catálogo PDF';
+
+  @override
+  String get productos => 'Productos';
+
+  @override
+  String get todoCatalogo => 'Todo el catálogo';
+
+  @override
+  String get seleccion => 'Selección';
+
+  @override
+  String productosMarcados(String marcados, String total) {
+    return '$marcados de $total productos marcados.';
+  }
+
+  @override
+  String incluyeProductos(String total) {
+    return 'Incluye tus $total productos activos.';
+  }
+
+  @override
+  String get mostrarPrecios => 'Mostrar precios';
+
+  @override
+  String get preciosAyuda => 'Se leen del catálogo al generar el PDF.';
+
+  @override
+  String get incluirPortafolio => 'Incluir trabajos del Portafolio';
+
+  @override
+  String get incluirUnTrabajo =>
+      'Agrega la sección \"Trabajos realizados\" con tu trabajo.';
+
+  @override
+  String incluirTrabajos(String cantidad) {
+    return 'Agrega la sección \"Trabajos realizados\" con tus $cantidad trabajos (en tu orden).';
+  }
+
+  @override
+  String incluirPrimerosTrabajos(String cantidad) {
+    return 'Agrega la sección \"Trabajos realizados\" con tus $cantidad primeros trabajos (en tu orden).';
+  }
+
+  @override
+  String get tituloPortada => 'Título de portada (opcional)';
+
+  @override
+  String get tituloPortadaEjemplo => 'Ej.: Propuesta para Boda';
+
+  @override
+  String siVacio(String texto) {
+    return 'Si lo dejas vacío: \"$texto\".';
+  }
+
+  @override
+  String get plantilla => 'Plantilla';
+
+  @override
+  String get vistaPrevia => 'Vista previa';
+
+  @override
+  String get compartir => 'Compartir';
+
+  @override
+  String get quitarTodos => 'Quitar todos';
+
+  @override
+  String get marcarTodos => 'Marcar todos';
+
+  @override
+  String get plantillaMenta => 'Editorial Menta';
+
+  @override
+  String get plantillaMentaDetalle =>
+      'Limpia y moderna: tarjetas en 2 columnas.';
+
+  @override
+  String get plantillaGala => 'Gala Nocturna';
+
+  @override
+  String get plantillaGalaDetalle =>
+      'Elegante, en Azul noche con bordes finos. Ideal para bodas.';
+
+  @override
+  String get plantillaFestiva => 'Festiva Coral';
+
+  @override
+  String get plantillaFestivaDetalle =>
+      'Cálida y vibrante. Ideal para pastelería y fiestas.';
+
+  @override
+  String get plantillaTemporada => 'Temporada y Festividades';
+
+  @override
+  String get plantillaTemporadaDetalle =>
+      'Motivos de la temporada activa (copos, corazones o flores) en la paleta oficial.';
+
+  @override
+  String maxFotosFlyer(String maximo) {
+    return 'Puedes elegir hasta $maximo fotos.';
+  }
+
+  @override
+  String fotoNoCarga(String foto) {
+    return 'No se pudo cargar \"$foto\". Revisa tu conexión e intenta de nuevo.';
+  }
+
+  @override
+  String get fechasAviso => 'Fechas del aviso';
+
+  @override
+  String get cargandoFotos => 'Cargando fotos…';
+
+  @override
+  String get imagenNoCreada => 'No se pudo crear la imagen. Intenta de nuevo.';
+
+  @override
+  String get flyerPublicitario => 'Flyer publicitario';
+
+  @override
+  String get sugeridaTemporada => 'Sugerida (★) según la temporada activa.';
+
+  @override
+  String get sugeridaRubro => 'Sugerida (★) según tu rubro.';
+
+  @override
+  String get tipoAnuncio => 'Tipo de anuncio';
+
+  @override
+  String get anuncioAgenda => 'Agenda abierta';
+
+  @override
+  String get anuncioPromocion => 'Promoción';
+
+  @override
+  String get anuncioAviso => 'Aviso importante';
+
+  @override
+  String get elegirFechasAviso => 'Elegir fechas del aviso';
+
+  @override
+  String get esloganOpcional => 'Eslogan corto (opcional)';
+
+  @override
+  String get esloganEjemplo => 'Ej.: Endulzamos tus mejores momentos';
+
+  @override
+  String fotosDe(String cantidad, String maximo) {
+    return 'Fotos ($cantidad de $maximo)';
+  }
+
+  @override
+  String get compartirImagenEstados => 'Compartir imagen (WhatsApp o Estados)';
+
+  @override
+  String get sinFotosFlyer =>
+      'Aún no hay fotos para el flyer. Agrega fotos a tus productos o guarda trabajos en tu Portafolio.';
+
+  @override
+  String get eligeUnaFoto => 'Elige al menos 1 foto.';
+
+  @override
+  String get eligeFechasAviso => 'Elige las fechas del aviso.';
+
+  @override
+  String get fechaFinalAnterior =>
+      'La fecha final no puede ser anterior a la inicial.';
+
+  @override
+  String get grupoPortafolio => 'Portafolio (trabajos realizados)';
+
+  @override
+  String get tarjetasParaEstados => 'Tarjetas para Estados';
+
+  @override
+  String maxProductosTarjeta(String maximo) {
+    return 'Puedes elegir hasta $maximo productos.';
+  }
+
+  @override
+  String get tarjetaHoyTitulo => 'Ya generaste una tarjeta hoy';
+
+  @override
+  String get tarjetaHoyDetalle =>
+      'Publicar varios Estados seguidos cansa a tus clientes. Te sugerimos espaciarlos. ¿Quieres compartir esta de todos modos?';
+
+  @override
+  String get mejorDespues => 'Mejor después';
+
+  @override
+  String get compartirIgual => 'Compartir igual';
+
+  @override
+  String get queAnunciar => '¿Qué quieres anunciar?';
+
+  @override
+  String get tarjetaNoDisponible => 'Fechas no disponibles';
+
+  @override
+  String get tarjetaUltimosCupos => 'Últimos cupos';
+
+  @override
+  String get tarjetaSemana => 'Paquetes de la semana';
+
+  @override
+  String get plantillaMentaCorta => 'Menta';
+
+  @override
+  String get plantillaNoche => 'Noche';
+
+  @override
+  String get plantillaLila => 'Lila';
+
+  @override
+  String get compartirEstados => 'Compartir en Estados';
+
+  @override
+  String datosRojos(String dias) {
+    return 'Se toman los días en Rojo de tu Agenda (próximos $dias días). Para cambiarlos, gestiona tus reservas en la Agenda.';
+  }
+
+  @override
+  String datosAmarillos(String dias) {
+    return 'Se toman los días en Amarillo (casi llenos) y Rojo (agotados) de tu Agenda, próximos $dias días.';
+  }
+
+  @override
+  String productosPaquetes(String cantidad, String maximo) {
+    return 'Productos y paquetes ($cantidad de $maximo)';
+  }
+
+  @override
+  String get sinProductosActivos =>
+      'Aún no tienes productos activos en tu catálogo.';
+
+  @override
+  String sinFechasBloqueadas(String dias) {
+    return 'No tienes fechas bloqueadas en los próximos $dias días.';
+  }
+
+  @override
+  String sinFechasCasiLlenas(String dias) {
+    return 'No hay fechas casi llenas en los próximos $dias días.';
+  }
+
+  @override
+  String get eligeUnProducto => 'Elige al menos 1 producto o paquete activo.';
+
+  @override
+  String logoDe(String negocio) {
+    return 'Logo de $negocio';
+  }
+
+  @override
+  String capacidadStock(String cantidad) {
+    return 'Stock: $cantidad u.';
+  }
+
+  @override
+  String get capacidadProduccion => 'Usa el cupo diario de producción';
 }

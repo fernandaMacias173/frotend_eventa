@@ -21,6 +21,7 @@ import 'pantalla_catalogo_pdf.dart';
 import 'pantalla_flyer.dart';
 import 'pantalla_tarjetas_estado.dart';
 import 'pantalla_item.dart';
+import '../../../core/textos_app.dart';
 
 /// Catálogo del negocio autenticado (DERCAS 12.1, F3), dividido en dos
 /// pestañas (v2.15): "Productos / Servicios" y "Portafolio (Trabajos
@@ -83,11 +84,12 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
   );
 
   Future<void> _ejecutar(Future<ResultadoEscritura> accion, String exito) async {
+    final pendiente = context.textos.guardadoDispositivo;
     try {
       final r = await accion;
       _avisar(
         r == ResultadoEscritura.pendiente
-            ? 'Guardado en el dispositivo. Se sincronizará al volver la conexión.'
+            ? pendiente
             : exito,
       );
     } catch (fallo) {
@@ -99,16 +101,17 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
     final confirmar = await showDialog<bool>(
       context: context,
       builder: (contexto) => AlertDialog(
-        title: const Text('¿Eliminar artículo?'),
-        content: Text('Se eliminará "${item.nombre}" de tu catálogo.'),
+        title: Text(contexto.textos.eliminarArticuloPregunta),
+        content: Text(contexto.textos.eliminarArticuloDetalle(item.nombre)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(contexto, false), child: const Text('Cancelar')),
-          TextButton(onPressed: () => Navigator.pop(contexto, true), child: const Text('Eliminar')),
+          TextButton(onPressed: () => Navigator.pop(contexto, false), child: Text(contexto.textos.botonCancelar)),
+          TextButton(onPressed: () => Navigator.pop(contexto, true), child: Text(contexto.textos.botonEliminar)),
         ],
       ),
     );
     if (confirmar == true) {
-      await _ejecutar(_repo.eliminar(item.id), 'Artículo eliminado.');
+      if (!mounted) return;
+      await _ejecutar(_repo.eliminar(item.id), context.textos.articuloEliminado);
     }
   }
 
@@ -132,13 +135,13 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
                 Tab(
                   key: const ValueKey('pestana-productos'),
                   height: 56,
-                  child: Text(Escritorio.activo(context) ? 'Productos / Servicios' : 'Productos /\nServicios',
+                  child: Text(Escritorio.activo(context) ? context.textos.pestanaProductos : context.textos.pestanaProductosCorta,
                       textAlign: TextAlign.center, maxLines: 2),
                 ),
                 Tab(
                   key: const ValueKey('pestana-portafolio'),
                   height: 56,
-                  child: Text(Escritorio.activo(context) ? 'Portafolio (Trabajos Realizados)' : 'Portafolio\n(Trabajos Realizados)',
+                  child: Text(Escritorio.activo(context) ? context.textos.pestanaPortafolio : context.textos.pestanaPortafolioCorta,
                       textAlign: TextAlign.center, maxLines: 2),
                 ),
               ],
@@ -162,7 +165,7 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
             key: const ValueKey('nuevo-item'),
             onPressed: () => _abrirFormulario(negocio),
             icon: const Icon(Icons.add),
-            label: const Text('Nuevo'),
+            label: Text(context.textos.botonNuevo),
           ),
     body: StreamBuilder<List<ItemInventario>>(
       stream: _items,
@@ -186,14 +189,14 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
                   ),
                 ),
                 icon: const Icon(Icons.picture_as_pdf_outlined),
-                label: const Text('Generar Catálogo PDF'),
+                label: Text(context.textos.generarCatalogoPdf),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 key: const ValueKey('crear-flyer'),
                 onPressed: () => _abrirFlyer(negocio),
                 icon: const Icon(Icons.auto_awesome_outlined),
-                label: const Text('Crear Flyer Publicitario (1 Imagen)'),
+                label: Text(context.textos.crearFlyer),
               ),
               const SizedBox(height: 8),
               // F11 (DERCAS 12.4): tarjetas 1:1 para Estados de WhatsApp.
@@ -203,7 +206,7 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
                   MaterialPageRoute<void>(builder: (_) => const PantallaTarjetasEstado()),
                 ),
                 icon: const Icon(Icons.crop_square_rounded),
-                label: const Text('Tarjetas para Estados (1:1)'),
+                label: Text(context.textos.tarjetasEstados),
               ),
               const SizedBox(height: 16),
             ],
@@ -231,13 +234,13 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
             MaterialPageRoute<void>(builder: (_) => PantallaCatalogoPdf(negocio: negocio, items: items)),
           ),
           icon: const Icon(Icons.picture_as_pdf_outlined),
-          label: const Text('Generar Catálogo PDF'),
+          label: Text(context.textos.generarCatalogoPdf),
         ),
         OutlinedButton.icon(
           key: const ValueKey('crear-flyer'),
           onPressed: () => _abrirFlyer(negocio),
           icon: const Icon(Icons.auto_awesome_outlined),
-          label: const Text('Crear Flyer Publicitario (1 Imagen)'),
+          label: Text(context.textos.crearFlyer),
         ),
         OutlinedButton.icon(
           key: const ValueKey('crear-tarjetas-estado'),
@@ -245,7 +248,7 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
             MaterialPageRoute<void>(builder: (_) => const PantallaTarjetasEstado()),
           ),
           icon: const Icon(Icons.crop_square_rounded),
-          label: const Text('Tarjetas para Estados (1:1)'),
+          label: Text(context.textos.tarjetasEstados),
         ),
       ];
 
@@ -268,13 +271,11 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
     if (negocio.categorias.isEmpty) {
       return [
         _Aviso(
-          texto:
-              'Para crear artículos, primero define las categorías de tu '
-              'negocio en tu perfil.',
+          texto: context.textos.sinCategoriasCatalogo,
           accion: OutlinedButton.icon(
             onPressed: widget.alAbrirPerfil,
             icon: const Icon(Icons.storefront_outlined),
-            label: const Text('Ir al perfil'),
+            label: Text(context.textos.irAlPerfil),
           ),
         ),
       ];
@@ -294,8 +295,8 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
       return [
         _Aviso(
           texto: consulta.data!.isEmpty
-              ? 'Aún no tienes artículos. Toca "Nuevo" para crear el primero.'
-              : 'No hay artículos en "$categoria".',
+              ? context.textos.sinArticulos
+              : context.textos.sinArticulosEn('$categoria'),
         ),
       ];
     }
@@ -307,7 +308,7 @@ class _PantallaCatalogoState extends ConsumerState<PantallaCatalogo> {
           vitrina: vitrina,
           alEditar: () => _abrirFormulario(negocio, item),
           alCambiarActivo: (activo) =>
-              _ejecutar(_repo.cambiarActivo(item.id, activo), activo ? 'Artículo activado.' : 'Artículo desactivado.'),
+              _ejecutar(_repo.cambiarActivo(item.id, activo), activo ? context.textos.articuloActivado : context.textos.articuloDesactivado),
           alEliminar: () => _eliminar(item),
         );
     if (Escritorio.activo(context)) {

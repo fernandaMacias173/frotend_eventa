@@ -6,6 +6,7 @@ import '../../../core/escritorio.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
 import 'icono_categoria.dart';
+import '../../../core/textos_app.dart';
 
 /// Botones circulares "Todas" + categorías del negocio (v2.18): ícono
 /// temático y selección animada en Lila suave. `null` = Todas.
@@ -35,7 +36,7 @@ class FiltroCategorias extends StatelessWidget {
         for (final categoria in <String?>[null, ...categorias])
           _BotonCategoria(
             key: ValueKey('filtro-${categoria ?? 'todas'}'),
-            etiqueta: categoria ?? 'Todas',
+            etiqueta: categoria ?? context.textos.filtroTodas,
             icono: categoria == null ? Icons.apps_rounded : iconoCategoria(categoria, rubro: rubro),
             elegida: seleccionada == categoria,
             alTocar: () => alSeleccionar(categoria),
@@ -65,7 +66,7 @@ class _BotonCategoria extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     selected: elegida,
-    label: 'Categoría $etiqueta',
+    label: context.textos.categoriaValor(etiqueta),
     excludeSemantics: true,
     child: InkWell(
       onTap: alTocar,

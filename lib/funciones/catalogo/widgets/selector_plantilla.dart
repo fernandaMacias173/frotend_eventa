@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
 import '../../../logica/catalogo_pdf.dart';
+import '../../../core/textos_app.dart';
+import '../textos_catalogo.dart';
 
 /// Cuatro tarjetas para elegir la plantilla cerrada del catálogo PDF. Cada
 /// una muestra una miniatura de su portada (Coral y Ámbar aparecen solo como
@@ -55,9 +57,9 @@ class _Opcion extends StatelessWidget {
               const SizedBox(width: 16),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(plantilla.nombre, style: textos.titleMedium),
+                  Text(nombrePlantillaCatalogo(context.textos, plantilla), style: textos.titleMedium),
                   const SizedBox(height: 4),
-                  Text(plantilla.descripcion, style: textos.bodyMedium),
+                  Text(detallePlantillaCatalogo(context.textos, plantilla), style: textos.bodyMedium),
                 ]),
               ),
               Icon(activa ? Icons.check_circle : Icons.circle_outlined, color: context.colorTexto),

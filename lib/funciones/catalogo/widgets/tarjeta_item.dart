@@ -10,9 +10,11 @@ import '../../../datos/servicios/apariencia_servicio.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../datos/modelos/item_inventario.dart';
 import '../../../logica/catalogo.dart';
-import '../../../logica/modalidad_cobro.dart';
 import 'collage_fotos.dart';
 import 'icono_categoria.dart';
+import '../../../core/textos_app.dart';
+import '../textos_catalogo.dart';
+import '../../cotizador/textos_cotizador.dart';
 
 class TarjetaItem extends StatelessWidget {
   const TarjetaItem({
@@ -37,16 +39,16 @@ class TarjetaItem extends StatelessWidget {
   /// Fotos 2 y 3: solo los Combos las muestran (collage, v2.26).
   List<String> get _extras => Catalogo.esCombo(item.categoria) ? item.fotosExtra : const [];
 
-  Widget _acciones() => Row(
+  Widget _acciones(BuildContext context) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            tooltip: 'Editar ${item.nombre}',
+            tooltip: context.textos.editarA(item.nombre),
             onPressed: alEditar,
             icon: const Icon(Icons.edit_outlined),
           ),
           IconButton(
-            tooltip: 'Eliminar ${item.nombre}',
+            tooltip: context.textos.eliminarA(item.nombre),
             onPressed: alEliminar,
             icon: const Icon(Icons.delete_outline),
           ),
@@ -75,8 +77,8 @@ class TarjetaItem extends StatelessWidget {
                 children: [
                   Text(item.nombre, style: textos.titleSmall, maxLines: 2, overflow: TextOverflow.ellipsis),
                   Text(item.categoria, style: textos.bodySmall),
-                  Text(Catalogo.capacidad(item.control, item.stockTotal), style: textos.bodySmall),
-                  Text(item.activo ? 'Activo' : 'Inactivo', style: textos.labelSmall),
+                  Text(capacidadArticulo(context.textos, item.control, item.stockTotal), style: textos.bodySmall),
+                  Text(item.activo ? context.textos.activo : context.textos.inactivo, style: textos.labelSmall),
                   const SizedBox(height: 6),
                   InsigniaPrecio(item: item),
                 ],
@@ -89,7 +91,7 @@ class TarjetaItem extends StatelessWidget {
                   child: Switch(value: item.activo, onChanged: alCambiarActivo),
                 ),
                 const Spacer(),
-                _acciones(),
+                _acciones(context),
               ],
             ),
           ],
@@ -129,7 +131,7 @@ class TarjetaItem extends StatelessWidget {
                           ),
                         const SizedBox(height: 4),
                         Text(
-                          Catalogo.capacidad(item.control, item.stockTotal),
+                          capacidadArticulo(context.textos, item.control, item.stockTotal),
                           style: textos.bodySmall,
                         ),
                       ],
@@ -152,10 +154,10 @@ class TarjetaItem extends StatelessWidget {
                         value: item.activo,
                         onChanged: alCambiarActivo,
                       ),
-                      Text(item.activo ? 'Activo' : 'Inactivo'),
+                      Text(item.activo ? context.textos.activo : context.textos.inactivo),
                     ],
                   ),
-                  _acciones(),
+                  _acciones(context),
                 ],
               ),
             ],
@@ -195,7 +197,7 @@ class InsigniaPrecio extends StatelessWidget {
           Flexible(
             child: Text(
               '${Dinero.formatear(item.precioCentavos)}'
-              '${ModalidadCobro.sufijo(item.reglaCobro)}',
+              '${sufijoPrecio(context.textos, item.reglaCobro)}',
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
                 color: ColoresEventa.primario,
                 fontWeight: FontWeight.w700,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/tema/colores.dart';
 import '../../../logica/catalogo.dart';
+import '../../../core/textos_app.dart';
 
 /// Identidad del negocio sobre su catálogo (marca blanca): su logo comercial
 /// o, si no tiene, sus iniciales. El logo de EventaFlex sigue en la barra.
@@ -41,7 +42,7 @@ class EncabezadoNegocio extends StatelessWidget {
                       child: Image.network(
                         logoPath,
                         fit: BoxFit.contain,
-                        semanticLabel: 'Logo de $nombre',
+                        semanticLabel: context.textos.logoDe(nombre),
                         errorBuilder: (_, _, _) => inicialesNegocio,
                       ),
                     )

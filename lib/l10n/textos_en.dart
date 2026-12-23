@@ -2454,4 +2454,574 @@ class TextosEn extends Textos {
 
   @override
   String get gastoTipoAyudante => 'Helper';
+
+  @override
+  String get eliminarArticuloPregunta => 'Delete item?';
+
+  @override
+  String eliminarArticuloDetalle(String articulo) {
+    return '\"$articulo\" will be removed from your catalog.';
+  }
+
+  @override
+  String get articuloEliminado => 'Item deleted.';
+
+  @override
+  String get pestanaProductos => 'Products / Services';
+
+  @override
+  String get pestanaProductosCorta => 'Products /\nServices';
+
+  @override
+  String get pestanaPortafolio => 'Portfolio (Past Work)';
+
+  @override
+  String get pestanaPortafolioCorta => 'Portfolio\n(Past Work)';
+
+  @override
+  String get generarCatalogoPdf => 'Create Catalog PDF';
+
+  @override
+  String get crearFlyer => 'Create Promo Flyer (1 Image)';
+
+  @override
+  String get tarjetasEstados => 'WhatsApp Status Cards (1:1)';
+
+  @override
+  String get sinCategoriasCatalogo =>
+      'To create items, first set your business categories in your profile.';
+
+  @override
+  String get irAlPerfil => 'Go to profile';
+
+  @override
+  String get sinArticulos =>
+      'You have no items yet. Tap \"New\" to create the first one.';
+
+  @override
+  String sinArticulosEn(String categoria) {
+    return 'There are no items in \"$categoria\".';
+  }
+
+  @override
+  String get articuloActivado => 'Item activated.';
+
+  @override
+  String get articuloDesactivado => 'Item deactivated.';
+
+  @override
+  String get activo => 'Active';
+
+  @override
+  String get inactivo => 'Inactive';
+
+  @override
+  String get filtroTodas => 'All';
+
+  @override
+  String categoriaValor(String categoria) {
+    return 'Category $categoria';
+  }
+
+  @override
+  String get noAbreGaleria => 'The gallery couldn\'t be opened.';
+
+  @override
+  String comboMaxFotos(String maximo) {
+    return 'A combo has at most $maximo photos.';
+  }
+
+  @override
+  String get fotoAgregadaUna =>
+      'Photo added. You can add 1 more with \"Add another photo\".';
+
+  @override
+  String fotoAgregadaVarias(String cantidad) {
+    return 'Photo added. You can add $cantidad more with \"Add another photo\".';
+  }
+
+  @override
+  String get cambiosGuardados => 'Changes saved.';
+
+  @override
+  String get articuloCreado => 'Item created.';
+
+  @override
+  String get editarArticulo => 'Edit item';
+
+  @override
+  String get nuevoArticulo => 'New item';
+
+  @override
+  String agregarFotosHasta(String maximo) {
+    return 'Add photos (up to $maximo)';
+  }
+
+  @override
+  String comboCompleto(String maximo) {
+    return 'Combo complete ($maximo/$maximo)';
+  }
+
+  @override
+  String agregarOtraFoto(String cantidad, String maximo) {
+    return 'Add another photo ($cantidad/$maximo)';
+  }
+
+  @override
+  String get soloCombosVariasFotos =>
+      'Only Combos have several photos: when you save, the main one is kept.';
+
+  @override
+  String get cambiarFoto => 'Change photo';
+
+  @override
+  String get anadirFotoOpcional => 'Add photo (optional)';
+
+  @override
+  String get quitarFoto => 'Remove photo';
+
+  @override
+  String get nombreEtiqueta => 'Name';
+
+  @override
+  String get descripcionOpcional => 'Description (optional)';
+
+  @override
+  String get eligeCategoria => 'Choose a category.';
+
+  @override
+  String get categoriaEtiqueta => 'Category';
+
+  @override
+  String get precioInvalido => 'Enter a valid price, for example 1,234.56';
+
+  @override
+  String get precioUnitario => 'Unit price';
+
+  @override
+  String get precioAyuda => 'Use a period for cents: 25.50';
+
+  @override
+  String get capacidadDisponible => 'Available capacity';
+
+  @override
+  String get controlStock => 'Physical stock (units)';
+
+  @override
+  String get controlProduccion => 'Production (daily limit from profile)';
+
+  @override
+  String get controlNinguno => 'No limit';
+
+  @override
+  String get unidadesStock => 'Units in stock';
+
+  @override
+  String get inactivosAyuda => 'Inactive items don\'t appear in Quotes.';
+
+  @override
+  String get ayudaCobroAlquiler =>
+      'Per day or per hour: you\'ll set the duration when quoting.';
+
+  @override
+  String get ayudaCobroFijo =>
+      'Fixed price: when quoting you only set the quantity.';
+
+  @override
+  String get comoCobras => 'How do you charge for this item?';
+
+  @override
+  String get articuloSinNombre => 'Enter the item or service name.';
+
+  @override
+  String get stockInvalido => 'Enter a whole number of 0 or more.';
+
+  @override
+  String get ordenNoGuardado => 'The new order couldn\'t be saved. Try again.';
+
+  @override
+  String get fotoNoEncontrada => 'The photo wasn\'t found on this phone.';
+
+  @override
+  String get eliminarTrabajoPregunta => 'Delete work?';
+
+  @override
+  String eliminarTrabajoDetalle(String trabajo) {
+    return '\"$trabajo\" and its photo will be deleted from this phone.';
+  }
+
+  @override
+  String get trabajoEliminado => 'Work deleted.';
+
+  @override
+  String get noSeEliminoReintenta => 'Couldn\'t delete. Try again.';
+
+  @override
+  String trabajosEnTelefono(String aviso) {
+    return 'Your past work is saved on your phone. $aviso';
+  }
+
+  @override
+  String get soloAppTelefono => 'For now, this is only in your phone\'s app.';
+
+  @override
+  String get agregarTrabajo => 'Add work';
+
+  @override
+  String get vitrinaTitulo => 'Your work showcase';
+
+  @override
+  String get vitrinaMensaje =>
+      'Save photos of your best events (no prices) to show your clients. Tap \"Add work\" to upload the first one.';
+
+  @override
+  String get ordenarAyuda =>
+      'Press and hold or drag the handle to reorder: the first ones are featured in the catalog PDF and the flyer.';
+
+  @override
+  String get unTrabajoTelefono =>
+      '1 work · Photos are saved only on this phone.';
+
+  @override
+  String trabajosTelefono(String cantidad) {
+    return '$cantidad works · Photos are saved only on this phone.';
+  }
+
+  @override
+  String get opciones => 'Options';
+
+  @override
+  String get editar => 'Edit';
+
+  @override
+  String get compartirFoto => 'Share photo';
+
+  @override
+  String get arrastrarOrdenar => 'Drag to reorder';
+
+  @override
+  String get imagenNoAbre =>
+      'That image couldn\'t be opened. Try a JPG or PNG photo.';
+
+  @override
+  String get eligeFotoTrabajo => 'Choose the work photo.';
+
+  @override
+  String get trabajoActualizado => 'Work updated.';
+
+  @override
+  String get trabajoGuardado => 'Work saved to your portfolio.';
+
+  @override
+  String get trabajoNoGuardadoRed =>
+      'The work couldn\'t be saved. Check your connection and try again.';
+
+  @override
+  String get trabajoNoGuardadoEspacio =>
+      'Couldn\'t save on this phone. Check the available space.';
+
+  @override
+  String get tituloBreve => 'Short title';
+
+  @override
+  String get tituloBreveEjemplo => 'E.g. Garden wedding, 120 guests';
+
+  @override
+  String get categoriaEjemplo => 'E.g. Weddings';
+
+  @override
+  String get fechaEventoOpcional => 'Event date (optional)';
+
+  @override
+  String get elegirFecha => 'Choose date';
+
+  @override
+  String get quitarFecha => 'Remove date';
+
+  @override
+  String get editarTrabajo => 'Edit work';
+
+  @override
+  String get nuevoTrabajo => 'New work';
+
+  @override
+  String get elegirFotoEvento => 'Choose event photo';
+
+  @override
+  String get elegirFotoTrabajo => 'Choose work photo';
+
+  @override
+  String get noProductosActivos =>
+      'You have no active products. Add or activate items in Catalog to create the PDF.';
+
+  @override
+  String get marcaUnProducto =>
+      'Check at least one product to create the catalog.';
+
+  @override
+  String get catalogoNoGenerado =>
+      'The catalog couldn\'t be created. Try again.';
+
+  @override
+  String get catalogoPdf => 'Catalog PDF';
+
+  @override
+  String get productos => 'Products';
+
+  @override
+  String get todoCatalogo => 'Whole catalog';
+
+  @override
+  String get seleccion => 'Selection';
+
+  @override
+  String productosMarcados(String marcados, String total) {
+    return '$marcados of $total products checked.';
+  }
+
+  @override
+  String incluyeProductos(String total) {
+    return 'Includes your $total active products.';
+  }
+
+  @override
+  String get mostrarPrecios => 'Show prices';
+
+  @override
+  String get preciosAyuda =>
+      'They\'re read from the catalog when the PDF is created.';
+
+  @override
+  String get incluirPortafolio => 'Include Portfolio work';
+
+  @override
+  String get incluirUnTrabajo =>
+      'Adds the \"Past work\" section with your work.';
+
+  @override
+  String incluirTrabajos(String cantidad) {
+    return 'Adds the \"Past work\" section with your $cantidad works (in your order).';
+  }
+
+  @override
+  String incluirPrimerosTrabajos(String cantidad) {
+    return 'Adds the \"Past work\" section with your first $cantidad works (in your order).';
+  }
+
+  @override
+  String get tituloPortada => 'Cover title (optional)';
+
+  @override
+  String get tituloPortadaEjemplo => 'E.g. Wedding proposal';
+
+  @override
+  String siVacio(String texto) {
+    return 'If you leave it empty: \"$texto\".';
+  }
+
+  @override
+  String get plantilla => 'Template';
+
+  @override
+  String get vistaPrevia => 'Preview';
+
+  @override
+  String get compartir => 'Share';
+
+  @override
+  String get quitarTodos => 'Uncheck all';
+
+  @override
+  String get marcarTodos => 'Check all';
+
+  @override
+  String get plantillaMenta => 'Mint Editorial';
+
+  @override
+  String get plantillaMentaDetalle => 'Clean and modern: cards in 2 columns.';
+
+  @override
+  String get plantillaGala => 'Night Gala';
+
+  @override
+  String get plantillaGalaDetalle =>
+      'Elegant, in Night blue with fine borders. Great for weddings.';
+
+  @override
+  String get plantillaFestiva => 'Coral Festive';
+
+  @override
+  String get plantillaFestivaDetalle =>
+      'Warm and vibrant. Great for bakeries and parties.';
+
+  @override
+  String get plantillaTemporada => 'Seasons & Holidays';
+
+  @override
+  String get plantillaTemporadaDetalle =>
+      'Motifs of the active season (snowflakes, hearts or flowers) in the official palette.';
+
+  @override
+  String maxFotosFlyer(String maximo) {
+    return 'You can choose up to $maximo photos.';
+  }
+
+  @override
+  String fotoNoCarga(String foto) {
+    return '\"$foto\" couldn\'t be loaded. Check your connection and try again.';
+  }
+
+  @override
+  String get fechasAviso => 'Notice dates';
+
+  @override
+  String get cargandoFotos => 'Loading photos…';
+
+  @override
+  String get imagenNoCreada => 'The image couldn\'t be created. Try again.';
+
+  @override
+  String get flyerPublicitario => 'Promo flyer';
+
+  @override
+  String get sugeridaTemporada => 'Suggested (★) for the active season.';
+
+  @override
+  String get sugeridaRubro => 'Suggested (★) for your business type.';
+
+  @override
+  String get tipoAnuncio => 'Ad type';
+
+  @override
+  String get anuncioAgenda => 'Open calendar';
+
+  @override
+  String get anuncioPromocion => 'Promotion';
+
+  @override
+  String get anuncioAviso => 'Important notice';
+
+  @override
+  String get elegirFechasAviso => 'Choose notice dates';
+
+  @override
+  String get esloganOpcional => 'Short slogan (optional)';
+
+  @override
+  String get esloganEjemplo => 'E.g. We sweeten your best moments';
+
+  @override
+  String fotosDe(String cantidad, String maximo) {
+    return 'Photos ($cantidad of $maximo)';
+  }
+
+  @override
+  String get compartirImagenEstados => 'Share image (WhatsApp or Status)';
+
+  @override
+  String get sinFotosFlyer =>
+      'There are no photos for the flyer yet. Add photos to your products or save work in your Portfolio.';
+
+  @override
+  String get eligeUnaFoto => 'Choose at least 1 photo.';
+
+  @override
+  String get eligeFechasAviso => 'Choose the notice dates.';
+
+  @override
+  String get fechaFinalAnterior =>
+      'The end date can\'t be before the start date.';
+
+  @override
+  String get grupoPortafolio => 'Portfolio (past work)';
+
+  @override
+  String get tarjetasParaEstados => 'Status cards';
+
+  @override
+  String maxProductosTarjeta(String maximo) {
+    return 'You can choose up to $maximo products.';
+  }
+
+  @override
+  String get tarjetaHoyTitulo => 'You already made a card today';
+
+  @override
+  String get tarjetaHoyDetalle =>
+      'Posting several Statuses in a row tires your clients. We suggest spacing them out. Share this one anyway?';
+
+  @override
+  String get mejorDespues => 'Later';
+
+  @override
+  String get compartirIgual => 'Share anyway';
+
+  @override
+  String get queAnunciar => 'What do you want to announce?';
+
+  @override
+  String get tarjetaNoDisponible => 'Unavailable dates';
+
+  @override
+  String get tarjetaUltimosCupos => 'Last spots';
+
+  @override
+  String get tarjetaSemana => 'This week\'s packages';
+
+  @override
+  String get plantillaMentaCorta => 'Mint';
+
+  @override
+  String get plantillaNoche => 'Night';
+
+  @override
+  String get plantillaLila => 'Lilac';
+
+  @override
+  String get compartirEstados => 'Share to Status';
+
+  @override
+  String datosRojos(String dias) {
+    return 'The Red days in your Calendar are used (next $dias days). To change them, manage your bookings in the Calendar.';
+  }
+
+  @override
+  String datosAmarillos(String dias) {
+    return 'The Yellow (almost full) and Red (full) days in your Calendar are used, next $dias days.';
+  }
+
+  @override
+  String productosPaquetes(String cantidad, String maximo) {
+    return 'Products and packages ($cantidad of $maximo)';
+  }
+
+  @override
+  String get sinProductosActivos =>
+      'You have no active products in your catalog yet.';
+
+  @override
+  String sinFechasBloqueadas(String dias) {
+    return 'You have no blocked dates in the next $dias days.';
+  }
+
+  @override
+  String sinFechasCasiLlenas(String dias) {
+    return 'There are no almost-full dates in the next $dias days.';
+  }
+
+  @override
+  String get eligeUnProducto => 'Choose at least 1 active product or package.';
+
+  @override
+  String logoDe(String negocio) {
+    return '$negocio logo';
+  }
+
+  @override
+  String capacidadStock(String cantidad) {
+    return 'Stock: $cantidad units';
+  }
+
+  @override
+  String get capacidadProduccion => 'Uses the daily production limit';
 }
