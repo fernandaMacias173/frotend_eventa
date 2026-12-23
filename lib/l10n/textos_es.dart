@@ -4346,4 +4346,107 @@ class TextosEs extends Textos {
 
   @override
   String get docSaludoDefecto => '¡Celebremos juntos!';
+
+  @override
+  String waHola(String nombre, String firma) {
+    return 'Hola$nombre$firma';
+  }
+
+  @override
+  String waFirma(String negocio) {
+    return ', te escribe $negocio';
+  }
+
+  @override
+  String waCobro(String hola, String saldo, String fecha) {
+    return '$hola. Te recuerdo con cariño el saldo pendiente de $saldo de tu evento del $fecha. Puedes avisarme cuando realices el pago. ¡Gracias!';
+  }
+
+  @override
+  String waSaludo(String hola, String fecha) {
+    return '$hola. Te escribo por tu evento del $fecha.';
+  }
+
+  @override
+  String waEntregaHoy(String hola) {
+    return '$hola. Hoy vamos con la entrega de tu pedido. Te escribo cuando estemos en camino. ¡Gracias!';
+  }
+
+  @override
+  String waEntregaManana(String hola) {
+    return '$hola. Mañana vamos con la entrega de tu pedido. Te escribo cuando estemos en camino. ¡Gracias!';
+  }
+
+  @override
+  String waRetiroHoy(String hola) {
+    return '$hola. Hoy pasamos a retirar lo alquilado. Te escribo cuando estemos en camino. ¡Gracias!';
+  }
+
+  @override
+  String waRetiroManana(String hola) {
+    return '$hola. Mañana pasamos a retirar lo alquilado. Te escribo cuando estemos en camino. ¡Gracias!';
+  }
+
+  @override
+  String waCotizacionDetallada(
+    String hola,
+    String fecha,
+    String detalle,
+    String total,
+  ) {
+    return '$hola 😊\nEsta es tu cotización para el $fecha:\n$detalle\nTotal: $total\nCon un anticipo te separo la fecha. Si quieres ajustamos algo para que se acomode a tu presupuesto.';
+  }
+
+  @override
+  String waArticulosMas(String cantidad) {
+    return '• y $cantidad artículos más';
+  }
+
+  @override
+  String waMaqueta(String total) {
+    return 'Así quedaría la decoración de tu evento. Total todo incluido: $total (artículos, envío y montaje).';
+  }
+
+  @override
+  String get waVistaPrevia => 'Mensaje para tu cliente';
+
+  @override
+  String get waVistaPreviaAyuda =>
+      'Revisa el mensaje; podrás editarlo antes de enviarlo.';
+
+  @override
+  String get waAbrir => 'Abrir WhatsApp';
+
+  @override
+  String get hrTitulo => 'Indicaciones del evento';
+
+  @override
+  String get hrCliente => 'Cliente';
+
+  @override
+  String get hrTelefono => 'Teléfono';
+
+  @override
+  String get hrFecha => 'Fecha';
+
+  @override
+  String get hrHora => 'Hora de llegada';
+
+  @override
+  String get hrLugar => 'Lugar';
+
+  @override
+  String get hrDireccion => 'Dirección';
+
+  @override
+  String get hrMapa => 'Mapa';
+
+  @override
+  String get hrArticulos => 'Artículos';
+
+  @override
+  String get hrNotas => 'Notas especiales';
+
+  @override
+  String get hrPendientes => 'Por hacer';
 }

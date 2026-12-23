@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../agenda/mensajes_cliente.dart';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -420,6 +421,14 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
   /// Captura solo el fondo y los artículos (sin medidor ni selección).
   Future<void> _exportar() async {
     if (_c.elementos.isEmpty) return _aviso(_t.maquetaAgregaAntesExportar);
+    // Texto para el cliente en el idioma elegido en la vista previa (DERCAS 19.8).
+    final texto = await vistaPreviaMensaje(
+      context,
+      generar: () => textosActuales.waMaqueta(Dinero.formatear(_c.resumen.total)),
+      boton: _t.compartir,
+      icono: Icons.share_outlined,
+    );
+    if (texto == null || !mounted) return;
     setState(() => _exportando = true);
     try {
       _c.seleccionar(null);
@@ -432,8 +441,7 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
       await SharePlus.instance.share(ShareParams(
         files: [XFile.fromData(bytes!.buffer.asUint8List(), mimeType: 'image/png', name: nombre)],
         fileNameOverrides: [nombre],
-        text: 'Así quedaría la decoración de tu evento. Total todo incluido: ${Dinero.formatear(_c.resumen.total)} '
-            '(artículos, envío y montaje).',
+        text: texto,
       ));
     } catch (_) {
       if (mounted) _aviso(_t.maquetaNoGeneraImagen);

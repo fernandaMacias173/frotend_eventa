@@ -127,6 +127,25 @@ class ValidacionHojaRuta {
 /// Datos operativos que se comparten con el ayudante. A propósito **no**
 /// tiene campos de dinero: el mensaje nunca puede llevar precios, totales,
 /// pagos, saldos, gastos ni ganancias.
+/// Etiquetas de las indicaciones; por defecto en español (DERCAS 19.8).
+class EtiquetasIndicaciones {
+  const EtiquetasIndicaciones({
+    this.titulo = 'Indicaciones del evento',
+    this.cliente = 'Cliente',
+    this.telefono = 'Teléfono',
+    this.fecha = 'Fecha',
+    this.hora = 'Hora de llegada',
+    this.lugar = 'Lugar',
+    this.direccion = 'Dirección',
+    this.mapa = 'Mapa',
+    this.articulos = 'Artículos',
+    this.notas = 'Notas especiales',
+    this.pendientes = 'Por hacer',
+  });
+
+  final String titulo, cliente, telefono, fecha, hora, lugar, direccion, mapa, articulos, notas, pendientes;
+}
+
 class IndicacionesAyudante {
   const IndicacionesAyudante({
     required this.nombreNegocio,
@@ -175,29 +194,29 @@ class IndicacionesAyudante {
       .replaceAll(RegExp(r'(?:\s*·\s*)?Hora: \d{2}:\d{2}'), '')
       .trim();
 
-  String mensaje() {
+  String mensaje([EtiquetasIndicaciones e = const EtiquetasIndicaciones()]) {
     final b = StringBuffer();
     void linea(String etiqueta, String valor) {
       if (valor.trim().isNotEmpty) b.writeln('$etiqueta: ${valor.trim()}');
     }
 
-    b.writeln(nombreNegocio.trim().isEmpty ? '*Indicaciones del evento*' : '*Indicaciones del evento · ${nombreNegocio.trim()}*');
-    linea('Cliente', clienteNombre);
-    linea('Teléfono', telefonoCliente);
-    linea('Fecha', fechaTexto);
-    linea('Hora de llegada', horaLlegada);
-    linea('Lugar', lugar);
-    linea('Dirección', direccion);
+    b.writeln(nombreNegocio.trim().isEmpty ? '*${e.titulo}*' : '*${e.titulo} · ${nombreNegocio.trim()}*');
+    linea(e.cliente, clienteNombre);
+    linea(e.telefono, telefonoCliente);
+    linea(e.fecha, fechaTexto);
+    linea(e.hora, horaLlegada);
+    linea(e.lugar, lugar);
+    linea(e.direccion, direccion);
     final mapa = enlaceMapa(
       latitud: latitud,
       longitud: longitud,
       direccion: [direccion.trim(), lugar.trim()].where((t) => t.isNotEmpty).join(', '),
     );
-    if (mapa != null) b.writeln('Mapa: $mapa');
+    if (mapa != null) b.writeln('${e.mapa}: $mapa');
     if (articulos.isNotEmpty) {
       b
         ..writeln()
-        ..writeln('*Artículos*');
+        ..writeln('*${e.articulos}*');
       for (final a in articulos) {
         b.writeln('• $a');
       }
@@ -206,13 +225,13 @@ class IndicacionesAyudante {
     if (n.isNotEmpty) {
       b
         ..writeln()
-        ..writeln('*Notas especiales*')
+        ..writeln('*${e.notas}*')
         ..writeln(n);
     }
     if (pendientes.isNotEmpty) {
       b
         ..writeln()
-        ..writeln('*Por hacer*');
+        ..writeln('*${e.pendientes}*');
       for (final p in pendientes) {
         b.writeln('☐ $p');
       }

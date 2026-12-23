@@ -1963,5 +1963,107 @@
   "docSaludoDefecto": "¡Celebremos juntos!",
   "@docSaludoDefecto": {
     "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "waHola": "Hola{nombre}{firma}",
+  "@waHola": {
+    "description": "Mensaje prellenado para el cliente (DERCAS 19.8); el dueño lo revisa antes de enviarlo.",
+    "placeholders": { "nombre": { "type": "String" }, "firma": { "type": "String" } }
+  },
+  "waFirma": ", te escribe {negocio}",
+  "@waFirma": {
+    "description": "Mensaje prellenado para el cliente (DERCAS 19.8); el dueño lo revisa antes de enviarlo.",
+    "placeholders": { "negocio": { "type": "String" } }
+  },
+  "waCobro": "{hola}. Te recuerdo con cariño el saldo pendiente de {saldo} de tu evento del {fecha}. Puedes avisarme cuando realices el pago. ¡Gracias!",
+  "@waCobro": {
+    "description": "Mensaje prellenado para el cliente (DERCAS 19.8); el dueño lo revisa antes de enviarlo.",
+    "placeholders": { "hola": { "type": "String" }, "saldo": { "type": "String" }, "fecha": { "type": "String" } }
+  },
+  "waSaludo": "{hola}. Te escribo por tu evento del {fecha}.",
+  "@waSaludo": {
+    "description": "Mensaje prellenado para el cliente (DERCAS 19.8); el dueño lo revisa antes de enviarlo.",
+    "placeholders": { "hola": { "type": "String" }, "fecha": { "type": "String" } }
+  },
+  "waEntregaHoy": "{hola}. Hoy vamos con la entrega de tu pedido. Te escribo cuando estemos en camino. ¡Gracias!",
+  "@waEntregaHoy": {
+    "description": "Mensaje prellenado para el cliente (DERCAS 19.8); el dueño lo revisa antes de enviarlo.",
+    "placeholders": { "hola": { "type": "String" } }
+  },
+  "waEntregaManana": "{hola}. Mañana vamos con la entrega de tu pedido. Te escribo cuando estemos en camino. ¡Gracias!",
+  "@waEntregaManana": {
+    "description": "Mensaje prellenado para el cliente (DERCAS 19.8); el dueño lo revisa antes de enviarlo.",
+    "placeholders": { "hola": { "type": "String" } }
+  },
+  "waRetiroHoy": "{hola}. Hoy pasamos a retirar lo alquilado. Te escribo cuando estemos en camino. ¡Gracias!",
+  "@waRetiroHoy": {
+    "description": "Mensaje prellenado para el cliente (DERCAS 19.8); el dueño lo revisa antes de enviarlo.",
+    "placeholders": { "hola": { "type": "String" } }
+  },
+  "waRetiroManana": "{hola}. Mañana pasamos a retirar lo alquilado. Te escribo cuando estemos en camino. ¡Gracias!",
+  "@waRetiroManana": {
+    "description": "Mensaje prellenado para el cliente (DERCAS 19.8); el dueño lo revisa antes de enviarlo.",
+    "placeholders": { "hola": { "type": "String" } }
+  },
+  "waCotizacionDetallada": "{hola} 😊\nEsta es tu cotización para el {fecha}:\n{detalle}\nTotal: {total}\nCon un anticipo te separo la fecha. Si quieres ajustamos algo para que se acomode a tu presupuesto.",
+  "@waCotizacionDetallada": {
+    "description": "Mensaje prellenado para el cliente (DERCAS 19.8); el dueño lo revisa antes de enviarlo.",
+    "placeholders": { "hola": { "type": "String" }, "fecha": { "type": "String" }, "detalle": { "type": "String" }, "total": { "type": "String" } }
+  },
+  "waArticulosMas": "• y {cantidad} artículos más",
+  "@waArticulosMas": {
+    "description": "Mensaje prellenado para el cliente (DERCAS 19.8); el dueño lo revisa antes de enviarlo.",
+    "placeholders": { "cantidad": { "type": "String" } }
+  },
+  "waMaqueta": "Así quedaría la decoración de tu evento. Total todo incluido: {total} (artículos, envío y montaje).",
+  "@waMaqueta": {
+    "description": "Mensaje prellenado para el cliente (DERCAS 19.8); el dueño lo revisa antes de enviarlo.",
+    "placeholders": { "total": { "type": "String" } }
+  },
+  "waVistaPrevia": "Mensaje para tu cliente",
+  "waVistaPreviaAyuda": "Revisa el mensaje; podrás editarlo antes de enviarlo.",
+  "waAbrir": "Abrir WhatsApp",
+  "hrTitulo": "Indicaciones del evento",
+  "@hrTitulo": {
+    "description": "Indicaciones de la hoja de ruta (DERCAS 19.8)."
+  },
+  "hrCliente": "Cliente",
+  "@hrCliente": {
+    "description": "Indicaciones de la hoja de ruta (DERCAS 19.8)."
+  },
+  "hrTelefono": "Teléfono",
+  "@hrTelefono": {
+    "description": "Indicaciones de la hoja de ruta (DERCAS 19.8)."
+  },
+  "hrFecha": "Fecha",
+  "@hrFecha": {
+    "description": "Indicaciones de la hoja de ruta (DERCAS 19.8)."
+  },
+  "hrHora": "Hora de llegada",
+  "@hrHora": {
+    "description": "Indicaciones de la hoja de ruta (DERCAS 19.8)."
+  },
+  "hrLugar": "Lugar",
+  "@hrLugar": {
+    "description": "Indicaciones de la hoja de ruta (DERCAS 19.8)."
+  },
+  "hrDireccion": "Dirección",
+  "@hrDireccion": {
+    "description": "Indicaciones de la hoja de ruta (DERCAS 19.8)."
+  },
+  "hrMapa": "Mapa",
+  "@hrMapa": {
+    "description": "Indicaciones de la hoja de ruta (DERCAS 19.8)."
+  },
+  "hrArticulos": "Artículos",
+  "@hrArticulos": {
+    "description": "Indicaciones de la hoja de ruta (DERCAS 19.8)."
+  },
+  "hrNotas": "Notas especiales",
+  "@hrNotas": {
+    "description": "Indicaciones de la hoja de ruta (DERCAS 19.8)."
+  },
+  "hrPendientes": "Por hacer",
+  "@hrPendientes": {
+    "description": "Indicaciones de la hoja de ruta (DERCAS 19.8)."
   }
 }

@@ -172,6 +172,7 @@ void main() {
     expect(e.aMapa()['costoEnvioCentavos'], 500);
 
     await pulsar(tester, find.byKey(const ValueKey('whatsapp-cotizacion')));
+    await pulsar(tester, find.byKey(const ValueKey('mensaje-enviar')));
     expect(abiertos.single.host, 'wa.me');
     // v2.26: cotización detallada (artículos, total y cómo reservar).
     expect(abiertos.single.queryParameters['text'], contains(r'Total: $30,00'));

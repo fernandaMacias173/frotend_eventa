@@ -12,12 +12,12 @@ import '../../../datos/modelos/evento.dart';
 import '../../../datos/servicios/operacion_local.dart';
 import '../../../datos/servicios/salida_texto.dart';
 import '../../../logica/hoja_ruta.dart';
-import '../../../logica/modalidad_cobro.dart';
 import '../../../logica/ubicacion.dart';
 import '../../apariencia/widgets/escena_viva.dart';
 import '../widgets/ubicacion_entrega.dart';
 import '../../../core/textos_app.dart';
 import '../textos_agenda.dart';
+import '../mensajes_cliente.dart';
 
 /// Hoja de ruta del evento (DERCAS 14.2, v2.16): checklist operativo con
 /// barra de progreso e indicaciones para el ayudante **sin precios** (RN-04
@@ -47,7 +47,7 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
   String? _errorNueva;
   String? _errorHora;
 
-  List<String> get _articulos => [for (final l in widget.evento.items) ModalidadCobro.desglose(l)];
+  List<String> get _articulos => [for (final l in widget.evento.items) desgloseLinea(textosActuales, l)];
 
   @override
   void initState() {
@@ -211,48 +211,36 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
     );
   }
 
-  /// Vista previa antes de compartir: el dueño ve que no van precios.
+  /// Vista previa antes de compartir: el dueño ve que no van precios y
+  /// elige el idioma de las indicaciones (DERCAS 19.8).
   Future<void> _enviar() async {
-    final texto = _indicaciones.mensaje();
     final asunto = context.textos.indicacionesAsunto;
-    final enviar = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      builder: (c) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(Medidas.espacioM),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(c.textos.indicacionesAyudante, style: Theme.of(c).textTheme.titleMedium),
-              const SizedBox(height: Medidas.espacioXs),
-              Text(c.textos.indicacionesAyuda),
-              const SizedBox(height: Medidas.espacioS),
-              ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * 0.5),
-                child: Container(
-                  padding: const EdgeInsets.all(Medidas.espacioS),
-                  decoration: BoxDecoration(
-                    color: c.colorSuave,
-                    borderRadius: BorderRadius.circular(Medidas.radioControl),
-                  ),
-                  child: SingleChildScrollView(child: SelectableText(texto, key: const ValueKey('ruta-vista-previa'))),
-                ),
-              ),
-              const SizedBox(height: Medidas.espacioM),
-              FilledButton.icon(
-                key: const ValueKey('ruta-compartir'),
-                onPressed: () => Navigator.pop(c, true),
-                icon: const Icon(Icons.share_outlined),
-                label: Text(c.textos.compartirWhatsappOtra),
-              ),
-            ],
-          ),
-        ),
-      ),
+    final texto = await vistaPreviaMensaje(
+      context,
+      titulo: context.textos.indicacionesAyudante,
+      ayuda: context.textos.indicacionesAyuda,
+      boton: context.textos.compartirWhatsappOtra,
+      icono: Icons.share_outlined,
+      claveTexto: const ValueKey('ruta-vista-previa'),
+      claveBoton: const ValueKey('ruta-compartir'),
+      generar: () {
+        final t = textosActuales;
+        return _indicaciones.mensaje(EtiquetasIndicaciones(
+          titulo: t.hrTitulo,
+          cliente: t.hrCliente,
+          telefono: t.hrTelefono,
+          fecha: t.hrFecha,
+          hora: t.hrHora,
+          lugar: t.hrLugar,
+          direccion: t.hrDireccion,
+          mapa: t.hrMapa,
+          articulos: t.hrArticulos,
+          notas: t.hrNotas,
+          pendientes: t.hrPendientes,
+        ));
+      },
     );
-    if (enviar != true || !mounted) return;
+    if (texto == null || !mounted) return;
     try {
       await ref.read(proveedorSalidaTexto).compartir(texto, asunto: asunto);
     } catch (_) {

@@ -7479,6 +7479,161 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'¡Celebremos juntos!'**
   String get docSaludoDefecto;
+
+  /// Mensaje prellenado para el cliente (DERCAS 19.8); el dueño lo revisa antes de enviarlo.
+  ///
+  /// In es, this message translates to:
+  /// **'Hola{nombre}{firma}'**
+  String waHola(String nombre, String firma);
+
+  /// Mensaje prellenado para el cliente (DERCAS 19.8); el dueño lo revisa antes de enviarlo.
+  ///
+  /// In es, this message translates to:
+  /// **', te escribe {negocio}'**
+  String waFirma(String negocio);
+
+  /// Mensaje prellenado para el cliente (DERCAS 19.8); el dueño lo revisa antes de enviarlo.
+  ///
+  /// In es, this message translates to:
+  /// **'{hola}. Te recuerdo con cariño el saldo pendiente de {saldo} de tu evento del {fecha}. Puedes avisarme cuando realices el pago. ¡Gracias!'**
+  String waCobro(String hola, String saldo, String fecha);
+
+  /// Mensaje prellenado para el cliente (DERCAS 19.8); el dueño lo revisa antes de enviarlo.
+  ///
+  /// In es, this message translates to:
+  /// **'{hola}. Te escribo por tu evento del {fecha}.'**
+  String waSaludo(String hola, String fecha);
+
+  /// Mensaje prellenado para el cliente (DERCAS 19.8); el dueño lo revisa antes de enviarlo.
+  ///
+  /// In es, this message translates to:
+  /// **'{hola}. Hoy vamos con la entrega de tu pedido. Te escribo cuando estemos en camino. ¡Gracias!'**
+  String waEntregaHoy(String hola);
+
+  /// Mensaje prellenado para el cliente (DERCAS 19.8); el dueño lo revisa antes de enviarlo.
+  ///
+  /// In es, this message translates to:
+  /// **'{hola}. Mañana vamos con la entrega de tu pedido. Te escribo cuando estemos en camino. ¡Gracias!'**
+  String waEntregaManana(String hola);
+
+  /// Mensaje prellenado para el cliente (DERCAS 19.8); el dueño lo revisa antes de enviarlo.
+  ///
+  /// In es, this message translates to:
+  /// **'{hola}. Hoy pasamos a retirar lo alquilado. Te escribo cuando estemos en camino. ¡Gracias!'**
+  String waRetiroHoy(String hola);
+
+  /// Mensaje prellenado para el cliente (DERCAS 19.8); el dueño lo revisa antes de enviarlo.
+  ///
+  /// In es, this message translates to:
+  /// **'{hola}. Mañana pasamos a retirar lo alquilado. Te escribo cuando estemos en camino. ¡Gracias!'**
+  String waRetiroManana(String hola);
+
+  /// Mensaje prellenado para el cliente (DERCAS 19.8); el dueño lo revisa antes de enviarlo.
+  ///
+  /// In es, this message translates to:
+  /// **'{hola} 😊\nEsta es tu cotización para el {fecha}:\n{detalle}\nTotal: {total}\nCon un anticipo te separo la fecha. Si quieres ajustamos algo para que se acomode a tu presupuesto.'**
+  String waCotizacionDetallada(
+    String hola,
+    String fecha,
+    String detalle,
+    String total,
+  );
+
+  /// Mensaje prellenado para el cliente (DERCAS 19.8); el dueño lo revisa antes de enviarlo.
+  ///
+  /// In es, this message translates to:
+  /// **'• y {cantidad} artículos más'**
+  String waArticulosMas(String cantidad);
+
+  /// Mensaje prellenado para el cliente (DERCAS 19.8); el dueño lo revisa antes de enviarlo.
+  ///
+  /// In es, this message translates to:
+  /// **'Así quedaría la decoración de tu evento. Total todo incluido: {total} (artículos, envío y montaje).'**
+  String waMaqueta(String total);
+
+  /// No description provided for @waVistaPrevia.
+  ///
+  /// In es, this message translates to:
+  /// **'Mensaje para tu cliente'**
+  String get waVistaPrevia;
+
+  /// No description provided for @waVistaPreviaAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el mensaje; podrás editarlo antes de enviarlo.'**
+  String get waVistaPreviaAyuda;
+
+  /// No description provided for @waAbrir.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir WhatsApp'**
+  String get waAbrir;
+
+  /// Indicaciones de la hoja de ruta (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Indicaciones del evento'**
+  String get hrTitulo;
+
+  /// Indicaciones de la hoja de ruta (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente'**
+  String get hrCliente;
+
+  /// Indicaciones de la hoja de ruta (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono'**
+  String get hrTelefono;
+
+  /// Indicaciones de la hoja de ruta (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha'**
+  String get hrFecha;
+
+  /// Indicaciones de la hoja de ruta (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Hora de llegada'**
+  String get hrHora;
+
+  /// Indicaciones de la hoja de ruta (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Lugar'**
+  String get hrLugar;
+
+  /// Indicaciones de la hoja de ruta (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección'**
+  String get hrDireccion;
+
+  /// Indicaciones de la hoja de ruta (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Mapa'**
+  String get hrMapa;
+
+  /// Indicaciones de la hoja de ruta (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Artículos'**
+  String get hrArticulos;
+
+  /// Indicaciones de la hoja de ruta (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Notas especiales'**
+  String get hrNotas;
+
+  /// Indicaciones de la hoja de ruta (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Por hacer'**
+  String get hrPendientes;
 }
 
 class _TextosDelegate extends LocalizationsDelegate<Textos> {

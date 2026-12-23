@@ -21,7 +21,7 @@ import '../../../logica/perfil_rubro.dart';
 import '../../../logica/ubicacion.dart';
 import '../../../core/tema/colores_contexto.dart';
 import '../../../core/tema/medidas.dart';
-import '../../../logica/agenda_operativa.dart' show MensajesWhatsapp;
+import '../../agenda/mensajes_cliente.dart';
 import '../../agenda/acciones_rapidas.dart' show escribirWhatsapp, whatsappDe;
 import '../../agenda/widgets/boton_whatsapp.dart';
 import '../../apariencia/widgets/fondo_rubro.dart';
@@ -902,7 +902,8 @@ class _Acciones extends ConsumerWidget {
                   datos,
                   evento,
                   // v2.26: con el detalle de artículos y cómo reservar.
-                  mensaje: MensajesWhatsapp.cotizacionDetallada(
+                  mensaje: () => mensajeCotizacion(
+                    textosActuales,
                     cliente: evento.clienteNombre,
                     negocio: datos.negocio.nombre,
                     fechaClave: evento.fechaClave,
