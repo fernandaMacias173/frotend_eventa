@@ -121,7 +121,12 @@ void main() {
     expect(e.fechaClave, hoyElegido);
     expect(e.items.map((l) => l.subtotalCentavos), [2500, 270]);
 
+    // Ver PDF abre la vista previa con el selector de idioma (DERCAS 19.8).
     await pulsar(tester, find.byKey(const ValueKey('ver-pdf')));
+    expect(find.byKey(const ValueKey('idioma-documento')), findsOneWidget);
+    await pulsar(tester, find.byKey(const ValueKey('compartir-desde-vista')));
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     expect(salida.generados.single.$1, contains('proforma_Ana_Vera'));
     expect(String.fromCharCodes(salida.generados.single.$2.take(5)), '%PDF-');
     await pulsar(tester, find.byKey(const ValueKey('marcar-enviada')));

@@ -11,6 +11,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 import '../../core/tema/colores.dart';
+import '../../core/textos_app.dart';
 import '../../core/utilidades/dinero.dart';
 import '../../core/utilidades/fechas.dart';
 import '../../datos/modelos/cliente.dart';
@@ -18,8 +19,9 @@ import '../../datos/modelos/evento.dart';
 import '../../datos/modelos/negocio.dart';
 import '../../logica/catalogo.dart' show iniciales;
 import '../catalogo/pdf/catalogo_pdf.dart' show FotosPdf;
-import '../../logica/cotizacion.dart';
-import '../../logica/modalidad_cobro.dart';
+import '../../l10n/textos.dart';
+import '../agenda/textos_agenda.dart';
+import 'textos_cotizador.dart';
 
 /// Aviso de privacidad del pie (DERCAS 13 y 18, v2.19). El negocio emisor es
 /// el responsable del tratamiento de los datos de su cliente (LOPDP).
@@ -38,6 +40,9 @@ final _superficie = _c(ColoresEventa.superficie.toARGB32());
 /// Proforma de 2 páginas: cotización + cláusulas (DERCAS 13). Marca blanca:
 /// logo del negocio o sus iniciales, nunca el logo de EventaFlex.
 class ProformaPdf {
+  /// Textos fijos en el idioma del documento (IdiomaActual.enDocumento).
+  static Textos get _t => textosActuales;
+
   ProformaPdf._();
 
   static pw.ThemeData? _tema;
@@ -70,7 +75,7 @@ class ProformaPdf {
     Cliente? cliente,
     Uint8List? logo,
   ) async {
-    final doc = pw.Document(title: 'Proforma ${negocio.nombre}', author: negocio.nombre);
+    final doc = pw.Document(title: _t.pdfTituloDocumento(negocio.nombre), author: negocio.nombre);
     final pie = _pie();
     doc.addPage(
       pw.MultiPage(
@@ -90,7 +95,7 @@ class ProformaPdf {
           _totales(evento),
           if (evento.notas.isNotEmpty) ...[
             pw.SizedBox(height: 12),
-            pw.Text('Notas: ${evento.notas}', style: const pw.TextStyle(fontSize: 9)),
+            pw.Text(_t.pdfNotas(evento.notas), style: const pw.TextStyle(fontSize: 9)),
           ],
         ],
       ),
@@ -106,12 +111,12 @@ class ProformaPdf {
             _cabecera(negocio, logo),
             pw.SizedBox(height: 20),
             pw.Text(
-              'Cláusulas de garantía',
+              _t.pdfClausulasTitulo,
               style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold, color: _primario),
             ),
             pw.SizedBox(height: 8),
             if (negocio.clausulas.isEmpty)
-              pw.Text('El negocio no ha configurado cláusulas de garantía.')
+              pw.Text(_t.pdfSinClausulas)
             else
               for (final (i, c) in negocio.clausulas.indexed)
                 pw.Padding(
@@ -154,7 +159,7 @@ class ProformaPdf {
             children: [
               pw.Text(n.nombre, style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold, color: _primario)),
               if (n.rubro.isNotEmpty) pw.Text(n.rubro, style: const pw.TextStyle(fontSize: 9)),
-              pw.Text('Tel.: ${n.telefono}   ·   ${n.correo}', style: const pw.TextStyle(fontSize: 9)),
+              pw.Text('${_t.pdfTelefono(n.telefono)}   ·   ${n.correo}', style: const pw.TextStyle(fontSize: 9)),
             ],
           ),
         ),
@@ -165,10 +170,10 @@ class ProformaPdf {
   static pw.Widget _titulo(Evento e) => pw.Row(
     mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
     children: [
-      pw.Text('PROFORMA', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold, color: _primario)),
+      pw.Text(_t.pdfProforma, style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold, color: _primario)),
       pw.Text(
-        'N.º ${e.id.length > 6 ? e.id.substring(0, 6).toUpperCase() : e.id.toUpperCase()}'
-        '   ·   ${EstadosEvento.etiquetas[e.estado] ?? e.estado}',
+        '${_t.pdfNumero(e.id.length > 6 ? e.id.substring(0, 6).toUpperCase() : e.id.toUpperCase())}'
+        '   ·   ${estadoEvento(_t, e.estado)}',
         style: const pw.TextStyle(fontSize: 10),
       ),
     ],
@@ -197,10 +202,10 @@ class ProformaPdf {
           child: pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
-              _campo('Cliente', e.clienteNombre),
+              _campo(_t.pdfCliente, e.clienteNombre),
               if (c != null) _campo('WhatsApp', c.whatsapp),
-              if (c != null && c.identificacion.isNotEmpty) _campo('Cédula/RUC', c.identificacion),
-              if (c != null && c.correo.isNotEmpty) _campo('Correo', c.correo),
+              if (c != null && c.identificacion.isNotEmpty) _campo(_t.pdfIdentificacion, c.identificacion),
+              if (c != null && c.correo.isNotEmpty) _campo(_t.pdfCorreo, c.correo),
             ],
           ),
         ),
@@ -208,9 +213,9 @@ class ProformaPdf {
           child: pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
-              _campo('Fecha del evento', Fechas.larga(e.fechaClave)),
-              if (e.direccionReferencia.isNotEmpty) _campo('Dirección', e.direccionReferencia),
-              _campo('Emitida', Fechas.legible(Fechas.ahora())),
+              _campo(_t.fechaEvento, Fechas.larga(e.fechaClave)),
+              if (e.direccionReferencia.isNotEmpty) _campo(_t.pdfDireccion, e.direccionReferencia),
+              _campo(_t.pdfEmitida, Fechas.legible(Fechas.ahora())),
             ],
           ),
         ),
@@ -219,7 +224,7 @@ class ProformaPdf {
   );
 
   static pw.Widget _tabla(Evento e) => pw.TableHelper.fromTextArray(
-    headers: ['Cant.', 'Descripción', 'P. unitario', 'Subtotal'],
+    headers: [_t.pdfCantidad, _t.pdfDescripcion, _t.pdfPrecioUnitario, _t.pdfSubtotal],
     data: [
       for (final l in e.items)
         [
@@ -227,12 +232,12 @@ class ProformaPdf {
           // "Carpas × 2 días" y precio "$15,00 / día" (DERCAS v2.9).
           [
             l.usaDuracion
-                ? '${l.nombre} × ${ModalidadCobro.duracion(l.reglaCobro, l.duracion)}'
+                ? '${l.nombre} × ${duracionLinea(_t, l.reglaCobro, l.duracion)}'
                 : l.nombre,
-            if (l.subtotalCentavos < l.brutoCentavos) '(desc. por volumen)',
+            if (l.subtotalCentavos < l.brutoCentavos) _t.pdfDescuentoVolumen,
           ].join(' '),
           '${Dinero.formatear(l.precioUnitarioCentavos)}'
-              '${l.usaDuracion ? ModalidadCobro.sufijo(l.reglaCobro) : ''}',
+              '${l.usaDuracion ? sufijoPrecio(_t, l.reglaCobro) : ''}',
           Dinero.formatear(l.subtotalCentavos),
         ],
     ],
@@ -278,18 +283,18 @@ class ProformaPdf {
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.end,
       children: [
-        fila('Subtotal productos', subtotal),
-        if (e.descuentoCentavos > 0) fila('Descuento', -e.descuentoCentavos),
+        fila(_t.pdfSubtotalProductos, subtotal),
+        if (e.descuentoCentavos > 0) fila(_t.pdfDescuento, -e.descuentoCentavos),
         // Transporte cobrado al cliente o de cortesía (v2.23).
         if (e.envio.gratis)
-          fila('Envío gratis / Cortesía', 0)
+          fila(_t.pdfEnvioGratis, 0)
         else if (e.envio.cobrado)
-          fila('Transporte / Envío${e.envio.concepto.isEmpty ? '' : ' (${e.envio.concepto})'}', e.envio.costoCentavos),
+          fila('${_t.pdfTransporte}${e.envio.concepto.isEmpty ? '' : ' (${conceptoEnvio(_t, e.envio.concepto)})'}', e.envio.costoCentavos),
         pw.SizedBox(height: 4),
         // Texto blanco solo sobre Azul noche; sobre Lila, Azul noche (19.3).
-        fila('TOTAL A PAGAR', e.totalCentavos, fuerte: true, fondo: _primario, texto: _superficie),
+        fila(_t.pdfTotalPagar, e.totalCentavos, fuerte: true, fondo: _primario, texto: _superficie),
         pw.SizedBox(height: 4),
-        fila('Anticipo abonado', e.totalPagadoCentavos),
+        fila(_t.pdfAnticipo, e.totalPagadoCentavos),
         // Método de pago de lo abonado (v2.23): "Efectivo $20,00 · Transferencia $30,00".
         if (_porMetodo(e) case final detalle?)
           pw.Container(
@@ -298,7 +303,7 @@ class ProformaPdf {
             child: pw.Text(detalle, textAlign: pw.TextAlign.right, style: const pw.TextStyle(fontSize: 8)),
           ),
         pw.SizedBox(height: 2),
-        fila('SALDO PENDIENTE', e.saldoCentavos, fuerte: true, fondo: _secundario, texto: _primario),
+        fila(_t.pdfSaldo, e.saldoCentavos, fuerte: true, fondo: _secundario, texto: _primario),
       ],
     );
   }
@@ -307,7 +312,7 @@ class ProformaPdf {
   static String? _porMetodo(Evento e) {
     final suma = <String, int>{};
     for (final p in e.pagos) {
-      suma.update(MetodosPago.etiqueta(p.metodoPago), (v) => v + p.montoCentavos, ifAbsent: () => p.montoCentavos);
+      suma.update(metodoPago(_t, p.metodoPago), (v) => v + p.montoCentavos, ifAbsent: () => p.montoCentavos);
     }
     if (suma.isEmpty) return null;
     return [for (final MapEntry(:key, :value) in suma.entries) '$key ${Dinero.formatear(value)}'].join(' · ');
