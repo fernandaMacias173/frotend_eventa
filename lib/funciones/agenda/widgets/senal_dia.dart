@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/tema/colores.dart';
 import '../../../logica/ocupacion_dia.dart';
+import '../../../core/textos_app.dart';
+import '../textos_agenda.dart';
 
 /// Color e ícono del semáforo (DERCAS 14 y 19.3). El ícono distingue cada
 /// nivel aunque no se perciba el color; el texto lo da [OcupacionDia.etiqueta].
@@ -44,11 +46,12 @@ class ChipNivel extends StatelessWidget {
   Widget build(BuildContext context) {
     final (color, icono) = estiloNivel(dia);
     final d = dia;
+    final t = context.textos;
     final texto = d == null
-        ? 'Disponible'
+        ? t.nivelDisponible
         : d.porcentaje > 0
-        ? '${d.etiqueta} · ${d.porcentaje} %'
-        : d.etiqueta;
+        ? t.nivelPorcentaje(nivelDia(t, d), '${d.porcentaje}')
+        : nivelDia(t, d);
     return _Pastilla(
       key: const ValueKey('nivel-dia'),
       color: color,
@@ -70,7 +73,9 @@ class ChipProduccion extends StatelessWidget {
     return _Pastilla(
       color: lleno ? ColoresEventa.coral : ColoresEventa.fondo,
       icono: Icons.cake_outlined,
-      texto: 'Producción $pedidos/$limite${lleno ? ' · Lleno' : ''}',
+      texto: lleno
+          ? context.textos.produccionDiaLlena('$pedidos', '$limite')
+          : context.textos.produccionDia('$pedidos', '$limite'),
     );
   }
 }

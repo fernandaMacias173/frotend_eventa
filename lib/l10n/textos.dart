@@ -1870,6 +1870,930 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Otro problema técnico'**
   String get subtipoOtro;
+
+  /// No description provided for @estadoBorrador.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrador'**
+  String get estadoBorrador;
+
+  /// No description provided for @estadoEnviada.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviada'**
+  String get estadoEnviada;
+
+  /// No description provided for @estadoReservaParcial.
+  ///
+  /// In es, this message translates to:
+  /// **'Reserva parcial'**
+  String get estadoReservaParcial;
+
+  /// No description provided for @estadoConfirmada.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmada'**
+  String get estadoConfirmada;
+
+  /// No description provided for @estadoFinalizada.
+  ///
+  /// In es, this message translates to:
+  /// **'Finalizada'**
+  String get estadoFinalizada;
+
+  /// No description provided for @estadoCancelada.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelada'**
+  String get estadoCancelada;
+
+  /// No description provided for @filtroTodos.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get filtroTodos;
+
+  /// No description provided for @nivelDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'Disponible'**
+  String get nivelDisponible;
+
+  /// No description provided for @nivelCasiLleno.
+  ///
+  /// In es, this message translates to:
+  /// **'Casi lleno'**
+  String get nivelCasiLleno;
+
+  /// No description provided for @nivelLleno.
+  ///
+  /// In es, this message translates to:
+  /// **'Lleno'**
+  String get nivelLleno;
+
+  /// No description provided for @nivelConflicto.
+  ///
+  /// In es, this message translates to:
+  /// **'Conflicto'**
+  String get nivelConflicto;
+
+  /// No description provided for @nivelPorcentaje.
+  ///
+  /// In es, this message translates to:
+  /// **'{nivel} · {porcentaje} %'**
+  String nivelPorcentaje(String nivel, String porcentaje);
+
+  /// No description provided for @produccionDia.
+  ///
+  /// In es, this message translates to:
+  /// **'Producción {pedidos}/{limite}'**
+  String produccionDia(String pedidos, String limite);
+
+  /// No description provided for @produccionDiaLlena.
+  ///
+  /// In es, this message translates to:
+  /// **'Producción {pedidos}/{limite} · Lleno'**
+  String produccionDiaLlena(String pedidos, String limite);
+
+  /// No description provided for @diaSinEventos.
+  ///
+  /// In es, this message translates to:
+  /// **'sin eventos'**
+  String get diaSinEventos;
+
+  /// No description provided for @diaAlquilerEnCurso.
+  ///
+  /// In es, this message translates to:
+  /// **'{nivel}, alquiler en curso'**
+  String diaAlquilerEnCurso(String nivel);
+
+  /// No description provided for @diaUnEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'{nivel}, 1 evento'**
+  String diaUnEvento(String nivel);
+
+  /// No description provided for @diaEventos.
+  ///
+  /// In es, this message translates to:
+  /// **'{nivel}, {cantidad} eventos'**
+  String diaEventos(String nivel, String cantidad);
+
+  /// No description provided for @etiquetaXv.
+  ///
+  /// In es, this message translates to:
+  /// **'XV Años'**
+  String get etiquetaXv;
+
+  /// No description provided for @etiquetaBoda.
+  ///
+  /// In es, this message translates to:
+  /// **'Boda'**
+  String get etiquetaBoda;
+
+  /// No description provided for @etiquetaBabyShower.
+  ///
+  /// In es, this message translates to:
+  /// **'Baby shower'**
+  String get etiquetaBabyShower;
+
+  /// No description provided for @etiquetaRevelacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Revelación'**
+  String get etiquetaRevelacion;
+
+  /// No description provided for @etiquetaCumple.
+  ///
+  /// In es, this message translates to:
+  /// **'Cumple'**
+  String get etiquetaCumple;
+
+  /// No description provided for @etiquetaBautizo.
+  ///
+  /// In es, this message translates to:
+  /// **'Bautizo'**
+  String get etiquetaBautizo;
+
+  /// No description provided for @etiquetaComunion.
+  ///
+  /// In es, this message translates to:
+  /// **'Comunión'**
+  String get etiquetaComunion;
+
+  /// No description provided for @etiquetaConfirmacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmación'**
+  String get etiquetaConfirmacion;
+
+  /// No description provided for @etiquetaGraduacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Graduación'**
+  String get etiquetaGraduacion;
+
+  /// No description provided for @etiquetaAniversario.
+  ///
+  /// In es, this message translates to:
+  /// **'Aniversario'**
+  String get etiquetaAniversario;
+
+  /// No description provided for @etiquetaDespedida.
+  ///
+  /// In es, this message translates to:
+  /// **'Despedida'**
+  String get etiquetaDespedida;
+
+  /// No description provided for @etiquetaCorporativo.
+  ///
+  /// In es, this message translates to:
+  /// **'Corporativo'**
+  String get etiquetaCorporativo;
+
+  /// No description provided for @etiquetaNavidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Navidad'**
+  String get etiquetaNavidad;
+
+  /// No description provided for @etiquetaPastel.
+  ///
+  /// In es, this message translates to:
+  /// **'Pastel'**
+  String get etiquetaPastel;
+
+  /// No description provided for @etiquetaBocaditos.
+  ///
+  /// In es, this message translates to:
+  /// **'Bocaditos'**
+  String get etiquetaBocaditos;
+
+  /// No description provided for @etiquetaCatering.
+  ///
+  /// In es, this message translates to:
+  /// **'Catering'**
+  String get etiquetaCatering;
+
+  /// No description provided for @etiquetaFiesta.
+  ///
+  /// In es, this message translates to:
+  /// **'Fiesta'**
+  String get etiquetaFiesta;
+
+  /// No description provided for @etiquetaEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'Evento'**
+  String get etiquetaEvento;
+
+  /// No description provided for @mesAnterior.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes anterior'**
+  String get mesAnterior;
+
+  /// No description provided for @mesSiguiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes siguiente'**
+  String get mesSiguiente;
+
+  /// No description provided for @semanaAnterior.
+  ///
+  /// In es, this message translates to:
+  /// **'Semana anterior'**
+  String get semanaAnterior;
+
+  /// No description provided for @semanaSiguiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Semana siguiente'**
+  String get semanaSiguiente;
+
+  /// No description provided for @formatoMes.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes'**
+  String get formatoMes;
+
+  /// No description provided for @formatoSemana.
+  ///
+  /// In es, this message translates to:
+  /// **'Semana'**
+  String get formatoSemana;
+
+  /// No description provided for @mesAnio.
+  ///
+  /// In es, this message translates to:
+  /// **'{mes} {anio}'**
+  String mesAnio(String mes, String anio);
+
+  /// No description provided for @fechaPasada.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha pasada'**
+  String get fechaPasada;
+
+  /// No description provided for @agendarEsteDia.
+  ///
+  /// In es, this message translates to:
+  /// **'Agendar en este día'**
+  String get agendarEsteDia;
+
+  /// No description provided for @agendarOtroEsteDia.
+  ///
+  /// In es, this message translates to:
+  /// **'Agendar otro evento en este día'**
+  String get agendarOtroEsteDia;
+
+  /// No description provided for @alquileresEnCurso.
+  ///
+  /// In es, this message translates to:
+  /// **'Alquileres en curso'**
+  String get alquileresEnCurso;
+
+  /// No description provided for @desdeFecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Desde {fecha}'**
+  String desdeFecha(String fecha);
+
+  /// No description provided for @avisoConflictoDia.
+  ///
+  /// In es, this message translates to:
+  /// **'Este día supera tu capacidad. Revisa las reservas y cancela o cambia de fecha alguna para resolverlo.'**
+  String get avisoConflictoDia;
+
+  /// No description provided for @vacioFiltro.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún evento de este día tiene ese estado.'**
+  String get vacioFiltro;
+
+  /// No description provided for @vacioPasado.
+  ///
+  /// In es, this message translates to:
+  /// **'No hubo eventos este día.'**
+  String get vacioPasado;
+
+  /// No description provided for @vacioLibre.
+  ///
+  /// In es, this message translates to:
+  /// **'Día libre. Agenda un evento para empezar a cotizar.'**
+  String get vacioLibre;
+
+  /// No description provided for @unEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'1 evento'**
+  String get unEvento;
+
+  /// No description provided for @variosEventos.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad} eventos'**
+  String variosEventos(String cantidad);
+
+  /// No description provided for @unArticulo.
+  ///
+  /// In es, this message translates to:
+  /// **'1 artículo'**
+  String get unArticulo;
+
+  /// No description provided for @variosArticulos.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad} artículos'**
+  String variosArticulos(String cantidad);
+
+  /// No description provided for @horaValor.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora: {hora}'**
+  String horaValor(String hora);
+
+  /// No description provided for @articulosReservados.
+  ///
+  /// In es, this message translates to:
+  /// **'Artículos reservados'**
+  String get articulosReservados;
+
+  /// No description provided for @totalValor.
+  ///
+  /// In es, this message translates to:
+  /// **'Total {monto}'**
+  String totalValor(String monto);
+
+  /// No description provided for @saldoValor.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo {monto}'**
+  String saldoValor(String monto);
+
+  /// No description provided for @pagadoValor.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagado {monto}'**
+  String pagadoValor(String monto);
+
+  /// No description provided for @pagadoCompleto.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagado completo'**
+  String get pagadoCompleto;
+
+  /// No description provided for @cobradoPorcentaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrado {porcentaje} %'**
+  String cobradoPorcentaje(String porcentaje);
+
+  /// No description provided for @verFichaCompleta.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver ficha completa'**
+  String get verFichaCompleta;
+
+  /// No description provided for @accionCobrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrar'**
+  String get accionCobrar;
+
+  /// No description provided for @accionRuta.
+  ///
+  /// In es, this message translates to:
+  /// **'Ruta'**
+  String get accionRuta;
+
+  /// No description provided for @hojaRuta.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoja de ruta'**
+  String get hojaRuta;
+
+  /// No description provided for @duracionDia.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad} día'**
+  String duracionDia(String cantidad);
+
+  /// No description provided for @duracionDias.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad} días'**
+  String duracionDias(String cantidad);
+
+  /// No description provided for @duracionHora.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad} hora'**
+  String duracionHora(String cantidad);
+
+  /// No description provided for @duracionHoras.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad} horas'**
+  String duracionHoras(String cantidad);
+
+  /// No description provided for @cancelarEventoPregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cancelar este evento?'**
+  String get cancelarEventoPregunta;
+
+  /// No description provided for @cancelarEventoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Se libera la fecha y el stock. Los pagos quedan como historial.'**
+  String get cancelarEventoDetalle;
+
+  /// No description provided for @botonVolver.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver'**
+  String get botonVolver;
+
+  /// No description provided for @cancelarEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar evento'**
+  String get cancelarEvento;
+
+  /// No description provided for @direccionValor.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección: {direccion}'**
+  String direccionValor(String direccion);
+
+  /// No description provided for @ubicacionGpsValor.
+  ///
+  /// In es, this message translates to:
+  /// **'Ubicación GPS: {coordenadas}'**
+  String ubicacionGpsValor(String coordenadas);
+
+  /// No description provided for @totalDosPuntos.
+  ///
+  /// In es, this message translates to:
+  /// **'Total: {monto}'**
+  String totalDosPuntos(String monto);
+
+  /// No description provided for @pagadoYSaldo.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagado: {pagado} · Saldo: {saldo}'**
+  String pagadoYSaldo(String pagado, String saldo);
+
+  /// No description provided for @envioGratis.
+  ///
+  /// In es, this message translates to:
+  /// **'Envío gratis / Cortesía'**
+  String get envioGratis;
+
+  /// No description provided for @incluyeTransporte.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluye transporte: {concepto} — {monto}'**
+  String incluyeTransporte(String concepto, String monto);
+
+  /// Nota que se guarda con el pago: se muestra traducida, se guarda en español.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo'**
+  String get pagoNotaSaldo;
+
+  /// No description provided for @pagoNotaAbono.
+  ///
+  /// In es, this message translates to:
+  /// **'Abono'**
+  String get pagoNotaAbono;
+
+  /// No description provided for @metodoEfectivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Efectivo'**
+  String get metodoEfectivo;
+
+  /// No description provided for @metodoTransferencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencia'**
+  String get metodoTransferencia;
+
+  /// No description provided for @metodoSinEspecificar.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin especificar'**
+  String get metodoSinEspecificar;
+
+  /// No description provided for @comoLlegar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo llegar'**
+  String get comoLlegar;
+
+  /// No description provided for @hojaRutaChecklist.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoja de ruta y checklist'**
+  String get hojaRutaChecklist;
+
+  /// No description provided for @verProformaPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver proforma PDF'**
+  String get verProformaPdf;
+
+  /// No description provided for @compartirProformaPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir proforma PDF'**
+  String get compartirProformaPdf;
+
+  /// No description provided for @marcarEnviada.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar como enviada'**
+  String get marcarEnviada;
+
+  /// No description provided for @registrarAbono.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar abono'**
+  String get registrarAbono;
+
+  /// No description provided for @registrarSaldoConfirmar.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar saldo y confirmar ({monto})'**
+  String registrarSaldoConfirmar(String monto);
+
+  /// No description provided for @marcarFinalizado.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar como finalizado'**
+  String get marcarFinalizado;
+
+  /// No description provided for @editarCotizacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar cotización'**
+  String get editarCotizacion;
+
+  /// No description provided for @agregarRecordatorio.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar recordatorio'**
+  String get agregarRecordatorio;
+
+  /// No description provided for @sinWhatsappCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Este cliente no tiene WhatsApp registrado. Agrégalo en Clientes.'**
+  String get sinWhatsappCliente;
+
+  /// No description provided for @noAbreWhatsapp.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir WhatsApp en este teléfono.'**
+  String get noAbreWhatsapp;
+
+  /// No description provided for @sinSaldoPendiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Este evento no tiene saldo pendiente.'**
+  String get sinSaldoPendiente;
+
+  /// No description provided for @cobrarA.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrar a {cliente} · Saldo {monto}'**
+  String cobrarA(String cliente, String monto);
+
+  /// No description provided for @registrarSaldoCompleto.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar saldo completo ({monto})'**
+  String registrarSaldoCompleto(String monto);
+
+  /// No description provided for @pasaAConfirmado.
+  ///
+  /// In es, this message translates to:
+  /// **'El evento pasa a Confirmado.'**
+  String get pasaAConfirmado;
+
+  /// No description provided for @registrarUnAbono.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar un abono'**
+  String get registrarUnAbono;
+
+  /// No description provided for @whatsappMensajeListo.
+  ///
+  /// In es, this message translates to:
+  /// **'Abre el chat con un mensaje listo para revisar y enviar.'**
+  String get whatsappMensajeListo;
+
+  /// No description provided for @montoEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto'**
+  String get montoEtiqueta;
+
+  /// No description provided for @saldoPendienteValor.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo pendiente: {monto}'**
+  String saldoPendienteValor(String monto);
+
+  /// No description provided for @montoMayorCero.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un monto mayor que 0.'**
+  String get montoMayorCero;
+
+  /// No description provided for @botonRegistrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar'**
+  String get botonRegistrar;
+
+  /// No description provided for @cierreSinSesion.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicia sesión para guardar el cierre en este teléfono.'**
+  String get cierreSinSesion;
+
+  /// No description provided for @cierreHecho.
+  ///
+  /// In es, this message translates to:
+  /// **'{estado}: {cliente}.'**
+  String cierreHecho(String estado, String cliente);
+
+  /// No description provided for @cierreReabierto.
+  ///
+  /// In es, this message translates to:
+  /// **'Se reabrió el evento de {cliente}.'**
+  String cierreReabierto(String cliente);
+
+  /// No description provided for @noGuardaTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar en el teléfono.'**
+  String get noGuardaTelefono;
+
+  /// No description provided for @gpsAjustes.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes'**
+  String get gpsAjustes;
+
+  /// No description provided for @gpsBuscando.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscando ubicación…'**
+  String get gpsBuscando;
+
+  /// No description provided for @gpsUsar.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar mi ubicación actual (GPS)'**
+  String get gpsUsar;
+
+  /// No description provided for @gpsAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Opcional. Úsalo estando en el lugar de entrega; no se rastrea tu ubicación.'**
+  String get gpsAyuda;
+
+  /// No description provided for @gpsValor.
+  ///
+  /// In es, this message translates to:
+  /// **'GPS: {coordenadas}'**
+  String gpsValor(String coordenadas);
+
+  /// No description provided for @gpsActualizar.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a tomar la ubicación'**
+  String get gpsActualizar;
+
+  /// No description provided for @gpsQuitar.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar coordenadas'**
+  String get gpsQuitar;
+
+  /// No description provided for @gpsApagado.
+  ///
+  /// In es, this message translates to:
+  /// **'La ubicación del teléfono está apagada. Actívala e inténtalo de nuevo.'**
+  String get gpsApagado;
+
+  /// No description provided for @gpsSinPermiso.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin permiso de ubicación. Puedes escribir la dirección a mano.'**
+  String get gpsSinPermiso;
+
+  /// No description provided for @gpsBloqueado.
+  ///
+  /// In es, this message translates to:
+  /// **'El permiso de ubicación está bloqueado. Actívalo en los ajustes de la app.'**
+  String get gpsBloqueado;
+
+  /// No description provided for @gpsSinSenal.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo obtener la ubicación. Sal a un lugar abierto o escribe la dirección.'**
+  String get gpsSinSenal;
+
+  /// No description provided for @rutaSinDestino.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega una dirección o la ubicación GPS para trazar la ruta.'**
+  String get rutaSinDestino;
+
+  /// No description provided for @rutaAlGps.
+  ///
+  /// In es, this message translates to:
+  /// **'Ruta al punto GPS guardado.'**
+  String get rutaAlGps;
+
+  /// No description provided for @rutaBuscando.
+  ///
+  /// In es, this message translates to:
+  /// **'Ruta buscando: {busqueda}'**
+  String rutaBuscando(String busqueda);
+
+  /// No description provided for @abrirEn.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir en {app}'**
+  String abrirEn(String app);
+
+  /// No description provided for @noAbreMapa.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir {app}. Revisa que tengas un navegador o la app instalada.'**
+  String noAbreMapa(String app);
+
+  /// No description provided for @noGuardaTelefonoHoja.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar en el teléfono. Los cambios se perderán al salir.'**
+  String get noGuardaTelefonoHoja;
+
+  /// No description provided for @maximoTareas.
+  ///
+  /// In es, this message translates to:
+  /// **'Máximo {maximo} tareas.'**
+  String maximoTareas(String maximo);
+
+  /// No description provided for @tareaEscribe.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe la tarea.'**
+  String get tareaEscribe;
+
+  /// No description provided for @horaFormato.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa el formato 24 h, por ejemplo 15:30.'**
+  String get horaFormato;
+
+  /// No description provided for @editarTarea.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar tarea'**
+  String get editarTarea;
+
+  /// No description provided for @botonGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get botonGuardar;
+
+  /// No description provided for @horaLlegada.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora de llegada'**
+  String get horaLlegada;
+
+  /// No description provided for @horaEscribir.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribir'**
+  String get horaEscribir;
+
+  /// No description provided for @horaListo.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get horaListo;
+
+  /// No description provided for @indicacionesAyudante.
+  ///
+  /// In es, this message translates to:
+  /// **'Indicaciones para el ayudante'**
+  String get indicacionesAyudante;
+
+  /// No description provided for @indicacionesAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo datos operativos: sin precios, pagos ni ganancias.'**
+  String get indicacionesAyuda;
+
+  /// No description provided for @compartirWhatsappOtra.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir por WhatsApp u otra app'**
+  String get compartirWhatsappOtra;
+
+  /// No description provided for @indicacionesAsunto.
+  ///
+  /// In es, this message translates to:
+  /// **'Indicaciones del evento'**
+  String get indicacionesAsunto;
+
+  /// No description provided for @noAbreCompartir.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir el menú de compartir.'**
+  String get noAbreCompartir;
+
+  /// No description provided for @sinSesionChecklist.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin sesión: el checklist no se guardará.'**
+  String get sinSesionChecklist;
+
+  /// No description provided for @horaLlegadaOpcional.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora de llegada (opcional)'**
+  String get horaLlegadaOpcional;
+
+  /// No description provided for @elegirEnReloj.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir en el reloj'**
+  String get elegirEnReloj;
+
+  /// No description provided for @checklistOperativo.
+  ///
+  /// In es, this message translates to:
+  /// **'Checklist operativo'**
+  String get checklistOperativo;
+
+  /// No description provided for @sinTareasAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay tareas. Empieza con las sugeridas según los artículos del evento o escribe las tuyas.'**
+  String get sinTareasAyuda;
+
+  /// No description provided for @usarTareasSugeridas.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar tareas sugeridas'**
+  String get usarTareasSugeridas;
+
+  /// No description provided for @quitarTarea.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar tarea'**
+  String get quitarTarea;
+
+  /// No description provided for @nuevaTarea.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva tarea'**
+  String get nuevaTarea;
+
+  /// No description provided for @agregarTarea.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar tarea'**
+  String get agregarTarea;
+
+  /// No description provided for @enviarIndicaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar indicaciones al ayudante'**
+  String get enviarIndicaciones;
+
+  /// No description provided for @sinTareas.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin tareas todavía'**
+  String get sinTareas;
+
+  /// No description provided for @tareasListas.
+  ///
+  /// In es, this message translates to:
+  /// **'{hechas} de {total} listas ({porcentaje} %)'**
+  String tareasListas(String hechas, String total, String porcentaje);
 }
 
 class _TextosDelegate extends LocalizationsDelegate<Textos> {

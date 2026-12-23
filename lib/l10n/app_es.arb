@@ -456,5 +456,270 @@
   "subtipoSincronizacion": "Mis datos no se sincronizan",
   "subtipoAlmacenamiento": "Problema de almacenamiento o memoria",
   "subtipoRed": "Falla la conexión o la red",
-  "subtipoOtro": "Otro problema técnico"
+  "subtipoOtro": "Otro problema técnico",
+  "estadoBorrador": "Borrador",
+  "estadoEnviada": "Enviada",
+  "estadoReservaParcial": "Reserva parcial",
+  "estadoConfirmada": "Confirmada",
+  "estadoFinalizada": "Finalizada",
+  "estadoCancelada": "Cancelada",
+  "filtroTodos": "Todos",
+  "nivelDisponible": "Disponible",
+  "nivelCasiLleno": "Casi lleno",
+  "nivelLleno": "Lleno",
+  "nivelConflicto": "Conflicto",
+  "nivelPorcentaje": "{nivel} · {porcentaje} %",
+  "@nivelPorcentaje": {
+    "placeholders": { "nivel": { "type": "String" }, "porcentaje": { "type": "String" } }
+  },
+  "produccionDia": "Producción {pedidos}/{limite}",
+  "@produccionDia": {
+    "placeholders": { "pedidos": { "type": "String" }, "limite": { "type": "String" } }
+  },
+  "produccionDiaLlena": "Producción {pedidos}/{limite} · Lleno",
+  "@produccionDiaLlena": {
+    "placeholders": { "pedidos": { "type": "String" }, "limite": { "type": "String" } }
+  },
+  "diaSinEventos": "sin eventos",
+  "diaAlquilerEnCurso": "{nivel}, alquiler en curso",
+  "@diaAlquilerEnCurso": {
+    "placeholders": { "nivel": { "type": "String" } }
+  },
+  "diaUnEvento": "{nivel}, 1 evento",
+  "@diaUnEvento": {
+    "placeholders": { "nivel": { "type": "String" } }
+  },
+  "diaEventos": "{nivel}, {cantidad} eventos",
+  "@diaEventos": {
+    "placeholders": { "nivel": { "type": "String" }, "cantidad": { "type": "String" } }
+  },
+  "etiquetaXv": "XV Años",
+  "etiquetaBoda": "Boda",
+  "etiquetaBabyShower": "Baby shower",
+  "etiquetaRevelacion": "Revelación",
+  "etiquetaCumple": "Cumple",
+  "etiquetaBautizo": "Bautizo",
+  "etiquetaComunion": "Comunión",
+  "etiquetaConfirmacion": "Confirmación",
+  "etiquetaGraduacion": "Graduación",
+  "etiquetaAniversario": "Aniversario",
+  "etiquetaDespedida": "Despedida",
+  "etiquetaCorporativo": "Corporativo",
+  "etiquetaNavidad": "Navidad",
+  "etiquetaPastel": "Pastel",
+  "etiquetaBocaditos": "Bocaditos",
+  "etiquetaCatering": "Catering",
+  "etiquetaFiesta": "Fiesta",
+  "etiquetaEvento": "Evento",
+  "mesAnterior": "Mes anterior",
+  "mesSiguiente": "Mes siguiente",
+  "semanaAnterior": "Semana anterior",
+  "semanaSiguiente": "Semana siguiente",
+  "formatoMes": "Mes",
+  "formatoSemana": "Semana",
+  "mesAnio": "{mes} {anio}",
+  "@mesAnio": {
+    "placeholders": { "mes": { "type": "String" }, "anio": { "type": "String" } }
+  },
+  "fechaPasada": "Fecha pasada",
+  "agendarEsteDia": "Agendar en este día",
+  "agendarOtroEsteDia": "Agendar otro evento en este día",
+  "alquileresEnCurso": "Alquileres en curso",
+  "desdeFecha": "Desde {fecha}",
+  "@desdeFecha": {
+    "placeholders": { "fecha": { "type": "String" } }
+  },
+  "avisoConflictoDia": "Este día supera tu capacidad. Revisa las reservas y cancela o cambia de fecha alguna para resolverlo.",
+  "vacioFiltro": "Ningún evento de este día tiene ese estado.",
+  "vacioPasado": "No hubo eventos este día.",
+  "vacioLibre": "Día libre. Agenda un evento para empezar a cotizar.",
+  "unEvento": "1 evento",
+  "variosEventos": "{cantidad} eventos",
+  "@variosEventos": {
+    "placeholders": { "cantidad": { "type": "String" } }
+  },
+  "unArticulo": "1 artículo",
+  "variosArticulos": "{cantidad} artículos",
+  "@variosArticulos": {
+    "placeholders": { "cantidad": { "type": "String" } }
+  },
+  "horaValor": "Hora: {hora}",
+  "@horaValor": {
+    "placeholders": { "hora": { "type": "String" } }
+  },
+  "articulosReservados": "Artículos reservados",
+  "totalValor": "Total {monto}",
+  "@totalValor": {
+    "placeholders": { "monto": { "type": "String" } }
+  },
+  "saldoValor": "Saldo {monto}",
+  "@saldoValor": {
+    "placeholders": { "monto": { "type": "String" } }
+  },
+  "pagadoValor": "Pagado {monto}",
+  "@pagadoValor": {
+    "placeholders": { "monto": { "type": "String" } }
+  },
+  "pagadoCompleto": "Pagado completo",
+  "cobradoPorcentaje": "Cobrado {porcentaje} %",
+  "@cobradoPorcentaje": {
+    "placeholders": { "porcentaje": { "type": "String" } }
+  },
+  "verFichaCompleta": "Ver ficha completa",
+  "accionCobrar": "Cobrar",
+  "accionRuta": "Ruta",
+  "hojaRuta": "Hoja de ruta",
+  "duracionDia": "{cantidad} día",
+  "@duracionDia": {
+    "placeholders": { "cantidad": { "type": "String" } }
+  },
+  "duracionDias": "{cantidad} días",
+  "@duracionDias": {
+    "placeholders": { "cantidad": { "type": "String" } }
+  },
+  "duracionHora": "{cantidad} hora",
+  "@duracionHora": {
+    "placeholders": { "cantidad": { "type": "String" } }
+  },
+  "duracionHoras": "{cantidad} horas",
+  "@duracionHoras": {
+    "placeholders": { "cantidad": { "type": "String" } }
+  },
+  "cancelarEventoPregunta": "¿Cancelar este evento?",
+  "cancelarEventoDetalle": "Se libera la fecha y el stock. Los pagos quedan como historial.",
+  "botonVolver": "Volver",
+  "cancelarEvento": "Cancelar evento",
+  "direccionValor": "Dirección: {direccion}",
+  "@direccionValor": {
+    "placeholders": { "direccion": { "type": "String" } }
+  },
+  "ubicacionGpsValor": "Ubicación GPS: {coordenadas}",
+  "@ubicacionGpsValor": {
+    "placeholders": { "coordenadas": { "type": "String" } }
+  },
+  "totalDosPuntos": "Total: {monto}",
+  "@totalDosPuntos": {
+    "placeholders": { "monto": { "type": "String" } }
+  },
+  "pagadoYSaldo": "Pagado: {pagado} · Saldo: {saldo}",
+  "@pagadoYSaldo": {
+    "placeholders": { "pagado": { "type": "String" }, "saldo": { "type": "String" } }
+  },
+  "envioGratis": "Envío gratis / Cortesía",
+  "incluyeTransporte": "Incluye transporte: {concepto} — {monto}",
+  "@incluyeTransporte": {
+    "placeholders": { "concepto": { "type": "String" }, "monto": { "type": "String" } }
+  },
+  "pagoNotaSaldo": "Saldo",
+  "@pagoNotaSaldo": {
+    "description": "Nota que se guarda con el pago: se muestra traducida, se guarda en español."
+  },
+  "pagoNotaAbono": "Abono",
+  "metodoEfectivo": "Efectivo",
+  "metodoTransferencia": "Transferencia",
+  "metodoSinEspecificar": "Sin especificar",
+  "comoLlegar": "Cómo llegar",
+  "hojaRutaChecklist": "Hoja de ruta y checklist",
+  "verProformaPdf": "Ver proforma PDF",
+  "compartirProformaPdf": "Compartir proforma PDF",
+  "marcarEnviada": "Marcar como enviada",
+  "registrarAbono": "Registrar abono",
+  "registrarSaldoConfirmar": "Registrar saldo y confirmar ({monto})",
+  "@registrarSaldoConfirmar": {
+    "placeholders": { "monto": { "type": "String" } }
+  },
+  "marcarFinalizado": "Marcar como finalizado",
+  "editarCotizacion": "Editar cotización",
+  "agregarRecordatorio": "Agregar recordatorio",
+  "sinWhatsappCliente": "Este cliente no tiene WhatsApp registrado. Agrégalo en Clientes.",
+  "noAbreWhatsapp": "No se pudo abrir WhatsApp en este teléfono.",
+  "sinSaldoPendiente": "Este evento no tiene saldo pendiente.",
+  "cobrarA": "Cobrar a {cliente} · Saldo {monto}",
+  "@cobrarA": {
+    "placeholders": { "cliente": { "type": "String" }, "monto": { "type": "String" } }
+  },
+  "registrarSaldoCompleto": "Registrar saldo completo ({monto})",
+  "@registrarSaldoCompleto": {
+    "placeholders": { "monto": { "type": "String" } }
+  },
+  "pasaAConfirmado": "El evento pasa a Confirmado.",
+  "registrarUnAbono": "Registrar un abono",
+  "whatsappMensajeListo": "Abre el chat con un mensaje listo para revisar y enviar.",
+  "montoEtiqueta": "Monto",
+  "saldoPendienteValor": "Saldo pendiente: {monto}",
+  "@saldoPendienteValor": {
+    "placeholders": { "monto": { "type": "String" } }
+  },
+  "montoMayorCero": "Escribe un monto mayor que 0.",
+  "botonRegistrar": "Registrar",
+  "cierreSinSesion": "Inicia sesión para guardar el cierre en este teléfono.",
+  "cierreHecho": "{estado}: {cliente}.",
+  "@cierreHecho": {
+    "placeholders": { "estado": { "type": "String" }, "cliente": { "type": "String" } }
+  },
+  "cierreReabierto": "Se reabrió el evento de {cliente}.",
+  "@cierreReabierto": {
+    "placeholders": { "cliente": { "type": "String" } }
+  },
+  "noGuardaTelefono": "No se pudo guardar en el teléfono.",
+  "gpsAjustes": "Ajustes",
+  "gpsBuscando": "Buscando ubicación…",
+  "gpsUsar": "Usar mi ubicación actual (GPS)",
+  "gpsAyuda": "Opcional. Úsalo estando en el lugar de entrega; no se rastrea tu ubicación.",
+  "gpsValor": "GPS: {coordenadas}",
+  "@gpsValor": {
+    "placeholders": { "coordenadas": { "type": "String" } }
+  },
+  "gpsActualizar": "Volver a tomar la ubicación",
+  "gpsQuitar": "Quitar coordenadas",
+  "gpsApagado": "La ubicación del teléfono está apagada. Actívala e inténtalo de nuevo.",
+  "gpsSinPermiso": "Sin permiso de ubicación. Puedes escribir la dirección a mano.",
+  "gpsBloqueado": "El permiso de ubicación está bloqueado. Actívalo en los ajustes de la app.",
+  "gpsSinSenal": "No se pudo obtener la ubicación. Sal a un lugar abierto o escribe la dirección.",
+  "rutaSinDestino": "Agrega una dirección o la ubicación GPS para trazar la ruta.",
+  "rutaAlGps": "Ruta al punto GPS guardado.",
+  "rutaBuscando": "Ruta buscando: {busqueda}",
+  "@rutaBuscando": {
+    "placeholders": { "busqueda": { "type": "String" } }
+  },
+  "abrirEn": "Abrir en {app}",
+  "@abrirEn": {
+    "placeholders": { "app": { "type": "String" } }
+  },
+  "noAbreMapa": "No se pudo abrir {app}. Revisa que tengas un navegador o la app instalada.",
+  "@noAbreMapa": {
+    "placeholders": { "app": { "type": "String" } }
+  },
+  "noGuardaTelefonoHoja": "No se pudo guardar en el teléfono. Los cambios se perderán al salir.",
+  "maximoTareas": "Máximo {maximo} tareas.",
+  "@maximoTareas": {
+    "placeholders": { "maximo": { "type": "String" } }
+  },
+  "tareaEscribe": "Escribe la tarea.",
+  "horaFormato": "Usa el formato 24 h, por ejemplo 15:30.",
+  "editarTarea": "Editar tarea",
+  "botonGuardar": "Guardar",
+  "horaLlegada": "Hora de llegada",
+  "horaEscribir": "Escribir",
+  "horaListo": "Listo",
+  "indicacionesAyudante": "Indicaciones para el ayudante",
+  "indicacionesAyuda": "Solo datos operativos: sin precios, pagos ni ganancias.",
+  "compartirWhatsappOtra": "Compartir por WhatsApp u otra app",
+  "indicacionesAsunto": "Indicaciones del evento",
+  "noAbreCompartir": "No se pudo abrir el menú de compartir.",
+  "sinSesionChecklist": "Sin sesión: el checklist no se guardará.",
+  "horaLlegadaOpcional": "Hora de llegada (opcional)",
+  "elegirEnReloj": "Elegir en el reloj",
+  "checklistOperativo": "Checklist operativo",
+  "sinTareasAyuda": "Aún no hay tareas. Empieza con las sugeridas según los artículos del evento o escribe las tuyas.",
+  "usarTareasSugeridas": "Usar tareas sugeridas",
+  "quitarTarea": "Quitar tarea",
+  "nuevaTarea": "Nueva tarea",
+  "agregarTarea": "Agregar tarea",
+  "enviarIndicaciones": "Enviar indicaciones al ayudante",
+  "sinTareas": "Sin tareas todavía",
+  "tareasListas": "{hechas} de {total} listas ({porcentaje} %)",
+  "@tareasListas": {
+    "placeholders": { "hechas": { "type": "String" }, "total": { "type": "String" }, "porcentaje": { "type": "String" } }
+  }
 }

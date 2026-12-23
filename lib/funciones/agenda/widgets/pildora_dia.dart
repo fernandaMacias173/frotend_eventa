@@ -7,6 +7,8 @@ import '../../../core/tema/colores_contexto.dart';
 import '../../../core/tema/medidas.dart';
 import '../../../logica/cotizacion.dart';
 import '../../../logica/etiqueta_dia.dart';
+import '../../../core/textos_app.dart';
+import '../textos_agenda.dart';
 
 /// Píldora compacta bajo el número del día ("Boda +1"), v2.17. Una sola
 /// línea con puntos suspensivos para no desbordar celdas de 360 dp.
@@ -75,7 +77,7 @@ class PildoraDia extends StatelessWidget {
         border: borde == null ? null : Border.all(color: borde, width: 0.8),
       ),
       child: Text(
-        etiqueta.visible,
+        etiquetaDia(context.textos, etiqueta),
         maxLines: 1,
         softWrap: false,
         overflow: TextOverflow.ellipsis,

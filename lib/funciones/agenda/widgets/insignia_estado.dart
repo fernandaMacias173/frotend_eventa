@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/tema/colores.dart';
 import '../../../logica/cotizacion.dart';
+import '../../../core/textos_app.dart';
+import '../textos_agenda.dart';
 
 /// Estado del evento con ícono y texto (no solo color). Texto Azul noche
 /// sobre Lila, Menta, Ámbar, Coral o Blanco humo (DERCAS 19.3).
@@ -44,7 +46,7 @@ class InsigniaEstado extends StatelessWidget {
           // Flexible: en celdas angostas se recorta con "…" en vez de desbordar.
           Flexible(
             child: Text(
-              EstadosEvento.etiquetas[estado] ?? estado,
+              estadoEvento(context.textos, estado),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelMedium
