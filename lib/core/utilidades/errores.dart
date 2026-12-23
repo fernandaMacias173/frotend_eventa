@@ -1,6 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
-/// Mensajes de error amigables en español para Firebase y red.
+import '../textos_app.dart';
+
+/// Mensajes de error amigables para Firebase y red, en el idioma elegido
+/// (DERCAS 19.8; en español dicen lo mismo que antes).
 class ErroresApp {
   ErroresApp._();
 
@@ -10,47 +13,46 @@ class ErroresApp {
     }
     if (error is FirebaseException) {
       if (error.code == 'permission-denied') {
-        return 'No tienes permiso para realizar esta acción.';
+        return textosActuales.errorSinPermiso;
       }
       if (error.code == 'unavailable' || error.code == 'deadline-exceeded') {
-        return 'Sin conexión a internet. Verifica tu red e inténtalo de nuevo.';
+        return textosActuales.errorSinConexion;
       }
-      return 'Ocurrió un error al guardar los datos. Inténtalo de nuevo.';
+      return textosActuales.errorGuardar;
     }
     final texto = error.toString().toLowerCase();
     if (texto.contains('network') ||
         texto.contains('socket') ||
         texto.contains('timeout') ||
         texto.contains('clientexception')) {
-      return 'Sin conexión a internet. Verifica tu red e inténtalo de nuevo.';
+      return textosActuales.errorSinConexion;
     }
-    return 'Ocurrió un error. Inténtalo de nuevo.';
+    return textosActuales.errorGeneral;
   }
 
   static String _mensajeAuth(String codigo) {
     switch (codigo) {
       case 'email-already-in-use':
-        return 'Ese correo ya está registrado. Inicia sesión o recupera tu '
-            'contraseña.';
+        return textosActuales.errorCorreoEnUso;
       case 'invalid-email':
-        return 'El correo no tiene un formato válido.';
+        return textosActuales.errorCorreoFormato;
       case 'weak-password':
-        return 'La contraseña es muy débil. Usa al menos 6 caracteres.';
+        return textosActuales.errorContrasenaDebil;
       // Mismo mensaje exista o no la cuenta (sin enumeración de correos).
       case 'user-not-found':
       case 'wrong-password':
       case 'invalid-credential':
-        return 'Correo o contraseña incorrectos.';
+        return textosActuales.errorCredenciales;
       case 'user-disabled':
-        return 'Esta cuenta está deshabilitada. Contacta soporte.';
+        return textosActuales.errorCuentaDeshabilitada;
       case 'too-many-requests':
-        return 'Demasiados intentos. Espera un momento e inténtalo de nuevo.';
+        return textosActuales.errorDemasiadosIntentos;
       case 'network-request-failed':
-        return 'Sin conexión a internet. Verifica tu red e inténtalo de nuevo.';
+        return textosActuales.errorSinConexion;
       case 'operation-not-allowed':
-        return 'El registro con correo y contraseña no está habilitado.';
+        return textosActuales.errorRegistroDeshabilitado;
       default:
-        return 'Ocurrió un error de autenticación. Inténtalo de nuevo.';
+        return textosActuales.errorAutenticacion;
     }
   }
 }

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/plataforma.dart';
+import '../../core/textos_app.dart';
 import '../../logica/portafolio.dart';
 import '../servicios/imagenes_privadas.dart';
 import 'portafolio_sincronizado.dart';
@@ -121,7 +122,7 @@ class PortafolioLocal implements PortafolioRepositorio {
   Future<void> actualizar(TrabajoPortafolio trabajo, {Uint8List? foto}) => _enCola(() async {
         final lista = await _leer();
         final i = lista.indexWhere((t) => t.id == trabajo.id);
-        if (i < 0) throw StateError('El trabajo ya no existe.');
+        if (i < 0) throw StateError(textosActuales.portafolioNoExiste);
         var nuevo = trabajo.copiar(titulo: trabajo.titulo.trim(), categoria: trabajo.categoria.trim());
         if (foto != null) {
           // Nombre nuevo para que la vista no muestre la foto anterior en caché.

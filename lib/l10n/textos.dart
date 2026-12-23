@@ -6855,6 +6855,294 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Logo de EventaFlex. Activar para ver el globo explotado'**
   String get authLogoSemantica;
+
+  /// No description provided for @errorSinPermiso.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes permiso para realizar esta acción.'**
+  String get errorSinPermiso;
+
+  /// No description provided for @errorSinConexion.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión a internet. Verifica tu red e inténtalo de nuevo.'**
+  String get errorSinConexion;
+
+  /// No description provided for @errorGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocurrió un error al guardar los datos. Inténtalo de nuevo.'**
+  String get errorGuardar;
+
+  /// No description provided for @errorGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocurrió un error. Inténtalo de nuevo.'**
+  String get errorGeneral;
+
+  /// No description provided for @errorCorreoEnUso.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese correo ya está registrado. Inicia sesión o recupera tu contraseña.'**
+  String get errorCorreoEnUso;
+
+  /// No description provided for @errorCorreoFormato.
+  ///
+  /// In es, this message translates to:
+  /// **'El correo no tiene un formato válido.'**
+  String get errorCorreoFormato;
+
+  /// No description provided for @errorContrasenaDebil.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña es muy débil. Usa al menos 6 caracteres.'**
+  String get errorContrasenaDebil;
+
+  /// No description provided for @errorCredenciales.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo o contraseña incorrectos.'**
+  String get errorCredenciales;
+
+  /// No description provided for @errorCuentaDeshabilitada.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta cuenta está deshabilitada. Contacta soporte.'**
+  String get errorCuentaDeshabilitada;
+
+  /// No description provided for @errorDemasiadosIntentos.
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiados intentos. Espera un momento e inténtalo de nuevo.'**
+  String get errorDemasiadosIntentos;
+
+  /// No description provided for @errorRegistroDeshabilitado.
+  ///
+  /// In es, this message translates to:
+  /// **'El registro con correo y contraseña no está habilitado.'**
+  String get errorRegistroDeshabilitado;
+
+  /// No description provided for @errorAutenticacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocurrió un error de autenticación. Inténtalo de nuevo.'**
+  String get errorAutenticacion;
+
+  /// No description provided for @logoVacia.
+  ///
+  /// In es, this message translates to:
+  /// **'La imagen está vacía.'**
+  String get logoVacia;
+
+  /// No description provided for @logoNoAbre.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos abrir esa foto. Prueba con otra o toma una captura de pantalla de ella.'**
+  String get logoNoAbre;
+
+  /// No description provided for @logoNoSube.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo subir la imagen. Revisa tu conexión a internet e inténtalo de nuevo.'**
+  String get logoNoSube;
+
+  /// No description provided for @logoNoValida.
+  ///
+  /// In es, this message translates to:
+  /// **'La imagen no es válida. Elige otra en formato JPG o PNG.'**
+  String get logoNoValida;
+
+  /// No description provided for @logoSinRespuesta.
+  ///
+  /// In es, this message translates to:
+  /// **'El servicio de imágenes no respondió. Inténtalo más tarde.'**
+  String get logoSinRespuesta;
+
+  /// No description provided for @logoDireccionNoValida.
+  ///
+  /// In es, this message translates to:
+  /// **'El servicio de imágenes devolvió una dirección no válida.'**
+  String get logoDireccionNoValida;
+
+  /// No description provided for @perfilRevisaDatos.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa los datos del perfil.'**
+  String get perfilRevisaDatos;
+
+  /// No description provided for @perfilLogoNoValido.
+  ///
+  /// In es, this message translates to:
+  /// **'La dirección del logo no es válida.'**
+  String get perfilLogoNoValido;
+
+  /// No description provided for @portafolioNoExiste.
+  ///
+  /// In es, this message translates to:
+  /// **'El trabajo ya no existe.'**
+  String get portafolioNoExiste;
+
+  /// No description provided for @imagenNoConfigurado.
+  ///
+  /// In es, this message translates to:
+  /// **'El servicio de imágenes no está configurado.'**
+  String get imagenNoConfigurado;
+
+  /// No description provided for @imagenRutaNoValida.
+  ///
+  /// In es, this message translates to:
+  /// **'Ruta de imagen no válida.'**
+  String get imagenRutaNoValida;
+
+  /// No description provided for @sesionTerminada.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu sesión terminó. Vuelve a iniciar sesión.'**
+  String get sesionTerminada;
+
+  /// No description provided for @imagenSinPermiso.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes permiso para ver o guardar esta imagen.'**
+  String get imagenSinPermiso;
+
+  /// No description provided for @imagenCuentaEliminando.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta se está eliminando: ya no se guardan imágenes.'**
+  String get imagenCuentaEliminando;
+
+  /// No description provided for @imagenPesada.
+  ///
+  /// In es, this message translates to:
+  /// **'La imagen es muy pesada (máximo 1 MB).'**
+  String get imagenPesada;
+
+  /// No description provided for @imagenNoValida.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo no es una imagen válida.'**
+  String get imagenNoValida;
+
+  /// No description provided for @imagenSinRespuesta.
+  ///
+  /// In es, this message translates to:
+  /// **'El servicio de imágenes no respondió. Inténtalo de nuevo.'**
+  String get imagenSinRespuesta;
+
+  /// No description provided for @borradoEnCurso.
+  ///
+  /// In es, this message translates to:
+  /// **'El borrado quedó en curso y tu cuenta está bloqueada para cambios. Vuelve a intentarlo en unos minutos para terminarlo.'**
+  String get borradoEnCurso;
+
+  /// No description provided for @borradoNoConfigurado.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrado total no configurado.'**
+  String get borradoNoConfigurado;
+
+  /// No description provided for @borradoSinConexion.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión con el servicio de borrado. {enCurso}'**
+  String borradoSinConexion(String enCurso);
+
+  /// No description provided for @borradoConfirma.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirma de nuevo tu contraseña e inténtalo otra vez.'**
+  String get borradoConfirma;
+
+  /// No description provided for @borradoNoPermitido.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede eliminar esta cuenta desde la app. Escríbenos a {correo}.'**
+  String borradoNoPermitido(String correo);
+
+  /// No description provided for @bloqueoConfirmaIdentidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirma tu identidad para activar el bloqueo'**
+  String get bloqueoConfirmaIdentidad;
+
+  /// No description provided for @bloqueoNoGuardado.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar en el teléfono. Se aplicará solo en esta sesión.'**
+  String get bloqueoNoGuardado;
+
+  /// No description provided for @bloqueoFinanzas.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloquea tus finanzas'**
+  String get bloqueoFinanzas;
+
+  /// No description provided for @bloqueoApp.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloquea EventaFlex'**
+  String get bloqueoApp;
+
+  /// No description provided for @bloqueoCancelado.
+  ///
+  /// In es, this message translates to:
+  /// **'No se confirmó tu identidad. Inténtalo de nuevo.'**
+  String get bloqueoCancelado;
+
+  /// No description provided for @bloqueoSinBiometria.
+  ///
+  /// In es, this message translates to:
+  /// **'Este teléfono no tiene huella ni PIN configurado. Actívalo en los ajustes del teléfono.'**
+  String get bloqueoSinBiometria;
+
+  /// No description provided for @bloqueoError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo usar el bloqueo del teléfono. Inténtalo de nuevo.'**
+  String get bloqueoError;
+
+  /// No description provided for @fotoDebeSerJpg.
+  ///
+  /// In es, this message translates to:
+  /// **'La foto debe ser JPG. Elige otra foto o tómala con la cámara.'**
+  String get fotoDebeSerJpg;
+
+  /// No description provided for @fotoPesada.
+  ///
+  /// In es, this message translates to:
+  /// **'La foto es muy pesada (máximo 1 MB). Elige otra foto.'**
+  String get fotoPesada;
+
+  /// No description provided for @maquetaTopeImagenes.
+  ///
+  /// In es, this message translates to:
+  /// **'Llegaste al máximo de {maximo} imágenes entre piezas y recortes. Borra alguna para guardar otra.'**
+  String maquetaTopeImagenes(String maximo);
+
+  /// No description provided for @maquetaSinRecorteSincronizado.
+  ///
+  /// In es, this message translates to:
+  /// **'Este artículo no admite recorte sincronizado.'**
+  String get maquetaSinRecorteSincronizado;
+
+  /// No description provided for @maquetaIdPiezaNoValido.
+  ///
+  /// In es, this message translates to:
+  /// **'Id de pieza no válido.'**
+  String get maquetaIdPiezaNoValido;
+
+  /// No description provided for @notificacionesCanal.
+  ///
+  /// In es, this message translates to:
+  /// **'Recordatorios y eventos'**
+  String get notificacionesCanal;
+
+  /// No description provided for @notificacionesCanalDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos de eventos próximos, saldos y recordatorios.'**
+  String get notificacionesCanalDetalle;
 }
 
 class _TextosDelegate extends LocalizationsDelegate<Textos> {

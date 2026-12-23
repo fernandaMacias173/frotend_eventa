@@ -1,3 +1,4 @@
+import '../../core/textos_app.dart';
 import '../../core/utilidades/foto_jpeg.dart';
 import 'dart:async';
 import 'dart:typed_data';
@@ -77,10 +78,10 @@ class PortafolioSincronizado implements PortafolioRepositorio {
   /// un mensaje claro, en lugar de esperar su rechazo.
   static void validarFoto(Uint8List foto) {
     if (!esJpeg(foto)) {
-      throw const ErrorImagenPrivada('La foto debe ser JPG. Elige otra foto o tómala con la cámara.');
+      throw ErrorImagenPrivada(textosActuales.fotoDebeSerJpg);
     }
     if (foto.length > maxBytesFotoPortafolio) {
-      throw const ErrorImagenPrivada('La foto es muy pesada (máximo 1 MB). Elige otra foto.');
+      throw ErrorImagenPrivada(textosActuales.fotoPesada);
     }
   }
 

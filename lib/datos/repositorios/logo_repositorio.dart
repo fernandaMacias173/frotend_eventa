@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import '../../core/textos_app.dart';
 import '../../logica/logo_negocio.dart';
 import '../servicios/preparar_imagen.dart';
 
@@ -37,14 +38,14 @@ class LogoRepositorioCloudinary implements LogoRepositorio {
   }) async {
     final uid = _auth.currentUser?.uid;
     if (uid == null) throw FirebaseAuthException(code: 'user-token-expired');
-    if (bytes.isEmpty) throw const LogoException('La imagen está vacía.');
+    if (bytes.isEmpty) throw LogoException(textosActuales.logoVacia);
     // v2.26: se mira el contenido real, no el nombre. El selector de Android
     // entrega fotos ya pasadas a JPG con nombre ".heic", ".avif", ".jfif" o
     // sin extensión; lo que no sea JPG, PNG o WEBP se convierte aquí.
     final lista = await prepararImagen(bytes, nombre, maxBytes: destino.maxBytes);
     if (lista == null) {
-      throw const LogoException(
-        'No pudimos abrir esa foto. Prueba con otra o toma una captura de pantalla de ella.',
+      throw LogoException(
+        textosActuales.logoNoAbre,
       );
     }
     bytes = lista.bytes;
@@ -75,19 +76,18 @@ class LogoRepositorioCloudinary implements LogoRepositorio {
         await _cliente.send(solicitud).timeout(const Duration(seconds: 60)),
       );
     } catch (_) {
-      throw const LogoException(
-        'No se pudo subir la imagen. Revisa tu conexión a internet e '
-        'inténtalo de nuevo.',
+      throw LogoException(
+        textosActuales.logoNoSube,
       );
     }
     if (respuesta.statusCode == 400) {
-      throw const LogoException(
-        'La imagen no es válida. Elige otra en formato JPG o PNG.',
+      throw LogoException(
+        textosActuales.logoNoValida,
       );
     }
     if (respuesta.statusCode != 200) {
-      throw const LogoException(
-        'El servicio de imágenes no respondió. Inténtalo más tarde.',
+      throw LogoException(
+        textosActuales.logoSinRespuesta,
       );
     }
     Object? url;
@@ -97,8 +97,8 @@ class LogoRepositorioCloudinary implements LogoRepositorio {
       url = null;
     }
     if (url is! String || !LogoNegocio.urlValida(url, uid)) {
-      throw const LogoException(
-        'El servicio de imágenes devolvió una dirección no válida.',
+      throw LogoException(
+        textosActuales.logoDireccionNoValida,
       );
     }
     return url;

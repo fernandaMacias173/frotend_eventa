@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../core/textos_app.dart';
 import '../../logica/maqueta/pieza_maqueta.dart';
 import '../../logica/maqueta/plantilla_maqueta.dart';
 import 'almacen_maqueta.dart';
@@ -42,8 +43,7 @@ class MaquetaSincronizada implements AlmacenMaqueta {
   Future<void> _revisarTope({String? reemplaza}) async {
     final docs = [...await _deTipo('recorte'), ...await _deTipo('pieza')];
     if (docs.where((d) => d.id != reemplaza).length >= TopesMaqueta.imagenes) {
-      throw StateError('Llegaste al máximo de ${TopesMaqueta.imagenes} imágenes entre piezas y recortes. '
-          'Borra alguna para guardar otra.');
+      throw StateError(textosActuales.maquetaTopeImagenes('${TopesMaqueta.imagenes}'));
     }
   }
 
@@ -60,7 +60,7 @@ class MaquetaSincronizada implements AlmacenMaqueta {
 
   @override
   Future<RecorteArticulo> guardarRecorte(String inventarioId, Uint8List png, double proporcion) async {
-    if (!_idSeguro.hasMatch(inventarioId)) throw StateError('Este artículo no admite recorte sincronizado.');
+    if (!_idSeguro.hasMatch(inventarioId)) throw StateError(textosActuales.maquetaSinRecorteSincronizado);
     final id = 'recorte_$inventarioId';
     await _revisarTope(reemplaza: id);
     final ruta = _ruta(id);
@@ -169,7 +169,7 @@ class MaquetaSincronizada implements AlmacenMaqueta {
     required Uint8List png,
     required double proporcion,
   }) async {
-    if (!_idSeguro.hasMatch(id)) throw StateError('Id de pieza no válido.');
+    if (!_idSeguro.hasMatch(id)) throw StateError(textosActuales.maquetaIdPiezaNoValido);
     await _revisarTope();
     final pieza = PiezaMaqueta(
       id: id,
