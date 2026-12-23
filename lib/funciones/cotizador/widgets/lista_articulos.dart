@@ -7,10 +7,11 @@ import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../datos/modelos/item_inventario.dart';
 import '../../../logica/cotizacion.dart';
-import '../../../logica/modalidad_cobro.dart';
 import '../../../logica/perfil_rubro.dart';
 import '../../catalogo/widgets/icono_categoria.dart';
 import 'vista_previa_articulo.dart';
+import '../../../core/textos_app.dart';
+import '../textos_cotizador.dart';
 
 /// Artículos activos del catálogo con controles de cantidad y, si se cobran
 /// por día u hora, de duración (DERCAS v2.9). Desde v2.18 son tarjetas
@@ -59,9 +60,9 @@ class ListaArticulos extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(16),
-        child: Text('No hay artículos activos en esta categoría. Agrégalos en Catálogo.'),
+      return Padding(
+        padding: const EdgeInsets.all(16),
+        child: Text(context.textos.sinArticulosCategoria),
       );
     }
     Widget tarjeta(ItemInventario i, {required bool vitrina}) => _Tarjeta(
@@ -129,27 +130,29 @@ class _Tarjeta extends StatelessWidget {
   final ValueChanged<LineaCotizacion?> alCambiar;
   final VoidCallback alVer;
 
-  Widget _contador(String clave, String etiqueta, int valor, ValueChanged<int> cambiar) => Row(
+  Widget _contador(String clave, String etiqueta, int valor, ValueChanged<int> cambiar) => Builder(
+    builder: (context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
       IconButton(
         key: ValueKey('menos-$clave'),
-        tooltip: 'Restar $etiqueta',
+        tooltip: context.textos.restarValor(etiqueta),
         onPressed: () => cambiar(valor - 1),
         icon: const Icon(Icons.remove_circle_outline),
       ),
       Text('$valor', key: ValueKey('valor-$clave')),
       IconButton(
         key: ValueKey('mas-$clave'),
-        tooltip: 'Sumar $etiqueta',
+        tooltip: context.textos.sumarValor(etiqueta),
         onPressed: () => cambiar(valor + 1),
         icon: const Icon(Icons.add_circle_outline),
       ),
     ],
+    ),
   );
 
   /// Botón circular + o contador de cantidad, con transición de escala.
-  Widget _accion() {
+  Widget _accion(BuildContext context) {
     final l = linea;
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 220),
@@ -157,12 +160,12 @@ class _Tarjeta extends StatelessWidget {
       child: l == null
           ? _BotonMas(
               key: ValueKey('agregar-${item.id}'),
-              tooltip: 'Agregar ${item.nombre}',
+              tooltip: context.textos.agregarArticulo(item.nombre),
               alTocar: () => alCambiar(ListaArticulos.nueva(item)),
             )
           : KeyedSubtree(
               key: ValueKey('contador-${item.id}'),
-              child: _contador(item.id, 'cantidad', l.cantidad, (v) => alCambiar(v <= 0 ? null : l.con(cantidad: v))),
+              child: _contador(item.id, context.textos.contadorCantidad, l.cantidad, (v) => alCambiar(v <= 0 ? null : l.con(cantidad: v))),
             ),
     );
   }
@@ -172,7 +175,7 @@ class _Tarjeta extends StatelessWidget {
     final l = linea;
     final textos = Theme.of(context).textTheme;
     final precio = Text(
-      '${Dinero.formatear(item.precioCentavos)}${ModalidadCobro.sufijo(item.reglaCobro)}',
+      '${Dinero.formatear(item.precioCentavos)}${sufijoPrecio(context.textos, item.reglaCobro)}',
       style: textos.bodySmall,
     );
     final nombre = Text(
@@ -184,7 +187,7 @@ class _Tarjeta extends StatelessWidget {
     final insignia = libres == null ? null : _InsigniaStock(key: ValueKey('stock-${item.id}'), libres: libres!);
     final foto = Semantics(
       button: true,
-      label: 'Ver ${item.nombre}',
+      label: context.textos.verArticulo(item.nombre),
       excludeSemantics: true,
       child: InkWell(
         key: ValueKey('ver-${item.id}'),
@@ -200,8 +203,12 @@ class _Tarjeta extends StatelessWidget {
       if (l != null && l.usaDuracion) _Duracion(linea: l, contador: _contador, alCambiar: alCambiar),
       if (l != null)
         Text(
-          'Subtotal: ${Dinero.formatear(l.subtotalCentavos)}'
-          '${l.porcentajeVolumen > 0 ? ' (−${l.porcentajeVolumen.toStringAsFixed(l.porcentajeVolumen % 1 == 0 ? 0 : 1)} % por volumen)' : ''}',
+          l.porcentajeVolumen > 0
+              ? context.textos.subtotalVolumen(
+                  Dinero.formatear(l.subtotalCentavos),
+                  l.porcentajeVolumen.toStringAsFixed(l.porcentajeVolumen % 1 == 0 ? 0 : 1),
+                )
+              : context.textos.subtotalValor(Dinero.formatear(l.subtotalCentavos)),
           textAlign: TextAlign.end,
           style: textos.bodySmall,
         ),
@@ -223,7 +230,7 @@ class _Tarjeta extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(child: precio),
-                      _accion(),
+                      _accion(context),
                     ],
                   ),
                   ?insignia,
@@ -258,7 +265,7 @@ class _Tarjeta extends StatelessWidget {
                     ],
                   ),
                 ),
-                _accion(),
+                _accion(context),
               ],
             ),
             ...extras,
@@ -296,10 +303,10 @@ class _Duracion extends StatelessWidget {
               color: context.colorTexto,
             ),
             const SizedBox(width: 6),
-            Text(l.reglaCobro == 'dia' ? 'Días' : 'Horas'),
+            Text(l.reglaCobro == 'dia' ? context.textos.diasEtiqueta : context.textos.horasEtiqueta),
             contador(
               'd-${l.inventarioId}',
-              l.reglaCobro == 'dia' ? 'días' : 'horas',
+              l.reglaCobro == 'dia' ? context.textos.contadorDias : context.textos.contadorHoras,
               l.duracion,
               (v) => alCambiar(l.con(duracion: v < 1 ? 1 : v)),
             ),
@@ -319,9 +326,9 @@ class _InsigniaStock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (color, icono, texto) = switch (libres) {
-      0 => (ColoresEventa.coral, Icons.block, 'Sin stock ese día'),
-      <= 3 => (ColoresEventa.ambar, Icons.warning_amber_rounded, 'Últimas $libres ese día'),
-      _ => (ColoresEventa.terciario, Icons.check_circle_outline, '$libres libres ese día'),
+      0 => (ColoresEventa.coral, Icons.block, stockLibreDia(context.textos, libres)),
+      <= 3 => (ColoresEventa.ambar, Icons.warning_amber_rounded, stockLibreDia(context.textos, libres)),
+      _ => (ColoresEventa.terciario, Icons.check_circle_outline, stockLibreDia(context.textos, libres)),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),

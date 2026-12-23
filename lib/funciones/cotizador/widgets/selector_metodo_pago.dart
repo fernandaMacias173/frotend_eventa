@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/utilidades/dinero.dart';
 import '../../../logica/cotizacion.dart';
+import '../../../core/textos_app.dart';
+import '../../agenda/textos_agenda.dart';
 
 /// Efectivo o Transferencia (DERCAS 15 y 22.1, v2.23), como píldora
 /// segmentada.
@@ -17,16 +19,16 @@ class SelectorMetodoPago extends StatelessWidget {
   Widget build(BuildContext context) => SegmentedButton<String>(
         key: const ValueKey('metodo-pago'),
         showSelectedIcon: false,
-        segments: const [
+        segments: [
           ButtonSegment(
             value: MetodosPago.efectivo,
-            label: Text('Efectivo'),
-            icon: Icon(Icons.payments_outlined),
+            label: Text(metodoPago(context.textos, MetodosPago.efectivo)),
+            icon: const Icon(Icons.payments_outlined),
           ),
           ButtonSegment(
             value: MetodosPago.transferencia,
-            label: Text('Transferencia'),
-            icon: Icon(Icons.account_balance_outlined),
+            label: Text(metodoPago(context.textos, MetodosPago.transferencia)),
+            icon: const Icon(Icons.account_balance_outlined),
           ),
         ],
         selected: {metodo},
@@ -41,22 +43,22 @@ Future<String?> pedirMetodoPago(BuildContext context, int montoCentavos) {
     context: context,
     builder: (c) => StatefulBuilder(
       builder: (c, actualizar) => AlertDialog(
-        title: Text('Registrar pago de ${Dinero.formatear(montoCentavos)}'),
+        title: Text(c.textos.registrarPagoDe(Dinero.formatear(montoCentavos))),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('¿Cómo te pagó el cliente?'),
+            Text(c.textos.comoPagoCliente),
             const SizedBox(height: 12),
             SelectorMetodoPago(metodo: metodo, alCambiar: (m) => actualizar(() => metodo = m)),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(c.textos.botonCancelar)),
           TextButton(
             key: const ValueKey('confirmar-metodo-pago'),
             onPressed: () => Navigator.pop(c, metodo),
-            child: const Text('Registrar'),
+            child: Text(c.textos.botonRegistrar),
           ),
         ],
       ),

@@ -721,5 +721,205 @@
   "tareasListas": "{hechas} de {total} listas ({porcentaje} %)",
   "@tareasListas": {
     "placeholders": { "hechas": { "type": "String" }, "total": { "type": "String" }, "porcentaje": { "type": "String" } }
-  }
+  },
+  "nuevaCotizacion": "Nueva cotización",
+  "fechaEvento": "Fecha del evento",
+  "horaServicio": "Hora de servicio",
+  "horaServicioSinDefinir": "Sin definir: toca para elegirla",
+  "quitarHoraServicio": "Quitar la hora de servicio",
+  "sueleIrConEsto": "Suele ir con esto",
+  "ventaPromedioArriba": "Tu venta promedio es {monto}: esta cotización va por encima.",
+  "@ventaPromedioArriba": {
+    "placeholders": { "monto": { "type": "String" } }
+  },
+  "ventaPromedioAbajo": "Tu venta promedio es {monto}. Un complemento puede acercarla.",
+  "@ventaPromedioAbajo": {
+    "placeholders": { "monto": { "type": "String" } }
+  },
+  "maquetaUnaUnidad": "Se añadió 1 unidad desde la maqueta. Revisa el resumen.",
+  "maquetaUnidades": "Se añadieron {cantidad} unidades desde la maqueta. Revisa el resumen.",
+  "@maquetaUnidades": {
+    "placeholders": { "cantidad": { "type": "String" } }
+  },
+  "piezasPrecioPropio": "Piezas con precio propio",
+  "precioCadaUno": "{monto} c/u",
+  "@precioCadaUno": {
+    "placeholders": { "monto": { "type": "String" } }
+  },
+  "precioCadaUnoTope": "{monto} c/u · tope {tope}",
+  "@precioCadaUnoTope": {
+    "placeholders": { "monto": { "type": "String" }, "tope": { "type": "String" } }
+  },
+  "agotadoEtiqueta": "Agotado",
+  "unaUnidadMenos": "Una unidad menos",
+  "unaUnidadMas": "Una unidad más",
+  "agotadoTope": "Agotado: llegaste al tope",
+  "quitarDeCotizacion": "Quitar de la cotización",
+  "eligeCliente": "Elige el cliente.",
+  "eligeFechaEvento": "Elige la fecha del evento.",
+  "agregaArticulo": "Agrega al menos un artículo.",
+  "revisaDescuento": "Revisa el descuento (ej.: 10,50).",
+  "totalCambiaEstado": "Con ese total el pedido pasaría a {estado}. Ya está pagado {monto}: ajusta los artículos o el envío.",
+  "@totalCambiaEstado": {
+    "placeholders": { "estado": { "type": "String" }, "monto": { "type": "String" } }
+  },
+  "cotizacionActualizada": "Cotización actualizada.",
+  "cotizacionGuardadaBorrador": "Cotización guardada como Borrador.",
+  "transporteEnvio": "Transporte / Envío",
+  "sinEnvio": "Sin envío",
+  "envioGratisCorto": "Gratis",
+  "zonaConcepto": "Zona o concepto",
+  "envioMontoInvalido": "Escribe el monto del envío (mayor que 0).",
+  "envioMontoAlto": "El monto del envío es demasiado alto.",
+  "envioSinConcepto": "Escribe el concepto o la zona del envío.",
+  "envioConceptoLargo": "El concepto admite hasta {maximo} caracteres.",
+  "@envioConceptoLargo": {
+    "placeholders": { "maximo": { "type": "String" } }
+  },
+  "seccionCliente": "1. Cliente",
+  "elegirCrearCliente": "Elegir o crear cliente",
+  "cotizacionPara": "Cotización para: {cliente}",
+  "@cotizacionPara": {
+    "placeholders": { "cliente": { "type": "String" } }
+  },
+  "quitarCliente": "Quitar cliente",
+  "seccionFechaLugar": "2. Fecha y lugar",
+  "elegirFechaEvento": "Elegir fecha del evento",
+  "direccionEvento": "Dirección del evento",
+  "seccionArticulos": "3. Artículos del catálogo",
+  "maquetaVisual": "Maqueta visual",
+  "seccionResumen": "4. Resumen",
+  "descuentoGeneral": "Descuento general (opcional)",
+  "subtotalProductos": "Subtotal productos",
+  "descuentoEtiqueta": "Descuento",
+  "totalEtiqueta": "Total",
+  "notasOpcional": "Notas (opcional)",
+  "guardarCambios": "Guardar cambios",
+  "guardarCotizacion": "Guardar cotización",
+  "cotizacionGuardadaEstado": "Cotización guardada · {estado}",
+  "@cotizacionGuardadaEstado": {
+    "placeholders": { "estado": { "type": "String" } }
+  },
+  "enviarWhatsapp": "Enviar por WhatsApp",
+  "verPdf": "Ver PDF",
+  "compartirPdf": "Compartir PDF",
+  "limiteProduccionAlcanzado": "Límite de producción alcanzado: ya hay {pedidos} de {limite} pedidos ese día.",
+  "@limiteProduccionAlcanzado": {
+    "placeholders": { "pedidos": { "type": "String" }, "limite": { "type": "String" } }
+  },
+  "stockInsuficiente": "Stock insuficiente de \"{articulo}\": quedan {cantidad} disponibles ese día.",
+  "@stockInsuficiente": {
+    "placeholders": { "articulo": { "type": "String" }, "cantidad": { "type": "String" } }
+  },
+  "capacidadSuperada": "Capacidad superada",
+  "pagoNoRegistradoCapacidad": "{alerta}\n\nNo se registró el pago para no sobrevender la fecha.",
+  "@pagoNoRegistradoCapacidad": {
+    "placeholders": { "alerta": { "type": "String" } }
+  },
+  "sinClausulasGarantia": "Aún no configuraste cláusulas de garantía: la página 2 saldrá sin ellas.",
+  "pdfNoGenerado": "No se pudo generar el PDF. Inténtalo de nuevo.",
+  "estadoNuevo": "Estado: {estado}.",
+  "@estadoNuevo": {
+    "placeholders": { "estado": { "type": "String" } }
+  },
+  "pagoRegistradoEstado": "Pago registrado. Estado: {estado}.",
+  "@pagoRegistradoEstado": {
+    "placeholders": { "estado": { "type": "String" } }
+  },
+  "registrarPagoDe": "Registrar pago de {monto}",
+  "@registrarPagoDe": {
+    "placeholders": { "monto": { "type": "String" } }
+  },
+  "comoPagoCliente": "¿Cómo te pagó el cliente?",
+  "comboInactivo": "Los artículos de \"{combo}\" ya no están activos en tu catálogo.",
+  "@comboInactivo": {
+    "placeholders": { "combo": { "type": "String" } }
+  },
+  "comboAgregado": "Se agregó \"{combo}\".",
+  "@comboAgregado": {
+    "placeholders": { "combo": { "type": "String" } }
+  },
+  "comboAgregadoOmitidos": "Se agregó \"{combo}\". {cantidad} artículo(s) ya no están activos y se omitieron.",
+  "@comboAgregadoOmitidos": {
+    "placeholders": { "combo": { "type": "String" }, "cantidad": { "type": "String" } }
+  },
+  "comboGuardado": "Combo \"{combo}\" guardado en este teléfono.",
+  "@comboGuardado": {
+    "placeholders": { "combo": { "type": "String" } }
+  },
+  "comboEliminarPregunta": "¿Eliminar \"{combo}\"?",
+  "@comboEliminarPregunta": {
+    "placeholders": { "combo": { "type": "String" } }
+  },
+  "comboEliminarDetalle": "Solo se borra el combo. Tus cotizaciones y tu catálogo no cambian.",
+  "botonEliminar": "Eliminar",
+  "comboEliminado": "Combo eliminado.",
+  "articuloRetirado": "artículo retirado",
+  "comboMantenPresionado": "Mantén presionado para eliminarlo.",
+  "guardarSeleccionCombo": "Guardar selección como combo",
+  "nuevoCombo": "Nuevo combo",
+  "comboEligePrimero": "Elige primero los artículos del combo y luego guárdalo.",
+  "guardarComoCombo": "Guardar como combo",
+  "nombreCombo": "Nombre del combo",
+  "nombreComboEjemplo": "Ej. Combo Básico",
+  "nombreComboAyuda": "Guarda los artículos y cantidades elegidos.",
+  "sinArticulosCategoria": "No hay artículos activos en esta categoría. Agrégalos en Catálogo.",
+  "restarValor": "Restar {que}",
+  "@restarValor": {
+    "placeholders": { "que": { "type": "String" } }
+  },
+  "sumarValor": "Sumar {que}",
+  "@sumarValor": {
+    "placeholders": { "que": { "type": "String" } }
+  },
+  "contadorCantidad": "cantidad",
+  "contadorDias": "días",
+  "contadorHoras": "horas",
+  "diasEtiqueta": "Días",
+  "horasEtiqueta": "Horas",
+  "agregarArticulo": "Agregar {articulo}",
+  "@agregarArticulo": {
+    "placeholders": { "articulo": { "type": "String" } }
+  },
+  "verArticulo": "Ver {articulo}",
+  "@verArticulo": {
+    "placeholders": { "articulo": { "type": "String" } }
+  },
+  "subtotalValor": "Subtotal: {monto}",
+  "@subtotalValor": {
+    "placeholders": { "monto": { "type": "String" } }
+  },
+  "subtotalVolumen": "Subtotal: {monto} (−{porcentaje} % por volumen)",
+  "@subtotalVolumen": {
+    "placeholders": { "monto": { "type": "String" }, "porcentaje": { "type": "String" } }
+  },
+  "sinStockDia": "Sin stock ese día",
+  "ultimasDia": "Últimas {cantidad} ese día",
+  "@ultimasDia": {
+    "placeholders": { "cantidad": { "type": "String" } }
+  },
+  "libresDia": "{cantidad} libres ese día",
+  "@libresDia": {
+    "placeholders": { "cantidad": { "type": "String" } }
+  },
+  "sufijoDia": " / día",
+  "sufijoHora": " / hora",
+  "sufijoPaquete": " / paquete",
+  "sufijoUnidad": " c/u",
+  "modalidadPorEvento": "Por evento",
+  "modalidadPorDiaNoche": "Por día / noche",
+  "modalidadPorUnidadPorcion": "Por unidad / porción",
+  "modalidadPorPersona": "Por persona / platillo",
+  "modalidadPaqueteTematico": "Paquete temático",
+  "modalidadPorEventoUnidad": "Por evento / unidad",
+  "modalidadPorJornada": "Por jornada / noche",
+  "modalidadPaqueteOtro": "Paquete (comida, piscina…)",
+  "modalidadPorUnidad": "Por unidad",
+  "modalidadPorDia": "Por día",
+  "modalidadPorHoras": "Por horas",
+  "modalidadPorPaquete": "Por paquete",
+  "eligeElCliente": "Elige el cliente",
+  "buscarNombreTelefono": "Buscar por nombre o teléfono",
+  "crearClienteNuevo": "Crear cliente nuevo",
+  "sinClientesCoinciden": "No hay clientes que coincidan."
 }

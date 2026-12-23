@@ -12,6 +12,9 @@ import '../../logica/cotizacion.dart';
 import 'datos_operacion.dart';
 import 'widgets/selector_metodo_pago.dart';
 import 'proforma_pdf.dart';
+import '../../core/textos_app.dart';
+import 'textos_cotizador.dart';
+import '../agenda/textos_agenda.dart';
 
 void avisar(BuildContext context, String mensaje) {
   if (!context.mounted) return;
@@ -34,7 +37,7 @@ Future<void> abrirProforma(
 }) async {
   final salida = ref.read(proveedorSalidaPdf);
   if (datos.negocio.clausulas.isEmpty) {
-    avisar(context, 'Aún no configuraste cláusulas de garantía: la página 2 saldrá sin ellas.');
+    avisar(context, context.textos.sinClausulasGarantia);
   }
   try {
     final logo = await salida.logo(datos.negocio.logoPath);
@@ -47,7 +50,7 @@ Future<void> abrirProforma(
     final nombre = 'proforma_${evento.clienteNombre.replaceAll(RegExp(r'[^A-Za-z0-9]+'), '_')}_${evento.fechaClave}.pdf';
     compartir ? await salida.compartir(bytes, nombre) : await salida.previsualizar(bytes, nombre);
   } catch (fallo) {
-    if (context.mounted) avisar(context, 'No se pudo generar el PDF. Inténtalo de nuevo.');
+    if (context.mounted) avisar(context, context.textos.pdfNoGenerado);
   }
 }
 
@@ -66,7 +69,7 @@ Future<void> cambiarEstado(
       ajuste: datos.ajuste(evento, nuevo),
     );
     if (context.mounted) {
-      avisar(context, mensajeEscritura(r, 'Estado: ${EstadosEvento.etiquetas[nuevo]}.'));
+      avisar(context, mensajeEscritura(r, context.textos.estadoNuevo(estadoEvento(context.textos, nuevo))));
     }
   } catch (fallo) {
     if (context.mounted) avisar(context, ErroresApp.mensajeFirebase(fallo));
@@ -90,7 +93,7 @@ Future<bool> registrarPago(
   final pagado = evento.totalPagadoCentavos + montoCentavos;
   final nuevo = estadoTrasPagos(evento, pagado);
   if (EstadosEvento.bloqueaCapacidad(nuevo) && !EstadosEvento.bloqueaCapacidad(evento.estado)) {
-    final alerta = alertaCapacidad(datos.capacidad(
+    final alerta = alertaCapacidadTraducida(context.textos, datos.capacidad(
       fechaClave: evento.fechaClave,
       lineas: evento.items,
       excluirId: evento.id,
@@ -99,9 +102,9 @@ Future<bool> registrarPago(
       await showDialog<void>(
         context: context,
         builder: (c) => AlertDialog(
-          title: const Text('Capacidad superada'),
-          content: Text('$alerta\n\nNo se registró el pago para no sobrevender la fecha.'),
-          actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Entendido'))],
+          title: Text(c.textos.capacidadSuperada),
+          content: Text(c.textos.pagoNoRegistradoCapacidad(alerta)),
+          actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(c.textos.guiaEntendido))],
         ),
       );
       return false;
@@ -120,7 +123,7 @@ Future<bool> registrarPago(
       ajuste: datos.ajuste(evento, nuevo),
     );
     if (context.mounted) {
-      avisar(context, mensajeEscritura(r, 'Pago registrado. Estado: ${EstadosEvento.etiquetas[nuevo]}.'));
+      avisar(context, mensajeEscritura(r, context.textos.pagoRegistradoEstado(estadoEvento(context.textos, nuevo))));
     }
     return true;
   } catch (fallo) {

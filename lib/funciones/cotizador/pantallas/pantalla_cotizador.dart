@@ -17,7 +17,6 @@ import '../../../logica/analisis_ventas.dart';
 import '../../../logica/cotizacion.dart';
 import '../../../datos/servicios/seguridad_servicio.dart';
 import '../../../logica/hoja_ruta.dart';
-import '../../../logica/modalidad_cobro.dart';
 import '../../../logica/perfil_rubro.dart';
 import '../../../logica/ubicacion.dart';
 import '../../../core/tema/colores_contexto.dart';
@@ -37,6 +36,9 @@ import '../datos_operacion.dart';
 import '../widgets/barra_combos.dart';
 import '../widgets/lista_articulos.dart';
 import '../widgets/selector_cliente.dart';
+import '../../../core/textos_app.dart';
+import '../textos_cotizador.dart';
+import '../../agenda/textos_agenda.dart';
 
 /// Cotizador One-Touch (DERCAS 13 y 14). Como pestaña crea cotizaciones;
 /// con [evento] edita un Borrador o una Enviada y vuelve atrás al guardar.
@@ -56,7 +58,7 @@ class PantallaCotizador extends StatelessWidget {
     if (evento == null && fechaInicial == null) return cuerpo;
     return Scaffold(
       appBar: AppBar(
-        title: Text(evento == null ? 'Nueva cotización' : 'Editar cotización'),
+        title: Text(evento == null ? context.textos.nuevaCotizacion : context.textos.editarCotizacion),
       ),
       body: FondoRubro(child: cuerpo),
     );
@@ -173,7 +175,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
       initialDate: actual.isBefore(hoy) ? hoy : actual,
       firstDate: DateTime(hoy.year, hoy.month, hoy.day),
       lastDate: DateTime(hoy.year + 3),
-      helpText: 'Fecha del evento',
+      helpText: context.textos.fechaEvento,
     );
     if (dia != null) {
       setState(
@@ -188,7 +190,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
     final h = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: p[0], minute: p[1]),
-      helpText: 'Hora de servicio',
+      helpText: context.textos.horaServicio,
     );
     if (h == null || !mounted) return;
     final texto = '${h.hour.toString().padLeft(2, '0')}:${h.minute.toString().padLeft(2, '0')}';
@@ -201,14 +203,14 @@ class _FormularioState extends ConsumerState<_Formulario> {
       key: const ValueKey('hora-servicio'),
       contentPadding: EdgeInsets.zero,
       leading: const Icon(Icons.room_service_outlined),
-      title: const Text('Hora de servicio'),
-      subtitle: Text(hora.isEmpty ? 'Sin definir: toca para elegirla' : hora),
+      title: Text(context.textos.horaServicio),
+      subtitle: Text(hora.isEmpty ? context.textos.horaServicioSinDefinir : hora),
       onTap: _elegirHora,
       trailing: hora.isEmpty
           ? const Icon(Icons.schedule)
           : IconButton(
               key: const ValueKey('quitar-hora-servicio'),
-              tooltip: 'Quitar la hora de servicio',
+              tooltip: context.textos.quitarHoraServicio,
               icon: const Icon(Icons.close),
               onPressed: () => setState(() => _notas.text = ValidacionHojaRuta.conHora(_notas.text, '')),
             ),
@@ -229,7 +231,8 @@ class _FormularioState extends ConsumerState<_Formulario> {
 
   String? get _alerta => _fechaClave == null || _lineas.isEmpty
       ? null
-      : alertaCapacidad(
+      : alertaCapacidadTraducida(
+          context.textos,
           _datos.capacidad(
             fechaClave: _fechaClave!,
             lineas: _lineas.values.toList(),
@@ -268,7 +271,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
           Row(children: [
             const Icon(Icons.auto_awesome_outlined, size: 18),
             const SizedBox(width: 6),
-            Text('Suele ir con esto', style: textos.titleSmall),
+            Text(context.textos.sueleIrConEsto, style: textos.titleSmall),
           ]),
           const SizedBox(height: 6),
           Wrap(spacing: 8, runSpacing: 8, children: [
@@ -294,8 +297,8 @@ class _FormularioState extends ConsumerState<_Formulario> {
     final promedio = AnalisisVentas.ticketPromedio(_ventas);
     if (promedio == null || promedio <= 0) return const SizedBox.shrink();
     final texto = total >= promedio
-        ? 'Tu venta promedio es ${Dinero.formatear(promedio)}: esta cotización va por encima.'
-        : 'Tu venta promedio es ${Dinero.formatear(promedio)}. Un complemento puede acercarla.';
+        ? context.textos.ventaPromedioArriba(Dinero.formatear(promedio))
+        : context.textos.ventaPromedioAbajo(Dinero.formatear(promedio));
     return Padding(
       key: const ValueKey('cotizacion-ticket'),
       padding: const EdgeInsets.only(top: 4),
@@ -340,7 +343,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
         _montoEnvio.text = Dinero.aTextoEditable(r.envioCentavos);
       }
     });
-    avisar(context, 'Se añadieron $unidades ${unidades == 1 ? 'unidad' : 'unidades'} desde la maqueta. Revisa el resumen.');
+    avisar(context, unidades == 1 ? context.textos.maquetaUnaUnidad : context.textos.maquetaUnidades('$unidades'));
   }
 
   /// Líneas con nombre o precio propio (piezas de la maqueta, v2.29): no
@@ -357,7 +360,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
       key: const ValueKey('cotizacion-piezas'),
       padding: const EdgeInsets.only(top: 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Piezas con precio propio', style: textos.titleSmall),
+        Text(context.textos.piezasPrecioPropio, style: textos.titleSmall),
         for (final (clave, l) in propias) _filaPieza(context, clave, l),
       ]),
     );
@@ -377,7 +380,9 @@ class _FormularioState extends ConsumerState<_Formulario> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(l.nombre, style: textos.bodyLarge),
             Text(
-              '${Dinero.formatear(l.precioUnitarioCentavos)} c/u${tope == null ? '' : ' · tope $tope'}',
+              tope == null
+                  ? context.textos.precioCadaUno(Dinero.formatear(l.precioUnitarioCentavos))
+                  : context.textos.precioCadaUnoTope(Dinero.formatear(l.precioUnitarioCentavos), '$tope'),
               style: textos.bodySmall,
             ),
             if (agotado)
@@ -386,26 +391,26 @@ class _FormularioState extends ConsumerState<_Formulario> {
                 margin: const EdgeInsets.only(top: 2),
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(color: ColoresEventa.coral, borderRadius: BorderRadius.circular(6)),
-                child: const Text('Agotado', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: ColoresEventa.primario)),
+                child: Text(context.textos.agotadoEtiqueta, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: ColoresEventa.primario)),
               ),
           ]),
         ),
         IconButton(
           key: ValueKey('menos-pieza-$clave'),
-          tooltip: 'Una unidad menos',
+          tooltip: context.textos.unaUnidadMenos,
           onPressed: l.cantidad <= 1 ? null : () => setState(() => _lineas[clave] = l.con(cantidad: l.cantidad - 1)),
           icon: const Icon(Icons.remove_circle_outline),
         ),
         Text('${l.cantidad}', key: ValueKey('cantidad-pieza-$clave'), style: textos.titleMedium),
         IconButton(
           key: ValueKey('mas-pieza-$clave'),
-          tooltip: agotado ? 'Agotado: llegaste al tope' : 'Una unidad más',
+          tooltip: agotado ? context.textos.agotadoTope : context.textos.unaUnidadMas,
           onPressed: agotado ? null : () => setState(() => _lineas[clave] = l.con(cantidad: l.cantidad + 1)),
           icon: const Icon(Icons.add_circle_outline),
         ),
         IconButton(
           key: ValueKey('quitar-pieza-$clave'),
-          tooltip: 'Quitar de la cotización',
+          tooltip: context.textos.quitarDeCotizacion,
           icon: const Icon(Icons.delete_outline),
           onPressed: () => setState(() => _lineas.remove(clave)),
         ),
@@ -414,15 +419,16 @@ class _FormularioState extends ConsumerState<_Formulario> {
   }
 
   String? _validar() {
-    if (_clienteId == null) return 'Elige el cliente.';
-    if (_fechaClave == null) return 'Elige la fecha del evento.';
-    if (_lineas.isEmpty) return 'Agrega al menos un artículo.';
+    final t = context.textos;
+    if (_clienteId == null) return t.eligeCliente;
+    if (_fechaClave == null) return t.eligeFechaEvento;
+    if (_lineas.isEmpty) return t.agregaArticulo;
     if (_descuento.text.trim().isNotEmpty &&
         Dinero.aCentavos(_descuento.text) == null) {
-      return 'Revisa el descuento (ej.: 10,50).';
+      return t.revisaDescuento;
     }
     if (_modoEnvio == _ModoEnvio.cobrar) {
-      final error = Envio.validar(concepto: _conceptoEnvio.text, centavos: Dinero.aCentavos(_montoEnvio.text));
+      final error = validarEnvio(t, concepto: _conceptoEnvio.text, centavos: Dinero.aCentavos(_montoEnvio.text));
       if (error != null) return error;
     }
     // Con pagos, el nuevo total no puede cambiar el estado sin registrar el
@@ -435,8 +441,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
         pagadoCentavos: previo.totalPagadoCentavos,
       );
       if (estado != previo.estado) {
-        return 'Con ese total el pedido pasaría a ${EstadosEvento.etiquetas[estado]}. '
-            'Ya está pagado ${Dinero.formatear(previo.totalPagadoCentavos)}: ajusta los artículos o el envío.';
+        return t.totalCambiaEstado(estadoEvento(t, estado), Dinero.formatear(previo.totalPagadoCentavos));
       }
     }
     // Un Borrador se valida contra el disponible actual (DERCAS 14).
@@ -486,8 +491,8 @@ class _FormularioState extends ConsumerState<_Formulario> {
       final mensaje = mensajeEscritura(
         r,
         existe
-            ? 'Cotización actualizada.'
-            : 'Cotización guardada como Borrador.',
+            ? context.textos.cotizacionActualizada
+            : context.textos.cotizacionGuardadaBorrador,
       );
       if (previo != null) {
         Navigator.of(context).pop(mensaje);
@@ -532,15 +537,15 @@ class _FormularioState extends ConsumerState<_Formulario> {
   Widget _selectorEnvio(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Transporte / Envío', style: Theme.of(context).textTheme.labelLarge),
+          Text(context.textos.transporteEnvio, style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: 8),
           SegmentedButton<_ModoEnvio>(
             key: const ValueKey('envio-modo'),
             showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: _ModoEnvio.ninguno, label: Text('Sin envío')),
-              ButtonSegment(value: _ModoEnvio.gratis, label: Text('Gratis'), icon: Icon(Icons.card_giftcard_outlined)),
-              ButtonSegment(value: _ModoEnvio.cobrar, label: Text('Cobrar'), icon: Icon(Icons.local_shipping_outlined)),
+            segments: [
+              ButtonSegment(value: _ModoEnvio.ninguno, label: Text(context.textos.sinEnvio)),
+              ButtonSegment(value: _ModoEnvio.gratis, label: Text(context.textos.envioGratisCorto), icon: const Icon(Icons.card_giftcard_outlined)),
+              ButtonSegment(value: _ModoEnvio.cobrar, label: Text(context.textos.accionCobrar), icon: const Icon(Icons.local_shipping_outlined)),
             ],
             selected: {_modoEnvio},
             onSelectionChanged: (v) => setState(() => _modoEnvio = v.first),
@@ -557,7 +562,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
                     controller: _conceptoEnvio,
                     maxLength: Envio.maxConcepto,
                     onChanged: (_) => setState(() {}),
-                    decoration: const InputDecoration(labelText: 'Zona o concepto', counterText: ''),
+                    decoration: InputDecoration(labelText: context.textos.zonaConcepto, counterText: ''),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -568,7 +573,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
                     controller: _montoEnvio,
                     onChanged: (_) => setState(() {}),
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(labelText: 'Monto', prefixText: '\$ '),
+                    decoration: InputDecoration(labelText: context.textos.montoEtiqueta, prefixText: '\$ '),
                   ),
                 ),
               ],
@@ -614,19 +619,19 @@ class _FormularioState extends ConsumerState<_Formulario> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _seccion('1. Cliente', [
+          _seccion(context.textos.seccionCliente, [
             if (_clienteId == null)
               OutlinedButton.icon(
                 key: const ValueKey('elegir-cliente'),
                 onPressed: _elegirCliente,
                 icon: const Icon(Icons.person_search_outlined),
-                label: const Text('Elegir o crear cliente'),
+                label: Text(context.textos.elegirCrearCliente),
               )
             else
               Card(
                 child: ListTile(
                   key: const ValueKey('cliente-preseleccionado'),
-                  title: Text('Cotización para: $_clienteNombre'),
+                  title: Text(context.textos.cotizacionPara(_clienteNombre)),
                   subtitle: cliente == null ? null : Text(cliente.whatsapp),
                   leading: cliente == null
                       ? null
@@ -634,7 +639,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
                           categoria: _datos.categoriaDe(cliente),
                         ),
                   trailing: IconButton(
-                    tooltip: 'Quitar cliente',
+                    tooltip: context.textos.quitarCliente,
                     onPressed: widget.evento == null
                         ? _quitarCliente
                         : _elegirCliente,
@@ -645,14 +650,14 @@ class _FormularioState extends ConsumerState<_Formulario> {
                 ),
               ),
           ]),
-          _seccion('2. Fecha y lugar', [
+          _seccion(context.textos.seccionFechaLugar, [
             OutlinedButton.icon(
               key: const ValueKey('elegir-fecha'),
               onPressed: _elegirFecha,
               icon: const Icon(Icons.event_outlined),
               label: Text(
                 _fechaClave == null
-                    ? 'Elegir fecha del evento'
+                    ? context.textos.elegirFechaEvento
                     : Fechas.larga(_fechaClave!),
               ),
             ),
@@ -661,8 +666,8 @@ class _FormularioState extends ConsumerState<_Formulario> {
               key: const ValueKey('cotizacion-direccion'),
               controller: _direccion,
               maxLength: 200,
-              decoration: const InputDecoration(
-                labelText: 'Dirección del evento',
+              decoration: InputDecoration(
+                labelText: context.textos.direccionEvento,
               ),
             ),
             // F12: punto GPS opcional de este evento; no cambia el del cliente.
@@ -671,7 +676,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
             // que leen la hoja de ruta, el panel del día y "Hoy y mañana".
             if (PerfilRubro.usaHoraServicio(rubro)) _horaServicio(),
           ]),
-          _seccion('3. Artículos del catálogo', [
+          _seccion(context.textos.seccionArticulos, [
             // La Maqueta guarda fotos en el teléfono; llega a la web en la Etapa 5.
             if (ref.watch(proveedorCapacidades).maquetaYPortafolio) ...[
               Align(
@@ -680,7 +685,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
                   key: const ValueKey('cotizacion-maqueta'),
                   onPressed: _abrirMaqueta,
                   icon: const Icon(Icons.view_in_ar_outlined),
-                  label: const Text('Maqueta visual'),
+                  label: Text(context.textos.maquetaVisual),
                 ),
               ),
               const SizedBox(height: 8),
@@ -718,11 +723,11 @@ class _FormularioState extends ConsumerState<_Formulario> {
             _lineasPropias(context),
             _ventaCruzada(context),
           ]),
-          _seccion('4. Resumen', [
+          _seccion(context.textos.seccionResumen, [
             // Desglose exacto por línea: "5 Carpas × 2 días" (DERCAS v2.9).
             for (final MapEntry(key: clave, value: l) in _lineas.entries)
               _Linea(
-                ModalidadCobro.desglose(l),
+                desgloseLinea(context.textos, l),
                 l.subtotalCentavos,
                 clave: 'resumen-$clave',
               ),
@@ -734,21 +739,21 @@ class _FormularioState extends ConsumerState<_Formulario> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              decoration: const InputDecoration(
-                labelText: 'Descuento general (opcional)',
+              decoration: InputDecoration(
+                labelText: context.textos.descuentoGeneral,
                 prefixText: '\$ ',
               ),
             ),
             const SizedBox(height: 16),
             _selectorEnvio(context),
             const SizedBox(height: 12),
-            _Linea('Subtotal productos', t.subtotal),
-            if (t.descuento > 0) _Linea('Descuento', -t.descuento),
+            _Linea(context.textos.subtotalProductos, t.subtotal),
+            if (t.descuento > 0) _Linea(context.textos.descuentoEtiqueta, -t.descuento),
             if (_modoEnvio == _ModoEnvio.gratis)
-              const _Linea('Envío gratis / Cortesía', 0, clave: 'resumen-envio')
+              _Linea(context.textos.envioGratis, 0, clave: 'resumen-envio')
             else if (t.envio > 0)
-              _Linea('Transporte / Envío', t.envio, clave: 'resumen-envio'),
-            _Linea('Total', t.total, clave: 'cotizacion-total', fuerte: true),
+              _Linea(context.textos.transporteEnvio, t.envio, clave: 'resumen-envio'),
+            _Linea(context.textos.totalEtiqueta, t.total, clave: 'cotizacion-total', fuerte: true),
             _comparaTicket(context, t.total),
             const SizedBox(height: 8),
             TextField(
@@ -757,7 +762,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
               maxLength: 500,
               // La hora de servicio de catering se lee de aquí (v2.18).
               onChanged: PerfilRubro.usaHoraServicio(_datos.negocio.rubro) ? (_) => setState(() {}) : null,
-              decoration: const InputDecoration(labelText: 'Notas (opcional)'),
+              decoration: InputDecoration(labelText: context.textos.notasOpcional),
             ),
           ]),
           if (alerta != null)
@@ -794,10 +799,10 @@ class _FormularioState extends ConsumerState<_Formulario> {
             icon: const Icon(Icons.save_outlined),
             label: Text(
               _guardando
-                  ? 'Guardando…'
+                  ? context.textos.perfilGuardando
                   : (widget.evento != null || _guardadoId != null
-                        ? 'Guardar cambios'
-                        : 'Guardar cotización'),
+                        ? context.textos.guardarCambios
+                        : context.textos.guardarCotizacion),
             ),
           ),
           if (guardado != null) ...[
@@ -878,7 +883,7 @@ class _Acciones extends ConsumerWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'Cotización guardada · ${EstadosEvento.etiquetas[evento.estado]}',
+                context.textos.cotizacionGuardadaEstado(estadoEvento(context.textos, evento.estado)),
                 style: TextStyle(color: context.colorTexto, fontWeight: FontWeight.w600),
               ),
             ),
@@ -890,7 +895,7 @@ class _Acciones extends ConsumerWidget {
               alignment: Alignment.centerLeft,
               child: BotonWhatsapp(
                 key: const ValueKey('whatsapp-cotizacion'),
-                texto: 'Enviar por WhatsApp',
+                texto: context.textos.enviarWhatsapp,
                 alTocar: () => escribirWhatsapp(
                   context,
                   ref,
@@ -920,14 +925,14 @@ class _Acciones extends ConsumerWidget {
                   compartir: false,
                 ),
                 icon: const Icon(Icons.picture_as_pdf_outlined),
-                label: const Text('Ver PDF'),
+                label: Text(context.textos.verPdf),
               ),
               TextButton.icon(
                 key: const ValueKey('compartir-pdf'),
                 onPressed: () =>
                     abrirProforma(context, ref, datos, evento, compartir: true),
                 icon: const Icon(Icons.share_outlined),
-                label: const Text('Compartir PDF'),
+                label: Text(context.textos.compartirPdf),
               ),
               if (evento.estado == EstadosEvento.borrador)
                 TextButton.icon(
@@ -940,13 +945,13 @@ class _Acciones extends ConsumerWidget {
                     EstadosEvento.enviado,
                   ),
                   icon: const Icon(Icons.send_outlined),
-                  label: const Text('Marcar como enviada'),
+                  label: Text(context.textos.marcarEnviada),
                 ),
               TextButton.icon(
                 key: const ValueKey('nueva-cotizacion'),
                 onPressed: alNueva,
                 icon: const Icon(Icons.add),
-                label: const Text('Nueva cotización'),
+                label: Text(context.textos.nuevaCotizacion),
               ),
             ],
           ),

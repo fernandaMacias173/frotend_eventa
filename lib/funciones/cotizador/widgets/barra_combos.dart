@@ -9,6 +9,7 @@ import '../../../datos/servicios/combos_local.dart';
 import '../../../logica/combos.dart';
 import '../../../logica/cotizacion.dart';
 import 'lista_articulos.dart';
+import '../../../core/textos_app.dart';
 
 /// Combos rápidos del Cotizador (DERCAS v2.17): un toque suma un paquete
 /// guardado ("Combo Básico: 50 sillas + 5 mesas"); mantener presionado lo
@@ -47,7 +48,7 @@ class BarraCombos extends ConsumerWidget {
     if (r.agregados == 0) {
       _avisar(
         context,
-        'Los artículos de "${c.nombre}" ya no están activos en tu catálogo.',
+        context.textos.comboInactivo(c.nombre),
       );
       return;
     }
@@ -55,8 +56,8 @@ class BarraCombos extends ConsumerWidget {
     _avisar(
       context,
       r.omitidos == 0
-          ? 'Se agregó "${c.nombre}".'
-          : 'Se agregó "${c.nombre}". ${r.omitidos} artículo(s) ya no están activos y se omitieron.',
+          ? context.textos.comboAgregado(c.nombre)
+          : context.textos.comboAgregadoOmitidos(c.nombre, '${r.omitidos}'),
     );
   }
 
@@ -85,8 +86,8 @@ class BarraCombos extends ConsumerWidget {
       _avisar(
         context,
         ok
-            ? 'Combo "${combo.nombre}" guardado en este teléfono.'
-            : 'No se pudo guardar en el teléfono.',
+            ? context.textos.comboGuardado(combo.nombre)
+            : context.textos.noGuardaTelefono,
       );
     }
   }
@@ -95,32 +96,32 @@ class BarraCombos extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
-        title: Text('¿Eliminar "${c.nombre}"?'),
-        content: const Text(
-          'Solo se borra el combo. Tus cotizaciones y tu catálogo no cambian.',
+        title: Text(d.textos.comboEliminarPregunta(c.nombre)),
+        content: Text(
+          d.textos.comboEliminarDetalle,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(d, false),
-            child: const Text('Volver'),
+            child: Text(d.textos.botonVolver),
           ),
           TextButton(
             onPressed: () => Navigator.pop(d, true),
-            child: const Text('Eliminar'),
+            child: Text(d.textos.botonEliminar),
           ),
         ],
       ),
     );
     if (ok == true && context.mounted) {
       await ref.read(proveedorCombos(uid).notifier).eliminar(c.id);
-      if (context.mounted) _avisar(context, 'Combo eliminado.');
+      if (context.mounted) _avisar(context, context.textos.comboEliminado);
     }
   }
 
-  static String _resumen(Combo c, Map<String, String> nombres) => c.lineas
+  static String _resumen(Combo c, Map<String, String> nombres, String retirado) => c.lineas
       .map(
         (l) =>
-            '${l.cantidad} ${nombres[l.inventarioId] ?? 'artículo retirado'}',
+            '${l.cantidad} ${nombres[l.inventarioId] ?? retirado}',
       )
       .join(' + ');
 
@@ -141,7 +142,7 @@ class BarraCombos extends ConsumerWidget {
                 padding: const EdgeInsets.only(right: 8),
                 child: Tooltip(
                   message:
-                      '${_resumen(c, nombres)}\nMantén presionado para eliminarlo.',
+                      '${_resumen(c, nombres, context.textos.articuloRetirado)}\n${context.textos.comboMantenPresionado}',
                   child: GestureDetector(
                     onLongPress: () => _eliminar(context, ref, c),
                     child: ActionChip(
@@ -166,12 +167,12 @@ class BarraCombos extends ConsumerWidget {
               key: const ValueKey('guardar-combo'),
               avatar: const Icon(Icons.bookmark_add_outlined, size: 18),
               label: Text(
-                combos.isEmpty ? 'Guardar selección como combo' : 'Nuevo combo',
+                combos.isEmpty ? context.textos.guardarSeleccionCombo : context.textos.nuevoCombo,
               ),
               onPressed: lineas.isEmpty
                   ? () => _avisar(
                       context,
-                      'Elige primero los artículos del combo y luego guárdalo.',
+                      context.textos.comboEligePrimero,
                     )
                   : () => _guardar(context, ref, combos),
             ),
@@ -211,7 +212,7 @@ class _DialogoNombreState extends State<_DialogoNombre> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Guardar como combo'),
+    title: Text(context.textos.guardarComoCombo),
     content: TextField(
       key: const ValueKey('nombre-combo'),
       controller: _campo,
@@ -219,9 +220,9 @@ class _DialogoNombreState extends State<_DialogoNombre> {
       maxLength: ReglasCombos.maxNombre,
       textCapitalization: TextCapitalization.sentences,
       decoration: InputDecoration(
-        labelText: 'Nombre del combo',
-        hintText: 'Ej. Combo Básico',
-        helperText: 'Guarda los artículos y cantidades elegidos.',
+        labelText: context.textos.nombreCombo,
+        hintText: context.textos.nombreComboEjemplo,
+        helperText: context.textos.nombreComboAyuda,
         errorText: _error,
       ),
       onSubmitted: (_) => _aceptar(),
@@ -229,12 +230,12 @@ class _DialogoNombreState extends State<_DialogoNombre> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('Cancelar'),
+        child: Text(context.textos.botonCancelar),
       ),
       TextButton(
         key: const ValueKey('confirmar-combo'),
         onPressed: _aceptar,
-        child: const Text('Guardar'),
+        child: Text(context.textos.botonGuardar),
       ),
     ],
   );
