@@ -44,5 +44,198 @@
   "idiomaEspanol": "Español",
   "idiomaIngles": "Inglés (English)",
   "idiomaSistema": "Igual que el teléfono",
-  "idiomaAyuda": "Cambia los textos de la app. Los datos de tu negocio (productos, clientes, categorías) no se traducen."
+  "idiomaAyuda": "Cambia los textos de la app. Los datos de tu negocio (productos, clientes, categorías) no se traducen.",
+  "navInicio": "Inicio",
+  "@navInicio": {
+    "description": "Pestaña y título de la sección de inicio."
+  },
+  "navAgenda": "Agenda",
+  "navCotizador": "Cotizador",
+  "navCatalogo": "Catálogo",
+  "@navCatalogo": {
+    "description": "Etiqueta corta de la barra inferior."
+  },
+  "navClientes": "Clientes",
+  "@navClientes": {
+    "description": "Etiqueta corta de la barra inferior."
+  },
+  "tituloCatalogo": "Catálogo y Portafolio",
+  "tituloClientes": "Clientes y Finanzas",
+  "perfilNegocio": "Perfil del negocio",
+  "menuSeguridad": "Seguridad",
+  "menuSoporte": "Soporte",
+  "menuPrivacidad": "Privacidad y cuenta",
+  "menuAcercaDe": "Acerca de EventaFlex",
+  "menuCerrarSesion": "Cerrar sesión",
+  "menuGuia": "Cómo funciona esta sección",
+  "menuPerfil": "Menú de perfil",
+  "menuTuCuenta": "Tu cuenta",
+  "volverA": "Volver a {seccion}",
+  "@volverA": {
+    "placeholders": { "seccion": { "type": "String" } }
+  },
+  "guiaEntendido": "Entendido",
+  "cambiarAModoClaro": "Cambiar a modo claro",
+  "cambiarAModoOscuro": "Cambiar a modo oscuro",
+  "guiaInicio": "Aquí ves lo urgente del día: alertas, lo que te deben y cuánto vas ganando este mes. Toca una alerta para abrir el evento.",
+  "guiaAgenda": "Verde: hay espacio. Amarillo: casi lleno. Rojo: fecha bloqueada. Toca un día para ver sus eventos. Un Borrador no ocupa capacidad hasta que registras un anticipo.",
+  "guiaCotizador": "Elige cliente y fecha y suma artículos: el total se calcula solo. Al guardar queda como Borrador; con el anticipo pasa a Reserva parcial y la fecha se bloquea.",
+  "guiaCatalogo": "Crea tus artículos con su forma de cobro (unidad, hora, día o paquete). Desde aquí también generas el catálogo PDF para enviarlo por WhatsApp.",
+  "guiaClientes": "Tus clientes se clasifican solos en Nuevo, Recurrente o VIP según sus eventos. Abre uno para ver lo que te debe o cotizarle de nuevo.",
+  "guiaPerfil": "Datos del negocio, logo, cláusulas de garantía y límite de producción diaria. Lo que guardes aquí aparece en tus proformas y catálogos.",
+  "saludoNegocio": "Hola, {nombre}",
+  "@saludoNegocio": {
+    "description": "El nombre es un dato del negocio y no se traduce.",
+    "placeholders": { "nombre": { "type": "String" } }
+  },
+  "saludoNavidad": "Felices fiestas",
+  "saludoSanValentin": "Feliz San Valentín",
+  "saludoDiaMadre": "Feliz Día de la Madre",
+  "atajoCotizar": "Cotizar",
+  "atajoCotizarDescripcion": "Nueva cotización",
+  "atajoArticulo": "Artículo",
+  "atajoArticuloDescripcion": "Agregar artículo",
+  "atajoCliente": "Cliente",
+  "atajoClienteDescripcion": "Nuevo cliente",
+  "atajoPerfil": "Perfil",
+  "metricaPorCobrar": "Por cobrar (reservas)",
+  "metricaPorCobrarVacia": "No tienes saldos por cobrar en tus reservas.",
+  "metricaPendientes": "Cotizaciones pendientes",
+  "metricaPendientesVacia": "No tienes cotizaciones pendientes. Crea una en el Cotizador.",
+  "metricaClientes": "Clientes · VIP",
+  "metricaClientesVacia": "Aún no tienes clientes. Se agregan al cotizar o desde Clientes y Finanzas.",
+  "proximosEventos": "Próximos eventos agendados ({cantidad})",
+  "@proximosEventos": {
+    "placeholders": { "cantidad": { "type": "String" } }
+  },
+  "proximosVacio": "Sin eventos reservados por ahora. Registra un abono en la Agenda para reservar una fecha.",
+  "proximoDetalle": "{fecha} · Saldo {saldo}",
+  "@proximoDetalle": {
+    "placeholders": { "fecha": { "type": "String" }, "saldo": { "type": "String" } }
+  },
+  "gananciaNetaReal": "Ganancia Neta Real",
+  "errorLeerGastos": "No pudimos leer los gastos: {error}",
+  "@errorLeerGastos": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "finanzasCobrado": "Cobrado",
+  "finanzasGastos": "Gastos",
+  "alertasTitulo": "Alertas",
+  "alertasVacio": "Todo en orden",
+  "alertasVacioDetalle": "No hay eventos ni cobros urgentes en los próximos días.",
+  "alertaConflictoStock": "Conflicto de stock el {fecha}",
+  "@alertaConflictoStock": {
+    "placeholders": { "fecha": { "type": "String" } }
+  },
+  "alertaConflictoStockDetalle": "{articulo}: reservaste {usado} y solo tienes {total}.",
+  "@alertaConflictoStockDetalle": {
+    "placeholders": { "articulo": { "type": "String" }, "usado": { "type": "String" }, "total": { "type": "String" } }
+  },
+  "alertaUnArticulo": "Un artículo",
+  "alertaConflictoProduccion": "Conflicto de producción el {fecha}",
+  "@alertaConflictoProduccion": {
+    "placeholders": { "fecha": { "type": "String" } }
+  },
+  "alertaConflictoProduccionDetalle": "Hay {pedidos} pedidos y tu límite es {limite} por día.",
+  "@alertaConflictoProduccionDetalle": {
+    "placeholders": { "pedidos": { "type": "String" }, "limite": { "type": "String" } }
+  },
+  "alertaParaHoy": "Para hoy",
+  "alertaVencidoDesde": "Vencido desde el {fecha}",
+  "@alertaVencidoDesde": {
+    "placeholders": { "fecha": { "type": "String" } }
+  },
+  "alertaCobrarSaldo": "Cobrar saldo de {cliente}: {monto}",
+  "@alertaCobrarSaldo": {
+    "placeholders": { "cliente": { "type": "String" }, "monto": { "type": "String" } }
+  },
+  "alertaCobrarSaldoDetalle": "Evento {cuando} ({fecha}).",
+  "@alertaCobrarSaldoDetalle": {
+    "description": "cuando va en minúscula: hoy, mañana, en 3 días.",
+    "placeholders": { "cuando": { "type": "String" }, "fecha": { "type": "String" } }
+  },
+  "alertaEventoProximo": "{cuando}: evento de {cliente}",
+  "@alertaEventoProximo": {
+    "placeholders": { "cuando": { "type": "String" }, "cliente": { "type": "String" } }
+  },
+  "cuandoHoy": "Hoy",
+  "cuandoManana": "Mañana",
+  "cuandoEnDias": "En {dias} días",
+  "@cuandoEnDias": {
+    "placeholders": { "dias": { "type": "String" } }
+  },
+  "recordarSaldoWhatsapp": "Recordar el saldo por WhatsApp",
+  "notificacionesActivadas": "Notificaciones activadas.",
+  "notificacionesLuego": "Puedes activarlas luego en los ajustes del teléfono.",
+  "notificacionesActivar": "Activa las notificaciones",
+  "notificacionesActivarDetalle": "Para avisarte de eventos, cobros y recordatorios aunque la app esté cerrada.",
+  "botonActivar": "Activar",
+  "botonNuevo": "Nuevo",
+  "botonReintentar": "Reintentar",
+  "noSePudoActualizar": "No se pudo actualizar. {error}",
+  "@noSePudoActualizar": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "noSePudoEliminar": "No se pudo eliminar. {error}",
+  "@noSePudoEliminar": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "recordatoriosTitulo": "Recordatorios",
+  "recordatoriosVacio": "Sin recordatorios pendientes.",
+  "recordatorioVencido": "vencido",
+  "recordatorioEliminar": "Eliminar recordatorio",
+  "recordatorioEliminado": "Recordatorio eliminado.",
+  "recordatorioGuardado": "Recordatorio guardado.",
+  "recordatorioNoGuardado": "No se pudo guardar el recordatorio. {error}",
+  "@recordatorioNoGuardado": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "recordatorioNuevo": "Nuevo recordatorio",
+  "recordatorioAyuda": "Te avisaremos con una notificación en el teléfono, aunque no tengas internet.",
+  "recordatorioQue": "¿Qué tienes que recordar?",
+  "recordatorioDia": "Día",
+  "recordatorioHora": "Hora",
+  "recordatorioEvento": "Evento (opcional)",
+  "recordatorioSinEvento": "Sin evento",
+  "recordatorioGuardar": "Guardar recordatorio",
+  "recordatorioSugerencia1": "Comprar insumos",
+  "@recordatorioSugerencia1": {
+    "description": "Atajo: el texto elegido se guarda como título del recordatorio."
+  },
+  "recordatorioSugerencia2": "Confirmar diseño del pastel",
+  "recordatorioSugerencia3": "Cobrar saldo pendiente del 50%",
+  "recordatorioVacio": "Escribe qué tienes que recordar.",
+  "recordatorioMaximo": "Máximo {maximo} caracteres.",
+  "@recordatorioMaximo": {
+    "placeholders": { "maximo": { "type": "String" } }
+  },
+  "entregasTitulo": "Hoy y mañana: entregas y retiros",
+  "entregasVacio": "Nada que entregar ni recoger",
+  "entregasVacioDetalle": "Aquí verás los eventos reservados de hoy y mañana, y los alquileres por días que toca recoger.",
+  "movimientoEntrega": "Entrega · {cliente}",
+  "@movimientoEntrega": {
+    "placeholders": { "cliente": { "type": "String" } }
+  },
+  "movimientoRetiro": "Retiro · {cliente}",
+  "@movimientoRetiro": {
+    "placeholders": { "cliente": { "type": "String" } }
+  },
+  "checklistProgreso": "Checklist {hechas}/{total}",
+  "@checklistProgreso": {
+    "placeholders": { "hechas": { "type": "String" }, "total": { "type": "String" } }
+  },
+  "sinChecklist": "Sin checklist",
+  "cierreRecogido": "Recogido",
+  "cierreCerrado": "Cerrado",
+  "cierreMarcarRecogido": "Marcar recogido",
+  "cierreMarcarCerrado": "Marcar cerrado",
+  "cierreDeshacer": "{estado} · Deshacer",
+  "@cierreDeshacer": {
+    "placeholders": { "estado": { "type": "String" } }
+  },
+  "avisarWhatsapp": "Avisar por WhatsApp",
+  "conexionSinRed": "Sin conexión. Tus cambios se guardan en el teléfono y se enviarán al volver la red.",
+  "conexionSincronizando": "Conexión restablecida. Sincronizando tus cambios…",
+  "conexionSincronizado": "Todo sincronizado.",
+  "conexionPendiente": "Algunos cambios siguen pendientes; se enviarán automáticamente."
 }

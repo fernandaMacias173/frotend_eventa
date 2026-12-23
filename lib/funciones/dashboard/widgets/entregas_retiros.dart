@@ -5,11 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
+import '../../../core/textos_app.dart';
 import '../../../datos/modelos/evento.dart';
 import '../../../datos/servicios/operacion_local.dart';
 import '../../../logica/agenda_operativa.dart';
 import '../../../logica/hoja_ruta.dart';
-import '../../../logica/perfil_rubro.dart';
+import 'textos_dashboard.dart';
 import '../../agenda/acciones_rapidas.dart';
 import '../../agenda/widgets/boton_whatsapp.dart';
 import '../../cotizador/datos_operacion.dart';
@@ -86,16 +87,16 @@ class _EntregasRetirosState extends ConsumerState<EntregasRetiros> {
       key: const ValueKey('entregas-retiros'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Hoy y mañana: entregas y retiros', style: textos.titleMedium),
+        Text(context.textos.entregasTitulo, style: textos.titleMedium),
         const SizedBox(height: 8),
         if (movimientos.isEmpty)
-          const Card(
-            key: ValueKey('sin-entregas'),
+          Card(
+            key: const ValueKey('sin-entregas'),
             child: ListTile(
-              leading: Icon(Icons.local_shipping_outlined),
-              title: Text('Nada que entregar ni recoger'),
+              leading: const Icon(Icons.local_shipping_outlined),
+              title: Text(context.textos.entregasVacio),
               subtitle: Text(
-                'Aquí verás los eventos reservados de hoy y mañana, y los alquileres por días que toca recoger.',
+                context.textos.entregasVacioDetalle,
               ),
             ),
           )
@@ -171,7 +172,8 @@ class _Fila extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final entrega = movimiento.tipo == TipoMovimiento.entrega;
-    final cuando = movimiento.fechaClave == hoy ? 'Hoy' : 'Mañana';
+    final t = context.textos;
+    final cuando = movimiento.fechaClave == hoy ? t.cuandoHoy : t.cuandoManana;
     final h = hoja;
     final conChecklist = h != null && h.tareas.isNotEmpty;
     final hora = ValidacionHojaRuta.horaDeNotas(evento.notas);
@@ -194,7 +196,7 @@ class _Fila extends StatelessWidget {
           ),
         ),
         title: Text(
-          '${entrega ? 'Entrega' : 'Retiro'} · ${evento.clienteNombre}',
+          entrega ? t.movimientoEntrega(evento.clienteNombre) : t.movimientoRetiro(evento.clienteNombre),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -206,8 +208,8 @@ class _Fila extends StatelessWidget {
                 cuando,
                 if (hora.isNotEmpty) hora,
                 conChecklist
-                    ? 'Checklist ${h.hechas}/${h.tareas.length}'
-                    : 'Sin checklist',
+                    ? t.checklistProgreso('${h.hechas}', '${h.tareas.length}')
+                    : t.sinChecklist,
               ].join(' · '),
             ),
             if (conChecklist) ...[
@@ -232,14 +234,14 @@ class _Fila extends StatelessWidget {
                         style: TextButton.styleFrom(minimumSize: const Size(0, 48), foregroundColor: context.colorTexto),
                         onPressed: alCerrar,
                         icon: const Icon(Icons.check_circle, color: ColoresEventa.terciario),
-                        label: Text('${PerfilRubro.estadoCierre(rubro)} · Deshacer'),
+                        label: Text(t.cierreDeshacer(estadoCierre(t, rubro))),
                       )
                     : OutlinedButton.icon(
                         key: ValueKey('cerrar-${evento.id}'),
                         style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
                         onPressed: alCerrar,
                         icon: const Icon(Icons.task_alt),
-                        label: Text(PerfilRubro.accionCierre(rubro)),
+                        label: Text(accionCierre(t, rubro)),
                       ),
               ),
             ],
@@ -250,7 +252,7 @@ class _Fila extends StatelessWidget {
             : BotonWhatsapp(
                 key: ValueKey('whatsapp-movimiento-${evento.id}'),
                 compacto: true,
-                texto: 'Avisar por WhatsApp',
+                texto: t.avisarWhatsapp,
                 alTocar: alWhatsapp,
               ),
       ),

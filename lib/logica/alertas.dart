@@ -47,28 +47,57 @@ class Alerta {
     required this.detalle,
     this.eventoId,
     this.recordatorioId,
+    this.fechaClave = '',
+    this.cliente = '',
+    this.centavos = 0,
+    this.articulo,
+    this.cantidad = 0,
+    this.limite = 0,
+    this.produccion = false,
   });
 
   final TipoAlerta tipo;
+  /// Texto en español (el asistente y las pruebas lo usan). La interfaz arma
+  /// el suyo en el idioma elegido con los datos de abajo (DERCAS 19.8).
   final String titulo;
   final String detalle;
   final String? eventoId;
   final String? recordatorioId;
+
+  /// Día del conflicto, del recordatorio o del evento.
+  final String fechaClave;
+  final String cliente;
+  /// Saldo por cobrar.
+  final int centavos;
+  /// Artículo en conflicto de stock (null si ya no está en el catálogo).
+  final String? articulo;
+  /// Unidades reservadas (stock) o pedidos del día (producción).
+  final int cantidad;
+  /// Stock total o límite de producción diaria.
+  final int limite;
+  /// Conflicto de producción (si no, de stock).
+  final bool produccion;
 }
 
 /// Alertas automáticas del Dashboard (DERCAS 9 y 16).
 class Alertas {
   Alertas._();
 
-  /// "Hoy", "Mañana" o "En N días" respecto a [hoy].
-  static String cuando(String fechaClave, String hoy) {
-    if (fechaClave == hoy) return 'Hoy';
-    if (fechaClave == Fechas.sumarDias(hoy, 1)) return 'Mañana';
-    for (var n = 2; n <= 7; n++) {
-      if (fechaClave == Fechas.sumarDias(hoy, n)) return 'En $n días';
+  /// Días desde [hoy] hasta [fechaClave] si está entre 0 y 7; si no, null.
+  static int? diasHasta(String fechaClave, String hoy) {
+    for (var n = 0; n <= 7; n++) {
+      if (fechaClave == Fechas.sumarDias(hoy, n)) return n;
     }
-    return Fechas.legible(fechaClave);
+    return null;
   }
+
+  /// "Hoy", "Mañana" o "En N días" respecto a [hoy].
+  static String cuando(String fechaClave, String hoy) => switch (diasHasta(fechaClave, hoy)) {
+        0 => 'Hoy',
+        1 => 'Mañana',
+        final int n => 'En $n días',
+        null => Fechas.legible(fechaClave),
+      };
 
   static bool _entre(String fecha, String hoy, int dias) =>
       fecha.compareTo(hoy) >= 0 && fecha.compareTo(Fechas.sumarDias(hoy, dias)) <= 0;
@@ -99,6 +128,10 @@ class Alertas {
             tipo: TipoAlerta.conflicto,
             titulo: 'Conflicto de stock el ${Fechas.legible(dia)}',
             detalle: '${nombres[item] ?? 'Un artículo'}: reservaste $usado y solo tienes $total.',
+            fechaClave: dia,
+            articulo: nombres[item],
+            cantidad: usado,
+            limite: total,
           ));
         }
       }
@@ -109,6 +142,10 @@ class Alertas {
             tipo: TipoAlerta.conflicto,
             titulo: 'Conflicto de producción el ${Fechas.legible(dia)}',
             detalle: 'Hay $pedidos pedidos y tu límite es $limiteProduccionDiario por día.',
+            fechaClave: dia,
+            cantidad: pedidos,
+            limite: limiteProduccionDiario,
+            produccion: true,
           ));
         }
       }
@@ -125,6 +162,7 @@ class Alertas {
         detalle: dia == hoy ? 'Para hoy' : 'Vencido desde el ${Fechas.legible(dia)}',
         recordatorioId: r.id,
         eventoId: r.eventoId.isEmpty ? null : r.eventoId,
+        fechaClave: dia,
       ));
     }
 
@@ -135,6 +173,9 @@ class Alertas {
           titulo: 'Cobrar saldo de ${e.cliente}: ${Dinero.formatear(e.saldoCentavos)}',
           detalle: 'Evento ${cuando(e.fechaClave, hoy).toLowerCase()} (${Fechas.legible(e.fechaClave)}).',
           eventoId: e.id,
+          fechaClave: e.fechaClave,
+          cliente: e.cliente,
+          centavos: e.saldoCentavos,
         ));
       }
     }
@@ -148,6 +189,8 @@ class Alertas {
           titulo: '${cuando(e.fechaClave, hoy)}: evento de ${e.cliente}',
           detalle: Fechas.larga(e.fechaClave),
           eventoId: e.id,
+          fechaClave: e.fechaClave,
+          cliente: e.cliente,
         ));
       }
     }

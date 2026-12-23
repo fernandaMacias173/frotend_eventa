@@ -5,22 +5,11 @@ import 'package:flutter/services.dart';
 
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
+import '../../../core/textos_app.dart';
 import '../../../core/tema/medidas.dart';
+import 'textos_dashboard.dart';
 
-const etiquetasDestinos = [
-  'Inicio',
-  'Agenda',
-  'Cotizador',
-  'Catálogo',
-  'Clientes',
-];
-const titulosDestinos = [
-  'Inicio',
-  'Agenda',
-  'Cotizador',
-  'Catálogo y Portafolio',
-  'Clientes y Finanzas',
-];
+// Los nombres de las pestañas están en textos_dashboard.dart (DERCAS 19.8).
 
 /// Ícono inactivo (contorno) de cada pestaña.
 const iconosDestinos = [
@@ -89,7 +78,7 @@ class BarraDestinos extends StatelessWidget {
         padding: const EdgeInsets.all(Medidas.espacioXs),
         child: Row(
           children: [
-            for (var i = 0; i < etiquetasDestinos.length; i++)
+            for (var i = 0; i < iconosDestinos.length; i++)
               Expanded(
                 child: _Destino(
                   indice: i,
@@ -138,12 +127,12 @@ class _Destino extends StatelessWidget {
     return Semantics(
       selected: activo,
       button: true,
-      label: titulosDestinos[indice],
+      label: titulosDestinos(context.textos)[indice],
       // TalkBack lee el nombre completo y puede activar la pestaña.
       onTap: alPulsar,
       excludeSemantics: true,
       child: Tooltip(
-        message: titulosDestinos[indice],
+        message: titulosDestinos(context.textos)[indice],
         excludeFromSemantics: true,
         child: InkWell(
           key: ValueKey('destino-$indice'),
@@ -191,7 +180,7 @@ class _Destino extends StatelessWidget {
                       curve: curva,
                       style: estilo,
                       child: Text(
-                        etiquetasDestinos[indice],
+                        etiquetasDestinos(context.textos)[indice],
                         maxLines: 1,
                         softWrap: false,
                       ),

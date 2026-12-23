@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/textos_app.dart';
 import '../../../core/utilidades/errores.dart';
 import '../../../core/utilidades/fechas.dart';
 import '../../../datos/modelos/evento.dart';
@@ -10,6 +11,7 @@ import '../../../datos/modelos/recordatorio.dart';
 import '../../../datos/repositorios/recordatorios_repositorio.dart';
 import '../../../logica/cotizacion.dart';
 import '../../../logica/plan_notificaciones.dart';
+import 'textos_dashboard.dart';
 import '../../cotizador/acciones_evento.dart';
 
 /// Pide un recordatorio (DERCAS 9). Con [eventoId] queda ligado a ese evento.
@@ -42,9 +44,9 @@ Future<void> crearRecordatorio(
       fechaHora: r.fechaHora,
       eventoId: r.eventoId,
     ));
-    if (context.mounted) avisar(context, mensajeEscritura(resultado, 'Recordatorio guardado.'));
+    if (context.mounted) avisar(context, mensajeEscritura(resultado, context.textos.recordatorioGuardado));
   } catch (e) {
-    if (context.mounted) avisar(context, 'No se pudo guardar el recordatorio. ${ErroresApp.mensajeFirebase(e)}');
+    if (context.mounted) avisar(context, context.textos.recordatorioNoGuardado(ErroresApp.mensajeFirebase(e)));
   }
 }
 
@@ -123,6 +125,7 @@ class _FormularioState extends State<_Formulario> {
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
+    final t = context.textos;
     final hora = '${_hora.hour.toString().padLeft(2, '0')}:${_hora.minute.toString().padLeft(2, '0')}';
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -134,15 +137,15 @@ class _FormularioState extends State<_Formulario> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Nuevo recordatorio', style: textos.titleLarge),
+                Text(t.recordatorioNuevo, style: textos.titleLarge),
                 const SizedBox(height: 4),
-                const Text('Te avisaremos con una notificación en el teléfono, aunque no tengas internet.'),
+                Text(t.recordatorioAyuda),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    for (final (i, s) in ValidacionRecordatorio.sugerencias.indexed)
+                    for (final (i, s) in sugerenciasRecordatorio(t).indexed)
                       ActionChip(
                         key: ValueKey('sugerencia-$i'),
                         label: Text(s),
@@ -156,8 +159,8 @@ class _FormularioState extends State<_Formulario> {
                   controller: _titulo,
                   maxLength: ValidacionRecordatorio.maxTitulo,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(labelText: '¿Qué tienes que recordar?'),
-                  validator: (v) => ValidacionRecordatorio.titulo(v ?? ''),
+                  decoration: InputDecoration(labelText: t.recordatorioQue),
+                  validator: (v) => validarRecordatorio(t, v ?? ''),
                 ),
                 Row(children: [
                   Expanded(
@@ -165,7 +168,7 @@ class _FormularioState extends State<_Formulario> {
                       key: const ValueKey('recordatorio-dia'),
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.calendar_today_outlined),
-                      title: const Text('Día'),
+                      title: Text(t.recordatorioDia),
                       subtitle: Text(Fechas.legible(_dia)),
                       onTap: _elegirDia,
                     ),
@@ -175,7 +178,7 @@ class _FormularioState extends State<_Formulario> {
                       key: const ValueKey('recordatorio-hora'),
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.schedule),
-                      title: const Text('Hora'),
+                      title: Text(t.recordatorioHora),
                       subtitle: Text(hora),
                       onTap: _elegirHora,
                     ),
@@ -186,9 +189,9 @@ class _FormularioState extends State<_Formulario> {
                     key: const ValueKey('recordatorio-evento'),
                     initialValue: _opciones.any((e) => e.id == _eventoId) ? _eventoId : '',
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Evento (opcional)'),
+                    decoration: InputDecoration(labelText: t.recordatorioEvento),
                     items: [
-                      const DropdownMenuItem(value: '', child: Text('Sin evento')),
+                      DropdownMenuItem(value: '', child: Text(t.recordatorioSinEvento)),
                       for (final e in _opciones)
                         DropdownMenuItem(
                           value: e.id,
@@ -202,7 +205,7 @@ class _FormularioState extends State<_Formulario> {
                   key: const ValueKey('recordatorio-guardar'),
                   onPressed: _guardar,
                   icon: const Icon(Icons.notifications_active_outlined),
-                  label: const Text('Guardar recordatorio'),
+                  label: Text(t.recordatorioGuardar),
                 ),
               ],
             ),

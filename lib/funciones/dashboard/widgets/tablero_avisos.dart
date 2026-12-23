@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
+import '../../../core/textos_app.dart';
 import '../../../core/utilidades/errores.dart';
 import '../../../core/utilidades/fechas.dart';
 import '../../../datos/modelos/recordatorio.dart';
@@ -14,6 +15,7 @@ import '../../../datos/repositorios/recordatorios_repositorio.dart';
 import '../../../datos/servicios/notificaciones_servicio.dart';
 import '../../../logica/alertas.dart';
 import '../../../logica/plan_notificaciones.dart';
+import 'textos_dashboard.dart';
 import '../../agenda/acciones_rapidas.dart';
 import '../../agenda/widgets/ficha_evento.dart';
 import '../../cotizador/acciones_evento.dart';
@@ -73,23 +75,23 @@ class _TableroAvisosState extends ConsumerState<TableroAvisos> {
     final ok = await ref.read(proveedorServicioNotificaciones).pedirPermiso();
     if (!mounted) return;
     setState(() => _permitidas = ok);
-    avisar(context, ok ? 'Notificaciones activadas.' : 'Puedes activarlas luego en los ajustes del teléfono.');
+    avisar(context, ok ? context.textos.notificacionesActivadas : context.textos.notificacionesLuego);
   }
 
   Future<void> _completar(Recordatorio r, bool valor) async {
     try {
       await ref.read(proveedorRecordatoriosRepositorio).completar(r.id, valor);
     } catch (e) {
-      if (mounted) avisar(context, 'No se pudo actualizar. ${ErroresApp.mensajeFirebase(e)}');
+      if (mounted) avisar(context, context.textos.noSePudoActualizar(ErroresApp.mensajeFirebase(e)));
     }
   }
 
   Future<void> _eliminar(Recordatorio r) async {
     try {
       final res = await ref.read(proveedorRecordatoriosRepositorio).eliminar(r.id);
-      if (mounted) avisar(context, mensajeEscritura(res, 'Recordatorio eliminado.'));
+      if (mounted) avisar(context, mensajeEscritura(res, context.textos.recordatorioEliminado));
     } catch (e) {
-      if (mounted) avisar(context, 'No se pudo eliminar. ${ErroresApp.mensajeFirebase(e)}');
+      if (mounted) avisar(context, context.textos.noSePudoEliminar(ErroresApp.mensajeFirebase(e)));
     }
   }
 
@@ -98,7 +100,7 @@ class _TableroAvisosState extends ConsumerState<TableroAvisos> {
       if (e.id == id && whatsappDe(widget.datos, e).isNotEmpty) {
         return IconButton(
           key: ValueKey('alerta-whatsapp-${e.id}'),
-          tooltip: 'Recordar el saldo por WhatsApp',
+          tooltip: context.textos.recordarSaldoWhatsapp,
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           icon: const Icon(Icons.chat_outlined, color: ColoresEventa.primario),
           onPressed: () => escribirWhatsapp(context, ref, widget.datos, e, cobro: true),
@@ -121,6 +123,7 @@ class _TableroAvisosState extends ConsumerState<TableroAvisos> {
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
+    final t = context.textos;
     final recordatorios = _recordatorios ?? const <Recordatorio>[];
     final tareas = recordatorios.map((r) => r.tarea).toList();
     final eventos = _eventos;
@@ -146,14 +149,14 @@ class _TableroAvisosState extends ConsumerState<TableroAvisos> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Alertas', style: textos.titleMedium),
+        Text(t.alertasTitulo, style: textos.titleMedium),
         const SizedBox(height: 8),
         if (alertas.isEmpty)
-          const _Aviso(
+          _Aviso(
             clave: 'sin-alertas',
             icono: Icons.check_circle_outline,
-            titulo: 'Todo en orden',
-            detalle: 'No hay eventos ni cobros urgentes en los próximos días.',
+            titulo: t.alertasVacio,
+            detalle: t.alertasVacioDetalle,
           )
         else
           for (final (i, a) in alertas.indexed)
@@ -161,8 +164,8 @@ class _TableroAvisosState extends ConsumerState<TableroAvisos> {
               clave: 'alerta-$i',
               icono: _icono(a.tipo),
               fondo: _fondo(a.tipo),
-              titulo: a.titulo,
-              detalle: a.detalle,
+              titulo: textoAlerta(t, a, widget.hoy).$1,
+              detalle: textoAlerta(t, a, widget.hoy).$2,
               alTocar: a.eventoId == null ? null : () => _abrirEvento(a.eventoId),
               // "Por cobrar": recordatorio de cobro por WhatsApp (v2.17).
               accion: a.tipo == TipoAlerta.saldoPendiente ? _botonWhatsapp(a.eventoId) : null,
@@ -174,30 +177,30 @@ class _TableroAvisosState extends ConsumerState<TableroAvisos> {
             color: ColoresEventa.secundario,
             child: ListTile(
               leading: const Icon(Icons.notifications_off_outlined, color: ColoresEventa.primario),
-              title: const Text('Activa las notificaciones', style: TextStyle(color: ColoresEventa.primario)),
-              subtitle: const Text(
-                'Para avisarte de eventos, cobros y recordatorios aunque la app esté cerrada.',
-                style: TextStyle(color: ColoresEventa.primario),
+              title: Text(t.notificacionesActivar, style: const TextStyle(color: ColoresEventa.primario)),
+              subtitle: Text(
+                t.notificacionesActivarDetalle,
+                style: const TextStyle(color: ColoresEventa.primario),
               ),
-              trailing: TextButton(onPressed: _activar, child: const Text('Activar')),
+              trailing: TextButton(onPressed: _activar, child: Text(t.botonActivar)),
             ),
           ),
         ],
         const SizedBox(height: 16),
         Row(children: [
-          Expanded(child: Text('Recordatorios', style: textos.titleMedium)),
+          Expanded(child: Text(t.recordatoriosTitulo, style: textos.titleMedium)),
           TextButton.icon(
             key: const ValueKey('nuevo-recordatorio'),
             onPressed: () => crearRecordatorio(context, ref, widget.datos.eventos),
             icon: const Icon(Icons.add_alarm_outlined),
-            label: const Text('Nuevo'),
+            label: Text(t.botonNuevo),
           ),
         ]),
         if (_error != null)
           ListTile(
             leading: const Icon(Icons.cloud_off_outlined),
             title: Text(ErroresApp.mensajeFirebase(_error!)),
-            trailing: TextButton(onPressed: () => setState(_suscribir), child: const Text('Reintentar')),
+            trailing: TextButton(onPressed: () => setState(_suscribir), child: Text(t.botonReintentar)),
           )
         else if (_recordatorios == null)
           const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator()))
@@ -208,7 +211,7 @@ class _TableroAvisosState extends ConsumerState<TableroAvisos> {
             child: Row(children: [
               Icon(Icons.check_circle_outline, size: 18, color: Theme.of(context).textTheme.bodySmall?.color),
               const SizedBox(width: 8),
-              Expanded(child: Text('Sin recordatorios pendientes.', style: Theme.of(context).textTheme.bodySmall)),
+              Expanded(child: Text(t.recordatoriosVacio, style: Theme.of(context).textTheme.bodySmall)),
             ]),
           )
         else
@@ -222,12 +225,12 @@ class _TableroAvisosState extends ConsumerState<TableroAvisos> {
                 title: Text(r.titulo),
                 subtitle: Text([
                   '${Fechas.legible(r.tarea.fechaClave)} ${Fechas.horaEcuador(r.fechaHora)}',
-                  if (r.tarea.fechaClave.compareTo(widget.hoy) < 0) 'vencido',
+                  if (r.tarea.fechaClave.compareTo(widget.hoy) < 0) t.recordatorioVencido,
                   if (nombres[r.eventoId] != null) nombres[r.eventoId]!,
                 ].join(' · ')),
                 secondary: IconButton(
                   key: ValueKey('eliminar-recordatorio-${r.id}'),
-                  tooltip: 'Eliminar recordatorio',
+                  tooltip: t.recordatorioEliminar,
                   icon: const Icon(Icons.delete_outline),
                   onPressed: () => _eliminar(r),
                 ),

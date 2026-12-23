@@ -6,8 +6,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/escritorio.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
+import '../../../core/textos_app.dart';
 import '../../../core/tema/medidas.dart';
 import 'barra_destinos.dart';
+import 'textos_dashboard.dart';
 
 /// Opción de la cuenta en el menú lateral; [valor] es el mismo del menú de
 /// perfil del teléfono, así las dos vistas abren las mismas pantallas.
@@ -75,17 +77,17 @@ class MenuLateral extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.symmetric(horizontal: Medidas.espacioM - Medidas.espacioXs),
               children: [
-                for (var i = 0; i < titulosDestinos.length; i++)
+                for (final (i, titulo) in titulosDestinos(context.textos).indexed)
                   _Entrada(
                     clave: ValueKey('lateral-$i'),
                     icono: !perfilAbierto && i == indice ? iconosDestinosActivos[i] : iconosDestinos[i],
-                    etiqueta: titulosDestinos[i],
+                    etiqueta: titulo,
                     activa: !perfilAbierto && i == indice,
                     alTocar: habilitado ? () => seleccionar(i) : null,
                   ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(Medidas.espacioS + Medidas.espacioXs, Medidas.espacioL, 0, Medidas.espacioS),
-                  child: Text('Tu cuenta', style: textos.labelMedium?.copyWith(color: context.colorTexto.withValues(alpha: .7))),
+                  child: Text(context.textos.menuTuCuenta, style: textos.labelMedium?.copyWith(color: context.colorTexto.withValues(alpha: .7))),
                 ),
                 for (final o in opciones)
                   _Entrada(

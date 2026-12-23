@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/tema/colores_contexto.dart';
+import '../../../core/textos_app.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../core/utilidades/errores.dart';
 import '../../../core/utilidades/fechas.dart';
@@ -84,6 +85,7 @@ class _ResumenFinancieroState extends ConsumerState<ResumenFinanciero> {
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
+    final t = context.textos;
     final mes = Fechas.nombreMes(int.parse(widget.hoy.substring(5, 7)));
     final gastos = _gastos;
     final resumen = ResumenMes.calcular(
@@ -108,7 +110,7 @@ class _ResumenFinancieroState extends ConsumerState<ResumenFinanciero> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(children: [
-            Expanded(child: Text('Ganancia Neta Real', style: textos.labelLarge)),
+            Expanded(child: Text(t.gananciaNetaReal, style: textos.labelLarge)),
             Text(mes, style: textos.bodySmall),
           ]),
           if (cargando)
@@ -134,7 +136,7 @@ class _ResumenFinancieroState extends ConsumerState<ResumenFinanciero> {
                     ),
             ),
           if (_error != null)
-            Text('No pudimos leer los gastos: ${ErroresApp.mensajeFirebase(_error!)}', style: textos.bodySmall),
+            Text(t.errorLeerGastos(ErroresApp.mensajeFirebase(_error!)), style: textos.bodySmall),
           const SizedBox(height: 12),
           // Cobrado y Gastos lado a lado, separados por una línea fina.
           IntrinsicHeight(
@@ -143,7 +145,7 @@ class _ResumenFinancieroState extends ConsumerState<ResumenFinanciero> {
               children: [
                 Expanded(
                   child: _Dato(
-                    'Cobrado',
+                    t.finanzasCobrado,
                     Dinero.formatear(resumen.cobradoCentavos),
                     clave: 'finanzas-cobrado',
                     estilo: cifras,
@@ -152,7 +154,7 @@ class _ResumenFinancieroState extends ConsumerState<ResumenFinanciero> {
                 VerticalDivider(width: 24, thickness: 1, color: context.colorBorde),
                 Expanded(
                   child: _Dato(
-                    'Gastos',
+                    t.finanzasGastos,
                     cargando ? '…' : '− ${Dinero.formatear(resumen.gastosCentavos)}',
                     clave: 'finanzas-gastos',
                     estilo: cifras,

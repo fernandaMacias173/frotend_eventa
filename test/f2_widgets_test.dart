@@ -18,6 +18,8 @@ import 'package:eventaflex/funciones/autenticacion/pantallas/pantalla_bienvenida
 import 'package:eventaflex/funciones/autenticacion/widgets/logo_interactivo.dart';
 import 'package:eventaflex/funciones/dashboard/pantallas/pantalla_principal.dart';
 import 'package:eventaflex/funciones/dashboard/widgets/barra_destinos.dart';
+import 'package:eventaflex/funciones/dashboard/widgets/textos_dashboard.dart';
+import 'package:eventaflex/l10n/textos.dart';
 import 'package:eventaflex/datos/repositorios/eventos_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/gastos_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/recordatorios_repositorio.dart';
@@ -359,7 +361,7 @@ void main() {
           final destino = find.byKey(ValueKey('destino-$i'));
           await pulsar(tester, destino);
           expect(tester.getSize(destino).height, greaterThanOrEqualTo(48));
-          expect(find.text(titulosDestinos[i]), findsWidgets);
+          expect(find.text(titulosDestinos(lookupTextos(const Locale('es')))[i]), findsWidgets);
           // Cada pestaña muestra su módulo real.
           final marcas = [
             find.byKey(const ValueKey('atajo-cotizacion')),

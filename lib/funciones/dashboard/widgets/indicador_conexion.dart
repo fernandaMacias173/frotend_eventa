@@ -7,8 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/medidas.dart';
+import '../../../core/textos_app.dart';
 import '../../../datos/servicios/conexion_servicio.dart';
 import '../../../logica/conexion.dart';
+import 'textos_dashboard.dart';
 
 /// Franja de conexión sobre las pestañas (DERCAS 16, v2.19 · F8): avisa sin
 /// red, muestra la sincronización al volver y se oculta cuando todo se envió.
@@ -97,7 +99,7 @@ class _IndicadorConexionState extends ConsumerState<IndicadorConexion> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      e.mensaje,
+                      mensajeConexion(context.textos, e),
                       key: const ValueKey('indicador-conexion-texto'),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: ColoresEventa.primario,

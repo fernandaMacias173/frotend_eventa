@@ -3,8 +3,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/constantes/guias_secciones.dart';
 import '../../../core/tema/colores_contexto.dart';
+import '../../../core/textos_app.dart';
 import '../../../core/tema/medidas.dart';
 import '../../../core/tema/paleta_rubro.dart';
 import '../../../datos/servicios/apariencia_servicio.dart';
@@ -21,7 +21,7 @@ class BotonSolLuna extends ConsumerWidget {
     final mover = hayMovimiento(context, ref);
     return IconButton(
       key: const ValueKey('cambiar-modo'),
-      tooltip: oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro',
+      tooltip: oscuro ? context.textos.cambiarAModoClaro : context.textos.cambiarAModoOscuro,
       onPressed: () => ref
           .read(proveedorApariencia.notifier)
           .cambiarModo(oscuro ? ModoApariencia.claro : ModoApariencia.oscuro),
@@ -47,9 +47,6 @@ class BotonGuia extends StatelessWidget {
   final String titulo;
   final String texto;
 
-  /// Textos compartidos con el asistente (core/constantes).
-  static const guias = GuiasSecciones.textos;
-
   /// Hay espacio para el ícono en la cabecera (si no, la guía va al menú).
   static bool cabe(BuildContext context) =>
       MediaQuery.sizeOf(context).width >= 360 && MediaQuery.textScalerOf(context).scale(14) <= 20;
@@ -57,7 +54,7 @@ class BotonGuia extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
         key: const ValueKey('guia-seccion'),
-        tooltip: 'Cómo funciona esta sección',
+        tooltip: context.textos.menuGuia,
         icon: const Icon(Icons.help_outline),
         onPressed: () => mostrar(context, titulo, texto),
       );
@@ -75,7 +72,7 @@ class BotonGuia extends StatelessWidget {
                 const SizedBox(height: Medidas.espacioM),
                 Align(
                   alignment: Alignment.centerRight,
-                  child: FilledButton(onPressed: () => Navigator.pop(contexto), child: const Text('Entendido')),
+                  child: FilledButton(onPressed: () => Navigator.pop(contexto), child: Text(contexto.textos.guiaEntendido)),
                 ),
               ]),
             ),
