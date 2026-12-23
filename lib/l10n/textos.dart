@@ -988,6 +988,888 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Algunos cambios siguen pendientes; se enviarán automáticamente.'**
   String get conexionPendiente;
+
+  /// No description provided for @perfilSubtitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualiza tus datos y las condiciones de tus servicios.'**
+  String get perfilSubtitulo;
+
+  /// No description provided for @perfilNoEncontrado.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos el perfil de tu negocio. No se creará uno automáticamente.'**
+  String get perfilNoEncontrado;
+
+  /// No description provided for @perfilSuspendido.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu negocio está suspendido. No puedes editar el perfil.'**
+  String get perfilSuspendido;
+
+  /// No description provided for @perfilNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del negocio'**
+  String get perfilNombre;
+
+  /// No description provided for @perfilTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono del negocio'**
+  String get perfilTelefono;
+
+  /// No description provided for @perfilLimiteAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'{ayuda} 0 si no aplica un límite.'**
+  String perfilLimiteAyuda(String ayuda);
+
+  /// No description provided for @perfilClausulas.
+  ///
+  /// In es, this message translates to:
+  /// **'Cláusulas de garantía'**
+  String get perfilClausulas;
+
+  /// No description provided for @perfilSinClausulas.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no has añadido cláusulas.'**
+  String get perfilSinClausulas;
+
+  /// No description provided for @perfilClausula.
+  ///
+  /// In es, this message translates to:
+  /// **'Cláusula {numero}'**
+  String perfilClausula(String numero);
+
+  /// No description provided for @perfilQuitarClausula.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar cláusula {numero}'**
+  String perfilQuitarClausula(String numero);
+
+  /// No description provided for @perfilAnadirClausula.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir cláusula'**
+  String get perfilAnadirClausula;
+
+  /// No description provided for @perfilGuardando.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardando…'**
+  String get perfilGuardando;
+
+  /// No description provided for @perfilGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios'**
+  String get perfilGuardar;
+
+  /// No description provided for @perfilGuardado.
+  ///
+  /// In es, this message translates to:
+  /// **'Perfil guardado.'**
+  String get perfilGuardado;
+
+  /// No description provided for @perfilCategoriasAplicadas.
+  ///
+  /// In es, this message translates to:
+  /// **'Categorías del rubro aplicadas. Revísalas y toca Guardar.'**
+  String get perfilCategoriasAplicadas;
+
+  /// No description provided for @perfilCompletaCampo.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa este campo.'**
+  String get perfilCompletaCampo;
+
+  /// No description provided for @perfilLimiteInvalido.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un número entero mayor o igual a 0.'**
+  String get perfilLimiteInvalido;
+
+  /// No description provided for @logoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Logo de tu negocio'**
+  String get logoTitulo;
+
+  /// No description provided for @logoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Aparecerá en tu perfil, tu catálogo y tus proformas. PNG, JPG o WEBP de hasta 500 KB.'**
+  String get logoAyuda;
+
+  /// No description provided for @logoDelNegocio.
+  ///
+  /// In es, this message translates to:
+  /// **'Logo del negocio'**
+  String get logoDelNegocio;
+
+  /// No description provided for @logoNoSeMuestra.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo mostrar el logo.'**
+  String get logoNoSeMuestra;
+
+  /// No description provided for @logoSinLogo.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin logo comercial.'**
+  String get logoSinLogo;
+
+  /// No description provided for @logoSubiendo.
+  ///
+  /// In es, this message translates to:
+  /// **'Subiendo logo…'**
+  String get logoSubiendo;
+
+  /// No description provided for @logoCambiar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar logo'**
+  String get logoCambiar;
+
+  /// No description provided for @logoElegir.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir logo'**
+  String get logoElegir;
+
+  /// No description provided for @logoActualizado.
+  ///
+  /// In es, this message translates to:
+  /// **'Logo actualizado.'**
+  String get logoActualizado;
+
+  /// No description provided for @logoNoActualizado.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo actualizar el logo.'**
+  String get logoNoActualizado;
+
+  /// No description provided for @logoSinGaleria.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir la galería.'**
+  String get logoSinGaleria;
+
+  /// No description provided for @rubroTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Rubro del negocio'**
+  String get rubroTitulo;
+
+  /// No description provided for @rubroElige.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el rubro de tu negocio.'**
+  String get rubroElige;
+
+  /// No description provided for @rubroEscribe.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu rubro'**
+  String get rubroEscribe;
+
+  /// No description provided for @rubroEligeOEscribe.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige o escribe el rubro de tu negocio.'**
+  String get rubroEligeOEscribe;
+
+  /// Solo cambia lo que se muestra: se guarda el nombre en español.
+  ///
+  /// In es, this message translates to:
+  /// **'Eventos y Alquiler de Mobiliario'**
+  String get rubroMobiliario;
+
+  /// No description provided for @rubroReposteria.
+  ///
+  /// In es, this message translates to:
+  /// **'Repostería y Postres'**
+  String get rubroReposteria;
+
+  /// No description provided for @rubroCatering.
+  ///
+  /// In es, this message translates to:
+  /// **'Catering y Banquetes'**
+  String get rubroCatering;
+
+  /// No description provided for @rubroDecoracion.
+  ///
+  /// In es, this message translates to:
+  /// **'Decoración'**
+  String get rubroDecoracion;
+
+  /// No description provided for @rubroOtro.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro personalizado'**
+  String get rubroOtro;
+
+  /// No description provided for @maximoCaracteres.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa como máximo {maximo} caracteres.'**
+  String maximoCaracteres(String maximo);
+
+  /// No description provided for @categoriasTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Categorías de tu negocio'**
+  String get categoriasTitulo;
+
+  /// No description provided for @categoriasAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Organizan tu catálogo y tu cotizador. Puedes crear las que necesites.'**
+  String get categoriasAyuda;
+
+  /// No description provided for @categoriasVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no has añadido categorías.'**
+  String get categoriasVacio;
+
+  /// No description provided for @categoriaQuitar.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar {categoria}'**
+  String categoriaQuitar(String categoria);
+
+  /// No description provided for @categoriaNueva.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva categoría'**
+  String get categoriaNueva;
+
+  /// No description provided for @categoriaAnadir.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir categoría'**
+  String get categoriaAnadir;
+
+  /// No description provided for @categoriasSugeridas.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir categorías sugeridas del rubro'**
+  String get categoriasSugeridas;
+
+  /// No description provided for @categoriaEscribe.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre de la categoría.'**
+  String get categoriaEscribe;
+
+  /// No description provided for @categoriaMaximo.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes tener hasta {maximo} categorías.'**
+  String categoriaMaximo(String maximo);
+
+  /// No description provided for @categoriaRepetida.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa categoría ya existe.'**
+  String get categoriaRepetida;
+
+  /// No description provided for @limiteMontajes.
+  ///
+  /// In es, this message translates to:
+  /// **'Máximo de montajes por día'**
+  String get limiteMontajes;
+
+  /// No description provided for @limiteMontajesMobiliario.
+  ///
+  /// In es, this message translates to:
+  /// **'Eventos que tu equipo puede montar y entregar el mismo día.'**
+  String get limiteMontajesMobiliario;
+
+  /// No description provided for @limiteMontajesDecoracion.
+  ///
+  /// In es, this message translates to:
+  /// **'Decoraciones que puedes montar en sitio el mismo día.'**
+  String get limiteMontajesDecoracion;
+
+  /// No description provided for @limitePedidos.
+  ///
+  /// In es, this message translates to:
+  /// **'Máximo de pedidos por día'**
+  String get limitePedidos;
+
+  /// No description provided for @limitePedidosAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedidos (tortas, postres, mesas dulces) que tu cocina puede preparar el mismo día.'**
+  String get limitePedidosAyuda;
+
+  /// No description provided for @limiteBanquetes.
+  ///
+  /// In es, this message translates to:
+  /// **'Máximo de banquetes por día'**
+  String get limiteBanquetes;
+
+  /// No description provided for @limiteBanquetesAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Eventos que tu cocina y tu personal pueden atender el mismo día.'**
+  String get limiteBanquetesAyuda;
+
+  /// No description provided for @limiteServicios.
+  ///
+  /// In es, this message translates to:
+  /// **'Máximo de pedidos o servicios por día'**
+  String get limiteServicios;
+
+  /// No description provided for @limiteServiciosAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajos que puedes atender el mismo día.'**
+  String get limiteServiciosAyuda;
+
+  /// No description provided for @seguridadGuardada.
+  ///
+  /// In es, this message translates to:
+  /// **'Preferencia de seguridad guardada.'**
+  String get seguridadGuardada;
+
+  /// No description provided for @seguridadSinSesion.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicia sesión para configurar la seguridad.'**
+  String get seguridadSinSesion;
+
+  /// No description provided for @seguridadTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloqueo con huella o PIN'**
+  String get seguridadTitulo;
+
+  /// No description provided for @seguridadAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa la huella, el rostro o el PIN/patrón que ya tiene tu teléfono. EventaFlex no guarda ni ve tu huella ni tu PIN.'**
+  String get seguridadAyuda;
+
+  /// No description provided for @seguridadNoDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'Este teléfono no tiene huella ni PIN configurado. Actívalo en los ajustes del teléfono para usar el bloqueo.'**
+  String get seguridadNoDisponible;
+
+  /// No description provided for @seguridadBloquearApp.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloquear al abrir la app'**
+  String get seguridadBloquearApp;
+
+  /// No description provided for @seguridadBloquearAppAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Pide tu huella o PIN al entrar y tras 2 minutos fuera de la app.'**
+  String get seguridadBloquearAppAyuda;
+
+  /// No description provided for @seguridadFinanzas.
+  ///
+  /// In es, this message translates to:
+  /// **'Proteger Finanzas'**
+  String get seguridadFinanzas;
+
+  /// No description provided for @seguridadFinanzasAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Oculta ganancias y la Caja del mes hasta confirmar tu identidad.'**
+  String get seguridadFinanzasAyuda;
+
+  /// No description provided for @seguridadNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Si el sensor falla, puedes cerrar sesión desde el candado y volver a entrar con tu contraseña. Esta preferencia es solo de este teléfono.'**
+  String get seguridadNota;
+
+  /// No description provided for @candadoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'EventaFlex está bloqueada'**
+  String get candadoTitulo;
+
+  /// No description provided for @candadoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa tu huella o el PIN de tu teléfono para entrar.'**
+  String get candadoAyuda;
+
+  /// No description provided for @candadoDesbloquear.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloquear'**
+  String get candadoDesbloquear;
+
+  /// No description provided for @candadoSalir.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar sesión y entrar con contraseña'**
+  String get candadoSalir;
+
+  /// No description provided for @candadoFinanzas.
+  ///
+  /// In es, this message translates to:
+  /// **'Finanzas protegidas'**
+  String get candadoFinanzas;
+
+  /// No description provided for @candadoFinanzasAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Ganancias y Caja del mes están ocultas. Desbloquéalas con tu huella o PIN.'**
+  String get candadoFinanzasAyuda;
+
+  /// No description provided for @candadoVerFinanzas.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver finanzas'**
+  String get candadoVerFinanzas;
+
+  /// No description provided for @acercaLema.
+  ///
+  /// In es, this message translates to:
+  /// **'Cotiza, agenda y cobra tus eventos en un solo lugar.'**
+  String get acercaLema;
+
+  /// No description provided for @acercaVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión'**
+  String get acercaVersion;
+
+  /// No description provided for @acercaAutoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Autoría'**
+  String get acercaAutoria;
+
+  /// No description provided for @acercaAnio.
+  ///
+  /// In es, this message translates to:
+  /// **'Año'**
+  String get acercaAnio;
+
+  /// No description provided for @acercaDerechos.
+  ///
+  /// In es, this message translates to:
+  /// **'© {anio} EventaFlex. Todos los derechos reservados.'**
+  String acercaDerechos(String anio);
+
+  /// No description provided for @acercaLicencias.
+  ///
+  /// In es, this message translates to:
+  /// **'Montserrat se distribuye con licencia SIL Open Font License. Las librerías de código abierto conservan sus propias licencias.'**
+  String get acercaLicencias;
+
+  /// No description provided for @acercaVerLicencias.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver licencias de terceros'**
+  String get acercaVerLicencias;
+
+  /// No description provided for @legalDocumentos.
+  ///
+  /// In es, this message translates to:
+  /// **'Documentos legales'**
+  String get legalDocumentos;
+
+  /// No description provided for @legalTerminos.
+  ///
+  /// In es, this message translates to:
+  /// **'Términos y Condiciones'**
+  String get legalTerminos;
+
+  /// No description provided for @legalPrivacidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Política de Privacidad'**
+  String get legalPrivacidad;
+
+  /// Vacío en español: solo se muestra en inglés mientras la traducción legal esté pendiente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **''**
+  String get legalSoloEspanol;
+
+  /// No description provided for @legalDerechos.
+  ///
+  /// In es, this message translates to:
+  /// **'Para ejercer tus derechos (LOPDP) escribe a {correo}.'**
+  String legalDerechos(String correo);
+
+  /// No description provided for @legalCerrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar'**
+  String get legalCerrar;
+
+  /// No description provided for @eliminarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar cuenta'**
+  String get eliminarTitulo;
+
+  /// No description provided for @eliminarSoloTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'Para eliminar tu cuenta y todos tus datos, usa la app EventaFlex de tu teléfono: ahí te pediremos confirmar dos veces y tu contraseña.'**
+  String get eliminarSoloTelefono;
+
+  /// No description provided for @eliminarAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Borra tu negocio y todos tus datos de forma permanente. Te pediremos confirmar dos veces y tu contraseña.'**
+  String get eliminarAyuda;
+
+  /// No description provided for @eliminarBoton.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar mi cuenta y datos'**
+  String get eliminarBoton;
+
+  /// No description provided for @eliminarEnCurso.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminando tus datos. No cierres la app hasta que termine.'**
+  String get eliminarEnCurso;
+
+  /// No description provided for @eliminarPregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar tu cuenta y datos?'**
+  String get eliminarPregunta;
+
+  /// No description provided for @eliminarDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borrarán para siempre tu negocio, catálogo, clientes, eventos, pagos anotados, gastos, solicitudes de soporte, imágenes y tu usuario. No se puede deshacer.'**
+  String get eliminarDetalle;
+
+  /// No description provided for @botonCancelar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get botonCancelar;
+
+  /// No description provided for @botonContinuar.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar'**
+  String get botonContinuar;
+
+  /// No description provided for @eliminarHecho.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta y todos tus datos se eliminaron.'**
+  String get eliminarHecho;
+
+  /// No description provided for @eliminarPorCorreo.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitud por correo'**
+  String get eliminarPorCorreo;
+
+  /// El asunto se mantiene en español para que soporte lo reconozca.
+  ///
+  /// In es, this message translates to:
+  /// **'El borrado automático desde la app todavía no está habilitado. Para eliminar tu cuenta y todos tus datos, escribe desde el correo de tu cuenta a {correo} con el asunto \"Eliminar mi cuenta\". Tus datos no se han borrado todavía.'**
+  String eliminarPorCorreoDetalle(String correo);
+
+  /// No description provided for @eliminarConfirmacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmación final'**
+  String get eliminarConfirmacion;
+
+  /// La palabra es ELIMINAR en los dos idiomas.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe {palabra} y tu contraseña para confirmar.'**
+  String eliminarEscribePalabra(String palabra);
+
+  /// No description provided for @eliminarPalabra.
+  ///
+  /// In es, this message translates to:
+  /// **'Palabra de confirmación'**
+  String get eliminarPalabra;
+
+  /// No description provided for @contrasena.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña'**
+  String get contrasena;
+
+  /// No description provided for @eliminarDefinitivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar definitivamente'**
+  String get eliminarDefinitivo;
+
+  /// No description provided for @soporteEnviada.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitud {referencia} enviada. Te responderemos aquí y por tus datos de contacto.'**
+  String soporteEnviada(String referencia);
+
+  /// No description provided for @soportePendiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitud {referencia} guardada. Se enviará al volver la conexión.'**
+  String soportePendiente(String referencia);
+
+  /// No description provided for @soporteNoEnviada.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo enviar la solicitud. {error}'**
+  String soporteNoEnviada(String error);
+
+  /// No description provided for @soporteNueva.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva solicitud'**
+  String get soporteNueva;
+
+  /// No description provided for @soporteTipo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de problema'**
+  String get soporteTipo;
+
+  /// No description provided for @soporteQueFalla.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué está fallando?'**
+  String get soporteQueFalla;
+
+  /// No description provided for @soporteEmergencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Nivel de emergencia'**
+  String get soporteEmergencia;
+
+  /// No description provided for @soporteQuePaso.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué pasó?'**
+  String get soporteQuePaso;
+
+  /// No description provided for @soporteQuePasoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué estabas haciendo, qué viste y desde cuándo.'**
+  String get soporteQuePasoAyuda;
+
+  /// No description provided for @soporteTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono o WhatsApp de contacto (opcional)'**
+  String get soporteTelefono;
+
+  /// No description provided for @soporteRespuestaCorreo.
+  ///
+  /// In es, this message translates to:
+  /// **'Te responderemos aquí o al correo {correo}.'**
+  String soporteRespuestaCorreo(String correo);
+
+  /// No description provided for @soporteEnviar.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar solicitud'**
+  String get soporteEnviar;
+
+  /// No description provided for @soporteTusSolicitudes.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus solicitudes'**
+  String get soporteTusSolicitudes;
+
+  /// No description provided for @soporteSinSolicitudes.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no has enviado solicitudes.'**
+  String get soporteSinSolicitudes;
+
+  /// No description provided for @soporteEnviando.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando…'**
+  String get soporteEnviando;
+
+  /// La respuesta la escribe soporte y no se traduce.
+  ///
+  /// In es, this message translates to:
+  /// **'Respuesta: {respuesta}'**
+  String soporteRespuesta(String respuesta);
+
+  /// No description provided for @soporteTicket.
+  ///
+  /// In es, this message translates to:
+  /// **'{estado} · {fecha} · Ref. {referencia}'**
+  String soporteTicket(String estado, String fecha, String referencia);
+
+  /// No description provided for @ticketAbierta.
+  ///
+  /// In es, this message translates to:
+  /// **'Abierta'**
+  String get ticketAbierta;
+
+  /// No description provided for @ticketRespondida.
+  ///
+  /// In es, this message translates to:
+  /// **'Respondida'**
+  String get ticketRespondida;
+
+  /// No description provided for @ticketCerrada.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrada'**
+  String get ticketCerrada;
+
+  /// No description provided for @soporteCategoriaTecnico.
+  ///
+  /// In es, this message translates to:
+  /// **'Problema técnico'**
+  String get soporteCategoriaTecnico;
+
+  /// No description provided for @soporteCategoriaCobro.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobros o pagos'**
+  String get soporteCategoriaCobro;
+
+  /// No description provided for @soporteCategoriaAcceso.
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso a la cuenta'**
+  String get soporteCategoriaAcceso;
+
+  /// No description provided for @soporteCategoriaConsulta.
+  ///
+  /// In es, this message translates to:
+  /// **'Consulta general'**
+  String get soporteCategoriaConsulta;
+
+  /// No description provided for @soportePrioridadCritica.
+  ///
+  /// In es, this message translates to:
+  /// **'Crítica'**
+  String get soportePrioridadCritica;
+
+  /// No description provided for @soportePrioridadMedia.
+  ///
+  /// In es, this message translates to:
+  /// **'Media'**
+  String get soportePrioridadMedia;
+
+  /// No description provided for @soportePrioridadBaja.
+  ///
+  /// In es, this message translates to:
+  /// **'Baja'**
+  String get soportePrioridadBaja;
+
+  /// No description provided for @soportePrioridadCriticaAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'No puedo trabajar o tengo un evento hoy.'**
+  String get soportePrioridadCriticaAyuda;
+
+  /// No description provided for @soportePrioridadMediaAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Algo falla, pero puedo seguir trabajando.'**
+  String get soportePrioridadMediaAyuda;
+
+  /// No description provided for @soportePrioridadBajaAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Duda o sugerencia, sin apuro.'**
+  String get soportePrioridadBajaAyuda;
+
+  /// No description provided for @soporteMensajeCorto.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuéntanos qué pasó (al menos {minimo} caracteres).'**
+  String soporteMensajeCorto(String minimo);
+
+  /// No description provided for @soporteTelefonoVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un teléfono o WhatsApp para contactarte.'**
+  String get soporteTelefonoVacio;
+
+  /// No description provided for @soporteTelefonoInvalido.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el número: usa solo dígitos, espacios, + o guiones.'**
+  String get soporteTelefonoInvalido;
+
+  /// No description provided for @notifRecordatorio.
+  ///
+  /// In es, this message translates to:
+  /// **'Recordatorio de EventaFlex'**
+  String get notifRecordatorio;
+
+  /// No description provided for @notifEventoDe.
+  ///
+  /// In es, this message translates to:
+  /// **'Evento de {cliente}'**
+  String notifEventoDe(String cliente);
+
+  /// No description provided for @notifVispera.
+  ///
+  /// In es, this message translates to:
+  /// **'Mañana: evento de {cliente}'**
+  String notifVispera(String cliente);
+
+  /// No description provided for @notifVisperaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa la ficha logística en la Agenda.'**
+  String get notifVisperaDetalle;
+
+  /// No description provided for @notifSaldo.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo pendiente de {cliente}'**
+  String notifSaldo(String cliente);
+
+  /// No description provided for @notifSaldoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobra {monto} antes del evento del {fecha}.'**
+  String notifSaldoDetalle(String monto, String fecha);
+
+  /// No description provided for @subtipoSincronizacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis datos no se sincronizan'**
+  String get subtipoSincronizacion;
+
+  /// No description provided for @subtipoAlmacenamiento.
+  ///
+  /// In es, this message translates to:
+  /// **'Problema de almacenamiento o memoria'**
+  String get subtipoAlmacenamiento;
+
+  /// No description provided for @subtipoRed.
+  ///
+  /// In es, this message translates to:
+  /// **'Falla la conexión o la red'**
+  String get subtipoRed;
+
+  /// No description provided for @subtipoOtro.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro problema técnico'**
+  String get subtipoOtro;
 }
 
 class _TextosDelegate extends LocalizationsDelegate<Textos> {

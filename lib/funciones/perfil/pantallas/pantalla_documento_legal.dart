@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/constantes/textos_legales.dart';
 import '../../../core/tema/medidas.dart';
+import '../../../core/textos_app.dart';
 
 /// Términos o Política de Privacidad a pantalla completa (DERCAS 18, v2.19).
 /// Se abre desde el registro y desde "Privacidad y cuenta".
@@ -43,7 +44,7 @@ class PantallaDocumentoLegal extends StatelessWidget {
                 FilledButton(
                   key: const ValueKey('documento-legal-cerrar'),
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Cerrar'),
+                  child: Text(context.textos.legalCerrar),
                 ),
               ],
             ),

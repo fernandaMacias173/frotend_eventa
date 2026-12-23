@@ -237,5 +237,224 @@
   "conexionSinRed": "Sin conexión. Tus cambios se guardan en el teléfono y se enviarán al volver la red.",
   "conexionSincronizando": "Conexión restablecida. Sincronizando tus cambios…",
   "conexionSincronizado": "Todo sincronizado.",
-  "conexionPendiente": "Algunos cambios siguen pendientes; se enviarán automáticamente."
+  "conexionPendiente": "Algunos cambios siguen pendientes; se enviarán automáticamente.",
+  "perfilSubtitulo": "Actualiza tus datos y las condiciones de tus servicios.",
+  "perfilNoEncontrado": "No encontramos el perfil de tu negocio. No se creará uno automáticamente.",
+  "perfilSuspendido": "Tu negocio está suspendido. No puedes editar el perfil.",
+  "perfilNombre": "Nombre del negocio",
+  "perfilTelefono": "Teléfono del negocio",
+  "perfilLimiteAyuda": "{ayuda} 0 si no aplica un límite.",
+  "@perfilLimiteAyuda": {
+    "placeholders": { "ayuda": { "type": "String" } }
+  },
+  "perfilClausulas": "Cláusulas de garantía",
+  "perfilSinClausulas": "Aún no has añadido cláusulas.",
+  "perfilClausula": "Cláusula {numero}",
+  "@perfilClausula": {
+    "placeholders": { "numero": { "type": "String" } }
+  },
+  "perfilQuitarClausula": "Quitar cláusula {numero}",
+  "@perfilQuitarClausula": {
+    "placeholders": { "numero": { "type": "String" } }
+  },
+  "perfilAnadirClausula": "Añadir cláusula",
+  "perfilGuardando": "Guardando…",
+  "perfilGuardar": "Guardar cambios",
+  "perfilGuardado": "Perfil guardado.",
+  "perfilCategoriasAplicadas": "Categorías del rubro aplicadas. Revísalas y toca Guardar.",
+  "perfilCompletaCampo": "Completa este campo.",
+  "perfilLimiteInvalido": "Escribe un número entero mayor o igual a 0.",
+  "logoTitulo": "Logo de tu negocio",
+  "logoAyuda": "Aparecerá en tu perfil, tu catálogo y tus proformas. PNG, JPG o WEBP de hasta 500 KB.",
+  "logoDelNegocio": "Logo del negocio",
+  "logoNoSeMuestra": "No se pudo mostrar el logo.",
+  "logoSinLogo": "Sin logo comercial.",
+  "logoSubiendo": "Subiendo logo…",
+  "logoCambiar": "Cambiar logo",
+  "logoElegir": "Elegir logo",
+  "logoActualizado": "Logo actualizado.",
+  "logoNoActualizado": "No se pudo actualizar el logo.",
+  "logoSinGaleria": "No se pudo abrir la galería.",
+  "rubroTitulo": "Rubro del negocio",
+  "rubroElige": "Elige el rubro de tu negocio.",
+  "rubroEscribe": "Escribe tu rubro",
+  "rubroEligeOEscribe": "Elige o escribe el rubro de tu negocio.",
+  "rubroMobiliario": "Eventos y Alquiler de Mobiliario",
+  "@rubroMobiliario": {
+    "description": "Solo cambia lo que se muestra: se guarda el nombre en español."
+  },
+  "rubroReposteria": "Repostería y Postres",
+  "rubroCatering": "Catering y Banquetes",
+  "rubroDecoracion": "Decoración",
+  "rubroOtro": "Otro personalizado",
+  "maximoCaracteres": "Usa como máximo {maximo} caracteres.",
+  "@maximoCaracteres": {
+    "placeholders": { "maximo": { "type": "String" } }
+  },
+  "categoriasTitulo": "Categorías de tu negocio",
+  "categoriasAyuda": "Organizan tu catálogo y tu cotizador. Puedes crear las que necesites.",
+  "categoriasVacio": "Aún no has añadido categorías.",
+  "categoriaQuitar": "Quitar {categoria}",
+  "@categoriaQuitar": {
+    "placeholders": { "categoria": { "type": "String" } }
+  },
+  "categoriaNueva": "Nueva categoría",
+  "categoriaAnadir": "Añadir categoría",
+  "categoriasSugeridas": "Añadir categorías sugeridas del rubro",
+  "categoriaEscribe": "Escribe el nombre de la categoría.",
+  "categoriaMaximo": "Puedes tener hasta {maximo} categorías.",
+  "@categoriaMaximo": {
+    "placeholders": { "maximo": { "type": "String" } }
+  },
+  "categoriaRepetida": "Esa categoría ya existe.",
+  "limiteMontajes": "Máximo de montajes por día",
+  "limiteMontajesMobiliario": "Eventos que tu equipo puede montar y entregar el mismo día.",
+  "limiteMontajesDecoracion": "Decoraciones que puedes montar en sitio el mismo día.",
+  "limitePedidos": "Máximo de pedidos por día",
+  "limitePedidosAyuda": "Pedidos (tortas, postres, mesas dulces) que tu cocina puede preparar el mismo día.",
+  "limiteBanquetes": "Máximo de banquetes por día",
+  "limiteBanquetesAyuda": "Eventos que tu cocina y tu personal pueden atender el mismo día.",
+  "limiteServicios": "Máximo de pedidos o servicios por día",
+  "limiteServiciosAyuda": "Trabajos que puedes atender el mismo día.",
+  "seguridadGuardada": "Preferencia de seguridad guardada.",
+  "seguridadSinSesion": "Inicia sesión para configurar la seguridad.",
+  "seguridadTitulo": "Bloqueo con huella o PIN",
+  "seguridadAyuda": "Usa la huella, el rostro o el PIN/patrón que ya tiene tu teléfono. EventaFlex no guarda ni ve tu huella ni tu PIN.",
+  "seguridadNoDisponible": "Este teléfono no tiene huella ni PIN configurado. Actívalo en los ajustes del teléfono para usar el bloqueo.",
+  "seguridadBloquearApp": "Bloquear al abrir la app",
+  "seguridadBloquearAppAyuda": "Pide tu huella o PIN al entrar y tras 2 minutos fuera de la app.",
+  "seguridadFinanzas": "Proteger Finanzas",
+  "seguridadFinanzasAyuda": "Oculta ganancias y la Caja del mes hasta confirmar tu identidad.",
+  "seguridadNota": "Si el sensor falla, puedes cerrar sesión desde el candado y volver a entrar con tu contraseña. Esta preferencia es solo de este teléfono.",
+  "candadoTitulo": "EventaFlex está bloqueada",
+  "candadoAyuda": "Usa tu huella o el PIN de tu teléfono para entrar.",
+  "candadoDesbloquear": "Desbloquear",
+  "candadoSalir": "Cerrar sesión y entrar con contraseña",
+  "candadoFinanzas": "Finanzas protegidas",
+  "candadoFinanzasAyuda": "Ganancias y Caja del mes están ocultas. Desbloquéalas con tu huella o PIN.",
+  "candadoVerFinanzas": "Ver finanzas",
+  "acercaLema": "Cotiza, agenda y cobra tus eventos en un solo lugar.",
+  "acercaVersion": "Versión",
+  "acercaAutoria": "Autoría",
+  "acercaAnio": "Año",
+  "acercaDerechos": "© {anio} EventaFlex. Todos los derechos reservados.",
+  "@acercaDerechos": {
+    "placeholders": { "anio": { "type": "String" } }
+  },
+  "acercaLicencias": "Montserrat se distribuye con licencia SIL Open Font License. Las librerías de código abierto conservan sus propias licencias.",
+  "acercaVerLicencias": "Ver licencias de terceros",
+  "legalDocumentos": "Documentos legales",
+  "legalTerminos": "Términos y Condiciones",
+  "legalPrivacidad": "Política de Privacidad",
+  "legalSoloEspanol": "",
+  "@legalSoloEspanol": {
+    "description": "Vacío en español: solo se muestra en inglés mientras la traducción legal esté pendiente (DERCAS 19.8)."
+  },
+  "legalDerechos": "Para ejercer tus derechos (LOPDP) escribe a {correo}.",
+  "@legalDerechos": {
+    "placeholders": { "correo": { "type": "String" } }
+  },
+  "legalCerrar": "Cerrar",
+  "eliminarTitulo": "Eliminar cuenta",
+  "eliminarSoloTelefono": "Para eliminar tu cuenta y todos tus datos, usa la app EventaFlex de tu teléfono: ahí te pediremos confirmar dos veces y tu contraseña.",
+  "eliminarAyuda": "Borra tu negocio y todos tus datos de forma permanente. Te pediremos confirmar dos veces y tu contraseña.",
+  "eliminarBoton": "Eliminar mi cuenta y datos",
+  "eliminarEnCurso": "Eliminando tus datos. No cierres la app hasta que termine.",
+  "eliminarPregunta": "¿Eliminar tu cuenta y datos?",
+  "eliminarDetalle": "Se borrarán para siempre tu negocio, catálogo, clientes, eventos, pagos anotados, gastos, solicitudes de soporte, imágenes y tu usuario. No se puede deshacer.",
+  "botonCancelar": "Cancelar",
+  "botonContinuar": "Continuar",
+  "eliminarHecho": "Tu cuenta y todos tus datos se eliminaron.",
+  "eliminarPorCorreo": "Solicitud por correo",
+  "eliminarPorCorreoDetalle": "El borrado automático desde la app todavía no está habilitado. Para eliminar tu cuenta y todos tus datos, escribe desde el correo de tu cuenta a {correo} con el asunto \"Eliminar mi cuenta\". Tus datos no se han borrado todavía.",
+  "@eliminarPorCorreoDetalle": {
+    "description": "El asunto se mantiene en español para que soporte lo reconozca.",
+    "placeholders": { "correo": { "type": "String" } }
+  },
+  "eliminarConfirmacion": "Confirmación final",
+  "eliminarEscribePalabra": "Escribe {palabra} y tu contraseña para confirmar.",
+  "@eliminarEscribePalabra": {
+    "description": "La palabra es ELIMINAR en los dos idiomas.",
+    "placeholders": { "palabra": { "type": "String" } }
+  },
+  "eliminarPalabra": "Palabra de confirmación",
+  "contrasena": "Contraseña",
+  "eliminarDefinitivo": "Eliminar definitivamente",
+  "soporteEnviada": "Solicitud {referencia} enviada. Te responderemos aquí y por tus datos de contacto.",
+  "@soporteEnviada": {
+    "placeholders": { "referencia": { "type": "String" } }
+  },
+  "soportePendiente": "Solicitud {referencia} guardada. Se enviará al volver la conexión.",
+  "@soportePendiente": {
+    "placeholders": { "referencia": { "type": "String" } }
+  },
+  "soporteNoEnviada": "No se pudo enviar la solicitud. {error}",
+  "@soporteNoEnviada": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "soporteNueva": "Nueva solicitud",
+  "soporteTipo": "Tipo de problema",
+  "soporteQueFalla": "¿Qué está fallando?",
+  "soporteEmergencia": "Nivel de emergencia",
+  "soporteQuePaso": "¿Qué pasó?",
+  "soporteQuePasoAyuda": "Qué estabas haciendo, qué viste y desde cuándo.",
+  "soporteTelefono": "Teléfono o WhatsApp de contacto (opcional)",
+  "soporteRespuestaCorreo": "Te responderemos aquí o al correo {correo}.",
+  "@soporteRespuestaCorreo": {
+    "placeholders": { "correo": { "type": "String" } }
+  },
+  "soporteEnviar": "Enviar solicitud",
+  "soporteTusSolicitudes": "Tus solicitudes",
+  "soporteSinSolicitudes": "Aún no has enviado solicitudes.",
+  "soporteEnviando": "Enviando…",
+  "soporteRespuesta": "Respuesta: {respuesta}",
+  "@soporteRespuesta": {
+    "description": "La respuesta la escribe soporte y no se traduce.",
+    "placeholders": { "respuesta": { "type": "String" } }
+  },
+  "soporteTicket": "{estado} · {fecha} · Ref. {referencia}",
+  "@soporteTicket": {
+    "placeholders": { "estado": { "type": "String" }, "fecha": { "type": "String" }, "referencia": { "type": "String" } }
+  },
+  "ticketAbierta": "Abierta",
+  "ticketRespondida": "Respondida",
+  "ticketCerrada": "Cerrada",
+  "soporteCategoriaTecnico": "Problema técnico",
+  "soporteCategoriaCobro": "Cobros o pagos",
+  "soporteCategoriaAcceso": "Acceso a la cuenta",
+  "soporteCategoriaConsulta": "Consulta general",
+  "soportePrioridadCritica": "Crítica",
+  "soportePrioridadMedia": "Media",
+  "soportePrioridadBaja": "Baja",
+  "soportePrioridadCriticaAyuda": "No puedo trabajar o tengo un evento hoy.",
+  "soportePrioridadMediaAyuda": "Algo falla, pero puedo seguir trabajando.",
+  "soportePrioridadBajaAyuda": "Duda o sugerencia, sin apuro.",
+  "soporteMensajeCorto": "Cuéntanos qué pasó (al menos {minimo} caracteres).",
+  "@soporteMensajeCorto": {
+    "placeholders": { "minimo": { "type": "String" } }
+  },
+  "soporteTelefonoVacio": "Escribe un teléfono o WhatsApp para contactarte.",
+  "soporteTelefonoInvalido": "Revisa el número: usa solo dígitos, espacios, + o guiones.",
+  "notifRecordatorio": "Recordatorio de EventaFlex",
+  "notifEventoDe": "Evento de {cliente}",
+  "@notifEventoDe": {
+    "placeholders": { "cliente": { "type": "String" } }
+  },
+  "notifVispera": "Mañana: evento de {cliente}",
+  "@notifVispera": {
+    "placeholders": { "cliente": { "type": "String" } }
+  },
+  "notifVisperaDetalle": "Revisa la ficha logística en la Agenda.",
+  "notifSaldo": "Saldo pendiente de {cliente}",
+  "@notifSaldo": {
+    "placeholders": { "cliente": { "type": "String" } }
+  },
+  "notifSaldoDetalle": "Cobra {monto} antes del evento del {fecha}.",
+  "@notifSaldoDetalle": {
+    "placeholders": { "monto": { "type": "String" }, "fecha": { "type": "String" } }
+  },
+  "subtipoSincronizacion": "Mis datos no se sincronizan",
+  "subtipoAlmacenamiento": "Problema de almacenamiento o memoria",
+  "subtipoRed": "Falla la conexión o la red",
+  "subtipoOtro": "Otro problema técnico"
 }

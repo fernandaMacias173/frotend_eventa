@@ -22,6 +22,19 @@ class NotificacionPlan {
   String get firma => '$id|$titulo|$cuerpo|${cuando.toUtc().toIso8601String()}';
 }
 
+/// Textos de las notificaciones: en español por defecto; la interfaz pasa
+/// los del idioma elegido (DERCAS 19.8, v2.32).
+class TextosNotificaciones {
+  const TextosNotificaciones();
+
+  String recordatorio() => 'Recordatorio de EventaFlex';
+  String eventoDe(String cliente) => 'Evento de $cliente';
+  String vispera(String cliente) => 'Mañana: evento de $cliente';
+  String visperaDetalle() => 'Revisa la ficha logística en la Agenda.';
+  String saldo(String cliente) => 'Saldo pendiente de $cliente';
+  String saldoDetalle(String monto, String fecha) => 'Cobra $monto antes del evento del $fecha.';
+}
+
 /// Notificaciones locales programadas (DERCAS 9), calculadas sin Firebase
 /// para poder probarlas. Funcionan sin conexión porque viven en el equipo.
 class PlanNotificaciones {
@@ -53,6 +66,7 @@ class PlanNotificaciones {
     required List<EventoAviso> eventos,
     required List<TareaAviso> recordatorios,
     required DateTime ahora,
+    TextosNotificaciones textos = const TextosNotificaciones(),
   }) {
     final plan = <NotificacionPlan>[];
     final clientes = {for (final e in eventos) e.id: e.cliente};
@@ -64,7 +78,7 @@ class PlanNotificaciones {
       plan.add(NotificacionPlan(
         id: idDe('r:${r.id}'),
         titulo: r.titulo,
-        cuerpo: cliente == null ? 'Recordatorio de EventaFlex' : 'Evento de $cliente',
+        cuerpo: cliente == null ? textos.recordatorio() : textos.eventoDe(cliente),
         cuando: r.fechaHora.toUtc(),
       ));
     }
@@ -75,8 +89,8 @@ class PlanNotificaciones {
       if (visperas.isAfter(ahora)) {
         plan.add(NotificacionPlan(
           id: idDe('e:${e.id}'),
-          titulo: 'Mañana: evento de ${e.cliente}',
-          cuerpo: 'Revisa la ficha logística en la Agenda.',
+          titulo: textos.vispera(e.cliente),
+          cuerpo: textos.visperaDetalle(),
           cuando: visperas,
         ));
       }
@@ -85,8 +99,8 @@ class PlanNotificaciones {
       if (e.estado == EstadosEvento.reservaParcial && e.saldoCentavos > 0 && cobro.isAfter(ahora)) {
         plan.add(NotificacionPlan(
           id: idDe('s:${e.id}'),
-          titulo: 'Saldo pendiente de ${e.cliente}',
-          cuerpo: 'Cobra ${Dinero.formatear(e.saldoCentavos)} antes del evento del ${Fechas.legible(e.fechaClave)}.',
+          titulo: textos.saldo(e.cliente),
+          cuerpo: textos.saldoDetalle(Dinero.formatear(e.saldoCentavos), Fechas.legible(e.fechaClave)),
           cuando: cobro,
         ));
       }

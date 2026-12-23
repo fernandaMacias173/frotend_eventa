@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/tema/colores_contexto.dart';
+import '../../../core/textos_app.dart';
 
 /// Logo comercial del negocio (marca blanca). No es el logo de EventaFlex.
 class TarjetaLogo extends StatelessWidget {
@@ -28,11 +29,10 @@ class TarjetaLogo extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Logo de tu negocio', style: Theme.of(context).textTheme.titleMedium),
+          Text(context.textos.logoTitulo, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
-          const Text(
-            'Aparecerá en tu perfil, tu catálogo y tus proformas. '
-            'PNG, JPG o WEBP de hasta 500 KB.',
+          Text(
+            context.textos.logoAyuda,
           ),
           const SizedBox(height: 16),
           Center(
@@ -51,12 +51,12 @@ class TarjetaLogo extends StatelessWidget {
                       logoPath,
                       key: ValueKey(logoPath),
                       fit: BoxFit.contain,
-                      semanticLabel: 'Logo del negocio',
-                      errorBuilder: (_, _, _) => const _SinLogo(
-                        texto: 'No se pudo mostrar el logo.',
+                      semanticLabel: context.textos.logoDelNegocio,
+                      errorBuilder: (_, _, _) => _SinLogo(
+                        texto: context.textos.logoNoSeMuestra,
                       ),
                     )
-                  : const _SinLogo(texto: 'Sin logo comercial.'),
+                  : _SinLogo(texto: context.textos.logoSinLogo),
             ),
           ),
           if (error != null) ...[
@@ -77,10 +77,10 @@ class TarjetaLogo extends StatelessWidget {
             icon: const Icon(Icons.upload_outlined),
             label: Text(
               subiendo
-                  ? 'Subiendo logo…'
+                  ? context.textos.logoSubiendo
                   : _tieneLogo
-                  ? 'Cambiar logo'
-                  : 'Elegir logo',
+                  ? context.textos.logoCambiar
+                  : context.textos.logoElegir,
             ),
           ),
         ],

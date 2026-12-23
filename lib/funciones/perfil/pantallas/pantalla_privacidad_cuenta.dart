@@ -11,6 +11,7 @@ import '../../../core/utilidades/errores.dart';
 import '../../../datos/repositorios/autenticacion_repositorio.dart';
 import '../../../datos/servicios/eliminacion_cuenta.dart';
 import 'pantalla_documento_legal.dart';
+import '../../../core/textos_app.dart';
 
 /// "Privacidad y cuenta" (DERCAS 18, v2.19 · F8): textos legales y
 /// "Eliminar mi cuenta y datos" con doble confirmación y contraseña.
@@ -35,17 +36,16 @@ class _PantallaPrivacidadCuentaState extends ConsumerState<PantallaPrivacidadCue
     final seguir = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('¿Eliminar tu cuenta y datos?'),
-        content: const Text(
-          'Se borrarán para siempre tu negocio, catálogo, clientes, eventos, pagos anotados, gastos, '
-          'solicitudes de soporte, imágenes y tu usuario. No se puede deshacer.',
+        title: Text(c.textos.eliminarPregunta),
+        content: Text(
+          c.textos.eliminarDetalle,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(c.textos.botonCancelar)),
           TextButton(
             key: const ValueKey('eliminar-continuar'),
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('Continuar'),
+            child: Text(c.textos.botonContinuar),
           ),
         ],
       ),
@@ -59,6 +59,8 @@ class _PantallaPrivacidadCuentaState extends ConsumerState<PantallaPrivacidadCue
     setState(() => _procesando = true);
     final mensajero = ScaffoldMessenger.of(context);
     final navegador = Navigator.of(context);
+    // Se toma antes: al terminar ya no hay sesión ni esta pantalla.
+    final hecho = context.textos.eliminarHecho;
     var porCorreo = false;
     var eliminada = false;
     try {
@@ -85,7 +87,7 @@ class _PantallaPrivacidadCuentaState extends ConsumerState<PantallaPrivacidadCue
       // Sin sesión, la raíz muestra el acceso: se cierran las pantallas abiertas.
       navegador.popUntil((ruta) => ruta.isFirst);
       mensajero.showSnackBar(
-        const SnackBar(content: Text('Tu cuenta y todos tus datos se eliminaron.')),
+        SnackBar(content: Text(hecho)),
       );
       return;
     }
@@ -97,33 +99,37 @@ class _PantallaPrivacidadCuentaState extends ConsumerState<PantallaPrivacidadCue
         context: context,
         builder: (c) => AlertDialog(
           key: const ValueKey('eliminar-por-correo'),
-          title: const Text('Solicitud por correo'),
-          content: const SelectableText(
-            'El borrado automático desde la app todavía no está habilitado. Para eliminar tu cuenta y '
-            'todos tus datos, escribe desde el correo de tu cuenta a ${TextosLegales.correo} con el asunto '
-            '"Eliminar mi cuenta". Tus datos no se han borrado todavía.',
+          title: Text(c.textos.eliminarPorCorreo),
+          content: SelectableText(
+            c.textos.eliminarPorCorreoDetalle(TextosLegales.correo),
           ),
-          actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Entendido'))],
+          actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(c.textos.guiaEntendido))],
         ),
       );
 
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
+    final t = context.textos;
     return Scaffold(
-      appBar: AppBar(title: const Text('Privacidad y cuenta')),
+      appBar: AppBar(title: Text(t.menuPrivacidad)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(Medidas.espacioM),
           children: [
-            Text('Documentos legales', style: textos.titleMedium),
+            Text(t.legalDocumentos, style: textos.titleMedium),
+            // Mientras el inglés no tenga revisión legal, los textos se ven en español (19.8).
+            if (t.legalSoloEspanol.isNotEmpty) ...[
+              const SizedBox(height: Medidas.espacioXs),
+              Text(t.legalSoloEspanol, key: const ValueKey('legal-solo-espanol'), style: textos.bodySmall),
+            ],
             const SizedBox(height: Medidas.espacioS),
             Card(
               child: Column(children: [
                 ListTile(
                   key: const ValueKey('ver-terminos'),
                   leading: const Icon(Icons.description_outlined),
-                  title: const Text('Términos y Condiciones'),
+                  title: Text(t.legalTerminos),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => PantallaDocumentoLegal.abrir(context, TextosLegales.terminos),
                 ),
@@ -131,7 +137,7 @@ class _PantallaPrivacidadCuentaState extends ConsumerState<PantallaPrivacidadCue
                 ListTile(
                   key: const ValueKey('ver-privacidad'),
                   leading: const Icon(Icons.privacy_tip_outlined),
-                  title: const Text('Política de Privacidad'),
+                  title: Text(t.legalPrivacidad),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => PantallaDocumentoLegal.abrir(context, TextosLegales.privacidad),
                 ),
@@ -139,23 +145,22 @@ class _PantallaPrivacidadCuentaState extends ConsumerState<PantallaPrivacidadCue
             ),
             const SizedBox(height: Medidas.espacioS),
             Text(
-              'Para ejercer tus derechos (LOPDP) escribe a ${TextosLegales.correo}.',
+              t.legalDerechos(TextosLegales.correo),
               style: textos.bodySmall,
             ),
             const SizedBox(height: Medidas.espacioL),
-            Text('Eliminar cuenta', style: textos.titleMedium),
+            Text(t.eliminarTitulo, style: textos.titleMedium),
             const SizedBox(height: Medidas.espacioS),
             if (!ref.watch(proveedorCapacidades).eliminarCuenta)
               // App Web (v2.30): el borrado total solo se hace desde el teléfono.
               Text(
-                'Para eliminar tu cuenta y todos tus datos, usa la app EventaFlex de tu teléfono: '
-                'ahí te pediremos confirmar dos veces y tu contraseña.',
+                t.eliminarSoloTelefono,
                 key: const ValueKey('eliminar-solo-telefono'),
                 style: textos.bodyMedium,
               )
             else ...[
             Text(
-              'Borra tu negocio y todos tus datos de forma permanente. Te pediremos confirmar dos veces y tu contraseña.',
+              t.eliminarAyuda,
               style: textos.bodyMedium,
             ),
             const SizedBox(height: Medidas.espacioM),
@@ -172,12 +177,12 @@ class _PantallaPrivacidadCuentaState extends ConsumerState<PantallaPrivacidadCue
                       child: CircularProgressIndicator(strokeWidth: 2, color: ColoresEventa.primario),
                     )
                   : const Icon(Icons.delete_forever_outlined),
-              label: const Text('Eliminar mi cuenta y datos'),
+              label: Text(t.eliminarBoton),
             ),
             if (_procesando) ...[
               const SizedBox(height: Medidas.espacioS),
               Text(
-                'Eliminando tus datos. No cierres la app hasta que termine.',
+                t.eliminarEnCurso,
                 key: const ValueKey('eliminando'),
                 style: textos.bodySmall,
               ),
@@ -214,16 +219,16 @@ class _SegundaConfirmacionState extends State<_SegundaConfirmacion> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Confirmación final'),
+        title: Text(context.textos.eliminarConfirmacion),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Escribe ${PantallaPrivacidadCuenta.palabraConfirmacion} y tu contraseña para confirmar.'),
+            Text(context.textos.eliminarEscribePalabra(PantallaPrivacidadCuenta.palabraConfirmacion)),
             const SizedBox(height: Medidas.espacioM),
             TextField(
               key: const ValueKey('eliminar-palabra'),
               controller: _palabra,
               textCapitalization: TextCapitalization.characters,
-              decoration: const InputDecoration(labelText: 'Palabra de confirmación'),
+              decoration: InputDecoration(labelText: context.textos.eliminarPalabra),
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: Medidas.espacioS),
@@ -231,17 +236,17 @@ class _SegundaConfirmacionState extends State<_SegundaConfirmacion> {
               key: const ValueKey('eliminar-contrasena'),
               controller: _contrasena,
               obscureText: true,
-              decoration: const InputDecoration(labelText: 'Contraseña'),
+              decoration: InputDecoration(labelText: context.textos.contrasena),
               onChanged: (_) => setState(() {}),
             ),
           ]),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.textos.botonCancelar)),
           TextButton(
             key: const ValueKey('eliminar-confirmar'),
             onPressed: _listo ? () => Navigator.pop(context, _contrasena.text) : null,
-            child: const Text('Eliminar definitivamente'),
+            child: Text(context.textos.eliminarDefinitivo),
           ),
         ],
       );
