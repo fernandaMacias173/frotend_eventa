@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../datos/modelos/item_inventario.dart';
-import '../../../logica/modalidad_cobro.dart';
-import '../../../logica/perfil_rubro.dart';
 import 'lista_articulos.dart';
+import '../../../core/textos_app.dart';
+import '../textos_cotizador.dart';
 
 /// Vista previa de un artículo (v2.18): foto grande y miniaturas de los
 /// demás artículos de su categoría para pasar de uno a otro. Cada artículo
@@ -85,8 +85,8 @@ class _VistaPreviaState extends State<_VistaPrevia> {
             const SizedBox(height: 12),
             Text(item.nombre, style: textos.titleLarge, key: const ValueKey('vista-previa-nombre')),
             Text(
-              '${Dinero.formatear(item.precioCentavos)}${ModalidadCobro.sufijo(item.reglaCobro)} · '
-              '${PerfilRubro.etiquetaModalidad(item.reglaCobro, widget.rubro)}',
+              '${Dinero.formatear(item.precioCentavos)}${sufijoPrecio(context.textos, item.reglaCobro)} · '
+              '${modalidadRubro(context.textos, item.reglaCobro, widget.rubro)}',
               style: textos.bodyMedium,
             ),
             if (item.descripcion.trim().isNotEmpty) ...[
@@ -104,7 +104,7 @@ class _VistaPreviaState extends State<_VistaPrevia> {
                   itemBuilder: (_, i) => Semantics(
                     button: true,
                     selected: i == _actual,
-                    label: 'Ver ${widget.galeria[i].nombre}',
+                    label: context.textos.verArticulo(widget.galeria[i].nombre),
                     excludeSemantics: true,
                     child: GestureDetector(
                       key: ValueKey('miniatura-${widget.galeria[i].id}'),
@@ -130,7 +130,7 @@ class _VistaPreviaState extends State<_VistaPrevia> {
               ),
             ],
             const SizedBox(height: 12),
-            OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Cerrar')),
+            OutlinedButton(onPressed: () => Navigator.pop(context), child: Text(context.textos.legalCerrar)),
           ],
         ),
       ),

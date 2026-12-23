@@ -1597,4 +1597,413 @@ class TextosEs extends Textos {
   String tareasListas(String hechas, String total, String porcentaje) {
     return '$hechas de $total listas ($porcentaje %)';
   }
+
+  @override
+  String get nuevaCotizacion => 'Nueva cotización';
+
+  @override
+  String get fechaEvento => 'Fecha del evento';
+
+  @override
+  String get horaServicio => 'Hora de servicio';
+
+  @override
+  String get horaServicioSinDefinir => 'Sin definir: toca para elegirla';
+
+  @override
+  String get quitarHoraServicio => 'Quitar la hora de servicio';
+
+  @override
+  String get sueleIrConEsto => 'Suele ir con esto';
+
+  @override
+  String ventaPromedioArriba(String monto) {
+    return 'Tu venta promedio es $monto: esta cotización va por encima.';
+  }
+
+  @override
+  String ventaPromedioAbajo(String monto) {
+    return 'Tu venta promedio es $monto. Un complemento puede acercarla.';
+  }
+
+  @override
+  String get maquetaUnaUnidad =>
+      'Se añadió 1 unidad desde la maqueta. Revisa el resumen.';
+
+  @override
+  String maquetaUnidades(String cantidad) {
+    return 'Se añadieron $cantidad unidades desde la maqueta. Revisa el resumen.';
+  }
+
+  @override
+  String get piezasPrecioPropio => 'Piezas con precio propio';
+
+  @override
+  String precioCadaUno(String monto) {
+    return '$monto c/u';
+  }
+
+  @override
+  String precioCadaUnoTope(String monto, String tope) {
+    return '$monto c/u · tope $tope';
+  }
+
+  @override
+  String get agotadoEtiqueta => 'Agotado';
+
+  @override
+  String get unaUnidadMenos => 'Una unidad menos';
+
+  @override
+  String get unaUnidadMas => 'Una unidad más';
+
+  @override
+  String get agotadoTope => 'Agotado: llegaste al tope';
+
+  @override
+  String get quitarDeCotizacion => 'Quitar de la cotización';
+
+  @override
+  String get eligeCliente => 'Elige el cliente.';
+
+  @override
+  String get eligeFechaEvento => 'Elige la fecha del evento.';
+
+  @override
+  String get agregaArticulo => 'Agrega al menos un artículo.';
+
+  @override
+  String get revisaDescuento => 'Revisa el descuento (ej.: 10,50).';
+
+  @override
+  String totalCambiaEstado(String estado, String monto) {
+    return 'Con ese total el pedido pasaría a $estado. Ya está pagado $monto: ajusta los artículos o el envío.';
+  }
+
+  @override
+  String get cotizacionActualizada => 'Cotización actualizada.';
+
+  @override
+  String get cotizacionGuardadaBorrador => 'Cotización guardada como Borrador.';
+
+  @override
+  String get transporteEnvio => 'Transporte / Envío';
+
+  @override
+  String get sinEnvio => 'Sin envío';
+
+  @override
+  String get envioGratisCorto => 'Gratis';
+
+  @override
+  String get zonaConcepto => 'Zona o concepto';
+
+  @override
+  String get envioMontoInvalido => 'Escribe el monto del envío (mayor que 0).';
+
+  @override
+  String get envioMontoAlto => 'El monto del envío es demasiado alto.';
+
+  @override
+  String get envioSinConcepto => 'Escribe el concepto o la zona del envío.';
+
+  @override
+  String envioConceptoLargo(String maximo) {
+    return 'El concepto admite hasta $maximo caracteres.';
+  }
+
+  @override
+  String get seccionCliente => '1. Cliente';
+
+  @override
+  String get elegirCrearCliente => 'Elegir o crear cliente';
+
+  @override
+  String cotizacionPara(String cliente) {
+    return 'Cotización para: $cliente';
+  }
+
+  @override
+  String get quitarCliente => 'Quitar cliente';
+
+  @override
+  String get seccionFechaLugar => '2. Fecha y lugar';
+
+  @override
+  String get elegirFechaEvento => 'Elegir fecha del evento';
+
+  @override
+  String get direccionEvento => 'Dirección del evento';
+
+  @override
+  String get seccionArticulos => '3. Artículos del catálogo';
+
+  @override
+  String get maquetaVisual => 'Maqueta visual';
+
+  @override
+  String get seccionResumen => '4. Resumen';
+
+  @override
+  String get descuentoGeneral => 'Descuento general (opcional)';
+
+  @override
+  String get subtotalProductos => 'Subtotal productos';
+
+  @override
+  String get descuentoEtiqueta => 'Descuento';
+
+  @override
+  String get totalEtiqueta => 'Total';
+
+  @override
+  String get notasOpcional => 'Notas (opcional)';
+
+  @override
+  String get guardarCambios => 'Guardar cambios';
+
+  @override
+  String get guardarCotizacion => 'Guardar cotización';
+
+  @override
+  String cotizacionGuardadaEstado(String estado) {
+    return 'Cotización guardada · $estado';
+  }
+
+  @override
+  String get enviarWhatsapp => 'Enviar por WhatsApp';
+
+  @override
+  String get verPdf => 'Ver PDF';
+
+  @override
+  String get compartirPdf => 'Compartir PDF';
+
+  @override
+  String limiteProduccionAlcanzado(String pedidos, String limite) {
+    return 'Límite de producción alcanzado: ya hay $pedidos de $limite pedidos ese día.';
+  }
+
+  @override
+  String stockInsuficiente(String articulo, String cantidad) {
+    return 'Stock insuficiente de \"$articulo\": quedan $cantidad disponibles ese día.';
+  }
+
+  @override
+  String get capacidadSuperada => 'Capacidad superada';
+
+  @override
+  String pagoNoRegistradoCapacidad(String alerta) {
+    return '$alerta\n\nNo se registró el pago para no sobrevender la fecha.';
+  }
+
+  @override
+  String get sinClausulasGarantia =>
+      'Aún no configuraste cláusulas de garantía: la página 2 saldrá sin ellas.';
+
+  @override
+  String get pdfNoGenerado => 'No se pudo generar el PDF. Inténtalo de nuevo.';
+
+  @override
+  String estadoNuevo(String estado) {
+    return 'Estado: $estado.';
+  }
+
+  @override
+  String pagoRegistradoEstado(String estado) {
+    return 'Pago registrado. Estado: $estado.';
+  }
+
+  @override
+  String registrarPagoDe(String monto) {
+    return 'Registrar pago de $monto';
+  }
+
+  @override
+  String get comoPagoCliente => '¿Cómo te pagó el cliente?';
+
+  @override
+  String comboInactivo(String combo) {
+    return 'Los artículos de \"$combo\" ya no están activos en tu catálogo.';
+  }
+
+  @override
+  String comboAgregado(String combo) {
+    return 'Se agregó \"$combo\".';
+  }
+
+  @override
+  String comboAgregadoOmitidos(String combo, String cantidad) {
+    return 'Se agregó \"$combo\". $cantidad artículo(s) ya no están activos y se omitieron.';
+  }
+
+  @override
+  String comboGuardado(String combo) {
+    return 'Combo \"$combo\" guardado en este teléfono.';
+  }
+
+  @override
+  String comboEliminarPregunta(String combo) {
+    return '¿Eliminar \"$combo\"?';
+  }
+
+  @override
+  String get comboEliminarDetalle =>
+      'Solo se borra el combo. Tus cotizaciones y tu catálogo no cambian.';
+
+  @override
+  String get botonEliminar => 'Eliminar';
+
+  @override
+  String get comboEliminado => 'Combo eliminado.';
+
+  @override
+  String get articuloRetirado => 'artículo retirado';
+
+  @override
+  String get comboMantenPresionado => 'Mantén presionado para eliminarlo.';
+
+  @override
+  String get guardarSeleccionCombo => 'Guardar selección como combo';
+
+  @override
+  String get nuevoCombo => 'Nuevo combo';
+
+  @override
+  String get comboEligePrimero =>
+      'Elige primero los artículos del combo y luego guárdalo.';
+
+  @override
+  String get guardarComoCombo => 'Guardar como combo';
+
+  @override
+  String get nombreCombo => 'Nombre del combo';
+
+  @override
+  String get nombreComboEjemplo => 'Ej. Combo Básico';
+
+  @override
+  String get nombreComboAyuda => 'Guarda los artículos y cantidades elegidos.';
+
+  @override
+  String get sinArticulosCategoria =>
+      'No hay artículos activos en esta categoría. Agrégalos en Catálogo.';
+
+  @override
+  String restarValor(String que) {
+    return 'Restar $que';
+  }
+
+  @override
+  String sumarValor(String que) {
+    return 'Sumar $que';
+  }
+
+  @override
+  String get contadorCantidad => 'cantidad';
+
+  @override
+  String get contadorDias => 'días';
+
+  @override
+  String get contadorHoras => 'horas';
+
+  @override
+  String get diasEtiqueta => 'Días';
+
+  @override
+  String get horasEtiqueta => 'Horas';
+
+  @override
+  String agregarArticulo(String articulo) {
+    return 'Agregar $articulo';
+  }
+
+  @override
+  String verArticulo(String articulo) {
+    return 'Ver $articulo';
+  }
+
+  @override
+  String subtotalValor(String monto) {
+    return 'Subtotal: $monto';
+  }
+
+  @override
+  String subtotalVolumen(String monto, String porcentaje) {
+    return 'Subtotal: $monto (−$porcentaje % por volumen)';
+  }
+
+  @override
+  String get sinStockDia => 'Sin stock ese día';
+
+  @override
+  String ultimasDia(String cantidad) {
+    return 'Últimas $cantidad ese día';
+  }
+
+  @override
+  String libresDia(String cantidad) {
+    return '$cantidad libres ese día';
+  }
+
+  @override
+  String get sufijoDia => ' / día';
+
+  @override
+  String get sufijoHora => ' / hora';
+
+  @override
+  String get sufijoPaquete => ' / paquete';
+
+  @override
+  String get sufijoUnidad => ' c/u';
+
+  @override
+  String get modalidadPorEvento => 'Por evento';
+
+  @override
+  String get modalidadPorDiaNoche => 'Por día / noche';
+
+  @override
+  String get modalidadPorUnidadPorcion => 'Por unidad / porción';
+
+  @override
+  String get modalidadPorPersona => 'Por persona / platillo';
+
+  @override
+  String get modalidadPaqueteTematico => 'Paquete temático';
+
+  @override
+  String get modalidadPorEventoUnidad => 'Por evento / unidad';
+
+  @override
+  String get modalidadPorJornada => 'Por jornada / noche';
+
+  @override
+  String get modalidadPaqueteOtro => 'Paquete (comida, piscina…)';
+
+  @override
+  String get modalidadPorUnidad => 'Por unidad';
+
+  @override
+  String get modalidadPorDia => 'Por día';
+
+  @override
+  String get modalidadPorHoras => 'Por horas';
+
+  @override
+  String get modalidadPorPaquete => 'Por paquete';
+
+  @override
+  String get eligeElCliente => 'Elige el cliente';
+
+  @override
+  String get buscarNombreTelefono => 'Buscar por nombre o teléfono';
+
+  @override
+  String get crearClienteNuevo => 'Crear cliente nuevo';
+
+  @override
+  String get sinClientesCoinciden => 'No hay clientes que coincidan.';
 }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../datos/modelos/cliente.dart';
 import '../../../logica/clientes.dart';
 import '../../clientes_finanzas/pantallas/pantalla_cliente.dart';
+import '../../../core/textos_app.dart';
 
 /// Hoja inferior para elegir un cliente o crear uno nuevo sin salir del
 /// Cotizador. Devuelve el cliente elegido.
@@ -40,14 +41,14 @@ class _SelectorState extends State<_Selector> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Elige el cliente', style: Theme.of(context).textTheme.titleLarge),
+              Text(context.textos.eligeElCliente, style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 12),
               TextField(
                 key: const ValueKey('buscar-cliente-cotizador'),
                 onChanged: (v) => setState(() => _busqueda = v),
-                decoration: const InputDecoration(
-                  labelText: 'Buscar por nombre o teléfono',
-                  prefixIcon: Icon(Icons.search),
+                decoration: InputDecoration(
+                  labelText: context.textos.buscarNombreTelefono,
+                  prefixIcon: const Icon(Icons.search),
                 ),
               ),
               const SizedBox(height: 8),
@@ -61,12 +62,12 @@ class _SelectorState extends State<_Selector> {
                   if (mensaje != null && context.mounted) Navigator.pop(context);
                 },
                 icon: const Icon(Icons.person_add_alt_1_outlined),
-                label: const Text('Crear cliente nuevo'),
+                label: Text(context.textos.crearClienteNuevo),
               ),
               const SizedBox(height: 8),
               Expanded(
                 child: lista.isEmpty
-                    ? const Center(child: Text('No hay clientes que coincidan.'))
+                    ? Center(child: Text(context.textos.sinClientesCoinciden))
                     : ListView(
                         children: [
                           for (final c in lista)

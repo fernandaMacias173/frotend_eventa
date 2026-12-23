@@ -2794,6 +2794,702 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'{hechas} de {total} listas ({porcentaje} %)'**
   String tareasListas(String hechas, String total, String porcentaje);
+
+  /// No description provided for @nuevaCotizacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva cotización'**
+  String get nuevaCotizacion;
+
+  /// No description provided for @fechaEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha del evento'**
+  String get fechaEvento;
+
+  /// No description provided for @horaServicio.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora de servicio'**
+  String get horaServicio;
+
+  /// No description provided for @horaServicioSinDefinir.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin definir: toca para elegirla'**
+  String get horaServicioSinDefinir;
+
+  /// No description provided for @quitarHoraServicio.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar la hora de servicio'**
+  String get quitarHoraServicio;
+
+  /// No description provided for @sueleIrConEsto.
+  ///
+  /// In es, this message translates to:
+  /// **'Suele ir con esto'**
+  String get sueleIrConEsto;
+
+  /// No description provided for @ventaPromedioArriba.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu venta promedio es {monto}: esta cotización va por encima.'**
+  String ventaPromedioArriba(String monto);
+
+  /// No description provided for @ventaPromedioAbajo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu venta promedio es {monto}. Un complemento puede acercarla.'**
+  String ventaPromedioAbajo(String monto);
+
+  /// No description provided for @maquetaUnaUnidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Se añadió 1 unidad desde la maqueta. Revisa el resumen.'**
+  String get maquetaUnaUnidad;
+
+  /// No description provided for @maquetaUnidades.
+  ///
+  /// In es, this message translates to:
+  /// **'Se añadieron {cantidad} unidades desde la maqueta. Revisa el resumen.'**
+  String maquetaUnidades(String cantidad);
+
+  /// No description provided for @piezasPrecioPropio.
+  ///
+  /// In es, this message translates to:
+  /// **'Piezas con precio propio'**
+  String get piezasPrecioPropio;
+
+  /// No description provided for @precioCadaUno.
+  ///
+  /// In es, this message translates to:
+  /// **'{monto} c/u'**
+  String precioCadaUno(String monto);
+
+  /// No description provided for @precioCadaUnoTope.
+  ///
+  /// In es, this message translates to:
+  /// **'{monto} c/u · tope {tope}'**
+  String precioCadaUnoTope(String monto, String tope);
+
+  /// No description provided for @agotadoEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Agotado'**
+  String get agotadoEtiqueta;
+
+  /// No description provided for @unaUnidadMenos.
+  ///
+  /// In es, this message translates to:
+  /// **'Una unidad menos'**
+  String get unaUnidadMenos;
+
+  /// No description provided for @unaUnidadMas.
+  ///
+  /// In es, this message translates to:
+  /// **'Una unidad más'**
+  String get unaUnidadMas;
+
+  /// No description provided for @agotadoTope.
+  ///
+  /// In es, this message translates to:
+  /// **'Agotado: llegaste al tope'**
+  String get agotadoTope;
+
+  /// No description provided for @quitarDeCotizacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar de la cotización'**
+  String get quitarDeCotizacion;
+
+  /// No description provided for @eligeCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el cliente.'**
+  String get eligeCliente;
+
+  /// No description provided for @eligeFechaEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la fecha del evento.'**
+  String get eligeFechaEvento;
+
+  /// No description provided for @agregaArticulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega al menos un artículo.'**
+  String get agregaArticulo;
+
+  /// No description provided for @revisaDescuento.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el descuento (ej.: 10,50).'**
+  String get revisaDescuento;
+
+  /// No description provided for @totalCambiaEstado.
+  ///
+  /// In es, this message translates to:
+  /// **'Con ese total el pedido pasaría a {estado}. Ya está pagado {monto}: ajusta los artículos o el envío.'**
+  String totalCambiaEstado(String estado, String monto);
+
+  /// No description provided for @cotizacionActualizada.
+  ///
+  /// In es, this message translates to:
+  /// **'Cotización actualizada.'**
+  String get cotizacionActualizada;
+
+  /// No description provided for @cotizacionGuardadaBorrador.
+  ///
+  /// In es, this message translates to:
+  /// **'Cotización guardada como Borrador.'**
+  String get cotizacionGuardadaBorrador;
+
+  /// No description provided for @transporteEnvio.
+  ///
+  /// In es, this message translates to:
+  /// **'Transporte / Envío'**
+  String get transporteEnvio;
+
+  /// No description provided for @sinEnvio.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin envío'**
+  String get sinEnvio;
+
+  /// No description provided for @envioGratisCorto.
+  ///
+  /// In es, this message translates to:
+  /// **'Gratis'**
+  String get envioGratisCorto;
+
+  /// No description provided for @zonaConcepto.
+  ///
+  /// In es, this message translates to:
+  /// **'Zona o concepto'**
+  String get zonaConcepto;
+
+  /// No description provided for @envioMontoInvalido.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el monto del envío (mayor que 0).'**
+  String get envioMontoInvalido;
+
+  /// No description provided for @envioMontoAlto.
+  ///
+  /// In es, this message translates to:
+  /// **'El monto del envío es demasiado alto.'**
+  String get envioMontoAlto;
+
+  /// No description provided for @envioSinConcepto.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el concepto o la zona del envío.'**
+  String get envioSinConcepto;
+
+  /// No description provided for @envioConceptoLargo.
+  ///
+  /// In es, this message translates to:
+  /// **'El concepto admite hasta {maximo} caracteres.'**
+  String envioConceptoLargo(String maximo);
+
+  /// No description provided for @seccionCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'1. Cliente'**
+  String get seccionCliente;
+
+  /// No description provided for @elegirCrearCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir o crear cliente'**
+  String get elegirCrearCliente;
+
+  /// No description provided for @cotizacionPara.
+  ///
+  /// In es, this message translates to:
+  /// **'Cotización para: {cliente}'**
+  String cotizacionPara(String cliente);
+
+  /// No description provided for @quitarCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar cliente'**
+  String get quitarCliente;
+
+  /// No description provided for @seccionFechaLugar.
+  ///
+  /// In es, this message translates to:
+  /// **'2. Fecha y lugar'**
+  String get seccionFechaLugar;
+
+  /// No description provided for @elegirFechaEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir fecha del evento'**
+  String get elegirFechaEvento;
+
+  /// No description provided for @direccionEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección del evento'**
+  String get direccionEvento;
+
+  /// No description provided for @seccionArticulos.
+  ///
+  /// In es, this message translates to:
+  /// **'3. Artículos del catálogo'**
+  String get seccionArticulos;
+
+  /// No description provided for @maquetaVisual.
+  ///
+  /// In es, this message translates to:
+  /// **'Maqueta visual'**
+  String get maquetaVisual;
+
+  /// No description provided for @seccionResumen.
+  ///
+  /// In es, this message translates to:
+  /// **'4. Resumen'**
+  String get seccionResumen;
+
+  /// No description provided for @descuentoGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuento general (opcional)'**
+  String get descuentoGeneral;
+
+  /// No description provided for @subtotalProductos.
+  ///
+  /// In es, this message translates to:
+  /// **'Subtotal productos'**
+  String get subtotalProductos;
+
+  /// No description provided for @descuentoEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuento'**
+  String get descuentoEtiqueta;
+
+  /// No description provided for @totalEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get totalEtiqueta;
+
+  /// No description provided for @notasOpcional.
+  ///
+  /// In es, this message translates to:
+  /// **'Notas (opcional)'**
+  String get notasOpcional;
+
+  /// No description provided for @guardarCambios.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios'**
+  String get guardarCambios;
+
+  /// No description provided for @guardarCotizacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cotización'**
+  String get guardarCotizacion;
+
+  /// No description provided for @cotizacionGuardadaEstado.
+  ///
+  /// In es, this message translates to:
+  /// **'Cotización guardada · {estado}'**
+  String cotizacionGuardadaEstado(String estado);
+
+  /// No description provided for @enviarWhatsapp.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar por WhatsApp'**
+  String get enviarWhatsapp;
+
+  /// No description provided for @verPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver PDF'**
+  String get verPdf;
+
+  /// No description provided for @compartirPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir PDF'**
+  String get compartirPdf;
+
+  /// No description provided for @limiteProduccionAlcanzado.
+  ///
+  /// In es, this message translates to:
+  /// **'Límite de producción alcanzado: ya hay {pedidos} de {limite} pedidos ese día.'**
+  String limiteProduccionAlcanzado(String pedidos, String limite);
+
+  /// No description provided for @stockInsuficiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock insuficiente de \"{articulo}\": quedan {cantidad} disponibles ese día.'**
+  String stockInsuficiente(String articulo, String cantidad);
+
+  /// No description provided for @capacidadSuperada.
+  ///
+  /// In es, this message translates to:
+  /// **'Capacidad superada'**
+  String get capacidadSuperada;
+
+  /// No description provided for @pagoNoRegistradoCapacidad.
+  ///
+  /// In es, this message translates to:
+  /// **'{alerta}\n\nNo se registró el pago para no sobrevender la fecha.'**
+  String pagoNoRegistradoCapacidad(String alerta);
+
+  /// No description provided for @sinClausulasGarantia.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no configuraste cláusulas de garantía: la página 2 saldrá sin ellas.'**
+  String get sinClausulasGarantia;
+
+  /// No description provided for @pdfNoGenerado.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo generar el PDF. Inténtalo de nuevo.'**
+  String get pdfNoGenerado;
+
+  /// No description provided for @estadoNuevo.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado: {estado}.'**
+  String estadoNuevo(String estado);
+
+  /// No description provided for @pagoRegistradoEstado.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago registrado. Estado: {estado}.'**
+  String pagoRegistradoEstado(String estado);
+
+  /// No description provided for @registrarPagoDe.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar pago de {monto}'**
+  String registrarPagoDe(String monto);
+
+  /// No description provided for @comoPagoCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo te pagó el cliente?'**
+  String get comoPagoCliente;
+
+  /// No description provided for @comboInactivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Los artículos de \"{combo}\" ya no están activos en tu catálogo.'**
+  String comboInactivo(String combo);
+
+  /// No description provided for @comboAgregado.
+  ///
+  /// In es, this message translates to:
+  /// **'Se agregó \"{combo}\".'**
+  String comboAgregado(String combo);
+
+  /// No description provided for @comboAgregadoOmitidos.
+  ///
+  /// In es, this message translates to:
+  /// **'Se agregó \"{combo}\". {cantidad} artículo(s) ya no están activos y se omitieron.'**
+  String comboAgregadoOmitidos(String combo, String cantidad);
+
+  /// No description provided for @comboGuardado.
+  ///
+  /// In es, this message translates to:
+  /// **'Combo \"{combo}\" guardado en este teléfono.'**
+  String comboGuardado(String combo);
+
+  /// No description provided for @comboEliminarPregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar \"{combo}\"?'**
+  String comboEliminarPregunta(String combo);
+
+  /// No description provided for @comboEliminarDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo se borra el combo. Tus cotizaciones y tu catálogo no cambian.'**
+  String get comboEliminarDetalle;
+
+  /// No description provided for @botonEliminar.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar'**
+  String get botonEliminar;
+
+  /// No description provided for @comboEliminado.
+  ///
+  /// In es, this message translates to:
+  /// **'Combo eliminado.'**
+  String get comboEliminado;
+
+  /// No description provided for @articuloRetirado.
+  ///
+  /// In es, this message translates to:
+  /// **'artículo retirado'**
+  String get articuloRetirado;
+
+  /// No description provided for @comboMantenPresionado.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantén presionado para eliminarlo.'**
+  String get comboMantenPresionado;
+
+  /// No description provided for @guardarSeleccionCombo.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar selección como combo'**
+  String get guardarSeleccionCombo;
+
+  /// No description provided for @nuevoCombo.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo combo'**
+  String get nuevoCombo;
+
+  /// No description provided for @comboEligePrimero.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige primero los artículos del combo y luego guárdalo.'**
+  String get comboEligePrimero;
+
+  /// No description provided for @guardarComoCombo.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar como combo'**
+  String get guardarComoCombo;
+
+  /// No description provided for @nombreCombo.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del combo'**
+  String get nombreCombo;
+
+  /// No description provided for @nombreComboEjemplo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej. Combo Básico'**
+  String get nombreComboEjemplo;
+
+  /// No description provided for @nombreComboAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Guarda los artículos y cantidades elegidos.'**
+  String get nombreComboAyuda;
+
+  /// No description provided for @sinArticulosCategoria.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay artículos activos en esta categoría. Agrégalos en Catálogo.'**
+  String get sinArticulosCategoria;
+
+  /// No description provided for @restarValor.
+  ///
+  /// In es, this message translates to:
+  /// **'Restar {que}'**
+  String restarValor(String que);
+
+  /// No description provided for @sumarValor.
+  ///
+  /// In es, this message translates to:
+  /// **'Sumar {que}'**
+  String sumarValor(String que);
+
+  /// No description provided for @contadorCantidad.
+  ///
+  /// In es, this message translates to:
+  /// **'cantidad'**
+  String get contadorCantidad;
+
+  /// No description provided for @contadorDias.
+  ///
+  /// In es, this message translates to:
+  /// **'días'**
+  String get contadorDias;
+
+  /// No description provided for @contadorHoras.
+  ///
+  /// In es, this message translates to:
+  /// **'horas'**
+  String get contadorHoras;
+
+  /// No description provided for @diasEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Días'**
+  String get diasEtiqueta;
+
+  /// No description provided for @horasEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Horas'**
+  String get horasEtiqueta;
+
+  /// No description provided for @agregarArticulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar {articulo}'**
+  String agregarArticulo(String articulo);
+
+  /// No description provided for @verArticulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver {articulo}'**
+  String verArticulo(String articulo);
+
+  /// No description provided for @subtotalValor.
+  ///
+  /// In es, this message translates to:
+  /// **'Subtotal: {monto}'**
+  String subtotalValor(String monto);
+
+  /// No description provided for @subtotalVolumen.
+  ///
+  /// In es, this message translates to:
+  /// **'Subtotal: {monto} (−{porcentaje} % por volumen)'**
+  String subtotalVolumen(String monto, String porcentaje);
+
+  /// No description provided for @sinStockDia.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin stock ese día'**
+  String get sinStockDia;
+
+  /// No description provided for @ultimasDia.
+  ///
+  /// In es, this message translates to:
+  /// **'Últimas {cantidad} ese día'**
+  String ultimasDia(String cantidad);
+
+  /// No description provided for @libresDia.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad} libres ese día'**
+  String libresDia(String cantidad);
+
+  /// No description provided for @sufijoDia.
+  ///
+  /// In es, this message translates to:
+  /// **' / día'**
+  String get sufijoDia;
+
+  /// No description provided for @sufijoHora.
+  ///
+  /// In es, this message translates to:
+  /// **' / hora'**
+  String get sufijoHora;
+
+  /// No description provided for @sufijoPaquete.
+  ///
+  /// In es, this message translates to:
+  /// **' / paquete'**
+  String get sufijoPaquete;
+
+  /// No description provided for @sufijoUnidad.
+  ///
+  /// In es, this message translates to:
+  /// **' c/u'**
+  String get sufijoUnidad;
+
+  /// No description provided for @modalidadPorEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'Por evento'**
+  String get modalidadPorEvento;
+
+  /// No description provided for @modalidadPorDiaNoche.
+  ///
+  /// In es, this message translates to:
+  /// **'Por día / noche'**
+  String get modalidadPorDiaNoche;
+
+  /// No description provided for @modalidadPorUnidadPorcion.
+  ///
+  /// In es, this message translates to:
+  /// **'Por unidad / porción'**
+  String get modalidadPorUnidadPorcion;
+
+  /// No description provided for @modalidadPorPersona.
+  ///
+  /// In es, this message translates to:
+  /// **'Por persona / platillo'**
+  String get modalidadPorPersona;
+
+  /// No description provided for @modalidadPaqueteTematico.
+  ///
+  /// In es, this message translates to:
+  /// **'Paquete temático'**
+  String get modalidadPaqueteTematico;
+
+  /// No description provided for @modalidadPorEventoUnidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Por evento / unidad'**
+  String get modalidadPorEventoUnidad;
+
+  /// No description provided for @modalidadPorJornada.
+  ///
+  /// In es, this message translates to:
+  /// **'Por jornada / noche'**
+  String get modalidadPorJornada;
+
+  /// No description provided for @modalidadPaqueteOtro.
+  ///
+  /// In es, this message translates to:
+  /// **'Paquete (comida, piscina…)'**
+  String get modalidadPaqueteOtro;
+
+  /// No description provided for @modalidadPorUnidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Por unidad'**
+  String get modalidadPorUnidad;
+
+  /// No description provided for @modalidadPorDia.
+  ///
+  /// In es, this message translates to:
+  /// **'Por día'**
+  String get modalidadPorDia;
+
+  /// No description provided for @modalidadPorHoras.
+  ///
+  /// In es, this message translates to:
+  /// **'Por horas'**
+  String get modalidadPorHoras;
+
+  /// No description provided for @modalidadPorPaquete.
+  ///
+  /// In es, this message translates to:
+  /// **'Por paquete'**
+  String get modalidadPorPaquete;
+
+  /// No description provided for @eligeElCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el cliente'**
+  String get eligeElCliente;
+
+  /// No description provided for @buscarNombreTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar por nombre o teléfono'**
+  String get buscarNombreTelefono;
+
+  /// No description provided for @crearClienteNuevo.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear cliente nuevo'**
+  String get crearClienteNuevo;
+
+  /// No description provided for @sinClientesCoinciden.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay clientes que coincidan.'**
+  String get sinClientesCoinciden;
 }
 
 class _TextosDelegate extends LocalizationsDelegate<Textos> {

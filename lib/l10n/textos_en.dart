@@ -1593,4 +1593,413 @@ class TextosEn extends Textos {
   String tareasListas(String hechas, String total, String porcentaje) {
     return '$hechas of $total done ($porcentaje %)';
   }
+
+  @override
+  String get nuevaCotizacion => 'New quote';
+
+  @override
+  String get fechaEvento => 'Event date';
+
+  @override
+  String get horaServicio => 'Service time';
+
+  @override
+  String get horaServicioSinDefinir => 'Not set: tap to choose it';
+
+  @override
+  String get quitarHoraServicio => 'Remove the service time';
+
+  @override
+  String get sueleIrConEsto => 'Often goes with this';
+
+  @override
+  String ventaPromedioArriba(String monto) {
+    return 'Your average sale is $monto: this quote is above it.';
+  }
+
+  @override
+  String ventaPromedioAbajo(String monto) {
+    return 'Your average sale is $monto. An add-on could bring it closer.';
+  }
+
+  @override
+  String get maquetaUnaUnidad =>
+      '1 unit was added from the mockup. Check the summary.';
+
+  @override
+  String maquetaUnidades(String cantidad) {
+    return '$cantidad units were added from the mockup. Check the summary.';
+  }
+
+  @override
+  String get piezasPrecioPropio => 'Pieces with their own price';
+
+  @override
+  String precioCadaUno(String monto) {
+    return '$monto each';
+  }
+
+  @override
+  String precioCadaUnoTope(String monto, String tope) {
+    return '$monto each · limit $tope';
+  }
+
+  @override
+  String get agotadoEtiqueta => 'Sold out';
+
+  @override
+  String get unaUnidadMenos => 'One less';
+
+  @override
+  String get unaUnidadMas => 'One more';
+
+  @override
+  String get agotadoTope => 'Sold out: you reached the limit';
+
+  @override
+  String get quitarDeCotizacion => 'Remove from the quote';
+
+  @override
+  String get eligeCliente => 'Choose the client.';
+
+  @override
+  String get eligeFechaEvento => 'Choose the event date.';
+
+  @override
+  String get agregaArticulo => 'Add at least one item.';
+
+  @override
+  String get revisaDescuento => 'Check the discount (e.g. 10.50).';
+
+  @override
+  String totalCambiaEstado(String estado, String monto) {
+    return 'With that total the order would become $estado. $monto is already paid: adjust the items or the delivery.';
+  }
+
+  @override
+  String get cotizacionActualizada => 'Quote updated.';
+
+  @override
+  String get cotizacionGuardadaBorrador => 'Quote saved as Draft.';
+
+  @override
+  String get transporteEnvio => 'Transport / Delivery';
+
+  @override
+  String get sinEnvio => 'No delivery';
+
+  @override
+  String get envioGratisCorto => 'Free';
+
+  @override
+  String get zonaConcepto => 'Area or concept';
+
+  @override
+  String get envioMontoInvalido =>
+      'Enter the delivery amount (greater than 0).';
+
+  @override
+  String get envioMontoAlto => 'The delivery amount is too high.';
+
+  @override
+  String get envioSinConcepto => 'Enter the delivery concept or area.';
+
+  @override
+  String envioConceptoLargo(String maximo) {
+    return 'The concept allows up to $maximo characters.';
+  }
+
+  @override
+  String get seccionCliente => '1. Client';
+
+  @override
+  String get elegirCrearCliente => 'Choose or create a client';
+
+  @override
+  String cotizacionPara(String cliente) {
+    return 'Quote for: $cliente';
+  }
+
+  @override
+  String get quitarCliente => 'Remove client';
+
+  @override
+  String get seccionFechaLugar => '2. Date and place';
+
+  @override
+  String get elegirFechaEvento => 'Choose the event date';
+
+  @override
+  String get direccionEvento => 'Event address';
+
+  @override
+  String get seccionArticulos => '3. Catalog items';
+
+  @override
+  String get maquetaVisual => 'Visual mockup';
+
+  @override
+  String get seccionResumen => '4. Summary';
+
+  @override
+  String get descuentoGeneral => 'General discount (optional)';
+
+  @override
+  String get subtotalProductos => 'Products subtotal';
+
+  @override
+  String get descuentoEtiqueta => 'Discount';
+
+  @override
+  String get totalEtiqueta => 'Total';
+
+  @override
+  String get notasOpcional => 'Notes (optional)';
+
+  @override
+  String get guardarCambios => 'Save changes';
+
+  @override
+  String get guardarCotizacion => 'Save quote';
+
+  @override
+  String cotizacionGuardadaEstado(String estado) {
+    return 'Quote saved · $estado';
+  }
+
+  @override
+  String get enviarWhatsapp => 'Send by WhatsApp';
+
+  @override
+  String get verPdf => 'View PDF';
+
+  @override
+  String get compartirPdf => 'Share PDF';
+
+  @override
+  String limiteProduccionAlcanzado(String pedidos, String limite) {
+    return 'Production limit reached: there are already $pedidos of $limite orders that day.';
+  }
+
+  @override
+  String stockInsuficiente(String articulo, String cantidad) {
+    return 'Not enough stock of \"$articulo\": $cantidad left that day.';
+  }
+
+  @override
+  String get capacidadSuperada => 'Capacity exceeded';
+
+  @override
+  String pagoNoRegistradoCapacidad(String alerta) {
+    return '$alerta\n\nThe payment wasn\'t recorded so the date isn\'t overbooked.';
+  }
+
+  @override
+  String get sinClausulasGarantia =>
+      'You haven\'t set warranty clauses yet: page 2 will be empty.';
+
+  @override
+  String get pdfNoGenerado => 'The PDF couldn\'t be created. Try again.';
+
+  @override
+  String estadoNuevo(String estado) {
+    return 'Status: $estado.';
+  }
+
+  @override
+  String pagoRegistradoEstado(String estado) {
+    return 'Payment recorded. Status: $estado.';
+  }
+
+  @override
+  String registrarPagoDe(String monto) {
+    return 'Record payment of $monto';
+  }
+
+  @override
+  String get comoPagoCliente => 'How did the client pay you?';
+
+  @override
+  String comboInactivo(String combo) {
+    return 'The items in \"$combo\" are no longer active in your catalog.';
+  }
+
+  @override
+  String comboAgregado(String combo) {
+    return '\"$combo\" was added.';
+  }
+
+  @override
+  String comboAgregadoOmitidos(String combo, String cantidad) {
+    return '\"$combo\" was added. $cantidad item(s) are no longer active and were skipped.';
+  }
+
+  @override
+  String comboGuardado(String combo) {
+    return 'Combo \"$combo\" saved on this phone.';
+  }
+
+  @override
+  String comboEliminarPregunta(String combo) {
+    return 'Delete \"$combo\"?';
+  }
+
+  @override
+  String get comboEliminarDetalle =>
+      'Only the combo is deleted. Your quotes and catalog don\'t change.';
+
+  @override
+  String get botonEliminar => 'Delete';
+
+  @override
+  String get comboEliminado => 'Combo deleted.';
+
+  @override
+  String get articuloRetirado => 'removed item';
+
+  @override
+  String get comboMantenPresionado => 'Press and hold to delete it.';
+
+  @override
+  String get guardarSeleccionCombo => 'Save selection as combo';
+
+  @override
+  String get nuevoCombo => 'New combo';
+
+  @override
+  String get comboEligePrimero => 'Choose the combo items first, then save it.';
+
+  @override
+  String get guardarComoCombo => 'Save as combo';
+
+  @override
+  String get nombreCombo => 'Combo name';
+
+  @override
+  String get nombreComboEjemplo => 'E.g. Basic combo';
+
+  @override
+  String get nombreComboAyuda => 'Saves the chosen items and quantities.';
+
+  @override
+  String get sinArticulosCategoria =>
+      'There are no active items in this category. Add them in Catalog.';
+
+  @override
+  String restarValor(String que) {
+    return 'Decrease $que';
+  }
+
+  @override
+  String sumarValor(String que) {
+    return 'Increase $que';
+  }
+
+  @override
+  String get contadorCantidad => 'quantity';
+
+  @override
+  String get contadorDias => 'days';
+
+  @override
+  String get contadorHoras => 'hours';
+
+  @override
+  String get diasEtiqueta => 'Days';
+
+  @override
+  String get horasEtiqueta => 'Hours';
+
+  @override
+  String agregarArticulo(String articulo) {
+    return 'Add $articulo';
+  }
+
+  @override
+  String verArticulo(String articulo) {
+    return 'View $articulo';
+  }
+
+  @override
+  String subtotalValor(String monto) {
+    return 'Subtotal: $monto';
+  }
+
+  @override
+  String subtotalVolumen(String monto, String porcentaje) {
+    return 'Subtotal: $monto (−$porcentaje % volume discount)';
+  }
+
+  @override
+  String get sinStockDia => 'No stock that day';
+
+  @override
+  String ultimasDia(String cantidad) {
+    return 'Last $cantidad that day';
+  }
+
+  @override
+  String libresDia(String cantidad) {
+    return '$cantidad free that day';
+  }
+
+  @override
+  String get sufijoDia => ' / day';
+
+  @override
+  String get sufijoHora => ' / hour';
+
+  @override
+  String get sufijoPaquete => ' / package';
+
+  @override
+  String get sufijoUnidad => ' each';
+
+  @override
+  String get modalidadPorEvento => 'Per event';
+
+  @override
+  String get modalidadPorDiaNoche => 'Per day / night';
+
+  @override
+  String get modalidadPorUnidadPorcion => 'Per unit / portion';
+
+  @override
+  String get modalidadPorPersona => 'Per person / dish';
+
+  @override
+  String get modalidadPaqueteTematico => 'Themed package';
+
+  @override
+  String get modalidadPorEventoUnidad => 'Per event / unit';
+
+  @override
+  String get modalidadPorJornada => 'Per shift / night';
+
+  @override
+  String get modalidadPaqueteOtro => 'Package (food, pool…)';
+
+  @override
+  String get modalidadPorUnidad => 'Per unit';
+
+  @override
+  String get modalidadPorDia => 'Per day';
+
+  @override
+  String get modalidadPorHoras => 'Per hour';
+
+  @override
+  String get modalidadPorPaquete => 'Per package';
+
+  @override
+  String get eligeElCliente => 'Choose the client';
+
+  @override
+  String get buscarNombreTelefono => 'Search by name or phone';
+
+  @override
+  String get crearClienteNuevo => 'Create new client';
+
+  @override
+  String get sinClientesCoinciden => 'No clients match.';
 }
