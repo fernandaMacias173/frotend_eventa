@@ -8,6 +8,7 @@ import '../../../core/tema/colores_contexto.dart';
 import '../../apariencia/widgets/escena_viva.dart';
 import '../../apariencia/widgets/movimiento.dart';
 import '../../../logica/finanzas.dart';
+import '../../../core/textos_app.dart';
 
 /// Barra de lo cobrado repartida en gastos (Coral) y ganancia (Menta), con
 /// una insignia de margen. Nunca depende solo del color: lleva ícono y texto.
@@ -25,17 +26,18 @@ class IndicadorGanancia extends ConsumerWidget {
     final tramoGastos = cobrado <= 0 ? (gastos > 0 ? 1 : 0) : gastos.clamp(0, cobrado);
     final tramoGanancia = cobrado <= 0 ? 0 : (cobrado - tramoGastos).clamp(0, cobrado);
     final margen = r.margenPorcentaje;
+    final t = context.textos;
     final (icono, texto, fondo) = switch (margen) {
-      null when gastos == 0 => (Icons.hourglass_empty, 'Aún sin cobros ni gastos', ColoresEventa.fondo),
-      null => (Icons.trending_down, 'Pérdida: aún sin cobros', ColoresEventa.coral),
-      final m when r.hayPerdida => (Icons.trending_down, 'Pérdida · margen $m %', ColoresEventa.coral),
-      final m => (Icons.trending_up, 'Margen $m %', ColoresEventa.terciario),
+      null when gastos == 0 => (Icons.hourglass_empty, t.sinCobrosNiGastos, ColoresEventa.fondo),
+      null => (Icons.trending_down, t.perdidaSinCobros, ColoresEventa.coral),
+      final m when r.hayPerdida => (Icons.trending_down, t.perdidaMargen('$m'), ColoresEventa.coral),
+      final m => (Icons.trending_up, t.margenEtiqueta('$m'), ColoresEventa.terciario),
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Semantics(
-          label: 'Gastos ${tramoGastos == 0 ? 'sin registrar' : 'registrados'}; $texto',
+          label: tramoGastos == 0 ? t.gastosSinRegistrar(texto) : t.gastosRegistrados(texto),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(999),
             child: SizedBox(

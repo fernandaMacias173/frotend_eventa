@@ -8,6 +8,8 @@ import '../../../core/utilidades/fechas.dart';
 import '../../../datos/modelos/gasto.dart';
 import '../../../logica/finanzas.dart';
 import '../../../logica/perfil_rubro.dart';
+import '../../../core/textos_app.dart';
+import '../textos_clientes.dart';
 
 const _iconos = <String, IconData>{
   TiposGasto.insumo: Icons.shopping_basket_outlined,
@@ -112,12 +114,12 @@ class _FormularioGastoState extends State<_FormularioGasto> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(widget.ayudante ? 'Pago a ayudante' : 'Nuevo gasto', style: textos.titleLarge),
+                Text(widget.ayudante ? context.textos.pagoAyudante : context.textos.nuevoGasto, style: textos.titleLarge),
                 const SizedBox(height: 4),
                 Text(
                   widget.ayudante
-                      ? 'Personal de apoyo para este evento. Se resta de la ganancia.'
-                      : 'Elige la categoría y escribe el detalle. Se resta de la ganancia del evento.',
+                      ? context.textos.ayudaPagoAyudante
+                      : context.textos.ayudaGasto,
                 ),
                 const SizedBox(height: 16),
                 if (!widget.ayudante) ...[
@@ -130,7 +132,7 @@ class _FormularioGastoState extends State<_FormularioGasto> {
                         ChoiceChip(
                           key: ValueKey('gasto-categoria-$i'),
                           avatar: Icon(iconoGasto(c.tipo), size: 18),
-                          label: Text(c.etiqueta),
+                          label: Text(categoriaGasto(context.textos, c.etiqueta)),
                           selected: _categoria == c,
                           onSelected: (_) => setState(() => _categoria = c),
                         ),
@@ -143,8 +145,8 @@ class _FormularioGastoState extends State<_FormularioGasto> {
                     key: const ValueKey('gasto-nombre-ayudante'),
                     controller: _nombre,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(labelText: 'Nombre del ayudante', prefixIcon: Icon(Icons.badge_outlined)),
-                    validator: (v) => ValidacionGasto.nombreAyudante(v ?? ''),
+                    decoration: InputDecoration(labelText: context.textos.nombreAyudante, prefixIcon: const Icon(Icons.badge_outlined)),
+                    validator: (v) => validarNombreAyudante(context.textos, v ?? ''),
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -154,26 +156,26 @@ class _FormularioGastoState extends State<_FormularioGasto> {
                   textCapitalization: TextCapitalization.sentences,
                   maxLength: ValidacionGasto.maxConcepto,
                   decoration: InputDecoration(
-                    labelText: widget.ayudante ? 'Tarea o concepto' : 'Concepto',
-                    hintText: widget.ayudante ? 'Mesero, montaje…' : 'Harina y fondant, flete…',
+                    labelText: widget.ayudante ? context.textos.tareaConcepto : context.textos.conceptoEtiqueta,
+                    hintText: widget.ayudante ? context.textos.tareaEjemplo : context.textos.conceptoEjemplo,
                   ),
                   validator: (v) => widget.ayudante
-                      ? ValidacionGasto.concepto(v ?? '')
-                      : PerfilRubro.validarConcepto(_categoria, v ?? ''),
+                      ? validarConceptoGasto(context.textos, v ?? '')
+                      : validarConceptoConCategoria(context.textos, _categoria, v ?? ''),
                 ),
                 TextFormField(
                   key: const ValueKey('gasto-monto'),
                   controller: _monto,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Monto', prefixText: '\$ '),
-                  validator: (v) => ValidacionGasto.monto(Dinero.aCentavos(v ?? '')),
+                  decoration: InputDecoration(labelText: context.textos.montoEtiqueta, prefixText: '\$ '),
+                  validator: (v) => validarMontoGasto(context.textos, Dinero.aCentavos(v ?? '')),
                 ),
                 const SizedBox(height: 8),
                 ListTile(
                   key: const ValueKey('gasto-fecha'),
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.calendar_today_outlined),
-                  title: const Text('Fecha del gasto'),
+                  title: Text(context.textos.fechaGasto),
                   subtitle: Text(Fechas.larga(_fecha)),
                   onTap: _elegirFecha,
                 ),
@@ -182,7 +184,7 @@ class _FormularioGastoState extends State<_FormularioGasto> {
                   key: const ValueKey('gasto-guardar'),
                   onPressed: _guardar,
                   icon: const Icon(Icons.check),
-                  label: Text(widget.ayudante ? 'Registrar pago' : 'Registrar gasto'),
+                  label: Text(widget.ayudante ? context.textos.registrarPago : context.textos.registrarGasto),
                 ),
               ],
             ),

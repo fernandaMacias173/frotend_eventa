@@ -6,6 +6,7 @@ import '../../../core/tema/colores.dart';
 import '../../../datos/modelos/cliente.dart';
 import '../../../logica/catalogo.dart' show iniciales;
 import 'insignia_categoria.dart';
+import '../../../core/textos_app.dart';
 
 class TarjetaCliente extends StatelessWidget {
   const TarjetaCliente({
@@ -76,28 +77,28 @@ class TarjetaCliente extends StatelessWidget {
                     key: ValueKey('cotizar-${cliente.id}'),
                     onPressed: alCotizar,
                     icon: const Icon(Icons.request_quote_outlined),
-                    label: const Text('Cotizar'),
+                    label: Text(context.textos.accionCotizar),
                   ),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
-                        tooltip: 'WhatsApp a ${cliente.nombre}',
+                        tooltip: context.textos.whatsappA(cliente.nombre),
                         onPressed: alWhatsapp,
                         icon: const Icon(Icons.chat_outlined),
                       ),
                       IconButton(
-                        tooltip: 'Llamar a ${cliente.nombre}',
+                        tooltip: context.textos.llamarA(cliente.nombre),
                         onPressed: alLlamar,
                         icon: const Icon(Icons.call_outlined),
                       ),
                       IconButton(
-                        tooltip: 'Editar ${cliente.nombre}',
+                        tooltip: context.textos.editarA(cliente.nombre),
                         onPressed: alEditar,
                         icon: const Icon(Icons.edit_outlined),
                       ),
                       IconButton(
-                        tooltip: 'Eliminar ${cliente.nombre}',
+                        tooltip: context.textos.eliminarA(cliente.nombre),
                         onPressed: alEliminar,
                         icon: const Icon(Icons.delete_outline),
                       ),

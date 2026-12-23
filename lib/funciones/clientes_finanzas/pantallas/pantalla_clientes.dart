@@ -16,6 +16,7 @@ import '../../../logica/clientes.dart';
 import '../../perfil/widgets/estado_perfil.dart';
 import '../widgets/tarjeta_cliente.dart';
 import 'pantalla_cliente.dart';
+import '../../../core/textos_app.dart';
 
 /// Abre un enlace externo (WhatsApp o marcador). Reemplazable en pruebas.
 final proveedorAbrirEnlace = Provider<Future<bool> Function(Uri)>(
@@ -32,12 +33,14 @@ class PantallaClientes extends ConsumerStatefulWidget {
 }
 
 class _PantallaClientesState extends ConsumerState<PantallaClientes> {
-  static const _filtros = <String?, String>{
-    null: 'Todos',
-    'vip': 'VIP',
-    'recurrente': 'Recurrentes',
-    'nuevo': 'Normales',
-  };
+  static const _filtros = <String?>[null, 'vip', 'recurrente', 'nuevo'];
+
+  String _nombreFiltro(String? f) => switch (f) {
+        'vip' => context.textos.filtroVip,
+        'recurrente' => context.textos.filtroRecurrentes,
+        'nuevo' => context.textos.filtroNormales,
+        _ => context.textos.filtroTodos,
+      };
 
   late Stream<Negocio?> _negocio;
   late Stream<List<Cliente>> _clientes;
@@ -93,19 +96,20 @@ class _PantallaClientesState extends ConsumerState<PantallaClientes> {
   }
 
   Future<void> _eliminar(Cliente cliente) async {
+    final t = context.textos;
     final confirmar = await showDialog<bool>(
       context: context,
       builder: (contexto) => AlertDialog(
-        title: const Text('¿Eliminar cliente?'),
-        content: Text('Se eliminarán los datos de "${cliente.nombre}".'),
+        title: Text(contexto.textos.eliminarClientePregunta),
+        content: Text(contexto.textos.eliminarClienteDetalle(cliente.nombre)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(contexto, false),
-            child: const Text('Cancelar'),
+            child: Text(contexto.textos.botonCancelar),
           ),
           TextButton(
             onPressed: () => Navigator.pop(contexto, true),
-            child: const Text('Eliminar'),
+            child: Text(contexto.textos.botonEliminar),
           ),
         ],
       ),
@@ -115,8 +119,8 @@ class _PantallaClientesState extends ConsumerState<PantallaClientes> {
       final r = await _repo.eliminar(cliente.id);
       _avisar(
         r == ResultadoEscritura.pendiente
-            ? 'Eliminado en el dispositivo. Se sincronizará al volver la conexión.'
-            : 'Cliente eliminado.',
+            ? t.eliminadoDispositivo
+            : t.clienteEliminado,
       );
     } catch (fallo) {
       _avisar(ErroresApp.mensajeFirebase(fallo));
@@ -144,7 +148,7 @@ class _PantallaClientesState extends ConsumerState<PantallaClientes> {
           key: const ValueKey('nuevo-cliente'),
           onPressed: _abrirFormulario,
           icon: const Icon(Icons.person_add_alt_1_outlined),
-          label: const Text('Nuevo'),
+          label: Text(context.textos.botonNuevo),
         ),
         body: StreamBuilder<List<Cliente>>(
           stream: _clientes,
@@ -171,11 +175,11 @@ class _PantallaClientesState extends ConsumerState<PantallaClientes> {
                   alCotizar: () => widget.alCotizar(c),
                   alWhatsapp: () => _abrir(
                     ReglasClientes.enlaceWhatsapp(c.whatsapp),
-                    'No se pudo abrir WhatsApp.',
+                    context.textos.noAbreWhatsappCorto,
                   ),
                   alLlamar: () => _abrir(
                     ReglasClientes.enlaceLlamada(c.whatsapp),
-                    'No se pudo abrir el teléfono.',
+                    context.textos.noAbreTelefono,
                   ),
                   alEditar: () => _abrirFormulario(c),
                   alEliminar: () => _eliminar(c),
@@ -188,12 +192,12 @@ class _PantallaClientesState extends ConsumerState<PantallaClientes> {
                   controller: _busqueda,
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
-                    labelText: 'Buscar por nombre o teléfono',
+                    labelText: context.textos.buscarNombreTelefono,
                     prefixIcon: const Icon(Icons.search),
                     suffixIcon: _busqueda.text.isEmpty
                         ? null
                         : IconButton(
-                            tooltip: 'Limpiar búsqueda',
+                            tooltip: context.textos.limpiarBusqueda,
                             onPressed: () => setState(_busqueda.clear),
                             icon: const Icon(Icons.close),
                           ),
@@ -204,14 +208,14 @@ class _PantallaClientesState extends ConsumerState<PantallaClientes> {
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
-                      for (final f in _filtros.entries)
+                      for (final f in _filtros)
                         Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: ChoiceChip(
-                            key: ValueKey('filtro-cliente-${f.key ?? 'todos'}'),
-                            label: Text(f.value),
-                            selected: _filtro == f.key,
-                            onSelected: (_) => setState(() => _filtro = f.key),
+                            key: ValueKey('filtro-cliente-${f ?? 'todos'}'),
+                            label: Text(_nombreFiltro(f)),
+                            selected: _filtro == f,
+                            onSelected: (_) => setState(() => _filtro = f),
                             selectedColor: ColoresEventa.secundario,
                             checkmarkColor: ColoresEventa.primario,
                           ),
@@ -223,8 +227,8 @@ class _PantallaClientesState extends ConsumerState<PantallaClientes> {
                 if (lista.isEmpty)
                   _Aviso(
                     todos.isEmpty
-                        ? 'Aún no tienes clientes. Toca "Nuevo" para registrar el primero.'
-                        : 'Ningún cliente coincide con la búsqueda o el filtro.',
+                        ? context.textos.sinClientes
+                        : context.textos.sinClientesFiltro,
                   )
                 // Computadora (etapa 6): dos columnas de tarjetas.
                 else if (Escritorio.activo(context) && lista.length > 1)

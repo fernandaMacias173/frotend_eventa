@@ -11,6 +11,8 @@ import '../../../logica/clientes.dart';
 import '../../../logica/ubicacion.dart';
 import '../../agenda/widgets/ubicacion_entrega.dart';
 import '../../apariencia/widgets/fondo_rubro.dart';
+import '../../../core/textos_app.dart';
+import '../textos_clientes.dart';
 
 /// Crear o editar un cliente. Devuelve un mensaje al cerrar.
 class PantallaCliente extends ConsumerStatefulWidget {
@@ -87,10 +89,10 @@ class _PantallaClienteState extends ConsumerState<PantallaCliente> {
       if (!mounted) return;
       Navigator.of(context).pop(
         resultado == ResultadoEscritura.pendiente
-            ? 'Guardado en el dispositivo. Se sincronizará al volver la conexión.'
+            ? context.textos.guardadoDispositivo
             : _editando
-            ? 'Cliente actualizado.'
-            : 'Cliente creado.',
+            ? context.textos.clienteActualizado
+            : context.textos.clienteCreado,
       );
     } catch (fallo) {
       setState(() => _error = ErroresApp.mensajeFirebase(fallo));
@@ -127,7 +129,7 @@ class _PantallaClienteState extends ConsumerState<PantallaCliente> {
   // Ambiente del rubro detrás del formulario (19.7).
   Widget build(BuildContext context) => FondoRubro(child: Scaffold(
     backgroundColor: Colors.transparent,
-    appBar: AppBar(title: Text(_editando ? 'Editar cliente' : 'Nuevo cliente')),
+    appBar: AppBar(title: Text(_editando ? context.textos.editarCliente : context.textos.nuevoCliente)),
     body: SafeArea(
       child: Center(
         child: SingleChildScrollView(
@@ -142,38 +144,38 @@ class _PantallaClienteState extends ConsumerState<PantallaCliente> {
                   _campo(
                     'cliente-nombre',
                     _nombre,
-                    'Nombre completo',
-                    validar: ReglasClientes.validarNombre,
+                    context.textos.nombreCompleto,
+                    validar: (v) => validarNombreCliente(context.textos, v),
                     maximo: ReglasClientes.maxNombre,
                   ),
                   _campo(
                     'cliente-whatsapp',
                     _whatsapp,
-                    'Teléfono / WhatsApp',
-                    validar: ReglasClientes.validarWhatsapp,
+                    context.textos.telefonoWhatsapp,
+                    validar: (v) => validarWhatsappCliente(context.textos, v),
                     teclado: TextInputType.phone,
-                    ayuda: 'Ej.: 0991234567 (se guarda como +593991234567)',
+                    ayuda: context.textos.telefonoAyuda,
                   ),
                   _campo(
                     'cliente-correo',
                     _correo,
-                    'Correo (opcional)',
-                    validar: ReglasClientes.validarCorreo,
+                    context.textos.correoOpcional,
+                    validar: (v) => validarCorreoCliente(context.textos, v),
                     teclado: TextInputType.emailAddress,
                   ),
                   _campo(
                     'cliente-identificacion',
                     _identificacion,
-                    'Cédula o RUC (opcional)',
-                    validar: ReglasClientes.validarIdentificacion,
+                    context.textos.identificacionOpcional,
+                    validar: (v) => validarIdentificacionCliente(context.textos, v),
                     teclado: TextInputType.number,
                   ),
                   _campo(
                     'cliente-direccion',
                     _direccion,
-                    'Dirección o referencia (opcional)',
+                    context.textos.direccionReferenciaOpcional,
                     validar: (v) =>
-                        ReglasClientes.validarLargo(v, ReglasClientes.maxDireccion),
+                        validarLargoCliente(context.textos, v, ReglasClientes.maxDireccion),
                     maximo: ReglasClientes.maxDireccion,
                   ),
                   // F12: punto GPS opcional de la entrega (DERCAS 14.1).
@@ -182,9 +184,9 @@ class _PantallaClienteState extends ConsumerState<PantallaCliente> {
                   _campo(
                     'cliente-notas',
                     _notas,
-                    'Notas (opcional)',
+                    context.textos.notasOpcional,
                     validar: (v) =>
-                        ReglasClientes.validarLargo(v, ReglasClientes.maxNotas),
+                        validarLargoCliente(context.textos, v, ReglasClientes.maxNotas),
                     maximo: ReglasClientes.maxNotas,
                     lineas: 2,
                   ),
@@ -197,16 +199,15 @@ class _PantallaClienteState extends ConsumerState<PantallaCliente> {
                       value: _vipManual,
                       onChanged: _guardando ? null : (v) => setState(() => _vipManual = v),
                       secondary: const Icon(Icons.workspace_premium_outlined),
-                      title: const Text('Cliente VIP'),
+                      title: Text(context.textos.clienteVip),
                       subtitle: Text(_vipManual
-                          ? 'Marcado a mano: siempre será VIP.'
-                          : 'Automático: será VIP con ${widget.umbralVip} eventos confirmados o finalizados '
-                              '(lleva ${widget.cliente?.totalEventos ?? 0}).'),
+                          ? context.textos.vipManual
+                          : context.textos.vipAutomatico('${widget.umbralVip}', '${widget.cliente?.totalEventos ?? 0}')),
                     ),
                   ),
                   // Aviso LOPDP: datos personales bajo responsabilidad del dueño (DERCAS 18).
-                  const Text(
-                    'Registra solo los datos que tu cliente te autorizó a guardar.',
+                  Text(
+                    context.textos.avisoDatosCliente,
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 16),
@@ -216,7 +217,7 @@ class _PantallaClienteState extends ConsumerState<PantallaCliente> {
                   ElevatedButton(
                     key: const ValueKey('guardar-cliente'),
                     onPressed: _guardando ? null : _guardar,
-                    child: Text(_guardando ? 'Guardando…' : 'Guardar'),
+                    child: Text(_guardando ? context.textos.perfilGuardando : context.textos.botonGuardar),
                   ),
                 ],
               ),
