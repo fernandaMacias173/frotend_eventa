@@ -1803,5 +1803,11 @@
   "maquetaSinRecorteSincronizado": "Este artículo no admite recorte sincronizado.",
   "maquetaIdPiezaNoValido": "Id de pieza no válido.",
   "notificacionesCanal": "Recordatorios y eventos",
-  "notificacionesCanalDetalle": "Avisos de eventos próximos, saldos y recordatorios."
+  "notificacionesCanalDetalle": "Avisos de eventos próximos, saldos y recordatorios.",
+  "vozSoloEspanol": "",
+  "@vozSoloEspanol": {
+    "description": "Aviso de DERCAS 19.8: vacío en español (no se muestra); en inglés avisa que la voz y Flexi funcionan en español."
+  },
+  "microfonoAyuda": "Mantén presionado y arrastra para moverlo",
+  "microfonoTooltip": "Flexi, tu asistente"
 }

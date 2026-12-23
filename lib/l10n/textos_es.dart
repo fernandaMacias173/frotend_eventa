@@ -4164,4 +4164,13 @@ class TextosEs extends Textos {
   @override
   String get notificacionesCanalDetalle =>
       'Avisos de eventos próximos, saldos y recordatorios.';
+
+  @override
+  String get vozSoloEspanol => '';
+
+  @override
+  String get microfonoAyuda => 'Mantén presionado y arrastra para moverlo';
+
+  @override
+  String get microfonoTooltip => 'Flexi, tu asistente';
 }

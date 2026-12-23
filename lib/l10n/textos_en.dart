@@ -4149,4 +4149,13 @@ class TextosEn extends Textos {
   @override
   String get notificacionesCanalDetalle =>
       'Notices about upcoming events, balances and reminders.';
+
+  @override
+  String get vozSoloEspanol => 'The voice assistant and Flexi work in Spanish.';
+
+  @override
+  String get microfonoAyuda => 'Press and hold, then drag to move it';
+
+  @override
+  String get microfonoTooltip => 'Flexi, your assistant';
 }

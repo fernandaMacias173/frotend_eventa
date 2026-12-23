@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/textos_app.dart';
 import '../../core/tema/colores.dart';
 import '../../core/utilidades/errores.dart';
 import '../../core/utilidades/fechas.dart';
@@ -265,6 +266,18 @@ class _PanelAsistenteState extends ConsumerState<PanelAsistente> {
               ),
             ]),
           ),
+          // DERCAS 19.8: la voz y Flexi entienden y responden en español; con
+          // la app en inglés se avisa (en español el texto está vacío).
+          if (context.textos.vozSoloEspanol.isNotEmpty)
+            Padding(
+              key: const ValueKey('flexi-solo-espanol'),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Row(children: [
+                const Icon(Icons.translate, size: 18),
+                const SizedBox(width: 8),
+                Expanded(child: Text(context.textos.vozSoloEspanol, style: textos.bodySmall)),
+              ]),
+            ),
           if (_sinRed)
             Padding(
               key: const ValueKey('flexi-sin-red'),

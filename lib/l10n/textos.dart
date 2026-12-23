@@ -7143,6 +7143,24 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Avisos de eventos próximos, saldos y recordatorios.'**
   String get notificacionesCanalDetalle;
+
+  /// Aviso de DERCAS 19.8: vacío en español (no se muestra); en inglés avisa que la voz y Flexi funcionan en español.
+  ///
+  /// In es, this message translates to:
+  /// **''**
+  String get vozSoloEspanol;
+
+  /// No description provided for @microfonoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantén presionado y arrastra para moverlo'**
+  String get microfonoAyuda;
+
+  /// No description provided for @microfonoTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Flexi, tu asistente'**
+  String get microfonoTooltip;
 }
 
 class _TextosDelegate extends LocalizationsDelegate<Textos> {
