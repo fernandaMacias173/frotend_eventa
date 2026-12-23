@@ -21,6 +21,8 @@ import '../../cotizador/proforma_pdf.dart';
 import '../widgets/lienzo_tarjeta_estado.dart';
 import '../../../core/textos_app.dart';
 import '../textos_catalogo.dart';
+import '../../../core/idioma.dart';
+import '../../cotizador/widgets/selector_idioma_documento.dart';
 import '../../cotizador/textos_cotizador.dart';
 
 /// Tarjetas 1:1 para Estados de WhatsApp (DERCAS 12.4, RF-08, F11): tres
@@ -48,6 +50,9 @@ class _GeneradorState extends ConsumerState<_Generador> {
   final _lienzo = GlobalKey();
   var _tipo = TipoTarjeta.ultimosCupos;
   var _plantilla = PlantillaTarjeta.menta;
+
+  /// Idioma de la tarjeta (DERCAS 19.8): arranca en el de la app, no se guarda.
+  String _idioma = IdiomaActual.codigo;
   List<String>? _elegidos;
   Uint8List? _logo;
   var _compartiendo = false;
@@ -188,6 +193,8 @@ class _GeneradorState extends ConsumerState<_Generador> {
                 ),
             ]),
             const SizedBox(height: Medidas.espacioM),
+            SelectorIdiomaDocumento(idioma: _idioma, alCambiar: (i) => setState(() => _idioma = i)),
+            const SizedBox(height: Medidas.espacioS),
             Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 320),
@@ -209,6 +216,7 @@ class _GeneradorState extends ConsumerState<_Generador> {
                           dias: dias,
                           items: items,
                           logo: _logo,
+                          idioma: _idioma,
                         ),
                       ),
                     ),

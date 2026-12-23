@@ -4263,4 +4263,87 @@ class TextosEs extends Textos {
 
   @override
   String get pdfSaldo => 'SALDO PENDIENTE';
+
+  @override
+  String get docCintaAgenda => 'AGENDA ABIERTA';
+
+  @override
+  String get docCintaPromocion => 'PROMOCIÓN';
+
+  @override
+  String get docCintaAviso => 'AVISO IMPORTANTE';
+
+  @override
+  String get docSubtituloAgenda => 'Reserva tu fecha con anticipación';
+
+  @override
+  String get docSubtituloPromocion => 'Catálogo destacado';
+
+  @override
+  String get docSubtituloAviso => 'Toma nota de estas fechas';
+
+  @override
+  String get docCintaNoDisponible => 'FECHAS NO DISPONIBLES';
+
+  @override
+  String get docTitularNoDisponible => 'Agenda completa';
+
+  @override
+  String get docFraseNoDisponible =>
+      'Gracias por preferirnos. Escríbenos para otras fechas.';
+
+  @override
+  String get docCintaUltimosCupos => 'ÚLTIMOS CUPOS';
+
+  @override
+  String get docTitularUltimosCupos => '¡Quedan pocas fechas!';
+
+  @override
+  String get docFraseUltimosCupos => '¡Reserva antes de que se llenen!';
+
+  @override
+  String get docCintaSemana => 'ESTA SEMANA';
+
+  @override
+  String get docTitularSemana => 'Lo mejor de la semana';
+
+  @override
+  String get docFraseSemana => 'Pide el tuyo por WhatsApp';
+
+  @override
+  String get docEscribenos => 'Escríbenos por WhatsApp';
+
+  @override
+  String get docUltimosCupos => 'Últimos cupos';
+
+  @override
+  String get docAgotado => 'Agotado';
+
+  @override
+  String docPagina(String actual, String total) {
+    return 'Página $actual de $total';
+  }
+
+  @override
+  String get docSinProductos => 'No hay productos seleccionados.';
+
+  @override
+  String get docTrabajos => 'Trabajos realizados';
+
+  @override
+  String get docPortafolio => 'Portafolio';
+
+  @override
+  String docVigencia(String fecha) {
+    return 'Precios vigentes al $fecha';
+  }
+
+  @override
+  String get docTituloCatalogo => 'Catálogo de productos y servicios';
+
+  @override
+  String get docTemporadaDefecto => 'Temporada de celebraciones';
+
+  @override
+  String get docSaludoDefecto => '¡Celebremos juntos!';
 }

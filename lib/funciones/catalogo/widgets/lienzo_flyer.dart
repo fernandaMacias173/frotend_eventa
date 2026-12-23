@@ -4,7 +4,12 @@ import 'dart:typed_data';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../../core/idioma.dart';
 import '../../../core/tema/colores.dart';
+import '../../../core/textos_app.dart';
+import '../../../l10n/textos.dart';
+import '../../apariencia/widgets/textos_apariencia.dart';
+import '../textos_documentos.dart';
 import '../../../core/tema/medidas.dart';
 import '../../../logica/apariencia.dart';
 import '../../../logica/catalogo.dart' show iniciales;
@@ -31,7 +36,11 @@ class LienzoFlyer extends StatelessWidget {
     this.fechas = '',
     this.temporada,
     this.logo,
+    this.idioma,
   });
+
+  /// Idioma de los textos fijos (DERCAS 19.8); por defecto el de la app.
+  final String? idioma;
 
   final PlantillaFlyer plantilla;
   final TipoAnuncio tipo;
@@ -72,7 +81,11 @@ class LienzoFlyer extends StatelessWidget {
       );
 
   @override
-  Widget build(BuildContext context) => MediaQuery.withNoTextScaling(
+  Widget build(BuildContext context) => IdiomaActual.enIdioma(idioma ?? IdiomaActual.codigo, () => _construir(context));
+
+  Textos get _t => textosActuales;
+
+  Widget _construir(BuildContext context) => MediaQuery.withNoTextScaling(
         child: SizedBox(
           width: Flyers.anchoLogico,
           height: Flyers.altoLogico,
@@ -100,7 +113,7 @@ class LienzoFlyer extends StatelessWidget {
                   Text(eslogan, maxLines: 2, overflow: TextOverflow.ellipsis, style: _estilo(22, peso: FontWeight.w700, alto: 1.15)),
                   const SizedBox(height: Medidas.espacioXs),
                   Text(
-                    fechas.isNotEmpty ? fechas : tipo.subtitulo,
+                    fechas.isNotEmpty ? fechas : subtituloAnuncio(_t, tipo),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: _estilo(11.5, peso: fechas.isNotEmpty ? FontWeight.w700 : FontWeight.w500),
@@ -153,7 +166,7 @@ class LienzoFlyer extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(color: ColoresEventa.terciario, borderRadius: BorderRadius.circular(Medidas.radioChip)),
-            child: Text(temporada!.saludo, style: _estilo(8, peso: FontWeight.w700, color: ColoresEventa.primario)),
+            child: Text(temporada!.saludoTraducido(_t), style: _estilo(8, peso: FontWeight.w700, color: ColoresEventa.primario)),
           ),
       ]);
 
@@ -174,7 +187,7 @@ class LienzoFlyer extends StatelessWidget {
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 const Icon(Icons.auto_awesome, size: 12, color: ColoresEventa.primario),
                 const SizedBox(width: 6),
-                Text(tipo.cinta, style: _estilo(12, peso: FontWeight.w700, color: ColoresEventa.primario, espaciado: 2.5)),
+                Text(cintaAnuncio(_t, tipo), style: _estilo(12, peso: FontWeight.w700, color: ColoresEventa.primario, espaciado: 2.5)),
                 const SizedBox(width: 6),
                 const Icon(Icons.auto_awesome, size: 12, color: ColoresEventa.primario),
               ]),
@@ -256,7 +269,7 @@ class LienzoFlyer extends StatelessWidget {
           const Icon(Icons.chat_rounded, size: 14, color: ColoresEventa.primario),
           const SizedBox(width: 6),
           Text(
-            telefono.isEmpty ? 'Escríbenos por WhatsApp' : 'WhatsApp $telefono',
+            contactoWhatsapp(_t, telefono),
             style: _estilo(11, peso: FontWeight.w700, color: ColoresEventa.primario),
           ),
         ]),

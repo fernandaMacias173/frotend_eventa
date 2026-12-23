@@ -9,8 +9,8 @@ class _Temporada {
   const _Temporada(this.d);
   final _Datos d;
 
-  String get _etiqueta => d.temporada?.nombre ?? 'Temporada de celebraciones';
-  String get _saludo => d.temporada?.saludo ?? '¡Celebremos juntos!';
+  String get _etiqueta => d.temporada?.nombreTraducido(textosActuales) ?? textosActuales.docTemporadaDefecto;
+  String get _saludo => d.temporada?.saludoTraducido(textosActuales) ?? textosActuales.docSaludoDefecto;
 
   pw.Widget _motivo(double x, double y, double tam, PdfColor color) => pw.Positioned(
         left: x,
