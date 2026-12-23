@@ -3974,4 +3974,179 @@ class TextosEn extends Textos {
   @override
   String get authLogoSemantica =>
       'EventaFlex logo. Activate to see the burst balloon';
+
+  @override
+  String get errorSinPermiso => 'You don\'t have permission to do this.';
+
+  @override
+  String get errorSinConexion =>
+      'No internet connection. Check your network and try again.';
+
+  @override
+  String get errorGuardar =>
+      'Something went wrong while saving the data. Try again.';
+
+  @override
+  String get errorGeneral => 'Something went wrong. Try again.';
+
+  @override
+  String get errorCorreoEnUso =>
+      'That email is already registered. Sign in or recover your password.';
+
+  @override
+  String get errorCorreoFormato => 'The email doesn\'t have a valid format.';
+
+  @override
+  String get errorContrasenaDebil =>
+      'The password is too weak. Use at least 6 characters.';
+
+  @override
+  String get errorCredenciales => 'Incorrect email or password.';
+
+  @override
+  String get errorCuentaDeshabilitada =>
+      'This account is disabled. Contact support.';
+
+  @override
+  String get errorDemasiadosIntentos =>
+      'Too many attempts. Wait a moment and try again.';
+
+  @override
+  String get errorRegistroDeshabilitado =>
+      'Sign-up with email and password isn\'t enabled.';
+
+  @override
+  String get errorAutenticacion =>
+      'Something went wrong while signing in. Try again.';
+
+  @override
+  String get logoVacia => 'The image is empty.';
+
+  @override
+  String get logoNoAbre =>
+      'We couldn\'t open that photo. Try another one or take a screenshot of it.';
+
+  @override
+  String get logoNoSube =>
+      'Couldn\'t upload the image. Check your internet connection and try again.';
+
+  @override
+  String get logoNoValida =>
+      'The image isn\'t valid. Choose another one in JPG or PNG format.';
+
+  @override
+  String get logoSinRespuesta =>
+      'The image service didn\'t respond. Try again later.';
+
+  @override
+  String get logoDireccionNoValida =>
+      'The image service returned an invalid address.';
+
+  @override
+  String get perfilRevisaDatos => 'Check the profile details.';
+
+  @override
+  String get perfilLogoNoValido => 'The logo address isn\'t valid.';
+
+  @override
+  String get portafolioNoExiste => 'The work no longer exists.';
+
+  @override
+  String get imagenNoConfigurado => 'The image service isn\'t set up.';
+
+  @override
+  String get imagenRutaNoValida => 'Invalid image path.';
+
+  @override
+  String get sesionTerminada => 'Your session ended. Sign in again.';
+
+  @override
+  String get imagenSinPermiso =>
+      'You don\'t have permission to view or save this image.';
+
+  @override
+  String get imagenCuentaEliminando =>
+      'Your account is being deleted: images are no longer saved.';
+
+  @override
+  String get imagenPesada => 'The image is too large (maximum 1 MB).';
+
+  @override
+  String get imagenNoValida => 'The file isn\'t a valid image.';
+
+  @override
+  String get imagenSinRespuesta =>
+      'The image service didn\'t respond. Try again.';
+
+  @override
+  String get borradoEnCurso =>
+      'The deletion is in progress and your account is locked for changes. Try again in a few minutes to finish it.';
+
+  @override
+  String get borradoNoConfigurado => 'Full deletion isn\'t set up.';
+
+  @override
+  String borradoSinConexion(String enCurso) {
+    return 'No connection to the deletion service. $enCurso';
+  }
+
+  @override
+  String get borradoConfirma =>
+      'Confirm your password again and try once more.';
+
+  @override
+  String borradoNoPermitido(String correo) {
+    return 'This account can\'t be deleted from the app. Write to us at $correo.';
+  }
+
+  @override
+  String get bloqueoConfirmaIdentidad =>
+      'Confirm your identity to turn on the lock';
+
+  @override
+  String get bloqueoNoGuardado =>
+      'Couldn\'t save it on the phone. It will apply only to this session.';
+
+  @override
+  String get bloqueoFinanzas => 'Unlock your finances';
+
+  @override
+  String get bloqueoApp => 'Unlock EventaFlex';
+
+  @override
+  String get bloqueoCancelado => 'Your identity wasn\'t confirmed. Try again.';
+
+  @override
+  String get bloqueoSinBiometria =>
+      'This phone doesn\'t have a fingerprint or PIN set up. Turn it on in the phone settings.';
+
+  @override
+  String get bloqueoError => 'Couldn\'t use the phone lock. Try again.';
+
+  @override
+  String get fotoDebeSerJpg =>
+      'The photo must be JPG. Choose another photo or take it with the camera.';
+
+  @override
+  String get fotoPesada =>
+      'The photo is too large (maximum 1 MB). Choose another photo.';
+
+  @override
+  String maquetaTopeImagenes(String maximo) {
+    return 'You reached the maximum of $maximo images between pieces and cutouts. Delete one to save another.';
+  }
+
+  @override
+  String get maquetaSinRecorteSincronizado =>
+      'This item doesn\'t support a synced cutout.';
+
+  @override
+  String get maquetaIdPiezaNoValido => 'Invalid piece id.';
+
+  @override
+  String get notificacionesCanal => 'Reminders and events';
+
+  @override
+  String get notificacionesCanalDetalle =>
+      'Notices about upcoming events, balances and reminders.';
 }

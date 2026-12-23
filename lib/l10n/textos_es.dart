@@ -3986,4 +3986,182 @@ class TextosEs extends Textos {
   @override
   String get authLogoSemantica =>
       'Logo de EventaFlex. Activar para ver el globo explotado';
+
+  @override
+  String get errorSinPermiso => 'No tienes permiso para realizar esta acción.';
+
+  @override
+  String get errorSinConexion =>
+      'Sin conexión a internet. Verifica tu red e inténtalo de nuevo.';
+
+  @override
+  String get errorGuardar =>
+      'Ocurrió un error al guardar los datos. Inténtalo de nuevo.';
+
+  @override
+  String get errorGeneral => 'Ocurrió un error. Inténtalo de nuevo.';
+
+  @override
+  String get errorCorreoEnUso =>
+      'Ese correo ya está registrado. Inicia sesión o recupera tu contraseña.';
+
+  @override
+  String get errorCorreoFormato => 'El correo no tiene un formato válido.';
+
+  @override
+  String get errorContrasenaDebil =>
+      'La contraseña es muy débil. Usa al menos 6 caracteres.';
+
+  @override
+  String get errorCredenciales => 'Correo o contraseña incorrectos.';
+
+  @override
+  String get errorCuentaDeshabilitada =>
+      'Esta cuenta está deshabilitada. Contacta soporte.';
+
+  @override
+  String get errorDemasiadosIntentos =>
+      'Demasiados intentos. Espera un momento e inténtalo de nuevo.';
+
+  @override
+  String get errorRegistroDeshabilitado =>
+      'El registro con correo y contraseña no está habilitado.';
+
+  @override
+  String get errorAutenticacion =>
+      'Ocurrió un error de autenticación. Inténtalo de nuevo.';
+
+  @override
+  String get logoVacia => 'La imagen está vacía.';
+
+  @override
+  String get logoNoAbre =>
+      'No pudimos abrir esa foto. Prueba con otra o toma una captura de pantalla de ella.';
+
+  @override
+  String get logoNoSube =>
+      'No se pudo subir la imagen. Revisa tu conexión a internet e inténtalo de nuevo.';
+
+  @override
+  String get logoNoValida =>
+      'La imagen no es válida. Elige otra en formato JPG o PNG.';
+
+  @override
+  String get logoSinRespuesta =>
+      'El servicio de imágenes no respondió. Inténtalo más tarde.';
+
+  @override
+  String get logoDireccionNoValida =>
+      'El servicio de imágenes devolvió una dirección no válida.';
+
+  @override
+  String get perfilRevisaDatos => 'Revisa los datos del perfil.';
+
+  @override
+  String get perfilLogoNoValido => 'La dirección del logo no es válida.';
+
+  @override
+  String get portafolioNoExiste => 'El trabajo ya no existe.';
+
+  @override
+  String get imagenNoConfigurado =>
+      'El servicio de imágenes no está configurado.';
+
+  @override
+  String get imagenRutaNoValida => 'Ruta de imagen no válida.';
+
+  @override
+  String get sesionTerminada => 'Tu sesión terminó. Vuelve a iniciar sesión.';
+
+  @override
+  String get imagenSinPermiso =>
+      'No tienes permiso para ver o guardar esta imagen.';
+
+  @override
+  String get imagenCuentaEliminando =>
+      'Tu cuenta se está eliminando: ya no se guardan imágenes.';
+
+  @override
+  String get imagenPesada => 'La imagen es muy pesada (máximo 1 MB).';
+
+  @override
+  String get imagenNoValida => 'El archivo no es una imagen válida.';
+
+  @override
+  String get imagenSinRespuesta =>
+      'El servicio de imágenes no respondió. Inténtalo de nuevo.';
+
+  @override
+  String get borradoEnCurso =>
+      'El borrado quedó en curso y tu cuenta está bloqueada para cambios. Vuelve a intentarlo en unos minutos para terminarlo.';
+
+  @override
+  String get borradoNoConfigurado => 'Borrado total no configurado.';
+
+  @override
+  String borradoSinConexion(String enCurso) {
+    return 'Sin conexión con el servicio de borrado. $enCurso';
+  }
+
+  @override
+  String get borradoConfirma =>
+      'Confirma de nuevo tu contraseña e inténtalo otra vez.';
+
+  @override
+  String borradoNoPermitido(String correo) {
+    return 'No se puede eliminar esta cuenta desde la app. Escríbenos a $correo.';
+  }
+
+  @override
+  String get bloqueoConfirmaIdentidad =>
+      'Confirma tu identidad para activar el bloqueo';
+
+  @override
+  String get bloqueoNoGuardado =>
+      'No se pudo guardar en el teléfono. Se aplicará solo en esta sesión.';
+
+  @override
+  String get bloqueoFinanzas => 'Desbloquea tus finanzas';
+
+  @override
+  String get bloqueoApp => 'Desbloquea EventaFlex';
+
+  @override
+  String get bloqueoCancelado =>
+      'No se confirmó tu identidad. Inténtalo de nuevo.';
+
+  @override
+  String get bloqueoSinBiometria =>
+      'Este teléfono no tiene huella ni PIN configurado. Actívalo en los ajustes del teléfono.';
+
+  @override
+  String get bloqueoError =>
+      'No se pudo usar el bloqueo del teléfono. Inténtalo de nuevo.';
+
+  @override
+  String get fotoDebeSerJpg =>
+      'La foto debe ser JPG. Elige otra foto o tómala con la cámara.';
+
+  @override
+  String get fotoPesada =>
+      'La foto es muy pesada (máximo 1 MB). Elige otra foto.';
+
+  @override
+  String maquetaTopeImagenes(String maximo) {
+    return 'Llegaste al máximo de $maximo imágenes entre piezas y recortes. Borra alguna para guardar otra.';
+  }
+
+  @override
+  String get maquetaSinRecorteSincronizado =>
+      'Este artículo no admite recorte sincronizado.';
+
+  @override
+  String get maquetaIdPiezaNoValido => 'Id de pieza no válido.';
+
+  @override
+  String get notificacionesCanal => 'Recordatorios y eventos';
+
+  @override
+  String get notificacionesCanalDetalle =>
+      'Avisos de eventos próximos, saldos y recordatorios.';
 }

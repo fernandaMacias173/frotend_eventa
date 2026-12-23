@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'textos_app.dart';
+
 /// Qué funciones existen en el dispositivo actual (App Web, DERCAS 5.1, v2.30).
 /// Las pantallas preguntan aquí en lugar de revisar `kIsWeb` por su cuenta,
 /// y las pruebas pueden simular la web en el teléfono.
@@ -38,4 +40,4 @@ const sincronizacionActiva = bool.fromEnvironment('EVENTAFLEX_SINCRONIZACION');
 final proveedorCapacidades = Provider<Capacidades>((ref) => const Capacidades());
 
 /// Texto común de lo que todavía está solo en el teléfono.
-const textoSoloTelefono = 'Por ahora esto está solo en la app de tu teléfono.';
+String get textoSoloTelefono => textosActuales.soloAppTelefono;

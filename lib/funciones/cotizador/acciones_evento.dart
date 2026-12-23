@@ -24,7 +24,7 @@ void avisar(BuildContext context, String mensaje) {
 }
 
 String mensajeEscritura(ResultadoEscritura r, String ok) => r == ResultadoEscritura.pendiente
-    ? 'Guardado en el dispositivo. Se sincronizará al volver la conexión.'
+    ? textosActuales.guardadoDispositivo
     : ok;
 
 /// Genera la proforma y la comparte o previsualiza (DERCAS 13, < 3 s).

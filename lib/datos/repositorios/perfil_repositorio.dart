@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/textos_app.dart';
 import '../../logica/acceso_offline.dart';
 import '../../logica/logo_negocio.dart';
 import '../../logica/validacion_perfil.dart';
@@ -17,7 +18,7 @@ abstract class PerfilRepositorio {
 
 /// Lista cerrada: nunca serializar todo Negocio para editar el perfil.
 Map<String, Object> camposActualizacionPerfil(CambiosPerfil cambios) {
-  if (!cambios.valido) throw ArgumentError('Revisa los datos del perfil.');
+  if (!cambios.valido) throw ArgumentError(textosActuales.perfilRevisaDatos);
   return {
     'nombre': cambios.nombre.trim(),
     'telefono': cambios.telefono.trim(),
@@ -101,7 +102,7 @@ class PerfilRepositorioFirebase implements PerfilRepositorio {
   @override
   Future<void> guardarLogo(String url) {
     if (!LogoNegocio.urlValida(url, _uid)) {
-      throw ArgumentError('La dirección del logo no es válida.');
+      throw ArgumentError(textosActuales.perfilLogoNoValido);
     }
     return _actualizar({
       'logoPath': url,

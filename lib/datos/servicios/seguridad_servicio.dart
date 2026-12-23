@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 
 import '../../core/plataforma.dart';
+import '../../core/textos_app.dart';
 import 'operacion_local.dart';
 
 enum ResultadoBloqueo { aprobado, cancelado, noDisponible, error }
@@ -140,19 +141,19 @@ class ControladorSeguridad extends Notifier<EstadoSeguridad> {
   Future<String?> cambiar({bool? bloqueoApp, bool? bloqueoFinanzas}) async {
     final activa = bloqueoApp == true || bloqueoFinanzas == true;
     if (activa) {
-      final r = await ref.read(proveedorServicioBiometrico).autenticar('Confirma tu identidad para activar el bloqueo');
+      final r = await ref.read(proveedorServicioBiometrico).autenticar(textosActuales.bloqueoConfirmaIdentidad);
       if (r != ResultadoBloqueo.aprobado) return mensaje(r);
     }
     final ok = await _guardar(state.preferencias.copiar(bloqueoApp: bloqueoApp, bloqueoFinanzas: bloqueoFinanzas));
     if (activa) state = state.copiar(appAbierta: true, finanzasAbiertas: true);
-    return ok ? null : 'No se pudo guardar en el teléfono. Se aplicará solo en esta sesión.';
+    return ok ? null : textosActuales.bloqueoNoGuardado;
   }
 
   /// Pide huella o PIN. Devuelve null si se abrió o el motivo si no.
   Future<String?> desbloquear({required bool finanzas}) async {
     final r = await ref
         .read(proveedorServicioBiometrico)
-        .autenticar(finanzas ? 'Desbloquea tus finanzas' : 'Desbloquea EventaFlex');
+        .autenticar(finanzas ? textosActuales.bloqueoFinanzas : textosActuales.bloqueoApp);
     if (r != ResultadoBloqueo.aprobado) return mensaje(r);
     // Abrir la app con huella también abre las finanzas en esta sesión.
     state = state.copiar(appAbierta: true, finanzasAbiertas: true);
@@ -172,10 +173,9 @@ class ControladorSeguridad extends Notifier<EstadoSeguridad> {
 
   static String mensaje(ResultadoBloqueo r) => switch (r) {
         ResultadoBloqueo.aprobado => '',
-        ResultadoBloqueo.cancelado => 'No se confirmó tu identidad. Inténtalo de nuevo.',
-        ResultadoBloqueo.noDisponible =>
-          'Este teléfono no tiene huella ni PIN configurado. Actívalo en los ajustes del teléfono.',
-        ResultadoBloqueo.error => 'No se pudo usar el bloqueo del teléfono. Inténtalo de nuevo.',
+        ResultadoBloqueo.cancelado => textosActuales.bloqueoCancelado,
+        ResultadoBloqueo.noDisponible => textosActuales.bloqueoSinBiometria,
+        ResultadoBloqueo.error => textosActuales.bloqueoError,
       };
 }
 

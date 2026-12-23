@@ -7,6 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/textos_app.dart';
+
 /// Borrado total de la cuenta (DERCAS 18 y 22.1 `Eliminaciones`, tarea B4).
 ///
 /// Lo ejecuta el Worker de Cloudflare (decisión 2026-12-06, opción a): datos
@@ -56,9 +58,7 @@ class EliminacionWorker implements EliminacionCuenta {
   final int maxFallosSeguidos;
   final Duration espera;
 
-  static const _enCurso =
-      'El borrado quedó en curso y tu cuenta está bloqueada para cambios. Vuelve a intentarlo en unos minutos '
-      'para terminarlo.';
+  static String get _enCurso => textosActuales.borradoEnCurso;
 
   @override
   bool get disponible {
@@ -68,11 +68,11 @@ class EliminacionWorker implements EliminacionCuenta {
 
   @override
   Future<void> solicitar() async {
-    if (!disponible) throw UnsupportedError('Borrado total no configurado.');
+    if (!disponible) throw UnsupportedError(textosActuales.borradoNoConfigurado);
     // Token renovado tras la reautenticación: el Worker exige auth_time reciente.
     // Se usa el mismo en todas las llamadas (tras borrar Auth ya no se renueva).
     final token = await obtenerToken();
-    if (token == null) throw const ErrorEliminacion('Tu sesión terminó. Vuelve a iniciar sesión.');
+    if (token == null) throw ErrorEliminacion(textosActuales.sesionTerminada);
     final url = _base!.replace(path: '/cuenta/eliminar');
     var fallos = 0;
     for (var i = 0; i < maxLlamadas; i++) {
@@ -83,7 +83,7 @@ class EliminacionWorker implements EliminacionCuenta {
             .timeout(const Duration(seconds: 30));
       } catch (_) {
         if (++fallos >= maxFallosSeguidos) {
-          throw const ErrorEliminacion('Sin conexión con el servicio de borrado. $_enCurso');
+          throw ErrorEliminacion(textosActuales.borradoSinConexion(_enCurso));
         }
         await Future<void>.delayed(espera);
         continue;
@@ -98,18 +98,16 @@ class EliminacionWorker implements EliminacionCuenta {
         continue; // en_proceso: siguiente lote.
       }
       if (r.statusCode == 401) {
-        throw const ErrorEliminacion('Confirma de nuevo tu contraseña e inténtalo otra vez.');
+        throw ErrorEliminacion(textosActuales.borradoConfirma);
       }
       if (r.statusCode == 403) {
-        throw const ErrorEliminacion(
-          'No se puede eliminar esta cuenta desde la app. Escríbenos a soporteeventaflex@gmail.com.',
-        );
+        throw ErrorEliminacion(textosActuales.borradoNoPermitido('soporteeventaflex@gmail.com'));
       }
       // 409 (otra llamada avanzó), 5xx o límites del servicio: reintentar.
-      if (r.statusCode != 409 && ++fallos >= maxFallosSeguidos) throw const ErrorEliminacion(_enCurso);
+      if (r.statusCode != 409 && ++fallos >= maxFallosSeguidos) throw ErrorEliminacion(_enCurso);
       await Future<void>.delayed(espera);
     }
-    throw const ErrorEliminacion(_enCurso);
+    throw ErrorEliminacion(_enCurso);
   }
 
   static String? _estado(String cuerpo) {

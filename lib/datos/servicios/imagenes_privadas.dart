@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import '../../core/textos_app.dart';
 import 'eliminacion_cuenta.dart' show urlWorkerEventaFlex;
 
 /// Fallo al leer, subir o borrar una imagen privada, con el mensaje para el dueño.
@@ -48,25 +49,25 @@ class ImagenesWorker implements ImagenesPrivadas {
   Uri _uri(String ruta) {
     final base = Uri.tryParse(urlBase);
     if (base == null || base.scheme != 'https' || base.host.isEmpty || base.hasQuery) {
-      throw const ErrorImagenPrivada('El servicio de imágenes no está configurado.');
+      throw ErrorImagenPrivada(textosActuales.imagenNoConfigurado);
     }
-    if (!rutaImagenValida(ruta)) throw const ErrorImagenPrivada('Ruta de imagen no válida.');
+    if (!rutaImagenValida(ruta)) throw ErrorImagenPrivada(textosActuales.imagenRutaNoValida);
     return Uri.parse('${urlBase.replaceAll(RegExp(r'/+$'), '')}/$ruta');
   }
 
   Future<Map<String, String>> _cabeceras([String? tipo]) async {
     final t = await token();
-    if (t == null) throw const ErrorImagenPrivada('Tu sesión terminó. Vuelve a iniciar sesión.');
+    if (t == null) throw ErrorImagenPrivada(textosActuales.sesionTerminada);
     return {'Authorization': 'Bearer $t', 'Content-Type': ?tipo};
   }
 
   static ErrorImagenPrivada _error(int codigo) => ErrorImagenPrivada(switch (codigo) {
-        401 => 'Tu sesión terminó. Vuelve a iniciar sesión.',
-        403 => 'No tienes permiso para ver o guardar esta imagen.',
-        409 => 'Tu cuenta se está eliminando: ya no se guardan imágenes.',
-        413 => 'La imagen es muy pesada (máximo 1 MB).',
-        415 => 'El archivo no es una imagen válida.',
-        _ => 'El servicio de imágenes no respondió. Inténtalo de nuevo.',
+        401 => textosActuales.sesionTerminada,
+        403 => textosActuales.imagenSinPermiso,
+        409 => textosActuales.imagenCuentaEliminando,
+        413 => textosActuales.imagenPesada,
+        415 => textosActuales.imagenNoValida,
+        _ => textosActuales.imagenSinRespuesta,
       });
 
   Future<http.Response> _enviar(Future<http.Response> Function() accion) async {
@@ -75,7 +76,7 @@ class ImagenesWorker implements ImagenesPrivadas {
     } on ErrorImagenPrivada {
       rethrow;
     } catch (_) {
-      throw const ErrorImagenPrivada('Sin conexión a internet. Verifica tu red e inténtalo de nuevo.');
+      throw ErrorImagenPrivada(textosActuales.errorSinConexion);
     }
   }
 

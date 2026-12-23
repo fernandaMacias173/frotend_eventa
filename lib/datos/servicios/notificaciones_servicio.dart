@@ -5,6 +5,7 @@ import 'package:timezone/data/latest_all.dart' as tz_datos;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/plataforma.dart';
+import '../../core/textos_app.dart';
 import '../../logica/plan_notificaciones.dart';
 
 /// Notificaciones locales del dispositivo (DERCAS 9): no usan internet ni
@@ -26,11 +27,12 @@ class ServicioNotificacionesLocal implements ServicioNotificaciones {
   Future<void>? _inicio;
   String? _ultimaFirma;
 
-  static const _detalles = NotificationDetails(
+  // Nombre del canal en el idioma vigente (lo muestra Android en sus ajustes).
+  static NotificationDetails get _detalles => NotificationDetails(
     android: AndroidNotificationDetails(
       'recordatorios',
-      'Recordatorios y eventos',
-      channelDescription: 'Avisos de eventos próximos, saldos y recordatorios.',
+      textosActuales.notificacionesCanal,
+      channelDescription: textosActuales.notificacionesCanalDetalle,
       icon: 'ic_notificacion',
     ),
     iOS: DarwinNotificationDetails(),
