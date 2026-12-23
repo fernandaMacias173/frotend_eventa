@@ -2,6 +2,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../../core/textos_app.dart';
 import 'decoracion_acceso.dart';
 
 class CampoContrasena extends StatefulWidget {
@@ -39,10 +40,10 @@ class _CampoContrasenaState extends State<CampoContrasena> {
           ? null
           : (_) => widget.alEnviar!(),
       decoration: decoracionAcceso(
-        etiqueta: 'Contraseña',
+        etiqueta: context.textos.contrasena,
         icono: Icons.lock_outline,
         sufijo: IconButton(
-          tooltip: _oculta ? 'Mostrar contraseña' : 'Ocultar contraseña',
+          tooltip: _oculta ? context.textos.authMostrarContrasena : context.textos.authOcultarContrasena,
           onPressed: () => setState(() => _oculta = !_oculta),
           icon: Icon(
             _oculta ? Icons.visibility_outlined : Icons.visibility_off_outlined,

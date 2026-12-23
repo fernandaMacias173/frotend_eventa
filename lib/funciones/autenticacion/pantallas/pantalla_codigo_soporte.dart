@@ -3,6 +3,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/textos_app.dart';
+import '../../../l10n/textos.dart';
+import '../textos_autenticacion.dart';
 import '../../../core/tema/colores.dart';
 import '../../../datos/servicios/soporte_remoto_servicio.dart';
 import '../../../logica/soporte_remoto.dart';
@@ -58,24 +61,25 @@ class _PantallaCodigoSoporteState extends ConsumerState<PantallaCodigoSoporte> {
       _listo = r == ResultadoCanje.actualizada;
       _error = switch (r) {
         ResultadoCanje.actualizada => null,
-        ResultadoCanje.codigoInvalido => 'El correo o el código no son válidos, o el código ya venció. '
-            'Revísalos o pide uno nuevo a soporte.',
-        ResultadoCanje.demasiados => 'Hiciste muchos intentos seguidos. Espera un minuto e inténtalo de nuevo.',
-        ResultadoCanje.sinConexion => 'Sin conexión a internet. Conéctate e inténtalo de nuevo.',
-        ResultadoCanje.noDisponible => 'El servicio de soporte no está disponible ahora. Inténtalo más tarde.',
+        ResultadoCanje.codigoInvalido => _t.authCodigoNoValido,
+        ResultadoCanje.demasiados => _t.authDemasiadosIntentos,
+        ResultadoCanje.sinConexion => _t.authSinInternet,
+        ResultadoCanje.noDisponible => _t.authSoporteNoDisponible,
       };
     });
   }
 
   InputDecoration _decoracion(String etiqueta, {String? ayuda}) => InputDecoration(labelText: etiqueta, helperText: ayuda);
 
+  Textos get _t => context.textos;
+
   @override
   Widget build(BuildContext context) {
     return MarcoAutenticacion(
-      titulo: 'Código de soporte',
+      titulo: context.textos.authCodigoSoporte,
       descripcion: _listo
-          ? 'Listo: ya puedes entrar con tu contraseña nueva.'
-          : 'Escribe el código que te envió soporte y elige una contraseña nueva.',
+          ? context.textos.authCodigoListo
+          : context.textos.authCodigoDesc,
       child: _listo ? _exito(context) : _formulario(context),
     );
   }
@@ -87,17 +91,16 @@ class _PantallaCodigoSoporteState extends ConsumerState<PantallaCodigoSoporte> {
             key: const ValueKey('codigo-exito'),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(color: ColoresEventa.terciario, borderRadius: BorderRadius.circular(14)),
-            child: const Text(
-              'Tu contraseña cambió. Por seguridad cerramos las sesiones abiertas en otros teléfonos. '
-              'El código ya no se puede volver a usar.',
-              style: TextStyle(color: ColoresEventa.primario),
+            child: Text(
+              context.textos.authContrasenaCambio,
+              style: const TextStyle(color: ColoresEventa.primario),
             ),
           ),
           const SizedBox(height: 24),
           ElevatedButton(
             key: const ValueKey('codigo-volver-login'),
             onPressed: () => Navigator.pop(context, _correo.text.trim()),
-            child: const Text('Ir a iniciar sesión'),
+            child: Text(context.textos.authIrIniciar),
           ),
         ],
       );
@@ -112,8 +115,8 @@ class _PantallaCodigoSoporteState extends ConsumerState<PantallaCodigoSoporte> {
               controller: _correo,
               keyboardType: TextInputType.emailAddress,
               autocorrect: false,
-              decoration: _decoracion('Correo de tu cuenta'),
-              validator: ValidacionAutenticacion.correo,
+              decoration: _decoracion(context.textos.authCorreoCuenta),
+              validator: validadorTraducido(context.textos, ValidacionAutenticacion.correo),
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -122,8 +125,8 @@ class _PantallaCodigoSoporteState extends ConsumerState<PantallaCodigoSoporte> {
               textCapitalization: TextCapitalization.characters,
               autocorrect: false,
               enableSuggestions: false,
-              decoration: _decoracion('Código de soporte', ayuda: 'Vence 30 minutos después de enviado. Sirve una vez.'),
-              validator: CodigoSoporte.validar,
+              decoration: _decoracion(context.textos.authCodigoSoporte, ayuda: context.textos.authCodigoVence),
+              validator: validadorTraducido(context.textos, CodigoSoporte.validar),
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -132,14 +135,14 @@ class _PantallaCodigoSoporteState extends ConsumerState<PantallaCodigoSoporte> {
               obscureText: _oculta,
               autocorrect: false,
               enableSuggestions: false,
-              decoration: _decoracion('Contraseña nueva', ayuda: 'Al menos 6 caracteres. Solo tú la conocerás.').copyWith(
+              decoration: _decoracion(context.textos.authContrasenaNueva, ayuda: context.textos.authContrasenaNuevaAyuda).copyWith(
                 suffixIcon: IconButton(
-                  tooltip: _oculta ? 'Mostrar contraseña' : 'Ocultar contraseña',
+                  tooltip: _oculta ? context.textos.authMostrarContrasena : context.textos.authOcultarContrasena,
                   onPressed: () => setState(() => _oculta = !_oculta),
                   icon: Icon(_oculta ? Icons.visibility_outlined : Icons.visibility_off_outlined),
                 ),
               ),
-              validator: ValidacionAutenticacion.contrasenaRegistro,
+              validator: validadorTraducido(context.textos, ValidacionAutenticacion.contrasenaRegistro),
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -148,8 +151,8 @@ class _PantallaCodigoSoporteState extends ConsumerState<PantallaCodigoSoporte> {
               obscureText: _oculta,
               autocorrect: false,
               enableSuggestions: false,
-              decoration: _decoracion('Repite la contraseña nueva'),
-              validator: (v) => CodigoSoporte.confirmar(v, _clave.text),
+              decoration: _decoracion(context.textos.authRepiteContrasena),
+              validator: (v) => mensajeValidacion(context.textos, CodigoSoporte.confirmar(v, _clave.text)),
             ),
             if (_error != null) ...[
               const SizedBox(height: 16),
@@ -173,12 +176,12 @@ class _PantallaCodigoSoporteState extends ConsumerState<PantallaCodigoSoporte> {
               onPressed: _enviando ? null : _enviar,
               child: _enviando
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Cambiar contraseña'),
+                  : Text(context.textos.authCambiarContrasena),
             ),
             const SizedBox(height: 8),
             TextButton(
               onPressed: _enviando ? null : () => Navigator.pop(context),
-              child: const Text('Volver a iniciar sesión'),
+              child: Text(context.textos.authVolverInicio),
             ),
           ],
         ),

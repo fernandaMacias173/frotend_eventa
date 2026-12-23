@@ -3,6 +3,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/textos_app.dart';
+import '../../../l10n/textos.dart';
+import '../textos_autenticacion.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/utilidades/errores.dart';
 import '../../../datos/repositorios/catalogo_repositorio.dart' show ResultadoEscritura;
@@ -55,20 +58,22 @@ class _PantallaAyudaAccesoState extends ConsumerState<PantallaAyudaAcceso> {
           ));
       if (mounted) setState(() => _enviado = envio);
     } catch (e) {
-      if (mounted) setState(() => _error = 'No se pudo enviar la solicitud. ${ErroresApp.mensajeFirebase(e)}');
+      if (mounted) setState(() => _error = _t.authNoEnviaSolicitud(ErroresApp.mensajeFirebase(e)));
     } finally {
       if (mounted) setState(() => _enviando = false);
     }
   }
 
+  Textos get _t => context.textos;
+
   @override
   Widget build(BuildContext context) {
     final enviado = _enviado;
     return MarcoAutenticacion(
-      titulo: enviado == null ? 'Ayuda de acceso' : 'Solicitud enviada',
+      titulo: enviado == null ? context.textos.authAyudaAcceso : context.textos.authSolicitudEnviada,
       descripcion: enviado == null
-          ? 'Escríbenos aunque no puedas iniciar sesión. Te responderemos por WhatsApp, teléfono o correo.'
-          : 'Ya tenemos tu solicitud. Guarda la referencia por si nos escribes de nuevo.',
+          ? context.textos.authAyudaDesc
+          : context.textos.authEnviadaDesc,
       child: enviado == null ? _formulario(context) : _confirmacion(context, enviado),
     );
   }
@@ -86,8 +91,8 @@ class _PantallaAyudaAccesoState extends ConsumerState<PantallaAyudaAcceso> {
             maxLength: ValidacionSoporte.maxNombre,
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(labelText: 'Nombre del negocio'),
-            validator: ValidacionSoporte.nombre,
+            decoration: InputDecoration(labelText: context.textos.perfilNombre),
+            validator: validadorTraducido(context.textos, ValidacionSoporte.nombre),
           ),
           const SizedBox(height: 8),
           TextFormField(
@@ -97,8 +102,8 @@ class _PantallaAyudaAccesoState extends ConsumerState<PantallaAyudaAcceso> {
             keyboardType: TextInputType.emailAddress,
             autocorrect: false,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(labelText: 'Correo registrado'),
-            validator: ValidacionSoporte.correo,
+            decoration: InputDecoration(labelText: context.textos.authCorreoRegistradoCampo),
+            validator: validadorTraducido(context.textos, ValidacionSoporte.correo),
           ),
           const SizedBox(height: 8),
           TextFormField(
@@ -107,31 +112,31 @@ class _PantallaAyudaAccesoState extends ConsumerState<PantallaAyudaAcceso> {
             maxLength: ValidacionSoporte.maxTelefono,
             keyboardType: TextInputType.phone,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Teléfono o WhatsApp de contacto',
-              helperText: 'Por aquí te contactaremos si no puedes usar tu correo.',
+            decoration: InputDecoration(
+              labelText: context.textos.authTelefonoContacto,
+              helperText: context.textos.authTelefonoContactoAyuda,
             ),
-            validator: ValidacionSoporte.telefono,
+            validator: validadorTraducido(context.textos, ValidacionSoporte.telefono),
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<TipoProblema>(
             key: const ValueKey('soporte-tipo'),
             initialValue: _tipo,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Tipo de problema'),
+            decoration: InputDecoration(labelText: context.textos.soporteTipo),
             items: [
               for (final t in TipoProblema.values)
-                DropdownMenuItem(value: t, child: Text(t.etiqueta, overflow: TextOverflow.ellipsis)),
+                DropdownMenuItem(value: t, child: Text(tipoProblema(context.textos, t), overflow: TextOverflow.ellipsis)),
             ],
             onChanged: _enviando ? null : (t) => setState(() => _tipo = t ?? _tipo),
           ),
           if (critica) ...[
             const SizedBox(height: 8),
-            const _Nota(
+            _Nota(
               clave: 'soporte-critica',
               icono: Icons.priority_high_rounded,
               fondo: ColoresEventa.coral,
-              texto: 'Lo atenderemos como urgente.',
+              texto: context.textos.authUrgente,
             ),
           ],
           const SizedBox(height: 16),
@@ -142,17 +147,17 @@ class _PantallaAyudaAccesoState extends ConsumerState<PantallaAyudaAcceso> {
             minLines: 3,
             maxLines: 6,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              labelText: 'Descripción',
-              hintText: 'Qué pasó, desde cuándo y qué necesitas.',
+            decoration: InputDecoration(
+              labelText: context.textos.authDescripcion,
+              hintText: context.textos.authDescripcionAyuda,
               alignLabelWithHint: true,
             ),
-            validator: ValidacionSoporte.mensaje,
+            validator: validadorTraducido(context.textos, ValidacionSoporte.mensaje),
           ),
           const SizedBox(height: 8),
           // Aviso LOPDP (v2.11): finalidad limitada de los datos.
           Text(
-            'Usaremos estos datos solo para responder tu solicitud.',
+            context.textos.authAvisoDatos,
             key: const ValueKey('soporte-aviso-privacidad'),
             style: Theme.of(context).textTheme.bodySmall,
           ),
@@ -166,13 +171,13 @@ class _PantallaAyudaAccesoState extends ConsumerState<PantallaAyudaAcceso> {
             onPressed: _enviando ? null : _enviar,
             child: _enviando
                 ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Text('Enviar solicitud'),
+                : Text(context.textos.soporteEnviar),
           ),
           const SizedBox(height: 8),
           TextButton(
             key: const ValueKey('soporte-volver'),
             onPressed: _enviando ? null : () => Navigator.pop(context),
-            child: const Text('Volver a iniciar sesión'),
+            child: Text(context.textos.authVolverInicio),
           ),
         ],
       ),
@@ -196,7 +201,7 @@ class _PantallaAyudaAccesoState extends ConsumerState<PantallaAyudaAcceso> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Referencia', style: TextStyle(color: ColoresEventa.primario)),
+                Text(context.textos.authReferencia, style: const TextStyle(color: ColoresEventa.primario)),
                 SelectableText(
                   ValidacionSoporte.referencia(envio.id),
                   key: const ValueKey('soporte-referencia'),
@@ -212,28 +217,27 @@ class _PantallaAyudaAccesoState extends ConsumerState<PantallaAyudaAcceso> {
         ),
         const SizedBox(height: 16),
         Text(
-          'Te contactaremos directamente por WhatsApp o teléfono al ${_telefono.text.trim()}, '
-          'o por correo a ${_correo.text.trim()}.',
+          context.textos.authTeContactaremos(_telefono.text.trim(), _correo.text.trim()),
           key: const ValueKey('soporte-contacto'),
         ),
         if (_tipo.prioridad == PrioridadSoporte.critica) ...[
           const SizedBox(height: 8),
-          const Text('Marcamos tu caso como urgente.'),
+          Text(context.textos.authCasoUrgente),
         ],
         if (pendiente) ...[
           const SizedBox(height: 12),
-          const _Nota(
+          _Nota(
             clave: 'soporte-pendiente',
             icono: Icons.cloud_off_outlined,
             fondo: ColoresEventa.ambar,
-            texto: 'Sin conexión: la solicitud quedó guardada en el teléfono y se enviará sola al volver la red.',
+            texto: context.textos.authSolicitudPendiente,
           ),
         ],
         const SizedBox(height: 24),
         ElevatedButton(
           key: const ValueKey('soporte-listo'),
           onPressed: () => Navigator.pop(context),
-          child: const Text('Volver a iniciar sesión'),
+          child: Text(context.textos.authVolverInicio),
         ),
       ],
     );

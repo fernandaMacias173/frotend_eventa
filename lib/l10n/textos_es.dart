@@ -3618,4 +3618,372 @@ class TextosEs extends Textos {
 
   @override
   String get maquetaCambiarTamano => 'Cambiar tamaño';
+
+  @override
+  String get authNombreVacio => 'Escribe el nombre de tu negocio.';
+
+  @override
+  String get authTelefonoVacio => 'Escribe el teléfono de tu negocio.';
+
+  @override
+  String get authCorreoVacio => 'Escribe tu correo electrónico.';
+
+  @override
+  String get authCorreoInvalido =>
+      'Revisa el correo: debe tener un formato como nombre@dominio.com.';
+
+  @override
+  String get authContrasenaVacia => 'Escribe tu contraseña.';
+
+  @override
+  String get authContrasenaCorta => 'Usa al menos 6 caracteres.';
+
+  @override
+  String get authCorreoRegistrado =>
+      'Escribe el correo con el que te registraste.';
+
+  @override
+  String get authCodigoVacio => 'Escribe el código que te envió soporte.';
+
+  @override
+  String get authCodigoInvalido =>
+      'El código tiene 8 letras y números, como K7PM-3QXD.';
+
+  @override
+  String get authNoCoinciden => 'Las contraseñas no coinciden.';
+
+  @override
+  String get authDatoVacio =>
+      'Escribe el correo o el teléfono con que registraste tu negocio.';
+
+  @override
+  String get authTelefonoInvalido =>
+      'Revisa el teléfono: usa solo dígitos, espacios, + o guiones.';
+
+  @override
+  String get authTipoAcceso => 'Perdí acceso a mi cuenta/correo';
+
+  @override
+  String get authTipoUrgente => 'Error urgente en evento de hoy';
+
+  @override
+  String get authRecuperacionNeutro =>
+      'Si el correo está registrado, te enviaremos un enlace para restablecer tu contraseña. Revisa también la carpeta de spam.';
+
+  @override
+  String get authEscribeCorreoDesbloqueo =>
+      'Escribe tu correo para comprobar el desbloqueo.';
+
+  @override
+  String get authDesbloqueado =>
+      'Soporte desbloqueó tu acceso. Ya puedes intentarlo de nuevo.';
+
+  @override
+  String get authSinDesbloqueo =>
+      'Aún no hay un desbloqueo para este correo. Si ya hablaste con soporte, espera un momento.';
+
+  @override
+  String get authNoComprobado =>
+      'No pudimos comprobarlo. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get authQuedaUno =>
+      'Te queda 1 intento antes de un bloqueo de 15 minutos.';
+
+  @override
+  String authQuedan(String cantidad) {
+    return 'Te quedan $cantidad intentos antes de un bloqueo de 15 minutos.';
+  }
+
+  @override
+  String get authCuentaCreada => 'Cuenta creada. Inicia sesión.';
+
+  @override
+  String get authCreaCuenta => 'Crea tu cuenta';
+
+  @override
+  String get authRecuperaContrasena => 'Recupera tu contraseña';
+
+  @override
+  String get authIniciaSesion => 'Inicia sesión';
+
+  @override
+  String get authDescRegistro => 'Comienza con los datos de tu negocio.';
+
+  @override
+  String get authDescRecuperacion => 'Ingresa el correo asociado a tu cuenta.';
+
+  @override
+  String get authDescInicio => 'Ingresa con el correo de tu negocio.';
+
+  @override
+  String get authDescWeb =>
+      'Entra con la misma cuenta que usas en tu teléfono.';
+
+  @override
+  String get authCorreo => 'Correo electrónico';
+
+  @override
+  String get authOlvidaste => '¿Olvidaste tu contraseña?';
+
+  @override
+  String get authContactarSoporte =>
+      '¿Perdiste acceso a tu correo o cuenta? Contactar soporte';
+
+  @override
+  String get authTengoCodigo => 'Tengo un código de soporte';
+
+  @override
+  String get authAlMenos6 => 'Al menos 6 caracteres.';
+
+  @override
+  String get authRecuperarWhatsapp =>
+      'No tengo acceso a mi correo (Recuperar por WhatsApp)';
+
+  @override
+  String authBloqueo(String tiempo) {
+    return 'Por tu seguridad bloqueamos el ingreso tras varios intentos fallidos. Podrás intentarlo de nuevo en $tiempo. Si olvidaste tu contraseña, puedes recuperarla.';
+  }
+
+  @override
+  String get authYaDesbloquearon => 'Ya me desbloquearon';
+
+  @override
+  String get authValidarRegistro => 'Validar registro';
+
+  @override
+  String get authValidarCorreo => 'Validar correo';
+
+  @override
+  String get authValidarAcceso => 'Validar acceso';
+
+  @override
+  String get authSinRegistroWeb =>
+      '¿Aún no tienes cuenta? Créala en la app EventaFlex de tu teléfono.';
+
+  @override
+  String get authSinCuenta => '¿Aún no tienes cuenta?';
+
+  @override
+  String get authCrearCuenta => 'Crear cuenta';
+
+  @override
+  String get authVolverInicio => 'Volver a iniciar sesión';
+
+  @override
+  String get authIniciarSesion => 'Iniciar sesión';
+
+  @override
+  String get authLeeAcepta =>
+      'Lee y acepta los documentos para crear tu cuenta.';
+
+  @override
+  String get authAceptoTerminos => 'Acepto los Términos y Condiciones.';
+
+  @override
+  String get authVerTerminos => 'Ver Términos y Condiciones';
+
+  @override
+  String get authAceptoPrivacidad => 'Acepto la Política de Privacidad.';
+
+  @override
+  String get authVerPrivacidad => 'Ver Política de Privacidad';
+
+  @override
+  String get authAceptoResponsable =>
+      'Acepto ser el Responsable del tratamiento de los datos de mis clientes (LOPDP).';
+
+  @override
+  String get authMarcaTres =>
+      'Marca las tres casillas para continuar con el registro.';
+
+  @override
+  String authNoEnviaSolicitud(String error) {
+    return 'No se pudo enviar la solicitud. $error';
+  }
+
+  @override
+  String get authAyudaAcceso => 'Ayuda de acceso';
+
+  @override
+  String get authSolicitudEnviada => 'Solicitud enviada';
+
+  @override
+  String get authAyudaDesc =>
+      'Escríbenos aunque no puedas iniciar sesión. Te responderemos por WhatsApp, teléfono o correo.';
+
+  @override
+  String get authEnviadaDesc =>
+      'Ya tenemos tu solicitud. Guarda la referencia por si nos escribes de nuevo.';
+
+  @override
+  String get authCorreoRegistradoCampo => 'Correo registrado';
+
+  @override
+  String get authTelefonoContacto => 'Teléfono o WhatsApp de contacto';
+
+  @override
+  String get authTelefonoContactoAyuda =>
+      'Por aquí te contactaremos si no puedes usar tu correo.';
+
+  @override
+  String get authUrgente => 'Lo atenderemos como urgente.';
+
+  @override
+  String get authDescripcion => 'Descripción';
+
+  @override
+  String get authDescripcionAyuda => 'Qué pasó, desde cuándo y qué necesitas.';
+
+  @override
+  String get authAvisoDatos =>
+      'Usaremos estos datos solo para responder tu solicitud.';
+
+  @override
+  String get authReferencia => 'Referencia';
+
+  @override
+  String authTeContactaremos(String telefono, String correo) {
+    return 'Te contactaremos directamente por WhatsApp o teléfono al $telefono, o por correo a $correo.';
+  }
+
+  @override
+  String get authCasoUrgente => 'Marcamos tu caso como urgente.';
+
+  @override
+  String get authSolicitudPendiente =>
+      'Sin conexión: la solicitud quedó guardada en el teléfono y se enviará sola al volver la red.';
+
+  @override
+  String get authCodigoNoValido =>
+      'El correo o el código no son válidos, o el código ya venció. Revísalos o pide uno nuevo a soporte.';
+
+  @override
+  String get authDemasiadosIntentos =>
+      'Hiciste muchos intentos seguidos. Espera un minuto e inténtalo de nuevo.';
+
+  @override
+  String get authSinInternet =>
+      'Sin conexión a internet. Conéctate e inténtalo de nuevo.';
+
+  @override
+  String get authSoporteNoDisponible =>
+      'El servicio de soporte no está disponible ahora. Inténtalo más tarde.';
+
+  @override
+  String get authCodigoSoporte => 'Código de soporte';
+
+  @override
+  String get authCodigoListo =>
+      'Listo: ya puedes entrar con tu contraseña nueva.';
+
+  @override
+  String get authCodigoDesc =>
+      'Escribe el código que te envió soporte y elige una contraseña nueva.';
+
+  @override
+  String get authContrasenaCambio =>
+      'Tu contraseña cambió. Por seguridad cerramos las sesiones abiertas en otros teléfonos. El código ya no se puede volver a usar.';
+
+  @override
+  String get authIrIniciar => 'Ir a iniciar sesión';
+
+  @override
+  String get authCorreoCuenta => 'Correo de tu cuenta';
+
+  @override
+  String get authCodigoVence =>
+      'Vence 30 minutos después de enviado. Sirve una vez.';
+
+  @override
+  String get authContrasenaNueva => 'Contraseña nueva';
+
+  @override
+  String get authContrasenaNuevaAyuda =>
+      'Al menos 6 caracteres. Solo tú la conocerás.';
+
+  @override
+  String get authMostrarContrasena => 'Mostrar contraseña';
+
+  @override
+  String get authOcultarContrasena => 'Ocultar contraseña';
+
+  @override
+  String get authRepiteContrasena => 'Repite la contraseña nueva';
+
+  @override
+  String get authCambiarContrasena => 'Cambiar contraseña';
+
+  @override
+  String get authNegocioNoExiste =>
+      'No hay ningún negocio activo registrado con esos datos. Revisa que sea el correo o teléfono con que creaste tu cuenta.';
+
+  @override
+  String get authDemasiadasConsultas =>
+      'Hiciste muchas consultas seguidas. Espera un minuto e inténtalo de nuevo.';
+
+  @override
+  String get authNoAbreWhatsapp =>
+      'No se pudo abrir WhatsApp. ¿Está instalado en tu teléfono?';
+
+  @override
+  String get authRecuperarWhatsappTitulo => 'Recuperar por WhatsApp';
+
+  @override
+  String get authWhatsappDesc =>
+      'Si ya no puedes abrir tu correo, soporte te enviará un código para que elijas una contraseña nueva.';
+
+  @override
+  String get authWhatsappRegistrada =>
+      'Tu solicitud quedó registrada. Escríbenos por WhatsApp y te enviaremos tu código.';
+
+  @override
+  String get authDatoNegocio => 'Correo o teléfono del negocio';
+
+  @override
+  String get authDatoNegocioAyuda => 'El que usaste al registrar tu negocio.';
+
+  @override
+  String get authVerificarWhatsapp => 'Verificar y abrir WhatsApp';
+
+  @override
+  String get authCodigoWhatsapp =>
+      'Soporte confirmará tu identidad por WhatsApp y te enviará un código de 8 caracteres. Vence en 30 minutos y sirve una sola vez.';
+
+  @override
+  String get authYaTengoCodigo => 'Ya tengo mi código';
+
+  @override
+  String get authAbrirWhatsappOtraVez => 'Abrir WhatsApp otra vez';
+
+  @override
+  String get authSincronizacionReiniciada =>
+      'Soporte reinició la sincronización de tus datos. La próxima vez que abras la app se limpiará su memoria temporal.';
+
+  @override
+  String get authSinPerfil => 'No encontramos el perfil de tu negocio.';
+
+  @override
+  String get authSuspendido =>
+      'Tu negocio está suspendido. No puedes acceder a sus datos.';
+
+  @override
+  String get authBienvenido => 'Bienvenido a EventaFlex';
+
+  @override
+  String get authBienvenidaDesc =>
+      'Un espacio para organizar tu negocio de eventos.';
+
+  @override
+  String get authSesionIniciada => 'Sesión iniciada';
+
+  @override
+  String get authCuentaActiva => 'Tu cuenta esta activa.';
+
+  @override
+  String get authLema => 'Cotiza, agenda y cobra tus eventos en un solo lugar.';
+
+  @override
+  String get authLogoSemantica =>
+      'Logo de EventaFlex. Activar para ver el globo explotado';
 }

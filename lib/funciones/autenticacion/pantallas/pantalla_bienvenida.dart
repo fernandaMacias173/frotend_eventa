@@ -2,6 +2,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../../core/textos_app.dart';
 import '../widgets/logo_interactivo.dart';
 import 'pantalla_autenticacion.dart';
 
@@ -32,19 +33,19 @@ class _PantallaBienvenidaState extends State<PantallaBienvenida> {
                   const Center(child: LogoInteractivo()),
                   const SizedBox(height: 32),
                   Text(
-                    'Bienvenido a EventaFlex',
+                    context.textos.authBienvenido,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Un espacio para organizar tu negocio de eventos.',
+                  Text(
+                    context.textos.authBienvenidaDesc,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 32),
                   ElevatedButton(
                     onPressed: () => setState(() => _acceso = true),
-                    child: const Text('Iniciar sesión'),
+                    child: Text(context.textos.authIniciarSesion),
                   ),
                   const SizedBox(height: 16),
                   TextButton(
@@ -52,7 +53,7 @@ class _PantallaBienvenidaState extends State<PantallaBienvenida> {
                       _registro = true;
                       _acceso = true;
                     }),
-                    child: const Text('Crear cuenta'),
+                    child: Text(context.textos.authCrearCuenta),
                   ),
                 ],
               ),

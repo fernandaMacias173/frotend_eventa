@@ -5,6 +5,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/textos_app.dart';
+
 /// Alterna exclusivamente los dos originales oficiales, sin transformarlos.
 class LogoInteractivo extends StatefulWidget {
   const LogoInteractivo({super.key});
@@ -36,7 +38,7 @@ class _LogoInteractivoState extends State<LogoInteractivo> {
     // Con movimiento reducido no hay transición; el cambio de asset es directo.
     final reducido = MediaQuery.disableAnimationsOf(context);
     return Semantics(
-      label: 'Logo de EventaFlex. Activar para ver el globo explotado',
+      label: context.textos.authLogoSemantica,
       button: true,
       child: TextButton(
         key: const ValueKey('activar-logo'),

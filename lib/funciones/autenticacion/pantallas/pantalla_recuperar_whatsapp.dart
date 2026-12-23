@@ -3,6 +3,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/textos_app.dart';
+import '../../../l10n/textos.dart';
+import '../textos_autenticacion.dart';
 import '../../../core/tema/colores.dart';
 import '../../../datos/servicios/soporte_remoto_servicio.dart';
 import '../../../logica/soporte_remoto.dart';
@@ -58,11 +61,10 @@ class _PantallaRecuperarWhatsappState extends ConsumerState<PantallaRecuperarWha
     setState(() {
       _consultando = false;
       _error = switch (r.estado) {
-        EstadoVerificacion.noExiste => 'No hay ningún negocio activo registrado con esos datos. '
-            'Revisa que sea el correo o teléfono con que creaste tu cuenta.',
-        EstadoVerificacion.demasiados => 'Hiciste muchas consultas seguidas. Espera un minuto e inténtalo de nuevo.',
-        EstadoVerificacion.sinConexion => 'Sin conexión a internet. Conéctate e inténtalo de nuevo.',
-        _ => 'El servicio de soporte no está disponible ahora. Inténtalo más tarde.',
+        EstadoVerificacion.noExiste => _t.authNegocioNoExiste,
+        EstadoVerificacion.demasiados => _t.authDemasiadasConsultas,
+        EstadoVerificacion.sinConexion => _t.authSinInternet,
+        _ => _t.authSoporteNoDisponible,
       };
     });
   }
@@ -72,16 +74,18 @@ class _PantallaRecuperarWhatsappState extends ConsumerState<PantallaRecuperarWha
     if (!ok && mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('No se pudo abrir WhatsApp. ¿Está instalado en tu teléfono?')));
+        ..showSnackBar(SnackBar(content: Text(_t.authNoAbreWhatsapp)));
     }
   }
 
+  Textos get _t => context.textos;
+
   @override
   Widget build(BuildContext context) => MarcoAutenticacion(
-        titulo: 'Recuperar por WhatsApp',
+        titulo: context.textos.authRecuperarWhatsappTitulo,
         descripcion: _enlace == null
-            ? 'Si ya no puedes abrir tu correo, soporte te enviará un código para que elijas una contraseña nueva.'
-            : 'Tu solicitud quedó registrada. Escríbenos por WhatsApp y te enviaremos tu código.',
+            ? context.textos.authWhatsappDesc
+            : context.textos.authWhatsappRegistrada,
         child: _enlace == null ? _formulario() : _enviado(_enlace!),
       );
 
@@ -95,11 +99,11 @@ class _PantallaRecuperarWhatsappState extends ConsumerState<PantallaRecuperarWha
               controller: _dato,
               keyboardType: TextInputType.emailAddress,
               autocorrect: false,
-              decoration: const InputDecoration(
-                labelText: 'Correo o teléfono del negocio',
-                helperText: 'El que usaste al registrar tu negocio.',
+              decoration: InputDecoration(
+                labelText: context.textos.authDatoNegocio,
+                helperText: context.textos.authDatoNegocioAyuda,
               ),
-              validator: RecuperacionWhatsapp.validar,
+              validator: validadorTraducido(context.textos, RecuperacionWhatsapp.validar),
             ),
             if (_error != null) ...[
               const SizedBox(height: 16),
@@ -124,12 +128,12 @@ class _PantallaRecuperarWhatsappState extends ConsumerState<PantallaRecuperarWha
               icon: _consultando
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.chat_outlined),
-              label: const Text('Verificar y abrir WhatsApp'),
+              label: Text(context.textos.authVerificarWhatsapp),
             ),
             const SizedBox(height: 8),
             TextButton(
               onPressed: _consultando ? null : () => Navigator.pop(context),
-              child: const Text('Volver'),
+              child: Text(context.textos.botonVolver),
             ),
           ],
         ),
@@ -142,9 +146,8 @@ class _PantallaRecuperarWhatsappState extends ConsumerState<PantallaRecuperarWha
             key: const ValueKey('whatsapp-enviado'),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(color: ColoresEventa.terciario, borderRadius: BorderRadius.circular(14)),
-            child: const Text(
-              'Soporte confirmará tu identidad por WhatsApp y te enviará un código de 8 caracteres. '
-              'Vence en 30 minutos y sirve una sola vez.',
+            child: Text(
+              context.textos.authCodigoWhatsapp,
               style: TextStyle(color: ColoresEventa.primario),
             ),
           ),
@@ -159,14 +162,14 @@ class _PantallaRecuperarWhatsappState extends ConsumerState<PantallaRecuperarWha
               );
               if (correo != null && mounted) Navigator.of(context).pop(correo);
             },
-            child: const Text('Ya tengo mi código'),
+            child: Text(context.textos.authYaTengoCodigo),
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             key: const ValueKey('whatsapp-abrir-otra-vez'),
             onPressed: () => _abrir(enlace),
             icon: const Icon(Icons.chat_outlined),
-            label: const Text('Abrir WhatsApp otra vez'),
+            label: Text(context.textos.authAbrirWhatsappOtraVez),
           ),
         ],
       );

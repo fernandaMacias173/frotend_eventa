@@ -6219,6 +6219,642 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Cambiar tamaño'**
   String get maquetaCambiarTamano;
+
+  /// No description provided for @authNombreVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre de tu negocio.'**
+  String get authNombreVacio;
+
+  /// No description provided for @authTelefonoVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el teléfono de tu negocio.'**
+  String get authTelefonoVacio;
+
+  /// No description provided for @authCorreoVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu correo electrónico.'**
+  String get authCorreoVacio;
+
+  /// No description provided for @authCorreoInvalido.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el correo: debe tener un formato como nombre@dominio.com.'**
+  String get authCorreoInvalido;
+
+  /// No description provided for @authContrasenaVacia.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu contraseña.'**
+  String get authContrasenaVacia;
+
+  /// No description provided for @authContrasenaCorta.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa al menos 6 caracteres.'**
+  String get authContrasenaCorta;
+
+  /// No description provided for @authCorreoRegistrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el correo con el que te registraste.'**
+  String get authCorreoRegistrado;
+
+  /// No description provided for @authCodigoVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el código que te envió soporte.'**
+  String get authCodigoVacio;
+
+  /// No description provided for @authCodigoInvalido.
+  ///
+  /// In es, this message translates to:
+  /// **'El código tiene 8 letras y números, como K7PM-3QXD.'**
+  String get authCodigoInvalido;
+
+  /// No description provided for @authNoCoinciden.
+  ///
+  /// In es, this message translates to:
+  /// **'Las contraseñas no coinciden.'**
+  String get authNoCoinciden;
+
+  /// No description provided for @authDatoVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el correo o el teléfono con que registraste tu negocio.'**
+  String get authDatoVacio;
+
+  /// No description provided for @authTelefonoInvalido.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el teléfono: usa solo dígitos, espacios, + o guiones.'**
+  String get authTelefonoInvalido;
+
+  /// No description provided for @authTipoAcceso.
+  ///
+  /// In es, this message translates to:
+  /// **'Perdí acceso a mi cuenta/correo'**
+  String get authTipoAcceso;
+
+  /// No description provided for @authTipoUrgente.
+  ///
+  /// In es, this message translates to:
+  /// **'Error urgente en evento de hoy'**
+  String get authTipoUrgente;
+
+  /// No description provided for @authRecuperacionNeutro.
+  ///
+  /// In es, this message translates to:
+  /// **'Si el correo está registrado, te enviaremos un enlace para restablecer tu contraseña. Revisa también la carpeta de spam.'**
+  String get authRecuperacionNeutro;
+
+  /// No description provided for @authEscribeCorreoDesbloqueo.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu correo para comprobar el desbloqueo.'**
+  String get authEscribeCorreoDesbloqueo;
+
+  /// No description provided for @authDesbloqueado.
+  ///
+  /// In es, this message translates to:
+  /// **'Soporte desbloqueó tu acceso. Ya puedes intentarlo de nuevo.'**
+  String get authDesbloqueado;
+
+  /// No description provided for @authSinDesbloqueo.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay un desbloqueo para este correo. Si ya hablaste con soporte, espera un momento.'**
+  String get authSinDesbloqueo;
+
+  /// No description provided for @authNoComprobado.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos comprobarlo. Revisa tu conexión e inténtalo de nuevo.'**
+  String get authNoComprobado;
+
+  /// No description provided for @authQuedaUno.
+  ///
+  /// In es, this message translates to:
+  /// **'Te queda 1 intento antes de un bloqueo de 15 minutos.'**
+  String get authQuedaUno;
+
+  /// No description provided for @authQuedan.
+  ///
+  /// In es, this message translates to:
+  /// **'Te quedan {cantidad} intentos antes de un bloqueo de 15 minutos.'**
+  String authQuedan(String cantidad);
+
+  /// No description provided for @authCuentaCreada.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta creada. Inicia sesión.'**
+  String get authCuentaCreada;
+
+  /// No description provided for @authCreaCuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea tu cuenta'**
+  String get authCreaCuenta;
+
+  /// No description provided for @authRecuperaContrasena.
+  ///
+  /// In es, this message translates to:
+  /// **'Recupera tu contraseña'**
+  String get authRecuperaContrasena;
+
+  /// No description provided for @authIniciaSesion.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicia sesión'**
+  String get authIniciaSesion;
+
+  /// No description provided for @authDescRegistro.
+  ///
+  /// In es, this message translates to:
+  /// **'Comienza con los datos de tu negocio.'**
+  String get authDescRegistro;
+
+  /// No description provided for @authDescRecuperacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa el correo asociado a tu cuenta.'**
+  String get authDescRecuperacion;
+
+  /// No description provided for @authDescInicio.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa con el correo de tu negocio.'**
+  String get authDescInicio;
+
+  /// No description provided for @authDescWeb.
+  ///
+  /// In es, this message translates to:
+  /// **'Entra con la misma cuenta que usas en tu teléfono.'**
+  String get authDescWeb;
+
+  /// No description provided for @authCorreo.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo electrónico'**
+  String get authCorreo;
+
+  /// No description provided for @authOlvidaste.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Olvidaste tu contraseña?'**
+  String get authOlvidaste;
+
+  /// No description provided for @authContactarSoporte.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Perdiste acceso a tu correo o cuenta? Contactar soporte'**
+  String get authContactarSoporte;
+
+  /// No description provided for @authTengoCodigo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tengo un código de soporte'**
+  String get authTengoCodigo;
+
+  /// No description provided for @authAlMenos6.
+  ///
+  /// In es, this message translates to:
+  /// **'Al menos 6 caracteres.'**
+  String get authAlMenos6;
+
+  /// No description provided for @authRecuperarWhatsapp.
+  ///
+  /// In es, this message translates to:
+  /// **'No tengo acceso a mi correo (Recuperar por WhatsApp)'**
+  String get authRecuperarWhatsapp;
+
+  /// No description provided for @authBloqueo.
+  ///
+  /// In es, this message translates to:
+  /// **'Por tu seguridad bloqueamos el ingreso tras varios intentos fallidos. Podrás intentarlo de nuevo en {tiempo}. Si olvidaste tu contraseña, puedes recuperarla.'**
+  String authBloqueo(String tiempo);
+
+  /// No description provided for @authYaDesbloquearon.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya me desbloquearon'**
+  String get authYaDesbloquearon;
+
+  /// No description provided for @authValidarRegistro.
+  ///
+  /// In es, this message translates to:
+  /// **'Validar registro'**
+  String get authValidarRegistro;
+
+  /// No description provided for @authValidarCorreo.
+  ///
+  /// In es, this message translates to:
+  /// **'Validar correo'**
+  String get authValidarCorreo;
+
+  /// No description provided for @authValidarAcceso.
+  ///
+  /// In es, this message translates to:
+  /// **'Validar acceso'**
+  String get authValidarAcceso;
+
+  /// No description provided for @authSinRegistroWeb.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Aún no tienes cuenta? Créala en la app EventaFlex de tu teléfono.'**
+  String get authSinRegistroWeb;
+
+  /// No description provided for @authSinCuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Aún no tienes cuenta?'**
+  String get authSinCuenta;
+
+  /// No description provided for @authCrearCuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear cuenta'**
+  String get authCrearCuenta;
+
+  /// No description provided for @authVolverInicio.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a iniciar sesión'**
+  String get authVolverInicio;
+
+  /// No description provided for @authIniciarSesion.
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar sesión'**
+  String get authIniciarSesion;
+
+  /// No description provided for @authLeeAcepta.
+  ///
+  /// In es, this message translates to:
+  /// **'Lee y acepta los documentos para crear tu cuenta.'**
+  String get authLeeAcepta;
+
+  /// No description provided for @authAceptoTerminos.
+  ///
+  /// In es, this message translates to:
+  /// **'Acepto los Términos y Condiciones.'**
+  String get authAceptoTerminos;
+
+  /// No description provided for @authVerTerminos.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver Términos y Condiciones'**
+  String get authVerTerminos;
+
+  /// No description provided for @authAceptoPrivacidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Acepto la Política de Privacidad.'**
+  String get authAceptoPrivacidad;
+
+  /// No description provided for @authVerPrivacidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver Política de Privacidad'**
+  String get authVerPrivacidad;
+
+  /// No description provided for @authAceptoResponsable.
+  ///
+  /// In es, this message translates to:
+  /// **'Acepto ser el Responsable del tratamiento de los datos de mis clientes (LOPDP).'**
+  String get authAceptoResponsable;
+
+  /// No description provided for @authMarcaTres.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca las tres casillas para continuar con el registro.'**
+  String get authMarcaTres;
+
+  /// No description provided for @authNoEnviaSolicitud.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo enviar la solicitud. {error}'**
+  String authNoEnviaSolicitud(String error);
+
+  /// No description provided for @authAyudaAcceso.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayuda de acceso'**
+  String get authAyudaAcceso;
+
+  /// No description provided for @authSolicitudEnviada.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitud enviada'**
+  String get authSolicitudEnviada;
+
+  /// No description provided for @authAyudaDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Escríbenos aunque no puedas iniciar sesión. Te responderemos por WhatsApp, teléfono o correo.'**
+  String get authAyudaDesc;
+
+  /// No description provided for @authEnviadaDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tenemos tu solicitud. Guarda la referencia por si nos escribes de nuevo.'**
+  String get authEnviadaDesc;
+
+  /// No description provided for @authCorreoRegistradoCampo.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo registrado'**
+  String get authCorreoRegistradoCampo;
+
+  /// No description provided for @authTelefonoContacto.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono o WhatsApp de contacto'**
+  String get authTelefonoContacto;
+
+  /// No description provided for @authTelefonoContactoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Por aquí te contactaremos si no puedes usar tu correo.'**
+  String get authTelefonoContactoAyuda;
+
+  /// No description provided for @authUrgente.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo atenderemos como urgente.'**
+  String get authUrgente;
+
+  /// No description provided for @authDescripcion.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción'**
+  String get authDescripcion;
+
+  /// No description provided for @authDescripcionAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué pasó, desde cuándo y qué necesitas.'**
+  String get authDescripcionAyuda;
+
+  /// No description provided for @authAvisoDatos.
+  ///
+  /// In es, this message translates to:
+  /// **'Usaremos estos datos solo para responder tu solicitud.'**
+  String get authAvisoDatos;
+
+  /// No description provided for @authReferencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Referencia'**
+  String get authReferencia;
+
+  /// No description provided for @authTeContactaremos.
+  ///
+  /// In es, this message translates to:
+  /// **'Te contactaremos directamente por WhatsApp o teléfono al {telefono}, o por correo a {correo}.'**
+  String authTeContactaremos(String telefono, String correo);
+
+  /// No description provided for @authCasoUrgente.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcamos tu caso como urgente.'**
+  String get authCasoUrgente;
+
+  /// No description provided for @authSolicitudPendiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión: la solicitud quedó guardada en el teléfono y se enviará sola al volver la red.'**
+  String get authSolicitudPendiente;
+
+  /// No description provided for @authCodigoNoValido.
+  ///
+  /// In es, this message translates to:
+  /// **'El correo o el código no son válidos, o el código ya venció. Revísalos o pide uno nuevo a soporte.'**
+  String get authCodigoNoValido;
+
+  /// No description provided for @authDemasiadosIntentos.
+  ///
+  /// In es, this message translates to:
+  /// **'Hiciste muchos intentos seguidos. Espera un minuto e inténtalo de nuevo.'**
+  String get authDemasiadosIntentos;
+
+  /// No description provided for @authSinInternet.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión a internet. Conéctate e inténtalo de nuevo.'**
+  String get authSinInternet;
+
+  /// No description provided for @authSoporteNoDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'El servicio de soporte no está disponible ahora. Inténtalo más tarde.'**
+  String get authSoporteNoDisponible;
+
+  /// No description provided for @authCodigoSoporte.
+  ///
+  /// In es, this message translates to:
+  /// **'Código de soporte'**
+  String get authCodigoSoporte;
+
+  /// No description provided for @authCodigoListo.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo: ya puedes entrar con tu contraseña nueva.'**
+  String get authCodigoListo;
+
+  /// No description provided for @authCodigoDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el código que te envió soporte y elige una contraseña nueva.'**
+  String get authCodigoDesc;
+
+  /// No description provided for @authContrasenaCambio.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu contraseña cambió. Por seguridad cerramos las sesiones abiertas en otros teléfonos. El código ya no se puede volver a usar.'**
+  String get authContrasenaCambio;
+
+  /// No description provided for @authIrIniciar.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir a iniciar sesión'**
+  String get authIrIniciar;
+
+  /// No description provided for @authCorreoCuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo de tu cuenta'**
+  String get authCorreoCuenta;
+
+  /// No description provided for @authCodigoVence.
+  ///
+  /// In es, this message translates to:
+  /// **'Vence 30 minutos después de enviado. Sirve una vez.'**
+  String get authCodigoVence;
+
+  /// No description provided for @authContrasenaNueva.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña nueva'**
+  String get authContrasenaNueva;
+
+  /// No description provided for @authContrasenaNuevaAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Al menos 6 caracteres. Solo tú la conocerás.'**
+  String get authContrasenaNuevaAyuda;
+
+  /// No description provided for @authMostrarContrasena.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar contraseña'**
+  String get authMostrarContrasena;
+
+  /// No description provided for @authOcultarContrasena.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar contraseña'**
+  String get authOcultarContrasena;
+
+  /// No description provided for @authRepiteContrasena.
+  ///
+  /// In es, this message translates to:
+  /// **'Repite la contraseña nueva'**
+  String get authRepiteContrasena;
+
+  /// No description provided for @authCambiarContrasena.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar contraseña'**
+  String get authCambiarContrasena;
+
+  /// No description provided for @authNegocioNoExiste.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay ningún negocio activo registrado con esos datos. Revisa que sea el correo o teléfono con que creaste tu cuenta.'**
+  String get authNegocioNoExiste;
+
+  /// No description provided for @authDemasiadasConsultas.
+  ///
+  /// In es, this message translates to:
+  /// **'Hiciste muchas consultas seguidas. Espera un minuto e inténtalo de nuevo.'**
+  String get authDemasiadasConsultas;
+
+  /// No description provided for @authNoAbreWhatsapp.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir WhatsApp. ¿Está instalado en tu teléfono?'**
+  String get authNoAbreWhatsapp;
+
+  /// No description provided for @authRecuperarWhatsappTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Recuperar por WhatsApp'**
+  String get authRecuperarWhatsappTitulo;
+
+  /// No description provided for @authWhatsappDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Si ya no puedes abrir tu correo, soporte te enviará un código para que elijas una contraseña nueva.'**
+  String get authWhatsappDesc;
+
+  /// No description provided for @authWhatsappRegistrada.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu solicitud quedó registrada. Escríbenos por WhatsApp y te enviaremos tu código.'**
+  String get authWhatsappRegistrada;
+
+  /// No description provided for @authDatoNegocio.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo o teléfono del negocio'**
+  String get authDatoNegocio;
+
+  /// No description provided for @authDatoNegocioAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'El que usaste al registrar tu negocio.'**
+  String get authDatoNegocioAyuda;
+
+  /// No description provided for @authVerificarWhatsapp.
+  ///
+  /// In es, this message translates to:
+  /// **'Verificar y abrir WhatsApp'**
+  String get authVerificarWhatsapp;
+
+  /// No description provided for @authCodigoWhatsapp.
+  ///
+  /// In es, this message translates to:
+  /// **'Soporte confirmará tu identidad por WhatsApp y te enviará un código de 8 caracteres. Vence en 30 minutos y sirve una sola vez.'**
+  String get authCodigoWhatsapp;
+
+  /// No description provided for @authYaTengoCodigo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tengo mi código'**
+  String get authYaTengoCodigo;
+
+  /// No description provided for @authAbrirWhatsappOtraVez.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir WhatsApp otra vez'**
+  String get authAbrirWhatsappOtraVez;
+
+  /// No description provided for @authSincronizacionReiniciada.
+  ///
+  /// In es, this message translates to:
+  /// **'Soporte reinició la sincronización de tus datos. La próxima vez que abras la app se limpiará su memoria temporal.'**
+  String get authSincronizacionReiniciada;
+
+  /// No description provided for @authSinPerfil.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos el perfil de tu negocio.'**
+  String get authSinPerfil;
+
+  /// No description provided for @authSuspendido.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu negocio está suspendido. No puedes acceder a sus datos.'**
+  String get authSuspendido;
+
+  /// No description provided for @authBienvenido.
+  ///
+  /// In es, this message translates to:
+  /// **'Bienvenido a EventaFlex'**
+  String get authBienvenido;
+
+  /// No description provided for @authBienvenidaDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Un espacio para organizar tu negocio de eventos.'**
+  String get authBienvenidaDesc;
+
+  /// No description provided for @authSesionIniciada.
+  ///
+  /// In es, this message translates to:
+  /// **'Sesión iniciada'**
+  String get authSesionIniciada;
+
+  /// No description provided for @authCuentaActiva.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta esta activa.'**
+  String get authCuentaActiva;
+
+  /// No description provided for @authLema.
+  ///
+  /// In es, this message translates to:
+  /// **'Cotiza, agenda y cobra tus eventos en un solo lugar.'**
+  String get authLema;
+
+  /// No description provided for @authLogoSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'Logo de EventaFlex. Activar para ver el globo explotado'**
+  String get authLogoSemantica;
 }
 
 class _TextosDelegate extends LocalizationsDelegate<Textos> {

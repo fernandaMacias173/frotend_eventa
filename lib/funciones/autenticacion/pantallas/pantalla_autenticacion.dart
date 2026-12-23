@@ -6,6 +6,9 @@ import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuthException;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/textos_app.dart';
+import '../../../l10n/textos.dart';
+import '../textos_autenticacion.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/utilidades/errores.dart';
 import '../../../datos/repositorios/autenticacion_repositorio.dart';
@@ -96,10 +99,12 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
     });
   }
 
+  Textos get _t => context.textos;
+
   Future<void> _comprobarDesbloqueo() async {
     final correo = _correo.text.trim();
     if (ValidacionAutenticacion.correo(correo) != null) {
-      _avisarBreve('Escribe tu correo para comprobar el desbloqueo.');
+      _avisarBreve(_t.authEscribeCorreoDesbloqueo);
       return;
     }
     setState(() => _comprobando = true);
@@ -107,9 +112,9 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
     if (!mounted) return;
     setState(() => _comprobando = false);
     _avisarBreve(switch (r) {
-      true => 'Soporte desbloqueó tu acceso. Ya puedes intentarlo de nuevo.',
-      false => 'Aún no hay un desbloqueo para este correo. Si ya hablaste con soporte, espera un momento.',
-      null => 'No pudimos comprobarlo. Revisa tu conexión e inténtalo de nuevo.',
+      true => _t.authDesbloqueado,
+      false => _t.authSinDesbloqueo,
+      null => _t.authNoComprobado,
     });
   }
 
@@ -183,8 +188,7 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
       if (!mounted || intentos.bloqueado) return;
       final quedan = ControlIntentos.quedan(ref.read(proveedorIntentos));
       setState(() => _error = quedan <= 2
-          ? '${ErroresApp.mensajeFirebase(error)} Te ${quedan == 1 ? 'queda 1 intento' : 'quedan $quedan intentos'} '
-              'antes de un bloqueo de 15 minutos.'
+          ? '${ErroresApp.mensajeFirebase(error)} ${quedan == 1 ? _t.authQuedaUno : _t.authQuedan('$quedan')}'
           : ErroresApp.mensajeFirebase(error));
     }
   }
@@ -210,7 +214,7 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
         );
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Cuenta creada. Inicia sesión.')),
+          SnackBar(content: Text(_t.authCuentaCreada)),
         );
         _cambiar(_Vista.inicio);
       } else if (_recuperacion) {
@@ -222,7 +226,7 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
         }
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(mensajeRecuperacionNeutro)),
+          SnackBar(content: Text(_t.authRecuperacionNeutro)),
         );
       } else {
         await _iniciarSesion(repositorio);
@@ -242,19 +246,19 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
     final bloqueado = _vista == _Vista.inicio && intentos.bloqueado;
     _vigilarBloqueo(bloqueado);
     final titulo = _registro
-        ? 'Crea tu cuenta'
+        ? context.textos.authCreaCuenta
         : _recuperacion
-        ? 'Recupera tu contraseña'
-        : 'Inicia sesión';
+        ? context.textos.authRecuperaContrasena
+        : context.textos.authIniciaSesion;
     return MarcoAutenticacion(
       titulo: titulo,
       descripcion: _registro
-          ? 'Comienza con los datos de tu negocio.'
+          ? context.textos.authDescRegistro
           : _recuperacion
-          ? 'Ingresa el correo asociado a tu cuenta.'
+          ? context.textos.authDescRecuperacion
           : widget.permitirRegistro
-          ? 'Ingresa con el correo de tu negocio.'
-          : 'Entra con la misma cuenta que usas en tu teléfono.',
+          ? context.textos.authDescInicio
+          : context.textos.authDescWeb,
       child: Form(
         key: _formulario,
         // Validación en vivo: cada campo se revisa en cuanto la persona escribe.
@@ -266,11 +270,11 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
               TextFormField(
                 key: const ValueKey('nombre'),
                 controller: _nombre,
-                validator: ValidacionAutenticacion.nombre,
+                validator: validadorTraducido(context.textos, ValidacionAutenticacion.nombre),
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
                 decoration: decoracionAcceso(
-                  etiqueta: 'Nombre del negocio',
+                  etiqueta: context.textos.perfilNombre,
                   icono: Icons.storefront_outlined,
                 ),
               ),
@@ -279,7 +283,7 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
             TextFormField(
               key: const ValueKey('correo'),
               controller: _correo,
-              validator: ValidacionAutenticacion.correo,
+              validator: validadorTraducido(context.textos, ValidacionAutenticacion.correo),
               keyboardType: TextInputType.emailAddress,
               autocorrect: false,
               textInputAction: _recuperacion
@@ -287,7 +291,7 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
                   : TextInputAction.next,
               onFieldSubmitted: _recuperacion ? (_) => _enviar() : null,
               decoration: decoracionAcceso(
-                etiqueta: 'Correo electrónico',
+                etiqueta: context.textos.authCorreo,
                 icono: Icons.alternate_email,
               ),
             ),
@@ -296,11 +300,11 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
               TextFormField(
                 key: const ValueKey('telefono'),
                 controller: _telefono,
-                validator: ValidacionAutenticacion.telefono,
+                validator: validadorTraducido(context.textos, ValidacionAutenticacion.telefono),
                 keyboardType: TextInputType.phone,
                 textInputAction: TextInputAction.next,
                 decoration: decoracionAcceso(
-                  etiqueta: 'Teléfono del negocio',
+                  etiqueta: context.textos.perfilTelefono,
                   icono: Icons.phone_outlined,
                 ),
               ),
@@ -318,9 +322,10 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
               CampoContrasena(
                 key: ValueKey(_vista),
                 controller: _contrasena,
-                validator: _registro
-                    ? ValidacionAutenticacion.contrasenaRegistro
-                    : ValidacionAutenticacion.contrasena,
+                validator: validadorTraducido(
+                  context.textos,
+                  _registro ? ValidacionAutenticacion.contrasenaRegistro : ValidacionAutenticacion.contrasena,
+                ),
                 alEnviar: _vista == _Vista.inicio ? _enviar : null,
               ),
               if (_vista == _Vista.inicio)
@@ -331,7 +336,7 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
                     onPressed: _cargando
                         ? null
                         : () => _cambiar(_Vista.recuperacion),
-                    child: const Text('¿Olvidaste tu contraseña?'),
+                    child: Text(context.textos.authOlvidaste),
                   ),
                 ),
               if (_vista == _Vista.inicio)
@@ -348,8 +353,8 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
                                 builder: (_) => const PantallaAyudaAcceso(),
                               ),
                             ),
-                    child: const Text(
-                      '¿Perdiste acceso a tu correo o cuenta? Contactar soporte',
+                    child: Text(
+                      context.textos.authContactarSoporte,
                       textAlign: TextAlign.end,
                     ),
                   ),
@@ -361,12 +366,12 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
                   child: TextButton(
                     key: const ValueKey('codigo-soporte'),
                     onPressed: _cargando ? null : _abrirCodigoSoporte,
-                    child: const Text('Tengo un código de soporte'),
+                    child: Text(context.textos.authTengoCodigo),
                   ),
                 ),
               if (_registro) ...[
                 const SizedBox(height: 8),
-                const Text('Al menos 6 caracteres.'),
+                Text(context.textos.authAlMenos6),
               ],
             ],
             if (_registro) ...[
@@ -386,8 +391,8 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
                 key: const ValueKey('recuperar-whatsapp'),
                 onPressed: _cargando ? null : _abrirRecuperarWhatsapp,
                 icon: const Icon(Icons.chat_outlined),
-                label: const Text(
-                  'No tengo acceso a mi correo (Recuperar por WhatsApp)',
+                label: Text(
+                  context.textos.authRecuperarWhatsapp,
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -396,9 +401,7 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
               const SizedBox(height: 16),
               _AvisoError(
                 key: const ValueKey('bloqueo-acceso'),
-                mensaje: 'Por tu seguridad bloqueamos el ingreso tras varios intentos fallidos. '
-                    'Podrás intentarlo de nuevo en ${ControlIntentos.textoRestante(intentos.restante)}. '
-                    'Si olvidaste tu contraseña, puedes recuperarla.',
+                mensaje: context.textos.authBloqueo(ControlIntentos.textoRestante(intentos.restante)),
               ),
               // v2.27: si soporte ya anuló el bloqueo, se reintenta enseguida.
               Align(
@@ -407,7 +410,7 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
                   key: const ValueKey('ya-desbloquearon'),
                   onPressed: _comprobando ? null : _comprobarDesbloqueo,
                   icon: const Icon(Icons.lock_open_outlined),
-                  label: const Text('Ya me desbloquearon'),
+                  label: Text(context.textos.authYaDesbloquearon),
                 ),
               ),
             ] else if (_error != null) ...[
@@ -428,31 +431,31 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
                     )
                   : Text(
                       _registro
-                          ? 'Validar registro'
+                          ? context.textos.authValidarRegistro
                           : _recuperacion
-                          ? 'Validar correo'
-                          : 'Validar acceso',
+                          ? context.textos.authValidarCorreo
+                          : context.textos.authValidarAcceso,
                     ),
             ),
             if (_vista == _Vista.inicio && !widget.permitirRegistro) ...[
               const SizedBox(height: 16),
-              const Text(
-                '¿Aún no tienes cuenta? Créala en la app EventaFlex de tu teléfono.',
-                key: ValueKey('sin-registro-web'),
+              Text(
+                context.textos.authSinRegistroWeb,
+                key: const ValueKey('sin-registro-web'),
                 textAlign: TextAlign.center,
               ),
             ] else if (_vista == _Vista.inicio) ...[
               const SizedBox(height: 16),
-              const Text('¿Aún no tienes cuenta?', textAlign: TextAlign.center),
+              Text(context.textos.authSinCuenta, textAlign: TextAlign.center),
               TextButton(
                 onPressed: _cargando ? null : () => _cambiar(_Vista.registro),
-                child: const Text('Crear cuenta'),
+                child: Text(context.textos.authCrearCuenta),
               ),
             ] else ...[
               const SizedBox(height: 16),
               TextButton(
                 onPressed: _cargando ? null : () => _cambiar(_Vista.inicio),
-                child: const Text('Volver a iniciar sesión'),
+                child: Text(context.textos.authVolverInicio),
               ),
             ],
           ],

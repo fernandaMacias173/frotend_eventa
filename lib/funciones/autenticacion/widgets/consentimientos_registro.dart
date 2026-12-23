@@ -2,6 +2,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../../core/textos_app.dart';
 import '../../../core/constantes/textos_legales.dart';
 import '../../perfil/pantallas/pantalla_documento_legal.dart';
 
@@ -34,47 +35,51 @@ class ConsentimientosRegistro extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('Lee y acepta los documentos para crear tu cuenta.'),
+        Text(context.textos.authLeeAcepta),
         const SizedBox(height: 8),
         CheckboxListTile(
           key: const ValueKey('terminos'),
           value: terminos,
           onChanged: (v) => onTerminos(v ?? false),
-          title: const Text('Acepto los Términos y Condiciones.'),
+          title: Text(context.textos.authAceptoTerminos),
           controlAffinity: ListTileControlAffinity.leading,
           contentPadding: EdgeInsets.zero,
         ),
         TextButton(
           onPressed: () => _ver(context, TextosLegales.terminos),
-          child: const Text('Ver Términos y Condiciones'),
+          child: Text(context.textos.authVerTerminos),
         ),
         CheckboxListTile(
           key: const ValueKey('privacidad'),
           value: privacidad,
           onChanged: (v) => onPrivacidad(v ?? false),
-          title: const Text('Acepto la Política de Privacidad.'),
+          title: Text(context.textos.authAceptoPrivacidad),
           controlAffinity: ListTileControlAffinity.leading,
           contentPadding: EdgeInsets.zero,
         ),
         TextButton(
           onPressed: () => _ver(context, TextosLegales.privacidad),
-          child: const Text('Ver Política de Privacidad'),
+          child: Text(context.textos.authVerPrivacidad),
         ),
         CheckboxListTile(
           key: const ValueKey('responsable'),
           value: responsable,
           onChanged: (v) => onResponsable(v ?? false),
-          title: const Text(
-            'Acepto ser el Responsable del tratamiento de los '
-            'datos de mis clientes (LOPDP).',
-          ),
+          title: Text(context.textos.authAceptoResponsable),
           controlAffinity: ListTileControlAffinity.leading,
           contentPadding: EdgeInsets.zero,
         ),
         const SizedBox(height: 8),
-        const Text(
-          'Marca las tres casillas para continuar con el registro.',
-        ),
+        Text(context.textos.authMarcaTres),
+        // Mientras no haya revisión legal, los documentos se ven en español.
+        if (context.textos.legalSoloEspanol.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            context.textos.legalSoloEspanol,
+            key: const ValueKey('legal-solo-espanol-registro'),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
       ],
     );
   }
