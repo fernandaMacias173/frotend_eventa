@@ -10,6 +10,8 @@ import '../../../logica/etiqueta_dia.dart';
 import '../../../logica/ocupacion_dia.dart';
 import 'pildora_dia.dart';
 import 'senal_dia.dart';
+import '../../../core/textos_app.dart';
+import '../textos_agenda.dart';
 
 /// Calendario mensual/semanal con el semáforo de cada día (DERCAS 14).
 /// La cabecera y los días de la semana se dibujan aquí en español, sin
@@ -61,8 +63,8 @@ class CalendarioOcupacion extends StatelessWidget {
                 IconButton(
                   key: const ValueKey('mes-anterior'),
                   tooltip: formato == CalendarFormat.month
-                      ? 'Mes anterior'
-                      : 'Semana anterior',
+                      ? context.textos.mesAnterior
+                      : context.textos.semanaAnterior,
                   onPressed: () => alCambiarPagina(_mover(-1)),
                   icon: const Icon(Icons.chevron_left),
                 ),
@@ -70,7 +72,7 @@ class CalendarioOcupacion extends StatelessWidget {
                   child: Semantics(
                     header: true,
                     child: Text(
-                      '${Fechas.nombreMes(foco.month)} ${foco.year}',
+                      context.textos.mesAnio(Fechas.nombreMes(foco.month), '${foco.year}'),
                       key: const ValueKey('titulo-mes'),
                       textAlign: TextAlign.center,
                       style: texto.titleLarge?.copyWith(
@@ -82,8 +84,8 @@ class CalendarioOcupacion extends StatelessWidget {
                 IconButton(
                   key: const ValueKey('mes-siguiente'),
                   tooltip: formato == CalendarFormat.month
-                      ? 'Mes siguiente'
-                      : 'Semana siguiente',
+                      ? context.textos.mesSiguiente
+                      : context.textos.semanaSiguiente,
                   onPressed: () => alCambiarPagina(_mover(1)),
                   icon: const Icon(Icons.chevron_right),
                 ),
@@ -97,16 +99,16 @@ class CalendarioOcupacion extends StatelessWidget {
                   Expanded(
                     child: SegmentedButton<CalendarFormat>(
                       showSelectedIcon: false,
-                      segments: const [
+                      segments: [
                         ButtonSegment(
                           value: CalendarFormat.month,
-                          label: Text('Mes', key: ValueKey('formato-mes')),
+                          label: Text(context.textos.formatoMes, key: const ValueKey('formato-mes')),
                         ),
                         ButtonSegment(
                           value: CalendarFormat.week,
                           label: Text(
-                            'Semana',
-                            key: ValueKey('formato-semana'),
+                            context.textos.formatoSemana,
+                            key: const ValueKey('formato-semana'),
                           ),
                         ),
                       ],
@@ -118,7 +120,7 @@ class CalendarioOcupacion extends StatelessWidget {
                   TextButton(
                     key: const ValueKey('ir-hoy'),
                     onPressed: () => (alIrHoy ?? alSeleccionar)(hoy),
-                    child: const Text('Hoy'),
+                    child: Text(context.textos.cuandoHoy),
                   ),
                 ],
               ),
@@ -198,15 +200,10 @@ class CalendarioOcupacion extends StatelessWidget {
             alpha: fuera ? 0.3 : (pasado ? 0.55 : 1),
           );
     final etiqueta = fuera ? null : etiquetas[clave];
-    final resumen = ocupado == null
-        ? 'sin eventos'
-        : ocupado.eventosActivos == 0
-        ? '${ocupado.etiqueta}, alquiler en curso'
-        : '${ocupado.etiqueta}, ${ocupado.eventosActivos} '
-              '${ocupado.eventosActivos == 1 ? 'evento' : 'eventos'}';
+    final resumen = resumenDia(context.textos, ocupado);
     return Semantics(
       label:
-          '${Fechas.larga(clave)}: $resumen${etiqueta == null ? '' : ', ${etiqueta.visible}'}',
+          '${Fechas.larga(clave)}: $resumen${etiqueta == null ? '' : ', ${etiquetaDia(context.textos, etiqueta)}'}',
       selected: elegido,
       excludeSemantics: true,
       child: Container(

@@ -1048,4 +1048,553 @@ class TextosEs extends Textos {
 
   @override
   String get subtipoOtro => 'Otro problema técnico';
+
+  @override
+  String get estadoBorrador => 'Borrador';
+
+  @override
+  String get estadoEnviada => 'Enviada';
+
+  @override
+  String get estadoReservaParcial => 'Reserva parcial';
+
+  @override
+  String get estadoConfirmada => 'Confirmada';
+
+  @override
+  String get estadoFinalizada => 'Finalizada';
+
+  @override
+  String get estadoCancelada => 'Cancelada';
+
+  @override
+  String get filtroTodos => 'Todos';
+
+  @override
+  String get nivelDisponible => 'Disponible';
+
+  @override
+  String get nivelCasiLleno => 'Casi lleno';
+
+  @override
+  String get nivelLleno => 'Lleno';
+
+  @override
+  String get nivelConflicto => 'Conflicto';
+
+  @override
+  String nivelPorcentaje(String nivel, String porcentaje) {
+    return '$nivel · $porcentaje %';
+  }
+
+  @override
+  String produccionDia(String pedidos, String limite) {
+    return 'Producción $pedidos/$limite';
+  }
+
+  @override
+  String produccionDiaLlena(String pedidos, String limite) {
+    return 'Producción $pedidos/$limite · Lleno';
+  }
+
+  @override
+  String get diaSinEventos => 'sin eventos';
+
+  @override
+  String diaAlquilerEnCurso(String nivel) {
+    return '$nivel, alquiler en curso';
+  }
+
+  @override
+  String diaUnEvento(String nivel) {
+    return '$nivel, 1 evento';
+  }
+
+  @override
+  String diaEventos(String nivel, String cantidad) {
+    return '$nivel, $cantidad eventos';
+  }
+
+  @override
+  String get etiquetaXv => 'XV Años';
+
+  @override
+  String get etiquetaBoda => 'Boda';
+
+  @override
+  String get etiquetaBabyShower => 'Baby shower';
+
+  @override
+  String get etiquetaRevelacion => 'Revelación';
+
+  @override
+  String get etiquetaCumple => 'Cumple';
+
+  @override
+  String get etiquetaBautizo => 'Bautizo';
+
+  @override
+  String get etiquetaComunion => 'Comunión';
+
+  @override
+  String get etiquetaConfirmacion => 'Confirmación';
+
+  @override
+  String get etiquetaGraduacion => 'Graduación';
+
+  @override
+  String get etiquetaAniversario => 'Aniversario';
+
+  @override
+  String get etiquetaDespedida => 'Despedida';
+
+  @override
+  String get etiquetaCorporativo => 'Corporativo';
+
+  @override
+  String get etiquetaNavidad => 'Navidad';
+
+  @override
+  String get etiquetaPastel => 'Pastel';
+
+  @override
+  String get etiquetaBocaditos => 'Bocaditos';
+
+  @override
+  String get etiquetaCatering => 'Catering';
+
+  @override
+  String get etiquetaFiesta => 'Fiesta';
+
+  @override
+  String get etiquetaEvento => 'Evento';
+
+  @override
+  String get mesAnterior => 'Mes anterior';
+
+  @override
+  String get mesSiguiente => 'Mes siguiente';
+
+  @override
+  String get semanaAnterior => 'Semana anterior';
+
+  @override
+  String get semanaSiguiente => 'Semana siguiente';
+
+  @override
+  String get formatoMes => 'Mes';
+
+  @override
+  String get formatoSemana => 'Semana';
+
+  @override
+  String mesAnio(String mes, String anio) {
+    return '$mes $anio';
+  }
+
+  @override
+  String get fechaPasada => 'Fecha pasada';
+
+  @override
+  String get agendarEsteDia => 'Agendar en este día';
+
+  @override
+  String get agendarOtroEsteDia => 'Agendar otro evento en este día';
+
+  @override
+  String get alquileresEnCurso => 'Alquileres en curso';
+
+  @override
+  String desdeFecha(String fecha) {
+    return 'Desde $fecha';
+  }
+
+  @override
+  String get avisoConflictoDia =>
+      'Este día supera tu capacidad. Revisa las reservas y cancela o cambia de fecha alguna para resolverlo.';
+
+  @override
+  String get vacioFiltro => 'Ningún evento de este día tiene ese estado.';
+
+  @override
+  String get vacioPasado => 'No hubo eventos este día.';
+
+  @override
+  String get vacioLibre =>
+      'Día libre. Agenda un evento para empezar a cotizar.';
+
+  @override
+  String get unEvento => '1 evento';
+
+  @override
+  String variosEventos(String cantidad) {
+    return '$cantidad eventos';
+  }
+
+  @override
+  String get unArticulo => '1 artículo';
+
+  @override
+  String variosArticulos(String cantidad) {
+    return '$cantidad artículos';
+  }
+
+  @override
+  String horaValor(String hora) {
+    return 'Hora: $hora';
+  }
+
+  @override
+  String get articulosReservados => 'Artículos reservados';
+
+  @override
+  String totalValor(String monto) {
+    return 'Total $monto';
+  }
+
+  @override
+  String saldoValor(String monto) {
+    return 'Saldo $monto';
+  }
+
+  @override
+  String pagadoValor(String monto) {
+    return 'Pagado $monto';
+  }
+
+  @override
+  String get pagadoCompleto => 'Pagado completo';
+
+  @override
+  String cobradoPorcentaje(String porcentaje) {
+    return 'Cobrado $porcentaje %';
+  }
+
+  @override
+  String get verFichaCompleta => 'Ver ficha completa';
+
+  @override
+  String get accionCobrar => 'Cobrar';
+
+  @override
+  String get accionRuta => 'Ruta';
+
+  @override
+  String get hojaRuta => 'Hoja de ruta';
+
+  @override
+  String duracionDia(String cantidad) {
+    return '$cantidad día';
+  }
+
+  @override
+  String duracionDias(String cantidad) {
+    return '$cantidad días';
+  }
+
+  @override
+  String duracionHora(String cantidad) {
+    return '$cantidad hora';
+  }
+
+  @override
+  String duracionHoras(String cantidad) {
+    return '$cantidad horas';
+  }
+
+  @override
+  String get cancelarEventoPregunta => '¿Cancelar este evento?';
+
+  @override
+  String get cancelarEventoDetalle =>
+      'Se libera la fecha y el stock. Los pagos quedan como historial.';
+
+  @override
+  String get botonVolver => 'Volver';
+
+  @override
+  String get cancelarEvento => 'Cancelar evento';
+
+  @override
+  String direccionValor(String direccion) {
+    return 'Dirección: $direccion';
+  }
+
+  @override
+  String ubicacionGpsValor(String coordenadas) {
+    return 'Ubicación GPS: $coordenadas';
+  }
+
+  @override
+  String totalDosPuntos(String monto) {
+    return 'Total: $monto';
+  }
+
+  @override
+  String pagadoYSaldo(String pagado, String saldo) {
+    return 'Pagado: $pagado · Saldo: $saldo';
+  }
+
+  @override
+  String get envioGratis => 'Envío gratis / Cortesía';
+
+  @override
+  String incluyeTransporte(String concepto, String monto) {
+    return 'Incluye transporte: $concepto — $monto';
+  }
+
+  @override
+  String get pagoNotaSaldo => 'Saldo';
+
+  @override
+  String get pagoNotaAbono => 'Abono';
+
+  @override
+  String get metodoEfectivo => 'Efectivo';
+
+  @override
+  String get metodoTransferencia => 'Transferencia';
+
+  @override
+  String get metodoSinEspecificar => 'Sin especificar';
+
+  @override
+  String get comoLlegar => 'Cómo llegar';
+
+  @override
+  String get hojaRutaChecklist => 'Hoja de ruta y checklist';
+
+  @override
+  String get verProformaPdf => 'Ver proforma PDF';
+
+  @override
+  String get compartirProformaPdf => 'Compartir proforma PDF';
+
+  @override
+  String get marcarEnviada => 'Marcar como enviada';
+
+  @override
+  String get registrarAbono => 'Registrar abono';
+
+  @override
+  String registrarSaldoConfirmar(String monto) {
+    return 'Registrar saldo y confirmar ($monto)';
+  }
+
+  @override
+  String get marcarFinalizado => 'Marcar como finalizado';
+
+  @override
+  String get editarCotizacion => 'Editar cotización';
+
+  @override
+  String get agregarRecordatorio => 'Agregar recordatorio';
+
+  @override
+  String get sinWhatsappCliente =>
+      'Este cliente no tiene WhatsApp registrado. Agrégalo en Clientes.';
+
+  @override
+  String get noAbreWhatsapp => 'No se pudo abrir WhatsApp en este teléfono.';
+
+  @override
+  String get sinSaldoPendiente => 'Este evento no tiene saldo pendiente.';
+
+  @override
+  String cobrarA(String cliente, String monto) {
+    return 'Cobrar a $cliente · Saldo $monto';
+  }
+
+  @override
+  String registrarSaldoCompleto(String monto) {
+    return 'Registrar saldo completo ($monto)';
+  }
+
+  @override
+  String get pasaAConfirmado => 'El evento pasa a Confirmado.';
+
+  @override
+  String get registrarUnAbono => 'Registrar un abono';
+
+  @override
+  String get whatsappMensajeListo =>
+      'Abre el chat con un mensaje listo para revisar y enviar.';
+
+  @override
+  String get montoEtiqueta => 'Monto';
+
+  @override
+  String saldoPendienteValor(String monto) {
+    return 'Saldo pendiente: $monto';
+  }
+
+  @override
+  String get montoMayorCero => 'Escribe un monto mayor que 0.';
+
+  @override
+  String get botonRegistrar => 'Registrar';
+
+  @override
+  String get cierreSinSesion =>
+      'Inicia sesión para guardar el cierre en este teléfono.';
+
+  @override
+  String cierreHecho(String estado, String cliente) {
+    return '$estado: $cliente.';
+  }
+
+  @override
+  String cierreReabierto(String cliente) {
+    return 'Se reabrió el evento de $cliente.';
+  }
+
+  @override
+  String get noGuardaTelefono => 'No se pudo guardar en el teléfono.';
+
+  @override
+  String get gpsAjustes => 'Ajustes';
+
+  @override
+  String get gpsBuscando => 'Buscando ubicación…';
+
+  @override
+  String get gpsUsar => 'Usar mi ubicación actual (GPS)';
+
+  @override
+  String get gpsAyuda =>
+      'Opcional. Úsalo estando en el lugar de entrega; no se rastrea tu ubicación.';
+
+  @override
+  String gpsValor(String coordenadas) {
+    return 'GPS: $coordenadas';
+  }
+
+  @override
+  String get gpsActualizar => 'Volver a tomar la ubicación';
+
+  @override
+  String get gpsQuitar => 'Quitar coordenadas';
+
+  @override
+  String get gpsApagado =>
+      'La ubicación del teléfono está apagada. Actívala e inténtalo de nuevo.';
+
+  @override
+  String get gpsSinPermiso =>
+      'Sin permiso de ubicación. Puedes escribir la dirección a mano.';
+
+  @override
+  String get gpsBloqueado =>
+      'El permiso de ubicación está bloqueado. Actívalo en los ajustes de la app.';
+
+  @override
+  String get gpsSinSenal =>
+      'No se pudo obtener la ubicación. Sal a un lugar abierto o escribe la dirección.';
+
+  @override
+  String get rutaSinDestino =>
+      'Agrega una dirección o la ubicación GPS para trazar la ruta.';
+
+  @override
+  String get rutaAlGps => 'Ruta al punto GPS guardado.';
+
+  @override
+  String rutaBuscando(String busqueda) {
+    return 'Ruta buscando: $busqueda';
+  }
+
+  @override
+  String abrirEn(String app) {
+    return 'Abrir en $app';
+  }
+
+  @override
+  String noAbreMapa(String app) {
+    return 'No se pudo abrir $app. Revisa que tengas un navegador o la app instalada.';
+  }
+
+  @override
+  String get noGuardaTelefonoHoja =>
+      'No se pudo guardar en el teléfono. Los cambios se perderán al salir.';
+
+  @override
+  String maximoTareas(String maximo) {
+    return 'Máximo $maximo tareas.';
+  }
+
+  @override
+  String get tareaEscribe => 'Escribe la tarea.';
+
+  @override
+  String get horaFormato => 'Usa el formato 24 h, por ejemplo 15:30.';
+
+  @override
+  String get editarTarea => 'Editar tarea';
+
+  @override
+  String get botonGuardar => 'Guardar';
+
+  @override
+  String get horaLlegada => 'Hora de llegada';
+
+  @override
+  String get horaEscribir => 'Escribir';
+
+  @override
+  String get horaListo => 'Listo';
+
+  @override
+  String get indicacionesAyudante => 'Indicaciones para el ayudante';
+
+  @override
+  String get indicacionesAyuda =>
+      'Solo datos operativos: sin precios, pagos ni ganancias.';
+
+  @override
+  String get compartirWhatsappOtra => 'Compartir por WhatsApp u otra app';
+
+  @override
+  String get indicacionesAsunto => 'Indicaciones del evento';
+
+  @override
+  String get noAbreCompartir => 'No se pudo abrir el menú de compartir.';
+
+  @override
+  String get sinSesionChecklist => 'Sin sesión: el checklist no se guardará.';
+
+  @override
+  String get horaLlegadaOpcional => 'Hora de llegada (opcional)';
+
+  @override
+  String get elegirEnReloj => 'Elegir en el reloj';
+
+  @override
+  String get checklistOperativo => 'Checklist operativo';
+
+  @override
+  String get sinTareasAyuda =>
+      'Aún no hay tareas. Empieza con las sugeridas según los artículos del evento o escribe las tuyas.';
+
+  @override
+  String get usarTareasSugeridas => 'Usar tareas sugeridas';
+
+  @override
+  String get quitarTarea => 'Quitar tarea';
+
+  @override
+  String get nuevaTarea => 'Nueva tarea';
+
+  @override
+  String get agregarTarea => 'Agregar tarea';
+
+  @override
+  String get enviarIndicaciones => 'Enviar indicaciones al ayudante';
+
+  @override
+  String get sinTareas => 'Sin tareas todavía';
+
+  @override
+  String tareasListas(String hechas, String total, String porcentaje) {
+    return '$hechas de $total listas ($porcentaje %)';
+  }
 }

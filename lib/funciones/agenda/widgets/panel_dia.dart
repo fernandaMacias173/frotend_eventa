@@ -12,11 +12,12 @@ import '../../../datos/modelos/evento.dart';
 import '../../../logica/cotizacion.dart';
 import '../../../logica/etiqueta_dia.dart';
 import '../../../logica/hoja_ruta.dart';
-import '../../../logica/modalidad_cobro.dart';
 import '../../cotizador/datos_operacion.dart';
 import '../acciones_rapidas.dart';
 import 'ficha_evento.dart';
 import 'insignia_estado.dart';
+import '../../../core/textos_app.dart';
+import '../textos_agenda.dart';
 
 enum _Accion { ficha, cobrar, hojaRuta, agendar }
 
@@ -79,7 +80,7 @@ Future<void> abrirPanelDia(
               ),
             ),
             Text(
-              eventos.length == 1 ? '1 evento' : '${eventos.length} eventos',
+              eventos.length == 1 ? c.textos.unEvento : c.textos.variosEventos('${eventos.length}'),
               style: Theme.of(c).textTheme.bodyMedium,
             ),
             const SizedBox(height: 12),
@@ -111,7 +112,7 @@ Future<void> abrirPanelDia(
                   : () => Navigator.pop(c, (_Accion.agendar, null)),
               icon: const Icon(Icons.add),
               label: Text(
-                pasado ? 'Fecha pasada' : 'Agendar otro evento en este día',
+                pasado ? c.textos.fechaPasada : c.textos.agendarOtroEsteDia,
               ),
             ),
           ],
@@ -148,6 +149,7 @@ class _Detalle extends StatelessWidget {
   Widget build(BuildContext context) {
     final e = evento;
     final textos = Theme.of(context).textTheme;
+    final t = context.textos;
     final hora = ValidacionHojaRuta.horaDeNotas(e.notas);
     final direccion = e.direccionReferencia.isNotEmpty
         ? e.direccionReferencia
@@ -195,18 +197,18 @@ class _Detalle extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(e.clienteNombre, style: textos.titleMedium),
-          if (hora.isNotEmpty) dato(Icons.schedule_outlined, 'Hora: $hora'),
+          if (hora.isNotEmpty) dato(Icons.schedule_outlined, t.horaValor(hora)),
           if (direccion.isNotEmpty) dato(Icons.place_outlined, direccion),
           if (e.notas.trim().isNotEmpty)
             dato(Icons.notes_outlined, e.notas.trim()),
           if (e.items.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Text('Artículos reservados', style: textos.labelLarge),
+            Text(t.articulosReservados, style: textos.labelLarge),
             for (final l in e.items)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Text(
-                  '• ${ModalidadCobro.desglose(l)}',
+                  '• ${desgloseLinea(t, l)}',
                   style: textos.bodyMedium,
                 ),
               ),
@@ -216,21 +218,21 @@ class _Detalle extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Total ${Dinero.formatear(e.totalCentavos)}',
+                  t.totalValor(Dinero.formatear(e.totalCentavos)),
                   style: textos.titleSmall,
                 ),
               ),
               Text(
                 e.saldoCentavos > 0
-                    ? 'Saldo ${Dinero.formatear(e.saldoCentavos)}'
-                    : 'Pagado completo',
+                    ? t.saldoValor(Dinero.formatear(e.saldoCentavos))
+                    : t.pagadoCompleto,
                 style: textos.titleSmall,
               ),
             ],
           ),
           const SizedBox(height: 6),
           Semantics(
-            label: 'Cobrado ${(cobrado * 100).floor()} %',
+            label: t.cobradoPorcentaje('${(cobrado * 100).floor()}'),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(6),
               child: LinearProgressIndicator(
@@ -243,7 +245,7 @@ class _Detalle extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Pagado ${Dinero.formatear(e.totalPagadoCentavos)}',
+            t.pagadoValor(Dinero.formatear(e.totalPagadoCentavos)),
             style: textos.bodySmall,
           ),
           const SizedBox(height: 12),
@@ -256,7 +258,7 @@ class _Detalle extends StatelessWidget {
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
                 onPressed: () => alElegir(_Accion.ficha),
                 icon: const Icon(Icons.open_in_full),
-                label: const Text('Ver ficha completa'),
+                label: Text(t.verFichaCompleta),
               ),
               OutlinedButton.icon(
                 key: ValueKey('panel-cobrar-${e.id}'),
@@ -265,14 +267,14 @@ class _Detalle extends StatelessWidget {
                     ? () => alElegir(_Accion.cobrar)
                     : null,
                 icon: const Icon(Icons.payments_outlined),
-                label: const Text('Cobrar'),
+                label: Text(t.accionCobrar),
               ),
               OutlinedButton.icon(
                 key: ValueKey('panel-ruta-${e.id}'),
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
                 onPressed: () => alElegir(_Accion.hojaRuta),
                 icon: const Icon(Icons.checklist_rtl_outlined),
-                label: const Text('Hoja de ruta'),
+                label: Text(t.hojaRuta),
               ),
             ],
           ),

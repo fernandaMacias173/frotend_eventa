@@ -7,8 +7,6 @@ import '../../../core/utilidades/dinero.dart';
 import '../../../core/utilidades/fechas.dart';
 import '../../../datos/modelos/evento.dart';
 import '../../../logica/cotizacion.dart';
-import '../../../logica/modalidad_cobro.dart';
-import '../../../logica/perfil_rubro.dart';
 import '../../../logica/ubicacion.dart';
 import '../../clientes_finanzas/widgets/rentabilidad_evento.dart';
 import '../../cotizador/acciones_evento.dart';
@@ -19,6 +17,9 @@ import '../../perfil/widgets/candado.dart';
 import '../acciones_rapidas.dart';
 import 'insignia_estado.dart';
 import 'ubicacion_entrega.dart';
+import '../../../core/textos_app.dart';
+import '../textos_agenda.dart';
+import '../../dashboard/widgets/textos_dashboard.dart';
 
 /// Acciones elegibles en la ficha (la ficha se cierra antes de ejecutarlas).
 enum AccionFicha {
@@ -66,18 +67,18 @@ Future<void> abrirFicha(
       final ok = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
-          title: const Text('¿Cancelar este evento?'),
-          content: const Text(
-            'Se libera la fecha y el stock. Los pagos quedan como historial.',
+          title: Text(c.textos.cancelarEventoPregunta),
+          content: Text(
+            c.textos.cancelarEventoDetalle,
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(c, false),
-              child: const Text('Volver'),
+              child: Text(c.textos.botonVolver),
             ),
             TextButton(
               onPressed: () => Navigator.pop(c, true),
-              child: const Text('Cancelar evento'),
+              child: Text(c.textos.cancelarEvento),
             ),
           ],
         ),
@@ -134,6 +135,7 @@ class _Ficha extends StatelessWidget {
   Widget build(BuildContext context) {
     final e = evento;
     final textos = Theme.of(context).textTheme;
+    final t = context.textos;
     final abierto = !EstadosEvento.cerrado(e.estado);
     Widget boton(AccionFicha a, IconData icono, String texto) => ListTile(
       key: ValueKey('accion-${a.name}'),
@@ -157,25 +159,25 @@ class _Ficha extends StatelessWidget {
             ),
             Text(Fechas.larga(e.fechaClave)),
             if (e.direccionReferencia.isNotEmpty)
-              Text('Dirección: ${e.direccionReferencia}'),
-            if (e.gps case final gps?) Text('Ubicación GPS: ${gps.texto}'),
+              Text(t.direccionValor(e.direccionReferencia)),
+            if (e.gps case final gps?) Text(t.ubicacionGpsValor(gps.texto)),
             const SizedBox(height: 8),
             for (final l in e.items)
               Text(
-                '${ModalidadCobro.desglose(l)} — ${Dinero.formatear(l.subtotalCentavos)}',
+                '${desgloseLinea(t, l)} — ${Dinero.formatear(l.subtotalCentavos)}',
               ),
             const Divider(),
             Text(
-              'Total: ${Dinero.formatear(e.totalCentavos)}',
+              t.totalDosPuntos(Dinero.formatear(e.totalCentavos)),
               style: textos.titleMedium,
             ),
             Text(
-              'Pagado: ${Dinero.formatear(e.totalPagadoCentavos)} · Saldo: ${Dinero.formatear(e.saldoCentavos)}',
+              t.pagadoYSaldo(Dinero.formatear(e.totalPagadoCentavos), Dinero.formatear(e.saldoCentavos)),
             ),
             if (e.envio.gratis)
-              const Text('Envío gratis / Cortesía')
+              Text(t.envioGratis)
             else if (e.envio.cobrado)
-              Text('Incluye transporte: ${e.envio.concepto} — ${Dinero.formatear(e.envio.costoCentavos)}'),
+              Text(t.incluyeTransporte(e.envio.concepto, Dinero.formatear(e.envio.costoCentavos))),
             // Detalle de pagos con su método (v2.23).
             for (final p in e.pagos)
               Padding(
@@ -189,8 +191,8 @@ class _Ficha extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      '${Fechas.legible(Fechas.fechaClave(p.fecha.toDate()))} · ${MetodosPago.etiqueta(p.metodoPago)}'
-                      '${p.nota.isEmpty ? '' : ' · ${p.nota}'}',
+                      '${Fechas.legible(Fechas.fechaClave(p.fecha.toDate()))} · ${metodoPago(t, p.metodoPago)}'
+                      '${p.nota.isEmpty ? '' : ' · ${notaPago(t, p.nota)}'}',
                     ),
                   ),
                   Text(
@@ -208,13 +210,13 @@ class _Ficha extends StatelessWidget {
             const Divider(),
             // Ruta (F12, DERCAS 14.1): Google Maps o Waze por enlace universal.
             if (Ubicacion.hayDestino(e.gps, Ubicacion.busqueda(e.direccionReferencia, e.lugar)))
-              boton(AccionFicha.comoLlegar, Icons.directions_outlined, 'Cómo llegar'),
+              boton(AccionFicha.comoLlegar, Icons.directions_outlined, t.comoLlegar),
             // Hoja de ruta (v2.16): checklist e indicaciones sin precios.
             if (e.estado != EstadosEvento.cancelado)
               boton(
                 AccionFicha.hojaRuta,
                 Icons.checklist_rtl_outlined,
-                'Hoja de ruta y checklist',
+                t.hojaRutaChecklist,
               ),
             // Cierre rápido (v2.18): recogido o cerrado, sin cambiar el estado.
             if (cerrado case final c?
@@ -222,66 +224,66 @@ class _Ficha extends StatelessWidget {
               boton(
                 AccionFicha.cierre,
                 c ? Icons.check_circle : Icons.task_alt,
-                c ? '${PerfilRubro.estadoCierre(rubro)} · Deshacer' : PerfilRubro.accionCierre(rubro),
+                c ? t.cierreDeshacer(estadoCierre(t, rubro)) : accionCierre(t, rubro),
               ),
             boton(
               AccionFicha.verPdf,
               Icons.picture_as_pdf_outlined,
-              'Ver proforma PDF',
+              t.verProformaPdf,
             ),
             boton(
               AccionFicha.compartirPdf,
               Icons.share_outlined,
-              'Compartir proforma PDF',
+              t.compartirProformaPdf,
             ),
             if (e.estado == EstadosEvento.borrador)
               boton(
                 AccionFicha.enviada,
                 Icons.send_outlined,
-                'Marcar como enviada',
+                t.marcarEnviada,
               ),
             if (abierto && e.saldoCentavos > 0) ...[
               boton(
                 AccionFicha.abono,
                 Icons.payments_outlined,
-                'Registrar abono',
+                t.registrarAbono,
               ),
               boton(
                 AccionFicha.saldo,
                 Icons.verified_outlined,
-                'Registrar saldo y confirmar (${Dinero.formatear(e.saldoCentavos)})',
+                t.registrarSaldoConfirmar(Dinero.formatear(e.saldoCentavos)),
               ),
               // Recordatorio de cobro con mensaje prellenado (v2.17).
               boton(
                 AccionFicha.whatsapp,
                 Icons.chat_outlined,
-                'Recordar el saldo por WhatsApp',
+                t.recordarSaldoWhatsapp,
               ),
             ],
             if (e.estado == EstadosEvento.confirmado)
               boton(
                 AccionFicha.finalizar,
                 Icons.flag_outlined,
-                'Marcar como finalizado',
+                t.marcarFinalizado,
               ),
             if (e.estado == EstadosEvento.borrador ||
                 e.estado == EstadosEvento.enviado)
               boton(
                 AccionFicha.editar,
                 Icons.edit_outlined,
-                'Editar cotización',
+                t.editarCotizacion,
               ),
             if (abierto)
               boton(
                 AccionFicha.recordatorio,
                 Icons.add_alarm_outlined,
-                'Agregar recordatorio',
+                t.agregarRecordatorio,
               ),
             if (abierto)
               boton(
                 AccionFicha.cancelar,
                 Icons.cancel_outlined,
-                'Cancelar evento',
+                t.cancelarEvento,
               ),
           ],
         ),

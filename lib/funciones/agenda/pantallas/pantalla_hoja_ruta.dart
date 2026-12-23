@@ -16,6 +16,8 @@ import '../../../logica/modalidad_cobro.dart';
 import '../../../logica/ubicacion.dart';
 import '../../apariencia/widgets/escena_viva.dart';
 import '../widgets/ubicacion_entrega.dart';
+import '../../../core/textos_app.dart';
+import '../textos_agenda.dart';
 
 /// Hoja de ruta del evento (DERCAS 14.2, v2.16): checklist operativo con
 /// barra de progreso e indicaciones para el ayudante **sin precios** (RN-04
@@ -90,7 +92,7 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No se pudo guardar en el teléfono. Los cambios se perderán al salir.')),
+          SnackBar(content: Text(context.textos.noGuardaTelefonoHoja)),
         );
       }
     }
@@ -98,8 +100,8 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
 
   void _agregar() {
     final hoja = _hoja!;
-    final error = ValidacionHojaRuta.tarea(_nueva.text) ??
-        (hoja.tareas.length >= HojaRuta.maxTareas ? 'Máximo ${HojaRuta.maxTareas} tareas.' : null);
+    final error = validarTarea(context.textos, _nueva.text) ??
+        (hoja.tareas.length >= HojaRuta.maxTareas ? context.textos.maximoTareas('${HojaRuta.maxTareas}') : null);
     setState(() => _errorNueva = error);
     if (error != null) return;
     _guardar(hoja.copiar(tareas: [...hoja.tareas, TareaRuta(_nueva.text.trim())]));
@@ -121,7 +123,7 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
       context: context,
       builder: (c) => StatefulBuilder(
         builder: (c, actualizar) => AlertDialog(
-          title: const Text('Editar tarea'),
+          title: Text(c.textos.editarTarea),
           content: TextField(
             key: const ValueKey('ruta-editar-campo'),
             controller: campo,
@@ -130,17 +132,17 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
             decoration: InputDecoration(errorText: error),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancelar')),
+            TextButton(onPressed: () => Navigator.pop(c), child: Text(c.textos.botonCancelar)),
             TextButton(
               onPressed: () {
-                final e = ValidacionHojaRuta.tarea(campo.text);
+                final e = validarTarea(c.textos, campo.text);
                 if (e != null) {
                   actualizar(() => error = e);
                   return;
                 }
                 Navigator.pop(c, campo.text.trim());
               },
-              child: const Text('Guardar'),
+              child: Text(c.textos.botonGuardar),
             ),
           ],
         ),
@@ -162,9 +164,9 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
     final elegida = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: actual.$1, minute: actual.$2),
-      helpText: 'Hora de llegada',
-      cancelText: 'Escribir',
-      confirmText: 'Listo',
+      helpText: context.textos.horaLlegada,
+      cancelText: context.textos.horaEscribir,
+      confirmText: context.textos.horaListo,
       // Formato de 24 h (HH:mm), como se guarda en la hoja.
       builder: (c, hijo) => MediaQuery(
         data: MediaQuery.of(c).copyWith(alwaysUse24HourFormat: true),
@@ -185,7 +187,7 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
   }
 
   void _cambiarHora(String texto) {
-    final error = ValidacionHojaRuta.hora(texto);
+    final error = validarHora(context.textos, texto);
     setState(() => _errorHora = error);
     if (error == null) _guardar(_hoja!.copiar(horaLlegada: texto.trim()));
   }
@@ -212,6 +214,7 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
   /// Vista previa antes de compartir: el dueño ve que no van precios.
   Future<void> _enviar() async {
     final texto = _indicaciones.mensaje();
+    final asunto = context.textos.indicacionesAsunto;
     final enviar = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -222,9 +225,9 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Indicaciones para el ayudante', style: Theme.of(c).textTheme.titleMedium),
+              Text(c.textos.indicacionesAyudante, style: Theme.of(c).textTheme.titleMedium),
               const SizedBox(height: Medidas.espacioXs),
-              const Text('Solo datos operativos: sin precios, pagos ni ganancias.'),
+              Text(c.textos.indicacionesAyuda),
               const SizedBox(height: Medidas.espacioS),
               ConstrainedBox(
                 constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * 0.5),
@@ -242,7 +245,7 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
                 key: const ValueKey('ruta-compartir'),
                 onPressed: () => Navigator.pop(c, true),
                 icon: const Icon(Icons.share_outlined),
-                label: const Text('Compartir por WhatsApp u otra app'),
+                label: Text(c.textos.compartirWhatsappOtra),
               ),
             ],
           ),
@@ -251,10 +254,10 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
     );
     if (enviar != true || !mounted) return;
     try {
-      await ref.read(proveedorSalidaTexto).compartir(texto, asunto: 'Indicaciones del evento');
+      await ref.read(proveedorSalidaTexto).compartir(texto, asunto: asunto);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo abrir el menú de compartir.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.textos.noAbreCompartir)));
       }
     }
   }
@@ -263,9 +266,10 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
   Widget build(BuildContext context) {
     final hoja = _hoja;
     final textos = Theme.of(context).textTheme;
+    final t = context.textos;
     final e = widget.evento;
     return Scaffold(
-      appBar: AppBar(title: const Text('Hoja de ruta')),
+      appBar: AppBar(title: Text(t.hojaRuta)),
       body: hoja == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -273,7 +277,7 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
               children: [
                 Text(e.clienteNombre, style: textos.titleLarge),
                 Text(Fechas.larga(e.fechaClave)),
-                if (e.direccionReferencia.isNotEmpty) Text('Dirección: ${e.direccionReferencia}'),
+                if (e.direccionReferencia.isNotEmpty) Text(t.direccionValor(e.direccionReferencia)),
                 // F12: ruta al lugar del evento en Google Maps o Waze.
                 Align(
                   alignment: Alignment.centerLeft,
@@ -283,9 +287,9 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
                   ),
                 ),
                 if (_uid == null)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 8),
-                    child: Text('Sin sesión: el checklist no se guardará.'),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(t.sinSesionChecklist),
                   ),
                 const SizedBox(height: Medidas.espacioM),
                 _Progreso(hoja: hoja, mover: hayMovimiento(context, ref)),
@@ -305,12 +309,12 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
                   },
                   onChanged: _cambiarHora,
                   decoration: InputDecoration(
-                    labelText: 'Hora de llegada (opcional)',
+                    labelText: t.horaLlegadaOpcional,
                     hintText: '15:30',
                     prefixIcon: const Icon(Icons.schedule),
                     suffixIcon: IconButton(
                       key: const ValueKey('ruta-hora-reloj'),
-                      tooltip: 'Elegir en el reloj',
+                      tooltip: t.elegirEnReloj,
                       icon: const Icon(Icons.access_time),
                       onPressed: _elegirHora,
                     ),
@@ -318,7 +322,7 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
                   ),
                 ),
                 const SizedBox(height: Medidas.espacioM),
-                Text('Checklist operativo', style: textos.titleMedium),
+                Text(t.checklistOperativo, style: textos.titleMedium),
                 const SizedBox(height: Medidas.espacioXs),
                 if (hoja.tareas.isEmpty)
                   Card(
@@ -327,7 +331,7 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const Text('Aún no hay tareas. Empieza con las sugeridas según los artículos del evento o escribe las tuyas.'),
+                          Text(t.sinTareasAyuda),
                           const SizedBox(height: Medidas.espacioS),
                           Align(
                             alignment: Alignment.centerLeft,
@@ -335,7 +339,7 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
                               key: const ValueKey('ruta-sugeridas'),
                               onPressed: () => _guardar(hoja.copiar(tareas: HojaRuta.sugeridas(_articulos))),
                               icon: const Icon(Icons.auto_awesome_outlined),
-                              label: const Text('Usar tareas sugeridas'),
+                              label: Text(t.usarTareasSugeridas),
                             ),
                           ),
                         ],
@@ -360,13 +364,13 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
                           ),
                           secondary: Row(mainAxisSize: MainAxisSize.min, children: [
                             IconButton(
-                              tooltip: 'Editar tarea',
+                              tooltip: t.editarTarea,
                               onPressed: () => _editar(i),
                               icon: const Icon(Icons.edit_outlined),
                             ),
                             IconButton(
                               key: ValueKey('ruta-quitar-$i'),
-                              tooltip: 'Quitar tarea',
+                              tooltip: t.quitarTarea,
                               onPressed: () => _quitar(i),
                               icon: const Icon(Icons.delete_outline),
                             ),
@@ -383,7 +387,7 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
                       maxLength: HojaRuta.maxTexto,
                       textInputAction: TextInputAction.done,
                       onSubmitted: (_) => _agregar(),
-                      decoration: InputDecoration(labelText: 'Nueva tarea', errorText: _errorNueva),
+                      decoration: InputDecoration(labelText: t.nuevaTarea, errorText: _errorNueva),
                     ),
                   ),
                   const SizedBox(width: Medidas.espacioS),
@@ -391,7 +395,7 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
                     padding: const EdgeInsets.only(top: 4),
                     child: IconButton.filledTonal(
                       key: const ValueKey('ruta-agregar'),
-                      tooltip: 'Agregar tarea',
+                      tooltip: t.agregarTarea,
                       onPressed: _agregar,
                       icon: const Icon(Icons.add),
                     ),
@@ -406,7 +410,7 @@ class _PantallaHojaRutaState extends ConsumerState<PantallaHojaRuta> {
               key: const ValueKey('ruta-enviar'),
               onPressed: _enviar,
               icon: const Icon(Icons.send_outlined),
-              label: const Text('Enviar indicaciones al ayudante'),
+              label: Text(t.enviarIndicaciones),
             ),
     );
   }
@@ -430,8 +434,8 @@ class _Progreso extends StatelessWidget {
           Expanded(
             child: Text(
               hoja.tareas.isEmpty
-                  ? 'Sin tareas todavía'
-                  : '${hoja.hechas} de ${hoja.tareas.length} listas (${hoja.porcentaje} %)',
+                  ? context.textos.sinTareas
+                  : context.textos.tareasListas('${hoja.hechas}', '${hoja.tareas.length}', '${hoja.porcentaje}'),
               key: const ValueKey('ruta-progreso'),
             ),
           ),

@@ -8,13 +8,14 @@ import '../../datos/modelos/evento.dart';
 import '../../datos/servicios/operacion_local.dart';
 import '../../logica/agenda_operativa.dart';
 import '../../logica/cotizacion.dart';
-import '../../logica/perfil_rubro.dart';
 import '../clientes_finanzas/pantallas/pantalla_clientes.dart'
     show proveedorAbrirEnlace;
 import '../cotizador/acciones_evento.dart';
 import '../cotizador/widgets/selector_metodo_pago.dart';
 import '../cotizador/datos_operacion.dart';
 import 'pantallas/pantalla_hoja_ruta.dart';
+import '../../core/textos_app.dart';
+import '../dashboard/widgets/textos_dashboard.dart';
 
 /// Acciones de un toque sobre un evento (DERCAS v2.17): cobrar, escribir
 /// al cliente por WhatsApp y abrir la hoja de ruta. Las usan la tarjeta de
@@ -71,7 +72,7 @@ Future<void> escribirWhatsapp(
   if (enlace == null) {
     avisar(
       context,
-      'Este cliente no tiene WhatsApp registrado. Agrégalo en Clientes.',
+      context.textos.sinWhatsappCliente,
     );
     return;
   }
@@ -82,7 +83,7 @@ Future<void> escribirWhatsapp(
     ok = false;
   }
   if (!ok && context.mounted) {
-    avisar(context, 'No se pudo abrir WhatsApp en este teléfono.');
+    avisar(context, context.textos.noAbreWhatsapp);
   }
 }
 
@@ -97,7 +98,7 @@ Future<void> cobrarEvento(
   Evento e,
 ) async {
   if (!puedeCobrar(e)) {
-    avisar(context, 'Este evento no tiene saldo pendiente.');
+    avisar(context, context.textos.sinSaldoPendiente);
     return;
   }
   final opcion = await showModalBottomSheet<_OpcionCobro>(
@@ -111,7 +112,7 @@ Future<void> cobrarEvento(
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Text(
-              'Cobrar a ${e.clienteNombre} · Saldo ${Dinero.formatear(e.saldoCentavos)}',
+              c.textos.cobrarA(e.clienteNombre, Dinero.formatear(e.saldoCentavos)),
               style: Theme.of(c).textTheme.titleMedium,
             ),
           ),
@@ -119,23 +120,23 @@ Future<void> cobrarEvento(
             key: const ValueKey('cobro-saldo'),
             leading: const Icon(Icons.verified_outlined),
             title: Text(
-              'Registrar saldo completo (${Dinero.formatear(e.saldoCentavos)})',
+              c.textos.registrarSaldoCompleto(Dinero.formatear(e.saldoCentavos)),
             ),
-            subtitle: const Text('El evento pasa a Confirmado.'),
+            subtitle: Text(c.textos.pasaAConfirmado),
             onTap: () => Navigator.pop(c, _OpcionCobro.saldo),
           ),
           ListTile(
             key: const ValueKey('cobro-abono'),
             leading: const Icon(Icons.payments_outlined),
-            title: const Text('Registrar un abono'),
+            title: Text(c.textos.registrarUnAbono),
             onTap: () => Navigator.pop(c, _OpcionCobro.abono),
           ),
           ListTile(
             key: const ValueKey('cobro-whatsapp'),
             leading: const Icon(Icons.chat_outlined),
-            title: const Text('Recordar el saldo por WhatsApp'),
-            subtitle: const Text(
-              'Abre el chat con un mensaje listo para revisar y enviar.',
+            title: Text(c.textos.recordarSaldoWhatsapp),
+            subtitle: Text(
+              c.textos.whatsappMensajeListo,
             ),
             onTap: () => Navigator.pop(c, _OpcionCobro.whatsapp),
           ),
@@ -173,7 +174,7 @@ Future<({int monto, String metodo})?> pedirMontoAbono(BuildContext context, int 
     context: context,
     builder: (c) => StatefulBuilder(
       builder: (c, actualizar) => AlertDialog(
-        title: const Text('Registrar abono'),
+        title: Text(c.textos.registrarAbono),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -184,9 +185,9 @@ Future<({int monto, String metodo})?> pedirMontoAbono(BuildContext context, int 
               autofocus: true,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
-                labelText: 'Monto',
+                labelText: c.textos.montoEtiqueta,
                 prefixText: '\$ ',
-                helperText: 'Saldo pendiente: ${Dinero.formatear(saldo)}',
+                helperText: c.textos.saldoPendienteValor(Dinero.formatear(saldo)),
                 errorText: error,
               ),
             ),
@@ -197,19 +198,19 @@ Future<({int monto, String metodo})?> pedirMontoAbono(BuildContext context, int 
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c),
-            child: const Text('Cancelar'),
+            child: Text(c.textos.botonCancelar),
           ),
           TextButton(
             key: const ValueKey('confirmar-abono'),
             onPressed: () {
               final v = Dinero.aCentavos(campo.text);
               if (v == null || v <= 0) {
-                actualizar(() => error = 'Escribe un monto mayor que 0.');
+                actualizar(() => error = c.textos.montoMayorCero);
                 return;
               }
               Navigator.pop(c, (monto: v, metodo: metodo));
             },
-            child: const Text('Registrar'),
+            child: Text(c.textos.botonRegistrar),
           ),
         ],
       ),
@@ -235,7 +236,7 @@ Future<bool?> leerCierre(WidgetRef ref, String eventoId) async {
 Future<bool?> alternarCierre(BuildContext context, WidgetRef ref, Evento e, String rubro) async {
   final uid = uidSesion(ref);
   if (uid == null) {
-    avisar(context, 'Inicia sesión para guardar el cierre en este teléfono.');
+    avisar(context, context.textos.cierreSinSesion);
     return null;
   }
   final almacen = ref.read(proveedorAlmacenOperacion);
@@ -247,13 +248,13 @@ Future<bool?> alternarCierre(BuildContext context, WidgetRef ref, Evento e, Stri
       avisar(
         context,
         nuevo.cerrado
-            ? '${PerfilRubro.estadoCierre(rubro)}: ${e.clienteNombre}.'
-            : 'Se reabrió el evento de ${e.clienteNombre}.',
+            ? context.textos.cierreHecho(estadoCierre(context.textos, rubro), e.clienteNombre)
+            : context.textos.cierreReabierto(e.clienteNombre),
       );
     }
     return nuevo.cerrado;
   } catch (_) {
-    if (context.mounted) avisar(context, 'No se pudo guardar en el teléfono.');
+    if (context.mounted) avisar(context, context.textos.noGuardaTelefono);
     return null;
   }
 }

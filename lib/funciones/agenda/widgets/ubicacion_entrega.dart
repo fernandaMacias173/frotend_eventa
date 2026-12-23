@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../datos/servicios/ubicacion_gps.dart';
 import '../../../logica/ubicacion.dart';
+import '../../../core/textos_app.dart';
+import '../textos_agenda.dart';
 import '../../clientes_finanzas/pantallas/pantalla_clientes.dart' show proveedorAbrirEnlace;
 
 /// Captura opcional del GPS para un cliente o evento (F12, DERCAS 14.1).
@@ -34,9 +36,9 @@ class _CampoGpsState extends ConsumerState<CampoGps> {
       final falla = e is ErrorUbicacion ? e.falla : FallaUbicacion.sinSenal;
       final ajustes = falla == FallaUbicacion.servicioApagado || falla == FallaUbicacion.permisoBloqueado;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(falla.mensaje),
+        content: Text(fallaGps(context.textos, falla)),
         action: ajustes
-            ? SnackBarAction(label: 'Ajustes', onPressed: () => gps.abrirAjustes(falla).ignore())
+            ? SnackBarAction(label: context.textos.gpsAjustes, onPressed: () => gps.abrirAjustes(falla).ignore())
             : null,
       ));
     } finally {
@@ -58,10 +60,10 @@ class _CampoGpsState extends ConsumerState<CampoGps> {
             icon: _leyendo
                 ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.my_location),
-            label: Text(_leyendo ? 'Buscando ubicación…' : 'Usar mi ubicación actual (GPS)'),
+            label: Text(_leyendo ? context.textos.gpsBuscando : context.textos.gpsUsar),
           ),
           Text(
-            'Opcional. Úsalo estando en el lugar de entrega; no se rastrea tu ubicación.',
+            context.textos.gpsAyuda,
             style: textos.bodySmall,
           ),
         ],
@@ -71,16 +73,16 @@ class _CampoGpsState extends ConsumerState<CampoGps> {
       children: [
         const Icon(Icons.location_on_outlined),
         const SizedBox(width: 8),
-        Expanded(child: Text('GPS: ${valor.texto}', key: const ValueKey('gps-valor'))),
+        Expanded(child: Text(context.textos.gpsValor(valor.texto), key: const ValueKey('gps-valor'))),
         IconButton(
           key: const ValueKey('gps-actualizar'),
-          tooltip: 'Volver a tomar la ubicación',
+          tooltip: context.textos.gpsActualizar,
           onPressed: _leyendo ? null : _capturar,
           icon: const Icon(Icons.my_location),
         ),
         IconButton(
           key: const ValueKey('gps-quitar'),
-          tooltip: 'Quitar coordenadas',
+          tooltip: context.textos.gpsQuitar,
           onPressed: () => widget.alCambiar(null),
           icon: const Icon(Icons.close),
         ),
@@ -100,7 +102,7 @@ Future<void> abrirComoLlegar(
   void avisar(String texto) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
   if (!Ubicacion.hayDestino(gps, busqueda)) {
-    avisar('Agrega una dirección o la ubicación GPS para trazar la ruta.');
+    avisar(context.textos.rutaSinDestino);
     return;
   }
   final app = await showModalBottomSheet<AppMapa>(
@@ -112,17 +114,17 @@ Future<void> abrirComoLlegar(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-            child: Text('Cómo llegar', style: Theme.of(c).textTheme.titleMedium),
+            child: Text(c.textos.comoLlegar, style: Theme.of(c).textTheme.titleMedium),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(gps != null ? 'Ruta al punto GPS guardado.' : 'Ruta buscando: ${busqueda.trim()}'),
+            child: Text(gps != null ? c.textos.rutaAlGps : c.textos.rutaBuscando(busqueda.trim())),
           ),
           for (final a in AppMapa.values)
             ListTile(
               key: ValueKey('ruta-${a.name}'),
               leading: Icon(a == AppMapa.waze ? Icons.navigation_outlined : Icons.map_outlined),
-              title: Text('Abrir en ${a.nombre}'),
+              title: Text(c.textos.abrirEn(a.nombre)),
               onTap: () => Navigator.pop(c, a),
             ),
         ],
@@ -131,7 +133,7 @@ Future<void> abrirComoLlegar(
   );
   if (app == null || !context.mounted) return;
   final uri = Ubicacion.enlaceRuta(app, gps: gps, busqueda: busqueda)!;
-  final falla = 'No se pudo abrir ${app.nombre}. Revisa que tengas un navegador o la app instalada.';
+  final falla = context.textos.noAbreMapa(app.nombre);
   try {
     if (!await ref.read(proveedorAbrirEnlace)(uri) && context.mounted) avisar(falla);
   } catch (_) {
@@ -153,7 +155,7 @@ class BotonComoLlegar extends ConsumerWidget {
       key: const ValueKey('como-llegar'),
       onPressed: () => abrirComoLlegar(context, ref, gps: gps, busqueda: busqueda),
       icon: const Icon(Icons.directions_outlined),
-      label: const Text('Cómo llegar'),
+      label: Text(context.textos.comoLlegar),
     );
   }
 }

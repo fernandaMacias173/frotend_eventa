@@ -19,6 +19,8 @@ import '../widgets/ficha_evento.dart';
 import '../widgets/panel_dia.dart';
 import '../widgets/senal_dia.dart';
 import '../widgets/tarjeta_evento.dart';
+import '../../../core/textos_app.dart';
+import '../textos_agenda.dart';
 
 /// Agenda con calendario Verde/Amarillo/Rojo y los eventos del día elegido
 /// (DERCAS 14 y 15). Todo se agrupa por `fechaClave`.
@@ -246,7 +248,7 @@ class _DelDia extends ConsumerWidget {
           key: const ValueKey('agendar-dia'),
           onPressed: pasado ? null : () => alAgendar(clave),
           icon: const Icon(Icons.add),
-          label: Text(pasado ? 'Fecha pasada' : 'Agendar en este día'),
+          label: Text(pasado ? context.textos.fechaPasada : context.textos.agendarEsteDia),
         ),
         if (delDia.isNotEmpty) ...[
           const SizedBox(height: 16),
@@ -263,7 +265,7 @@ class _DelDia extends ConsumerWidget {
                     child: ChoiceChip(
                       key: ValueKey('filtro-estado-${f ?? 'todos'}'),
                       label: Text(
-                        f == null ? 'Todos' : EstadosEvento.etiquetas[f]!,
+                        f == null ? context.textos.filtroTodos : estadoEvento(context.textos, f),
                       ),
                       selected: estado == f,
                       onSelected: (_) => alFiltrar(f),
@@ -299,14 +301,14 @@ class _DelDia extends ConsumerWidget {
         if (enCurso.isNotEmpty) ...[
           const SizedBox(height: 4),
           Text(
-            'Alquileres en curso',
+            context.textos.alquileresEnCurso,
             style: texto.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
           for (final e in enCurso) ...[
             TarjetaEvento(
               evento: e,
-              nota: 'Desde ${Fechas.conDiaSemana(e.fechaClave)}',
+              nota: context.textos.desdeFecha(Fechas.conDiaSemana(e.fechaClave)),
               alAbrir: () => abrirFicha(context, ref, datos, e),
             ),
             const SizedBox(height: 12),
@@ -335,10 +337,9 @@ class _AvisoConflicto extends StatelessWidget {
         children: [
           Icon(Icons.priority_high, color: context.colorTexto),
           const SizedBox(width: 10),
-          const Expanded(
+          Expanded(
             child: Text(
-              'Este día supera tu capacidad. Revisa las reservas y cancela o '
-              'cambia de fecha alguna para resolverlo.',
+              context.textos.avisoConflictoDia,
             ),
           ),
         ],
@@ -354,11 +355,12 @@ class _Vacio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.textos;
     final mensaje = hayEventos
-        ? 'Ningún evento de este día tiene ese estado.'
+        ? t.vacioFiltro
         : pasado
-        ? 'No hubo eventos este día.'
-        : 'Día libre. Agenda un evento para empezar a cotizar.';
+        ? t.vacioPasado
+        : t.vacioLibre;
     return EstadoVacio(icono: Icons.event_available_outlined, mensaje: mensaje);
   }
 }

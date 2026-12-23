@@ -8,6 +8,7 @@ import '../../../core/utilidades/dinero.dart';
 import '../../../datos/modelos/evento.dart';
 import '../../../logica/cotizacion.dart';
 import 'insignia_estado.dart';
+import '../../../core/textos_app.dart';
 
 /// Evento o cotización del día: cliente, estado, cobro y dirección.
 /// Toda la tarjeta abre la ficha con sus acciones.
@@ -39,6 +40,7 @@ class TarjetaEvento extends StatelessWidget {
   Widget build(BuildContext context) {
     final e = evento;
     final texto = Theme.of(context).textTheme;
+    final t = context.textos;
     final cobrado = e.totalCentavos <= 0
         ? 0.0
         : (e.totalPagadoCentavos / e.totalCentavos).clamp(0.0, 1.0);
@@ -82,8 +84,7 @@ class TarjetaEvento extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '${e.items.length} '
-                          '${e.items.length == 1 ? 'artículo' : 'artículos'}',
+                          e.items.length == 1 ? t.unArticulo : t.variosArticulos('${e.items.length}'),
                           style: texto.bodyMedium,
                         ),
                       ],
@@ -120,7 +121,7 @@ class TarjetaEvento extends StatelessWidget {
                   ),
                   if (!cancelado && e.saldoCentavos > 0)
                     Text(
-                      'Saldo ${Dinero.formatear(e.saldoCentavos)}',
+                      t.saldoValor(Dinero.formatear(e.saldoCentavos)),
                       style: texto.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -129,7 +130,7 @@ class TarjetaEvento extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Semantics(
-                label: 'Cobrado ${(cobrado * 100).floor()} %',
+                label: t.cobradoPorcentaje('${(cobrado * 100).floor()}'),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(6),
                   child: LinearProgressIndicator(
@@ -142,7 +143,7 @@ class TarjetaEvento extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Pagado ${Dinero.formatear(e.totalPagadoCentavos)}',
+                t.pagadoValor(Dinero.formatear(e.totalPagadoCentavos)),
                 style: texto.bodyMedium,
               ),
               if (e.direccionReferencia.isNotEmpty) ...[
@@ -170,7 +171,7 @@ class TarjetaEvento extends StatelessWidget {
                     _AccionRapida(
                       clave: 'cobrar-${e.id}',
                       icono: Icons.payments_outlined,
-                      texto: 'Cobrar',
+                      texto: t.accionCobrar,
                       alTocar: alCobrar,
                     ),
                     _AccionRapida(
@@ -183,7 +184,7 @@ class TarjetaEvento extends StatelessWidget {
                     _AccionRapida(
                       clave: 'ruta-${e.id}',
                       icono: Icons.checklist_rtl_outlined,
-                      texto: 'Ruta',
+                      texto: t.accionRuta,
                       alTocar: alHojaRuta,
                     ),
                   ],
