@@ -11,6 +11,7 @@ import '../../../core/utilidades/errores.dart';
 import '../../../datos/repositorios/autenticacion_repositorio.dart';
 import '../../../datos/servicios/operacion_local.dart';
 import '../../../datos/servicios/seguridad_servicio.dart';
+import '../../../core/textos_app.dart';
 
 /// Bloqueo opcional de toda la app con huella o PIN (DERCAS 24.1, v2.16).
 /// Si el dueño no lo activó, muestra [child] sin pedir nada. Tras pasar
@@ -116,9 +117,9 @@ class _CandadoAppState extends ConsumerState<CandadoApp> with WidgetsBindingObse
                 const SizedBox(height: Medidas.espacioL),
                 Icon(Icons.lock_outline, size: 40, color: context.colorTexto),
                 const SizedBox(height: Medidas.espacioS),
-                Text('EventaFlex está bloqueada', style: textos.titleLarge, textAlign: TextAlign.center),
+                Text(context.textos.candadoTitulo, style: textos.titleLarge, textAlign: TextAlign.center),
                 const SizedBox(height: Medidas.espacioS),
-                const Text('Usa tu huella o el PIN de tu teléfono para entrar.', textAlign: TextAlign.center),
+                Text(context.textos.candadoAyuda, textAlign: TextAlign.center),
                 if (_mensaje != null) ...[
                   const SizedBox(height: Medidas.espacioM),
                   Semantics(liveRegion: true, child: Text(_mensaje!, textAlign: TextAlign.center)),
@@ -128,14 +129,14 @@ class _CandadoAppState extends ConsumerState<CandadoApp> with WidgetsBindingObse
                   key: const ValueKey('candado-desbloquear'),
                   onPressed: _pidiendo ? null : _desbloquear,
                   icon: const Icon(Icons.fingerprint),
-                  label: const Text('Desbloquear'),
+                  label: Text(context.textos.candadoDesbloquear),
                 ),
                 const SizedBox(height: Medidas.espacioS),
                 // Salida segura si el sensor falla: se vuelve a entrar con la contraseña.
                 TextButton(
                   key: const ValueKey('candado-salir'),
                   onPressed: _pidiendo ? null : _salir,
-                  child: const Text('Cerrar sesión y entrar con contraseña'),
+                  child: Text(context.textos.candadoSalir),
                 ),
               ],
             ),
@@ -190,10 +191,10 @@ class _CandadoFinanzasState extends ConsumerState<CandadoFinanzas> {
             Row(children: [
               Icon(Icons.lock_outline, color: context.colorTexto),
               const SizedBox(width: 8),
-              Expanded(child: Text('Finanzas protegidas', style: textos.titleMedium)),
+              Expanded(child: Text(context.textos.candadoFinanzas, style: textos.titleMedium)),
             ]),
             const SizedBox(height: 8),
-            const Text('Ganancias y Caja del mes están ocultas. Desbloquéalas con tu huella o PIN.'),
+            Text(context.textos.candadoFinanzasAyuda),
             if (_mensaje != null) ...[
               const SizedBox(height: 8),
               Semantics(liveRegion: true, child: Text(_mensaje!, style: textos.bodySmall)),
@@ -205,7 +206,7 @@ class _CandadoFinanzasState extends ConsumerState<CandadoFinanzas> {
                 key: const ValueKey('candado-finanzas-abrir'),
                 onPressed: _pidiendo ? null : () => _desbloquear(uid),
                 icon: const Icon(Icons.fingerprint),
-                label: const Text('Ver finanzas'),
+                label: Text(context.textos.candadoVerFinanzas),
               ),
             ),
           ],

@@ -3,6 +3,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../logica/rubros.dart';
+import '../../../core/textos_app.dart';
+import 'textos_perfil.dart';
 
 /// Selector de rubro con opción "Otro personalizado" (registro y perfil).
 class SelectorRubro extends StatelessWidget {
@@ -33,13 +35,13 @@ class SelectorRubro extends StatelessWidget {
         isExpanded: true,
         onChanged: habilitado ? alCambiar : null,
         validator: (valor) =>
-            valor == null ? 'Elige el rubro de tu negocio.' : null,
-        decoration: const InputDecoration(labelText: 'Rubro del negocio'),
+            valor == null ? context.textos.rubroElige : null,
+        decoration: InputDecoration(labelText: context.textos.rubroTitulo),
         items: [
           for (final rubro in Rubros.opciones)
             DropdownMenuItem(
               value: rubro,
-              child: Text(rubro, overflow: TextOverflow.ellipsis),
+              child: Text(nombreRubro(context.textos, rubro), overflow: TextOverflow.ellipsis),
             ),
         ],
       ),
@@ -51,8 +53,8 @@ class SelectorRubro extends StatelessWidget {
           enabled: habilitado,
           maxLength: Rubros.maxRubro,
           textCapitalization: TextCapitalization.sentences,
-          validator: Rubros.validarRubro,
-          decoration: const InputDecoration(labelText: 'Escribe tu rubro'),
+          validator: (v) => validarRubro(context.textos, v),
+          decoration: InputDecoration(labelText: context.textos.rubroEscribe),
         ),
       ],
     ],

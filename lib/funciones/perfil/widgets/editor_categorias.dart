@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/tema/colores.dart';
 import '../../../logica/rubros.dart';
+import '../../../core/textos_app.dart';
+import 'textos_perfil.dart';
 
 /// Categorías propias del negocio, editables (DERCAS 12.1 y 22.1).
 class EditorCategorias extends StatefulWidget {
@@ -35,7 +37,9 @@ class _EditorCategoriasState extends State<EditorCategorias> {
   }
 
   void _anadir() {
-    final error = Rubros.anadir(widget.categorias, _nueva.text);
+    // Mismas reglas que Rubros.anadir, con el mensaje en el idioma elegido.
+    final error = errorCategoria(context.textos, widget.categorias, _nueva.text) ??
+        Rubros.anadir(widget.categorias, _nueva.text);
     setState(() => _error = error);
     if (error == null) {
       _nueva.clear();
@@ -57,14 +61,14 @@ class _EditorCategoriasState extends State<EditorCategorias> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Categorías de tu negocio', style: Theme.of(context).textTheme.titleLarge),
+        Text(context.textos.categoriasTitulo, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
-        const Text(
-          'Organizan tu catálogo y tu cotizador. Puedes crear las que necesites.',
+        Text(
+          context.textos.categoriasAyuda,
         ),
         const SizedBox(height: 16),
         if (widget.categorias.isEmpty)
-          const Text('Aún no has añadido categorías.')
+          Text(context.textos.categoriasVacio)
         else
           Wrap(
             spacing: 8,
@@ -78,7 +82,7 @@ class _EditorCategoriasState extends State<EditorCategorias> {
                   labelStyle: const TextStyle(color: ColoresEventa.primario),
                   deleteIconColor: ColoresEventa.primario,
                   side: BorderSide.none,
-                  deleteButtonTooltipMessage: 'Quitar $categoria',
+                  deleteButtonTooltipMessage: context.textos.categoriaQuitar(categoria),
                   onDeleted: widget.habilitado
                       ? () {
                           setState(() => widget.categorias.remove(categoria));
@@ -101,7 +105,7 @@ class _EditorCategoriasState extends State<EditorCategorias> {
                 textCapitalization: TextCapitalization.sentences,
                 onSubmitted: (_) => _anadir(),
                 decoration: InputDecoration(
-                  labelText: 'Nueva categoría',
+                  labelText: context.textos.categoriaNueva,
                   errorText: _error,
                 ),
               ),
@@ -111,7 +115,7 @@ class _EditorCategoriasState extends State<EditorCategorias> {
               padding: const EdgeInsets.only(top: 4),
               child: IconButton.filled(
                 key: const ValueKey('anadir-categoria'),
-                tooltip: 'Añadir categoría',
+                tooltip: context.textos.categoriaAnadir,
                 onPressed: widget.habilitado ? _anadir : null,
                 icon: const Icon(Icons.add),
               ),
@@ -127,7 +131,7 @@ class _EditorCategoriasState extends State<EditorCategorias> {
             child: TextButton.icon(
               onPressed: widget.habilitado ? _usarSugeridas : null,
               icon: const Icon(Icons.auto_awesome_outlined),
-              label: const Text('Añadir categorías sugeridas del rubro'),
+              label: Text(context.textos.categoriasSugeridas),
             ),
           ),
       ],

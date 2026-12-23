@@ -531,4 +531,518 @@ class TextosEn extends Textos {
   @override
   String get conexionPendiente =>
       'Some changes are still pending; they\'ll be sent automatically.';
+
+  @override
+  String get perfilSubtitulo =>
+      'Update your details and the terms of your services.';
+
+  @override
+  String get perfilNoEncontrado =>
+      'We couldn\'t find your business profile. One won\'t be created automatically.';
+
+  @override
+  String get perfilSuspendido =>
+      'Your business is suspended. You can\'t edit the profile.';
+
+  @override
+  String get perfilNombre => 'Business name';
+
+  @override
+  String get perfilTelefono => 'Business phone';
+
+  @override
+  String perfilLimiteAyuda(String ayuda) {
+    return '$ayuda Use 0 for no limit.';
+  }
+
+  @override
+  String get perfilClausulas => 'Guarantee clauses';
+
+  @override
+  String get perfilSinClausulas => 'You haven\'t added any clauses yet.';
+
+  @override
+  String perfilClausula(String numero) {
+    return 'Clause $numero';
+  }
+
+  @override
+  String perfilQuitarClausula(String numero) {
+    return 'Remove clause $numero';
+  }
+
+  @override
+  String get perfilAnadirClausula => 'Add clause';
+
+  @override
+  String get perfilGuardando => 'Saving…';
+
+  @override
+  String get perfilGuardar => 'Save changes';
+
+  @override
+  String get perfilGuardado => 'Profile saved.';
+
+  @override
+  String get perfilCategoriasAplicadas =>
+      'Industry categories applied. Review them and tap Save.';
+
+  @override
+  String get perfilCompletaCampo => 'Fill in this field.';
+
+  @override
+  String get perfilLimiteInvalido =>
+      'Enter a whole number equal to or greater than 0.';
+
+  @override
+  String get logoTitulo => 'Your business logo';
+
+  @override
+  String get logoAyuda =>
+      'It will appear on your profile, catalog and quotes. PNG, JPG or WEBP up to 500 KB.';
+
+  @override
+  String get logoDelNegocio => 'Business logo';
+
+  @override
+  String get logoNoSeMuestra => 'The logo couldn\'t be shown.';
+
+  @override
+  String get logoSinLogo => 'No business logo.';
+
+  @override
+  String get logoSubiendo => 'Uploading logo…';
+
+  @override
+  String get logoCambiar => 'Change logo';
+
+  @override
+  String get logoElegir => 'Choose logo';
+
+  @override
+  String get logoActualizado => 'Logo updated.';
+
+  @override
+  String get logoNoActualizado => 'The logo couldn\'t be updated.';
+
+  @override
+  String get logoSinGaleria => 'The gallery couldn\'t be opened.';
+
+  @override
+  String get rubroTitulo => 'Business type';
+
+  @override
+  String get rubroElige => 'Choose your business type.';
+
+  @override
+  String get rubroEscribe => 'Type your business type';
+
+  @override
+  String get rubroEligeOEscribe => 'Choose or type your business type.';
+
+  @override
+  String get rubroMobiliario => 'Events & Furniture Rental';
+
+  @override
+  String get rubroReposteria => 'Bakery & Desserts';
+
+  @override
+  String get rubroCatering => 'Catering & Banquets';
+
+  @override
+  String get rubroDecoracion => 'Decoration';
+
+  @override
+  String get rubroOtro => 'Other (custom)';
+
+  @override
+  String maximoCaracteres(String maximo) {
+    return 'Use at most $maximo characters.';
+  }
+
+  @override
+  String get categoriasTitulo => 'Your business categories';
+
+  @override
+  String get categoriasAyuda =>
+      'They organize your catalog and quotes. You can create as many as you need.';
+
+  @override
+  String get categoriasVacio => 'You haven\'t added any categories yet.';
+
+  @override
+  String categoriaQuitar(String categoria) {
+    return 'Remove $categoria';
+  }
+
+  @override
+  String get categoriaNueva => 'New category';
+
+  @override
+  String get categoriaAnadir => 'Add category';
+
+  @override
+  String get categoriasSugeridas =>
+      'Add suggested categories for your business type';
+
+  @override
+  String get categoriaEscribe => 'Type the category name.';
+
+  @override
+  String categoriaMaximo(String maximo) {
+    return 'You can have up to $maximo categories.';
+  }
+
+  @override
+  String get categoriaRepetida => 'That category already exists.';
+
+  @override
+  String get limiteMontajes => 'Maximum setups per day';
+
+  @override
+  String get limiteMontajesMobiliario =>
+      'Events your team can set up and deliver on the same day.';
+
+  @override
+  String get limiteMontajesDecoracion =>
+      'Decorations you can set up on site on the same day.';
+
+  @override
+  String get limitePedidos => 'Maximum orders per day';
+
+  @override
+  String get limitePedidosAyuda =>
+      'Orders (cakes, desserts, dessert tables) your kitchen can prepare on the same day.';
+
+  @override
+  String get limiteBanquetes => 'Maximum banquets per day';
+
+  @override
+  String get limiteBanquetesAyuda =>
+      'Events your kitchen and staff can handle on the same day.';
+
+  @override
+  String get limiteServicios => 'Maximum orders or services per day';
+
+  @override
+  String get limiteServiciosAyuda => 'Jobs you can handle on the same day.';
+
+  @override
+  String get seguridadGuardada => 'Security preference saved.';
+
+  @override
+  String get seguridadSinSesion => 'Sign in to set up security.';
+
+  @override
+  String get seguridadTitulo => 'Fingerprint or PIN lock';
+
+  @override
+  String get seguridadAyuda =>
+      'Uses the fingerprint, face or PIN/pattern your phone already has. EventaFlex doesn\'t store or see your fingerprint or PIN.';
+
+  @override
+  String get seguridadNoDisponible =>
+      'This phone has no fingerprint or PIN set up. Turn it on in your phone settings to use the lock.';
+
+  @override
+  String get seguridadBloquearApp => 'Lock when opening the app';
+
+  @override
+  String get seguridadBloquearAppAyuda =>
+      'Asks for your fingerprint or PIN when you open the app and after 2 minutes away.';
+
+  @override
+  String get seguridadFinanzas => 'Protect Finances';
+
+  @override
+  String get seguridadFinanzasAyuda =>
+      'Hides profits and the Monthly cash until you confirm it\'s you.';
+
+  @override
+  String get seguridadNota =>
+      'If the sensor fails, you can sign out from the lock screen and sign back in with your password. This setting only applies to this phone.';
+
+  @override
+  String get candadoTitulo => 'EventaFlex is locked';
+
+  @override
+  String get candadoAyuda => 'Use your fingerprint or phone PIN to get in.';
+
+  @override
+  String get candadoDesbloquear => 'Unlock';
+
+  @override
+  String get candadoSalir => 'Sign out and sign in with password';
+
+  @override
+  String get candadoFinanzas => 'Finances protected';
+
+  @override
+  String get candadoFinanzasAyuda =>
+      'Profits and Monthly cash are hidden. Unlock them with your fingerprint or PIN.';
+
+  @override
+  String get candadoVerFinanzas => 'Show finances';
+
+  @override
+  String get acercaLema =>
+      'Quote, schedule and get paid for your events in one place.';
+
+  @override
+  String get acercaVersion => 'Version';
+
+  @override
+  String get acercaAutoria => 'Author';
+
+  @override
+  String get acercaAnio => 'Year';
+
+  @override
+  String acercaDerechos(String anio) {
+    return '© $anio EventaFlex. All rights reserved.';
+  }
+
+  @override
+  String get acercaLicencias =>
+      'Montserrat is distributed under the SIL Open Font License. Open-source libraries keep their own licenses.';
+
+  @override
+  String get acercaVerLicencias => 'View third-party licenses';
+
+  @override
+  String get legalDocumentos => 'Legal documents';
+
+  @override
+  String get legalTerminos => 'Terms and Conditions';
+
+  @override
+  String get legalPrivacidad => 'Privacy Policy';
+
+  @override
+  String get legalSoloEspanol =>
+      'Legal documents are shown in Spanish until their English version has been legally reviewed.';
+
+  @override
+  String legalDerechos(String correo) {
+    return 'To exercise your rights (LOPDP), write to $correo.';
+  }
+
+  @override
+  String get legalCerrar => 'Close';
+
+  @override
+  String get eliminarTitulo => 'Delete account';
+
+  @override
+  String get eliminarSoloTelefono =>
+      'To delete your account and all your data, use the EventaFlex app on your phone: there we\'ll ask you to confirm twice and enter your password.';
+
+  @override
+  String get eliminarAyuda =>
+      'Permanently deletes your business and all your data. We\'ll ask you to confirm twice and enter your password.';
+
+  @override
+  String get eliminarBoton => 'Delete my account and data';
+
+  @override
+  String get eliminarEnCurso =>
+      'Deleting your data. Don\'t close the app until it finishes.';
+
+  @override
+  String get eliminarPregunta => 'Delete your account and data?';
+
+  @override
+  String get eliminarDetalle =>
+      'Your business, catalog, clients, events, recorded payments, expenses, support requests, images and user account will be deleted forever. This can\'t be undone.';
+
+  @override
+  String get botonCancelar => 'Cancel';
+
+  @override
+  String get botonContinuar => 'Continue';
+
+  @override
+  String get eliminarHecho => 'Your account and all your data were deleted.';
+
+  @override
+  String get eliminarPorCorreo => 'Request by email';
+
+  @override
+  String eliminarPorCorreoDetalle(String correo) {
+    return 'Automatic deletion from the app isn\'t available yet. To delete your account and all your data, write from your account\'s email to $correo with the subject \"Eliminar mi cuenta\". Your data hasn\'t been deleted yet.';
+  }
+
+  @override
+  String get eliminarConfirmacion => 'Final confirmation';
+
+  @override
+  String eliminarEscribePalabra(String palabra) {
+    return 'Type $palabra and your password to confirm.';
+  }
+
+  @override
+  String get eliminarPalabra => 'Confirmation word';
+
+  @override
+  String get contrasena => 'Password';
+
+  @override
+  String get eliminarDefinitivo => 'Delete permanently';
+
+  @override
+  String soporteEnviada(String referencia) {
+    return 'Request $referencia sent. We\'ll reply here and through your contact details.';
+  }
+
+  @override
+  String soportePendiente(String referencia) {
+    return 'Request $referencia saved. It will be sent when you\'re back online.';
+  }
+
+  @override
+  String soporteNoEnviada(String error) {
+    return 'The request couldn\'t be sent. $error';
+  }
+
+  @override
+  String get soporteNueva => 'New request';
+
+  @override
+  String get soporteTipo => 'Type of problem';
+
+  @override
+  String get soporteQueFalla => 'What\'s not working?';
+
+  @override
+  String get soporteEmergencia => 'Urgency level';
+
+  @override
+  String get soporteQuePaso => 'What happened?';
+
+  @override
+  String get soporteQuePasoAyuda =>
+      'What you were doing, what you saw and since when.';
+
+  @override
+  String get soporteTelefono => 'Contact phone or WhatsApp (optional)';
+
+  @override
+  String soporteRespuestaCorreo(String correo) {
+    return 'We\'ll reply here or to $correo.';
+  }
+
+  @override
+  String get soporteEnviar => 'Send request';
+
+  @override
+  String get soporteTusSolicitudes => 'Your requests';
+
+  @override
+  String get soporteSinSolicitudes => 'You haven\'t sent any requests yet.';
+
+  @override
+  String get soporteEnviando => 'Sending…';
+
+  @override
+  String soporteRespuesta(String respuesta) {
+    return 'Reply: $respuesta';
+  }
+
+  @override
+  String soporteTicket(String estado, String fecha, String referencia) {
+    return '$estado · $fecha · Ref. $referencia';
+  }
+
+  @override
+  String get ticketAbierta => 'Open';
+
+  @override
+  String get ticketRespondida => 'Answered';
+
+  @override
+  String get ticketCerrada => 'Closed';
+
+  @override
+  String get soporteCategoriaTecnico => 'Technical problem';
+
+  @override
+  String get soporteCategoriaCobro => 'Charges or payments';
+
+  @override
+  String get soporteCategoriaAcceso => 'Account access';
+
+  @override
+  String get soporteCategoriaConsulta => 'General question';
+
+  @override
+  String get soportePrioridadCritica => 'Critical';
+
+  @override
+  String get soportePrioridadMedia => 'Medium';
+
+  @override
+  String get soportePrioridadBaja => 'Low';
+
+  @override
+  String get soportePrioridadCriticaAyuda =>
+      'I can\'t work or I have an event today.';
+
+  @override
+  String get soportePrioridadMediaAyuda =>
+      'Something\'s wrong, but I can keep working.';
+
+  @override
+  String get soportePrioridadBajaAyuda => 'Question or suggestion, no rush.';
+
+  @override
+  String soporteMensajeCorto(String minimo) {
+    return 'Tell us what happened (at least $minimo characters).';
+  }
+
+  @override
+  String get soporteTelefonoVacio =>
+      'Enter a phone or WhatsApp number to reach you.';
+
+  @override
+  String get soporteTelefonoInvalido =>
+      'Check the number: use only digits, spaces, + or hyphens.';
+
+  @override
+  String get notifRecordatorio => 'EventaFlex reminder';
+
+  @override
+  String notifEventoDe(String cliente) {
+    return 'Event for $cliente';
+  }
+
+  @override
+  String notifVispera(String cliente) {
+    return 'Tomorrow: event for $cliente';
+  }
+
+  @override
+  String get notifVisperaDetalle =>
+      'Check the logistics sheet in the Calendar.';
+
+  @override
+  String notifSaldo(String cliente) {
+    return 'Balance due from $cliente';
+  }
+
+  @override
+  String notifSaldoDetalle(String monto, String fecha) {
+    return 'Collect $monto before the event on $fecha.';
+  }
+
+  @override
+  String get subtipoSincronizacion => 'My data isn\'t syncing';
+
+  @override
+  String get subtipoAlmacenamiento => 'Storage or memory problem';
+
+  @override
+  String get subtipoRed => 'Connection or network problem';
+
+  @override
+  String get subtipoOtro => 'Other technical problem';
 }

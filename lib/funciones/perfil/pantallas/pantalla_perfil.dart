@@ -7,7 +7,6 @@ import 'package:image_picker/image_picker.dart';
 import '../../../datos/repositorios/catalogo_repositorio.dart';
 import '../../../datos/repositorios/logo_repositorio.dart';
 import '../../../datos/repositorios/perfil_repositorio.dart';
-import '../../../logica/perfil_rubro.dart';
 import '../../../logica/rubros.dart';
 import '../../../logica/validacion_perfil.dart';
 import '../controlador_perfil.dart';
@@ -15,6 +14,8 @@ import '../widgets/editor_categorias.dart';
 import '../widgets/estado_perfil.dart';
 import '../widgets/selector_rubro.dart';
 import '../widgets/tarjeta_logo.dart';
+import '../../../core/textos_app.dart';
+import '../widgets/textos_perfil.dart';
 
 class PantallaPerfil extends ConsumerStatefulWidget {
   const PantallaPerfil({super.key});
@@ -61,15 +62,15 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
         SnackBar(
           content: Text(
             correcto
-                ? 'Logo actualizado.'
-                : _controlador.errorLogo ?? 'No se pudo actualizar el logo.',
+                ? context.textos.logoActualizado
+                : _controlador.errorLogo ?? context.textos.logoNoActualizado,
           ),
         ),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No se pudo abrir la galería.')),
+        SnackBar(content: Text(context.textos.logoSinGaleria)),
       );
     }
   }
@@ -137,8 +138,8 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
       ..addAll(nuevas));
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(
-        content: Text('Categorías del rubro aplicadas. Revísalas y toca Guardar.'),
+      ..showSnackBar(SnackBar(
+        content: Text(context.textos.perfilCategoriasAplicadas),
       ));
   }
 
@@ -157,7 +158,7 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
     );
     if (!mounted || !correcto) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Perfil guardado.')));
+        .showSnackBar(SnackBar(content: Text(context.textos.perfilGuardado)));
   }
 
   @override
@@ -167,16 +168,17 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
       if (_controlador.cargando) {
         return const Center(child: CircularProgressIndicator());
       }
+      final t = context.textos;
       final negocio = _controlador.negocio;
       if (negocio == null) {
         return EstadoPerfil(
-          mensaje: _controlador.error ?? 'No encontramos el perfil de tu negocio. No se creará uno automáticamente.',
+          mensaje: _controlador.error ?? t.perfilNoEncontrado,
           reintentar: _cargar,
         );
       }
       if (negocio.estado != 'activo') {
-        return const EstadoPerfil(
-          mensaje: 'Tu negocio está suspendido. No puedes editar el perfil.',
+        return EstadoPerfil(
+          mensaje: t.perfilSuspendido,
         );
       }
       return Center(
@@ -190,12 +192,12 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Perfil del negocio',
+                    t.perfilNegocio,
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Actualiza tus datos y las condiciones de tus servicios.',
+                  Text(
+                    t.perfilSubtitulo,
                   ),
                   const SizedBox(height: 24),
                   // Logo comercial del negocio (marca blanca); el logo de
@@ -211,9 +213,9 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
                     key: const ValueKey('perfil-nombre'),
                     controller: _nombre,
                     enabled: !_controlador.guardando,
-                    validator: ValidacionPerfil.obligatorio,
-                    decoration: const InputDecoration(
-                      labelText: 'Nombre del negocio',
+                    validator: (v) => validarObligatorio(t, v),
+                    decoration: InputDecoration(
+                      labelText: t.perfilNombre,
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -221,10 +223,10 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
                     key: const ValueKey('perfil-telefono'),
                     controller: _telefono,
                     enabled: !_controlador.guardando,
-                    validator: ValidacionPerfil.obligatorio,
+                    validator: (v) => validarObligatorio(t, v),
                     keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(
-                      labelText: 'Teléfono del negocio',
+                    decoration: InputDecoration(
+                      labelText: t.perfilTelefono,
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -237,18 +239,19 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
                   const SizedBox(height: 24),
                   // El nombre del límite cambia al instante con el rubro elegido.
                   Builder(builder: (context) {
-                    final limite = PerfilRubro.limiteProduccion(
+                    final limite = limiteProduccion(
+                      t,
                       SelectorRubro.resolver(_rubro, _rubroPersonalizado),
                     );
                     return TextFormField(
                       key: const ValueKey('perfil-limite'),
                       controller: _limite,
                       enabled: !_controlador.guardando,
-                      validator: ValidacionPerfil.limite,
+                      validator: (v) => validarLimite(t, v),
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
                         labelText: limite.etiqueta,
-                        helperText: '${limite.ayuda} 0 si no aplica un límite.',
+                        helperText: t.perfilLimiteAyuda(limite.ayuda),
                         helperMaxLines: 3,
                       ),
                     );
@@ -262,23 +265,23 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'Cláusulas de garantía',
+                    t.perfilClausulas,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 8),
                   if (_clausulas.isEmpty)
-                    const Text('Aún no has añadido cláusulas.'),
+                    Text(t.perfilSinClausulas),
                   for (var i = 0; i < _clausulas.length; i++) ...[
                     const SizedBox(height: 16),
                     TextFormField(
                       key: ObjectKey(_clausulas[i]),
                       controller: _clausulas[i],
                       enabled: !_controlador.guardando,
-                      validator: ValidacionPerfil.obligatorio,
+                      validator: (v) => validarObligatorio(t, v),
                       minLines: 2,
                       maxLines: null,
                       decoration: InputDecoration(
-                        labelText: 'Cláusula ${i + 1}',
+                        labelText: t.perfilClausula('${i + 1}'),
                       ),
                     ),
                     Align(
@@ -295,7 +298,7 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
                                 );
                               },
                         icon: const Icon(Icons.remove_circle_outline),
-                        label: Text('Quitar cláusula ${i + 1}'),
+                        label: Text(t.perfilQuitarClausula('${i + 1}')),
                       ),
                     ),
                   ],
@@ -306,7 +309,7 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
                             () => _clausulas.add(TextEditingController()),
                           ),
                     icon: const Icon(Icons.add),
-                    label: const Text('Añadir cláusula'),
+                    label: Text(t.perfilAnadirClausula),
                   ),
                   if (_controlador.error != null) ...[
                     const SizedBox(height: 16),
@@ -320,7 +323,7 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
                     key: const ValueKey('guardar-perfil'),
                     onPressed: _controlador.guardando ? null : _guardar,
                     child: Text(
-                      _controlador.guardando ? 'Guardando…' : 'Guardar cambios',
+                      _controlador.guardando ? t.perfilGuardando : t.perfilGuardar,
                     ),
                   ),
                   const SizedBox(height: 24),

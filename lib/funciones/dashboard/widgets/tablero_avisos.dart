@@ -138,7 +138,12 @@ class _TableroAvisosState extends ConsumerState<TableroAvisos> {
     // Reprograma solo con los recordatorios ya cargados (el servicio ignora
     // planes idénticos).
     if (_recordatorios != null) {
-      final plan = PlanNotificaciones.calcular(eventos: eventos, recordatorios: tareas, ahora: DateTime.now());
+      final plan = PlanNotificaciones.calcular(
+        eventos: eventos,
+        recordatorios: tareas,
+        ahora: DateTime.now(),
+        textos: TextosNotificacionesApp(t),
+      );
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => ref.read(proveedorServicioNotificaciones).programar(plan),
       );

@@ -1,6 +1,7 @@
 // Compatibilidad con F0: material_ui no es una dependencia aprobada.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import '../../../core/textos_app.dart';
 
 class EstadoPerfil extends StatelessWidget {
   const EstadoPerfil({super.key, required this.mensaje, this.reintentar});
@@ -19,7 +20,7 @@ class EstadoPerfil extends StatelessWidget {
           Text(mensaje, textAlign: TextAlign.center),
           if (reintentar != null) ...[
             const SizedBox(height: 16),
-            TextButton(onPressed: reintentar, child: const Text('Reintentar')),
+            TextButton(onPressed: reintentar, child: Text(context.textos.botonReintentar)),
           ],
         ],
       ),

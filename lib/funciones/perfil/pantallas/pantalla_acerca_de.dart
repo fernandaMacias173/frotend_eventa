@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/constantes/constantes.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/medidas.dart';
+import '../../../core/textos_app.dart';
 
 /// Perfil > Acerca de EventaFlex (v2.16): versión, autoría y derechos.
 class PantallaAcercaDe extends StatelessWidget {
@@ -25,7 +26,7 @@ class PantallaAcercaDe extends StatelessWidget {
           ),
         );
     return Scaffold(
-      appBar: AppBar(title: const Text('Acerca de EventaFlex')),
+      appBar: AppBar(title: Text(context.textos.menuAcercaDe)),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(Medidas.espacioM),
@@ -53,20 +54,19 @@ class PantallaAcercaDe extends StatelessWidget {
                     Text(ConstantesApp.nombreApp, style: textos.headlineSmall, textAlign: TextAlign.center),
                     const SizedBox(height: Medidas.espacioXs),
                     Text(
-                      'Cotiza, agenda y cobra tus eventos en un solo lugar.',
+                      context.textos.acercaLema,
                       style: textos.bodyMedium,
                       textAlign: TextAlign.center,
                     ),
                     const Divider(height: Medidas.espacioL * 2),
-                    fila('Versión', InfoApp.version, 'acerca-version'),
-                    fila('Autoría', InfoApp.autora, 'acerca-autora'),
-                    fila('Año', '${InfoApp.anio}', 'acerca-anio'),
+                    fila(context.textos.acercaVersion, InfoApp.version, 'acerca-version'),
+                    fila(context.textos.acercaAutoria, InfoApp.autora, 'acerca-autora'),
+                    fila(context.textos.acercaAnio, '${InfoApp.anio}', 'acerca-anio'),
                     const Divider(height: Medidas.espacioL * 2),
-                    Text(InfoApp.derechos, key: const ValueKey('acerca-derechos'), style: textos.bodySmall, textAlign: TextAlign.center),
+                    Text(context.textos.acercaDerechos('${InfoApp.anio}'), key: const ValueKey('acerca-derechos'), style: textos.bodySmall, textAlign: TextAlign.center),
                     const SizedBox(height: Medidas.espacioS),
                     Text(
-                      'Montserrat se distribuye con licencia SIL Open Font License. '
-                      'Las librerías de código abierto conservan sus propias licencias.',
+                      context.textos.acercaLicencias,
                       style: textos.bodySmall,
                       textAlign: TextAlign.center,
                     ),
@@ -78,9 +78,9 @@ class PantallaAcercaDe extends StatelessWidget {
                           context: context,
                           applicationName: ConstantesApp.nombreApp,
                           applicationVersion: InfoApp.version,
-                          applicationLegalese: InfoApp.derechos,
+                          applicationLegalese: context.textos.acercaDerechos('${InfoApp.anio}'),
                         ),
-                        child: const Text('Ver licencias de terceros'),
+                        child: Text(context.textos.acercaVerLicencias),
                       ),
                     ),
                   ],

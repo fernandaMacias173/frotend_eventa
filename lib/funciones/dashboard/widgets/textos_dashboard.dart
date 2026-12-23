@@ -7,7 +7,7 @@ import '../../../l10n/textos.dart';
 import '../../../logica/alertas.dart';
 import '../../../logica/conexion.dart';
 import '../../../logica/perfil_rubro.dart';
-import '../../../logica/plan_notificaciones.dart' show ValidacionRecordatorio;
+import '../../../logica/plan_notificaciones.dart' show TextosNotificaciones, ValidacionRecordatorio;
 
 /// Etiquetas cortas de la barra inferior, en el orden de las pestañas.
 List<String> etiquetasDestinos(Textos t) => [t.navInicio, t.navAgenda, t.navCotizador, t.navCatalogo, t.navClientes];
@@ -78,4 +78,25 @@ String? validarRecordatorio(Textos t, String texto) {
   if (v.isEmpty) return t.recordatorioVacio;
   if (v.length > ValidacionRecordatorio.maxTitulo) return t.recordatorioMaximo('${ValidacionRecordatorio.maxTitulo}');
   return null;
+}
+
+/// Notificaciones del teléfono en el idioma elegido. Al cambiar de idioma el
+/// plan cambia y el servicio las reprograma.
+class TextosNotificacionesApp extends TextosNotificaciones {
+  const TextosNotificacionesApp(this.t);
+
+  final Textos t;
+
+  @override
+  String recordatorio() => t.notifRecordatorio;
+  @override
+  String eventoDe(String cliente) => t.notifEventoDe(cliente);
+  @override
+  String vispera(String cliente) => t.notifVispera(cliente);
+  @override
+  String visperaDetalle() => t.notifVisperaDetalle;
+  @override
+  String saldo(String cliente) => t.notifSaldo(cliente);
+  @override
+  String saldoDetalle(String monto, String fecha) => t.notifSaldoDetalle(monto, fecha);
 }

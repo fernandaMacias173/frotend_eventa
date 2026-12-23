@@ -13,6 +13,8 @@ import '../../../datos/repositorios/perfil_repositorio.dart';
 import '../../../datos/repositorios/soporte_repositorio.dart';
 import '../../../logica/soporte.dart';
 import '../../../logica/soporte_remoto.dart';
+import '../../../core/textos_app.dart';
+import '../widgets/textos_perfil.dart';
 
 /// Soporte interno del negocio con sesión (DERCAS 7.4, 9 y v2.11; F8): el
 /// dueño elige la categoría y el nivel de emergencia y ve sus respuestas.
@@ -69,10 +71,10 @@ class _PantallaSoporteNegocioState extends ConsumerState<PantallaSoporteNegocio>
         _prioridad = _sugerida;
       });
       _avisar(envio.resultado == ResultadoEscritura.pendiente
-          ? 'Solicitud $referencia guardada. Se enviará al volver la conexión.'
-          : 'Solicitud $referencia enviada. Te responderemos aquí y por tus datos de contacto.');
+          ? context.textos.soportePendiente(referencia)
+          : context.textos.soporteEnviada(referencia));
     } catch (e) {
-      if (mounted) _avisar('No se pudo enviar la solicitud. ${ErroresApp.mensajeFirebase(e)}');
+      if (mounted) _avisar(context.textos.soporteNoEnviada(ErroresApp.mensajeFirebase(e)));
     } finally {
       if (mounted) setState(() => _enviando = false);
     }
@@ -84,7 +86,7 @@ class _PantallaSoporteNegocioState extends ConsumerState<PantallaSoporteNegocio>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Soporte')),
+        appBar: AppBar(title: Text(context.textos.menuSoporte)),
         body: StreamBuilder<Negocio?>(
           stream: _negocio,
           builder: (context, snap) {
@@ -112,16 +114,16 @@ class _PantallaSoporteNegocioState extends ConsumerState<PantallaSoporteNegocio>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Nueva solicitud', style: textos.titleMedium),
+          Text(context.textos.soporteNueva, style: textos.titleMedium),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             key: const ValueKey('soporte-categoria'),
             initialValue: _categoria,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Tipo de problema'),
+            decoration: InputDecoration(labelText: context.textos.soporteTipo),
             items: [
-              for (final MapEntry(:key, :value) in CategoriaSoporte.etiquetas.entries)
-                DropdownMenuItem(value: key, child: Text(value)),
+              for (final clave in CategoriaSoporte.etiquetas.keys)
+                DropdownMenuItem(value: clave, child: Text(categoriaSoporte(context.textos, clave))),
             ],
             onChanged: (v) => setState(() {
               _categoria = v ?? _categoria;
@@ -136,10 +138,13 @@ class _PantallaSoporteNegocioState extends ConsumerState<PantallaSoporteNegocio>
               key: const ValueKey('soporte-subtipo'),
               initialValue: _subtipo,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: '¿Qué está fallando?'),
+              decoration: InputDecoration(labelText: context.textos.soporteQueFalla),
               items: [
-                for (final MapEntry(:key, :value) in SubtipoTecnico.etiquetas.entries)
-                  DropdownMenuItem(value: key, child: Text(value, overflow: TextOverflow.ellipsis)),
+                for (final clave in SubtipoTecnico.etiquetas.keys)
+                  DropdownMenuItem(
+                    value: clave,
+                    child: Text(subtipoTecnico(context.textos, clave), overflow: TextOverflow.ellipsis),
+                  ),
               ],
               onChanged: (v) => setState(() {
                 _subtipo = v ?? _subtipo;
@@ -148,16 +153,16 @@ class _PantallaSoporteNegocioState extends ConsumerState<PantallaSoporteNegocio>
             ),
           ],
           const SizedBox(height: 16),
-          Text('Nivel de emergencia', style: textos.labelLarge),
+          Text(context.textos.soporteEmergencia, style: textos.labelLarge),
           const SizedBox(height: 8),
           SegmentedButton<String>(
             key: const ValueKey('soporte-emergencia'),
             showSelectedIcon: false,
             segments: [
-              for (final MapEntry(:key, :value) in CategoriaSoporte.prioridades.entries)
+              for (final key in CategoriaSoporte.prioridades.keys)
                 ButtonSegment(
                   value: key,
-                  label: Text(value, key: ValueKey('emergencia-$key')),
+                  label: Text(prioridadSoporte(context.textos, key), key: ValueKey('emergencia-$key')),
                   icon: Icon(_icono(key)),
                 ),
             ],
@@ -168,7 +173,7 @@ class _PantallaSoporteNegocioState extends ConsumerState<PantallaSoporteNegocio>
             }),
           ),
           const SizedBox(height: 6),
-          Text(CategoriaSoporte.ayudaPrioridad[_prioridad]!, key: const ValueKey('soporte-ayuda-emergencia')),
+          Text(ayudaPrioridad(context.textos, _prioridad), key: const ValueKey('soporte-ayuda-emergencia')),
           const SizedBox(height: 16),
           TextFormField(
             key: const ValueKey('soporte-mensaje'),
@@ -177,25 +182,25 @@ class _PantallaSoporteNegocioState extends ConsumerState<PantallaSoporteNegocio>
             minLines: 3,
             maxLines: 6,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              labelText: '¿Qué pasó?',
-              hintText: 'Qué estabas haciendo, qué viste y desde cuándo.',
+            decoration: InputDecoration(
+              labelText: context.textos.soporteQuePaso,
+              hintText: context.textos.soporteQuePasoAyuda,
               alignLabelWithHint: true,
             ),
-            validator: ValidacionSoporte.mensaje,
+            validator: (v) => validarMensajeSoporte(context.textos, v),
           ),
           TextFormField(
             key: const ValueKey('soporte-telefono'),
             controller: _telefono,
             maxLength: ValidacionSoporte.maxTelefono,
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(
-              labelText: 'Teléfono o WhatsApp de contacto (opcional)',
+            decoration: InputDecoration(
+              labelText: context.textos.soporteTelefono,
             ),
-            validator: (v) => (v ?? '').trim().isEmpty ? null : ValidacionSoporte.telefono(v),
+            validator: (v) => (v ?? '').trim().isEmpty ? null : validarTelefonoSoporte(context.textos, v),
           ),
           const SizedBox(height: 4),
-          Text('Te responderemos aquí o al correo ${negocio.correo}.', style: textos.bodySmall),
+          Text(context.textos.soporteRespuestaCorreo(negocio.correo), style: textos.bodySmall),
           const SizedBox(height: 16),
           FilledButton.icon(
             key: const ValueKey('soporte-enviar'),
@@ -203,7 +208,7 @@ class _PantallaSoporteNegocioState extends ConsumerState<PantallaSoporteNegocio>
             icon: _enviando
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.send_outlined),
-            label: const Text('Enviar solicitud'),
+            label: Text(context.textos.soporteEnviar),
           ),
         ],
       ),
@@ -214,20 +219,20 @@ class _PantallaSoporteNegocioState extends ConsumerState<PantallaSoporteNegocio>
         stream: _tickets,
         builder: (context, snap) {
           final textos = Theme.of(context).textTheme;
-          final hijos = <Widget>[Text('Tus solicitudes', style: textos.titleMedium), const SizedBox(height: 8)];
+          final hijos = <Widget>[Text(context.textos.soporteTusSolicitudes, style: textos.titleMedium), const SizedBox(height: 8)];
           if (snap.hasError) {
             hijos.add(ListTile(
               leading: const Icon(Icons.cloud_off_outlined),
               title: Text(ErroresApp.mensajeFirebase(snap.error!)),
               trailing: TextButton(
                 onPressed: () => setState(() => _tickets = ref.read(proveedorSoporteRepositorio).observarPropias()),
-                child: const Text('Reintentar'),
+                child: Text(context.textos.botonReintentar),
               ),
             ));
           } else if (!snap.hasData) {
             hijos.add(const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator())));
           } else if (snap.data!.isEmpty) {
-            hijos.add(const Text('Aún no has enviado solicitudes.'));
+            hijos.add(Text(context.textos.soporteSinSolicitudes));
           } else {
             for (final t in snap.data!) {
               hijos.add(_TarjetaTicket(ticket: t));
@@ -249,8 +254,6 @@ class _TarjetaTicket extends StatelessWidget {
 
   final TicketSoporte ticket;
 
-  static const _estados = {'abierto': 'Abierta', 'respondido': 'Respondida', 'cerrado': 'Cerrada'};
-
   @override
   Widget build(BuildContext context) {
     final t = ticket;
@@ -260,7 +263,8 @@ class _TarjetaTicket extends StatelessWidget {
       PrioridadSoporte.baja => ColoresEventa.fondo,
       _ => ColoresEventa.ambar,
     };
-    final fecha = t.creadoEn == null ? 'Enviando…' : Fechas.legible(Fechas.fechaClave(t.creadoEn!));
+    final tx = context.textos;
+    final fecha = t.creadoEn == null ? tx.soporteEnviando : Fechas.legible(Fechas.fechaClave(t.creadoEn!));
     return Card(
       key: ValueKey('ticket-${t.id}'),
       child: Padding(
@@ -271,12 +275,12 @@ class _TarjetaTicket extends StatelessWidget {
             Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
               Chip(
                 avatar: Icon(_icono(t.prioridad), size: 16, color: ColoresEventa.primario),
-                label: Text(CategoriaSoporte.prioridades[t.prioridad] ?? t.prioridad,
+                label: Text(prioridadSoporte(tx, t.prioridad),
                     style: const TextStyle(color: ColoresEventa.primario)),
                 backgroundColor: fondo,
                 visualDensity: VisualDensity.compact,
               ),
-              Text('${_estados[t.estado] ?? t.estado} · $fecha · Ref. ${ValidacionSoporte.referencia(t.id)}'),
+              Text(tx.soporteTicket(estadoTicket(tx, t.estado), fecha, ValidacionSoporte.referencia(t.id))),
             ]),
             const SizedBox(height: 8),
             Text(t.mensaje),
@@ -290,7 +294,7 @@ class _TarjetaTicket extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   border: const Border(left: BorderSide(color: ColoresEventa.secundario, width: 4)),
                 ),
-                child: Text('Respuesta: ${t.respuesta}', key: ValueKey('respuesta-${t.id}')),
+                child: Text(tx.soporteRespuesta(t.respuesta), key: ValueKey('respuesta-${t.id}')),
               ),
             ],
           ],
