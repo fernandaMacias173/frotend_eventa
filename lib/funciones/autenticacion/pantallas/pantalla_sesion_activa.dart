@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/textos_app.dart';
 import '../../../core/tema/colores.dart';
 import '../../../datos/repositorios/autenticacion_repositorio.dart';
 
@@ -43,12 +44,12 @@ class _PantallaSesionActivaState extends ConsumerState<PantallaSesionActiva> {
                     size: 64, color: ColoresEventa.terciario),
                 const SizedBox(height: 16),
                 Text(
-                  'Sesión iniciada',
+                  context.textos.authSesionIniciada,
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  usuario?.email ?? 'Tu cuenta esta activa.',
+                  usuario?.email ?? context.textos.authCuentaActiva,
                   style: Theme.of(context).textTheme.bodyLarge,
                   textAlign: TextAlign.center,
                 ),
@@ -61,7 +62,7 @@ class _PantallaSesionActivaState extends ConsumerState<PantallaSesionActiva> {
                           height: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Cerrar sesión'),
+                      : Text(context.textos.menuCerrarSesion),
                 ),
               ],
             ),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart' show FirebaseException;
 
+import '../../../core/textos_app.dart';
 import '../../../core/utilidades/errores.dart';
 import '../../../datos/modelos/negocio.dart';
 import '../../../datos/repositorios/autenticacion_repositorio.dart';
@@ -43,9 +44,8 @@ class _AccesoNegocioState extends ConsumerState<AccesoNegocio> {
       try {
         final aplicada = await ref.read(proveedorResincronizacion)(orden);
         if (aplicada && mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Soporte reinició la sincronización de tus datos. '
-                'La próxima vez que abras la app se limpiará su memoria temporal.'),
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(context.textos.authSincronizacionReiniciada),
           ));
         }
       } catch (_) {
@@ -97,7 +97,7 @@ class _AccesoNegocioState extends ConsumerState<AccesoNegocio> {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: _salir,
-                  child: const Text('Cerrar sesión'),
+                  child: Text(context.textos.menuCerrarSesion),
                 ),
               ),
               Expanded(
@@ -107,8 +107,8 @@ class _AccesoNegocioState extends ConsumerState<AccesoNegocio> {
                         mensaje: estado.hasError
                             ? ErroresApp.mensajeFirebase(estado.error!)
                             : estado.data == null
-                            ? 'No encontramos el perfil de tu negocio.'
-                            : 'Tu negocio está suspendido. No puedes acceder a sus datos.',
+                            ? context.textos.authSinPerfil
+                            : context.textos.authSuspendido,
                         reintentar: () => setState(
                           () => _negocio = ref
                               .read(proveedorPerfilRepositorio)

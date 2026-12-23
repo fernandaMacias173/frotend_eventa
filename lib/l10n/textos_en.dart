@@ -3607,4 +3607,371 @@ class TextosEn extends Textos {
 
   @override
   String get maquetaCambiarTamano => 'Resize';
+
+  @override
+  String get authNombreVacio => 'Enter your business name.';
+
+  @override
+  String get authTelefonoVacio => 'Enter your business phone.';
+
+  @override
+  String get authCorreoVacio => 'Enter your email.';
+
+  @override
+  String get authCorreoInvalido =>
+      'Check the email: it should look like name@domain.com.';
+
+  @override
+  String get authContrasenaVacia => 'Enter your password.';
+
+  @override
+  String get authContrasenaCorta => 'Use at least 6 characters.';
+
+  @override
+  String get authCorreoRegistrado => 'Enter the email you signed up with.';
+
+  @override
+  String get authCodigoVacio => 'Enter the code support sent you.';
+
+  @override
+  String get authCodigoInvalido =>
+      'The code has 8 letters and numbers, like K7PM-3QXD.';
+
+  @override
+  String get authNoCoinciden => 'The passwords don\'t match.';
+
+  @override
+  String get authDatoVacio =>
+      'Enter the email or phone you registered your business with.';
+
+  @override
+  String get authTelefonoInvalido =>
+      'Check the phone: use only digits, spaces, + or hyphens.';
+
+  @override
+  String get authTipoAcceso => 'I lost access to my account/email';
+
+  @override
+  String get authTipoUrgente => 'Urgent error in today\'s event';
+
+  @override
+  String get authRecuperacionNeutro =>
+      'If the email is registered, we\'ll send you a link to reset your password. Check your spam folder too.';
+
+  @override
+  String get authEscribeCorreoDesbloqueo =>
+      'Enter your email to check the unlock.';
+
+  @override
+  String get authDesbloqueado =>
+      'Support unlocked your access. You can try again now.';
+
+  @override
+  String get authSinDesbloqueo =>
+      'There\'s no unlock for this email yet. If you already talked to support, wait a moment.';
+
+  @override
+  String get authNoComprobado =>
+      'We couldn\'t check it. Check your connection and try again.';
+
+  @override
+  String get authQuedaUno => 'You have 1 attempt left before a 15-minute lock.';
+
+  @override
+  String authQuedan(String cantidad) {
+    return 'You have $cantidad attempts left before a 15-minute lock.';
+  }
+
+  @override
+  String get authCuentaCreada => 'Account created. Sign in.';
+
+  @override
+  String get authCreaCuenta => 'Create your account';
+
+  @override
+  String get authRecuperaContrasena => 'Recover your password';
+
+  @override
+  String get authIniciaSesion => 'Sign in';
+
+  @override
+  String get authDescRegistro => 'Start with your business details.';
+
+  @override
+  String get authDescRecuperacion => 'Enter the email linked to your account.';
+
+  @override
+  String get authDescInicio => 'Sign in with your business email.';
+
+  @override
+  String get authDescWeb =>
+      'Sign in with the same account you use on your phone.';
+
+  @override
+  String get authCorreo => 'Email';
+
+  @override
+  String get authOlvidaste => 'Forgot your password?';
+
+  @override
+  String get authContactarSoporte =>
+      'Lost access to your email or account? Contact support';
+
+  @override
+  String get authTengoCodigo => 'I have a support code';
+
+  @override
+  String get authAlMenos6 => 'At least 6 characters.';
+
+  @override
+  String get authRecuperarWhatsapp =>
+      'I can\'t access my email (Recover via WhatsApp)';
+
+  @override
+  String authBloqueo(String tiempo) {
+    return 'For your security we locked sign-in after several failed attempts. You can try again in $tiempo. If you forgot your password, you can recover it.';
+  }
+
+  @override
+  String get authYaDesbloquearon => 'I was already unlocked';
+
+  @override
+  String get authValidarRegistro => 'Confirm sign-up';
+
+  @override
+  String get authValidarCorreo => 'Confirm email';
+
+  @override
+  String get authValidarAcceso => 'Sign in';
+
+  @override
+  String get authSinRegistroWeb =>
+      'Don\'t have an account yet? Create it in the EventaFlex app on your phone.';
+
+  @override
+  String get authSinCuenta => 'Don\'t have an account yet?';
+
+  @override
+  String get authCrearCuenta => 'Create account';
+
+  @override
+  String get authVolverInicio => 'Back to sign in';
+
+  @override
+  String get authIniciarSesion => 'Sign in';
+
+  @override
+  String get authLeeAcepta =>
+      'Read and accept the documents to create your account.';
+
+  @override
+  String get authAceptoTerminos => 'I accept the Terms and Conditions.';
+
+  @override
+  String get authVerTerminos => 'View Terms and Conditions';
+
+  @override
+  String get authAceptoPrivacidad => 'I accept the Privacy Policy.';
+
+  @override
+  String get authVerPrivacidad => 'View Privacy Policy';
+
+  @override
+  String get authAceptoResponsable =>
+      'I accept being the Controller of my clients\' personal data (LOPDP).';
+
+  @override
+  String get authMarcaTres => 'Check all three boxes to continue signing up.';
+
+  @override
+  String authNoEnviaSolicitud(String error) {
+    return 'Couldn\'t send the request. $error';
+  }
+
+  @override
+  String get authAyudaAcceso => 'Access help';
+
+  @override
+  String get authSolicitudEnviada => 'Request sent';
+
+  @override
+  String get authAyudaDesc =>
+      'Write to us even if you can\'t sign in. We\'ll reply by WhatsApp, phone or email.';
+
+  @override
+  String get authEnviadaDesc =>
+      'We have your request. Keep the reference in case you write to us again.';
+
+  @override
+  String get authCorreoRegistradoCampo => 'Registered email';
+
+  @override
+  String get authTelefonoContacto => 'Contact phone or WhatsApp';
+
+  @override
+  String get authTelefonoContactoAyuda =>
+      'We\'ll contact you here if you can\'t use your email.';
+
+  @override
+  String get authUrgente => 'We\'ll handle it as urgent.';
+
+  @override
+  String get authDescripcion => 'Description';
+
+  @override
+  String get authDescripcionAyuda =>
+      'What happened, since when and what you need.';
+
+  @override
+  String get authAvisoDatos =>
+      'We\'ll use this information only to answer your request.';
+
+  @override
+  String get authReferencia => 'Reference';
+
+  @override
+  String authTeContactaremos(String telefono, String correo) {
+    return 'We\'ll contact you directly by WhatsApp or phone at $telefono, or by email at $correo.';
+  }
+
+  @override
+  String get authCasoUrgente => 'We marked your case as urgent.';
+
+  @override
+  String get authSolicitudPendiente =>
+      'Offline: the request was saved on the phone and will be sent automatically when the connection returns.';
+
+  @override
+  String get authCodigoNoValido =>
+      'The email or code isn\'t valid, or the code has expired. Check them or ask support for a new one.';
+
+  @override
+  String get authDemasiadosIntentos =>
+      'You made too many attempts in a row. Wait a minute and try again.';
+
+  @override
+  String get authSinInternet =>
+      'No internet connection. Connect and try again.';
+
+  @override
+  String get authSoporteNoDisponible =>
+      'The support service isn\'t available right now. Try again later.';
+
+  @override
+  String get authCodigoSoporte => 'Support code';
+
+  @override
+  String get authCodigoListo =>
+      'Done: you can now sign in with your new password.';
+
+  @override
+  String get authCodigoDesc =>
+      'Enter the code support sent you and choose a new password.';
+
+  @override
+  String get authContrasenaCambio =>
+      'Your password changed. For security we closed the sessions open on other phones. The code can\'t be used again.';
+
+  @override
+  String get authIrIniciar => 'Go to sign in';
+
+  @override
+  String get authCorreoCuenta => 'Your account email';
+
+  @override
+  String get authCodigoVence =>
+      'Expires 30 minutes after it was sent. Works once.';
+
+  @override
+  String get authContrasenaNueva => 'New password';
+
+  @override
+  String get authContrasenaNuevaAyuda =>
+      'At least 6 characters. Only you will know it.';
+
+  @override
+  String get authMostrarContrasena => 'Show password';
+
+  @override
+  String get authOcultarContrasena => 'Hide password';
+
+  @override
+  String get authRepiteContrasena => 'Repeat the new password';
+
+  @override
+  String get authCambiarContrasena => 'Change password';
+
+  @override
+  String get authNegocioNoExiste =>
+      'There\'s no active business registered with those details. Check that it\'s the email or phone you created your account with.';
+
+  @override
+  String get authDemasiadasConsultas =>
+      'You made too many requests in a row. Wait a minute and try again.';
+
+  @override
+  String get authNoAbreWhatsapp =>
+      'Couldn\'t open WhatsApp. Is it installed on your phone?';
+
+  @override
+  String get authRecuperarWhatsappTitulo => 'Recover via WhatsApp';
+
+  @override
+  String get authWhatsappDesc =>
+      'If you can\'t open your email anymore, support will send you a code so you can choose a new password.';
+
+  @override
+  String get authWhatsappRegistrada =>
+      'Your request was registered. Write to us on WhatsApp and we\'ll send you your code.';
+
+  @override
+  String get authDatoNegocio => 'Business email or phone';
+
+  @override
+  String get authDatoNegocioAyuda =>
+      'The one you used to register your business.';
+
+  @override
+  String get authVerificarWhatsapp => 'Verify and open WhatsApp';
+
+  @override
+  String get authCodigoWhatsapp =>
+      'Support will confirm your identity on WhatsApp and send you an 8-character code. It expires in 30 minutes and works only once.';
+
+  @override
+  String get authYaTengoCodigo => 'I already have my code';
+
+  @override
+  String get authAbrirWhatsappOtraVez => 'Open WhatsApp again';
+
+  @override
+  String get authSincronizacionReiniciada =>
+      'Support reset your data sync. The next time you open the app, its temporary memory will be cleared.';
+
+  @override
+  String get authSinPerfil => 'We couldn\'t find your business profile.';
+
+  @override
+  String get authSuspendido =>
+      'Your business is suspended. You can\'t access its data.';
+
+  @override
+  String get authBienvenido => 'Welcome to EventaFlex';
+
+  @override
+  String get authBienvenidaDesc => 'A space to organize your events business.';
+
+  @override
+  String get authSesionIniciada => 'Signed in';
+
+  @override
+  String get authCuentaActiva => 'Your account is active.';
+
+  @override
+  String get authLema =>
+      'Quote, schedule and get paid for your events in one place.';
+
+  @override
+  String get authLogoSemantica =>
+      'EventaFlex logo. Activate to see the burst balloon';
 }

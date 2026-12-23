@@ -29,6 +29,15 @@ class PantallaDocumentoLegal extends StatelessWidget {
               key: const ValueKey('documento-legal'),
               padding: const EdgeInsets.all(Medidas.espacioM),
               children: [
+                // DERCAS 19.8: el documento sigue en español hasta su revisión legal.
+                if (context.textos.legalSoloEspanol.isNotEmpty) ...[
+                  Text(
+                    context.textos.legalSoloEspanol,
+                    key: const ValueKey('documento-solo-espanol'),
+                    style: textos.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: Medidas.espacioS),
+                ],
                 Text(TextosLegales.actualizacion, style: textos.bodySmall),
                 const SizedBox(height: Medidas.espacioS),
                 Text(documento.introduccion, style: textos.bodyMedium),

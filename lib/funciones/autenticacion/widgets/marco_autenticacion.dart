@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/textos_app.dart';
 import '../../../core/constantes/constantes.dart';
 import '../../../core/tema/colores.dart';
 
@@ -186,7 +187,7 @@ class _Marca extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          'Cotiza, agenda y cobra tus eventos en un solo lugar.',
+          context.textos.authLema,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
             color: ColoresEventa.superficie,
