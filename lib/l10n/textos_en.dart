@@ -3765,20 +3765,20 @@ class TextosEn extends Textos {
       'Read and accept the documents to create your account.';
 
   @override
-  String get authAceptoTerminos => 'I accept the Terms and Conditions.';
+  String get authAceptoTerminos => 'Acepto los Términos y Condiciones.';
 
   @override
   String get authVerTerminos => 'View Terms and Conditions';
 
   @override
-  String get authAceptoPrivacidad => 'I accept the Privacy Policy.';
+  String get authAceptoPrivacidad => 'Acepto la Política de Privacidad.';
 
   @override
   String get authVerPrivacidad => 'View Privacy Policy';
 
   @override
   String get authAceptoResponsable =>
-      'I accept being the Controller of my clients\' personal data (LOPDP).';
+      'Acepto ser el Responsable del tratamiento de los datos de mis clientes (LOPDP).';
 
   @override
   String get authMarcaTres => 'Check all three boxes to continue signing up.';

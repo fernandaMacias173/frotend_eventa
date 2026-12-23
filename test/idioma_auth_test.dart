@@ -73,7 +73,9 @@ void main() {
     expect(find.text('Welcome to EventaFlex'), findsOneWidget);
     await pulsar(tester, find.text('Create account'));
     expect(find.text('Create your account'), findsOneWidget);
-    expect(find.text('I accept the Terms and Conditions.'), findsOneWidget);
+    // DERCAS 19.8: el consentimiento es texto legal y sigue en español.
+    expect(find.text('Acepto los Términos y Condiciones.'), findsOneWidget);
+    expect(find.text('View Terms and Conditions'), findsOneWidget);
     expect(find.byKey(const ValueKey('legal-solo-espanol-registro')), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('correo')), 'ana@');
     await tester.pumpAndSettle();
