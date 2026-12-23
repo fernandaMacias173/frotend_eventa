@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/escritorio.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
+import '../../../core/textos_app.dart';
 import '../../../core/tema/medidas.dart';
 import '../../../core/tema/paleta_rubro.dart';
 import '../../../datos/servicios/apariencia_servicio.dart';
@@ -60,6 +61,7 @@ class PantallaDashboard extends ConsumerWidget {
         ..sort((a, b) => a.fechaClave.compareTo(b.fechaClave));
       final vip = datos.clientes.where((c) => datos.categoriaDe(c) == 'vip').length;
       final textos = Theme.of(context).textTheme;
+      final t = context.textos;
       final mover = hayMovimiento(context, ref);
       final estilo = ref.watch(proveedorApariencia).estiloPara(datos.negocio.rubro);
       var orden = 0;
@@ -79,12 +81,12 @@ class PantallaDashboard extends ConsumerWidget {
           entra(Row(
             children: [
               for (final (i, a) in [
-                (const ValueKey('atajo-cotizacion'), Icons.request_quote_outlined, 'Cotizar', 'Nueva cotización', alNuevaCotizacion),
-                (const ValueKey('atajo-articulo'), Icons.add_box_outlined, 'Artículo', 'Agregar artículo',
+                (const ValueKey('atajo-cotizacion'), Icons.request_quote_outlined, t.atajoCotizar, t.atajoCotizarDescripcion, alNuevaCotizacion),
+                (const ValueKey('atajo-articulo'), Icons.add_box_outlined, t.atajoArticulo, t.atajoArticuloDescripcion,
                     () => _abrir(context, PantallaItem(categorias: datos.negocio.categorias, rubro: datos.negocio.rubro))),
-                (const ValueKey('atajo-cliente'), Icons.person_add_alt_1_outlined, 'Cliente', 'Nuevo cliente',
+                (const ValueKey('atajo-cliente'), Icons.person_add_alt_1_outlined, t.atajoCliente, t.atajoClienteDescripcion,
                     () => _abrir(context, const PantallaCliente())),
-                (const ValueKey('atajo-perfil'), Icons.storefront_outlined, 'Perfil', 'Perfil del negocio', alAbrirPerfil),
+                (const ValueKey('atajo-perfil'), Icons.storefront_outlined, t.atajoPerfil, t.perfilNegocio, alAbrirPerfil),
               ].indexed) ...[
                 if (i > 0) const SizedBox(width: 8),
                 Expanded(
@@ -178,7 +180,7 @@ class PantallaDashboard extends ConsumerWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    tarjeta('metrica-por-cobrar', Icons.account_balance_wallet_outlined, 'Por cobrar (reservas)',
+                    tarjeta('metrica-por-cobrar', Icons.account_balance_wallet_outlined, t.metricaPorCobrar,
                         CifraAnimada(
                           centavos: m.porCobrar,
                           activo: mover,
@@ -188,32 +190,32 @@ class PantallaDashboard extends ConsumerWidget {
                         ColoresEventa.ambar,
                         vacia: m.porCobrar == 0,
                         destino: 4,
-                        avisoVacio: 'No tienes saldos por cobrar en tus reservas.'),
+                        avisoVacio: t.metricaPorCobrarVacia),
                     const SizedBox(width: 8),
-                    tarjeta('metrica-pendientes', Icons.pending_actions_outlined, 'Cotizaciones pendientes',
+                    tarjeta('metrica-pendientes', Icons.pending_actions_outlined, t.metricaPendientes,
                         Text('${m.pendientes}', key: const ValueKey('metrica-pendientes')), ColoresEventa.secundario,
                         vacia: m.pendientes == 0,
                         destino: 1,
-                        avisoVacio: 'No tienes cotizaciones pendientes. Crea una en el Cotizador.'),
+                        avisoVacio: t.metricaPendientesVacia),
                     const SizedBox(width: 8),
-                    tarjeta('metrica-clientes', Icons.people_outline, 'Clientes · VIP',
+                    tarjeta('metrica-clientes', Icons.people_outline, t.metricaClientes,
                         Text('${datos.clientes.length} · $vip', key: const ValueKey('metrica-clientes')), null,
                         vacia: datos.clientes.isEmpty,
                         destino: 4,
-                        avisoVacio: 'Aún no tienes clientes. Se agregan al cotizar o desde Clientes y Finanzas.'),
+                        avisoVacio: t.metricaClientesVacia),
                   ],
                 ),
               );
             },
           )),
           const SizedBox(height: 16),
-          Text('Próximos eventos agendados (${m.proximos})', style: textos.titleMedium),
+          Text(t.proximosEventos('${m.proximos}'), style: textos.titleMedium),
           const SizedBox(height: 8),
           if (proximos.isEmpty)
-            const Card(
+            Card(
               child: Padding(
-                padding: EdgeInsets.all(16),
-                child: Text('Sin eventos reservados por ahora. Registra un abono en la Agenda para reservar una fecha.'),
+                padding: const EdgeInsets.all(16),
+                child: Text(t.proximosVacio),
               ),
             )
           else
@@ -222,7 +224,7 @@ class PantallaDashboard extends ConsumerWidget {
                 child: ListTile(
                   leading: const Icon(Icons.event_outlined),
                   title: Text(e.clienteNombre),
-                  subtitle: Text('${Fechas.larga(e.fechaClave)} · Saldo ${Dinero.formatear(e.saldoCentavos)}'),
+                  subtitle: Text(t.proximoDetalle(Fechas.larga(e.fechaClave), Dinero.formatear(e.saldoCentavos))),
                   trailing: InsigniaEstado(estado: e.estado),
                 ),
               ),
@@ -291,7 +293,7 @@ class PantallaDashboard extends ConsumerWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    tarjeta('metrica-por-cobrar', Icons.account_balance_wallet_outlined, 'Por cobrar (reservas)',
+                    tarjeta('metrica-por-cobrar', Icons.account_balance_wallet_outlined, t.metricaPorCobrar,
                         CifraAnimada(
                           centavos: m.porCobrar,
                           activo: mover,
@@ -301,19 +303,19 @@ class PantallaDashboard extends ConsumerWidget {
                         ColoresEventa.ambar,
                         vacia: m.porCobrar == 0,
                         destino: 4,
-                        avisoVacio: 'No tienes saldos por cobrar en tus reservas.'),
+                        avisoVacio: t.metricaPorCobrarVacia),
                     const SizedBox(width: 8),
-                    tarjeta('metrica-pendientes', Icons.pending_actions_outlined, 'Cotizaciones pendientes',
+                    tarjeta('metrica-pendientes', Icons.pending_actions_outlined, t.metricaPendientes,
                         Text('${m.pendientes}', key: const ValueKey('metrica-pendientes')), ColoresEventa.secundario,
                         vacia: m.pendientes == 0,
                         destino: 1,
-                        avisoVacio: 'No tienes cotizaciones pendientes. Crea una en el Cotizador.'),
+                        avisoVacio: t.metricaPendientesVacia),
                     const SizedBox(width: 8),
-                    tarjeta('metrica-clientes', Icons.people_outline, 'Clientes · VIP',
+                    tarjeta('metrica-clientes', Icons.people_outline, t.metricaClientes,
                         Text('${datos.clientes.length} · $vip', key: const ValueKey('metrica-clientes')), null,
                         vacia: datos.clientes.isEmpty,
                         destino: 4,
-                        avisoVacio: 'Aún no tienes clientes. Se agregan al cotizar o desde Clientes y Finanzas.'),
+                        avisoVacio: t.metricaClientesVacia),
                   ],
                 ),
               );
@@ -339,13 +341,13 @@ class PantallaDashboard extends ConsumerWidget {
             ),
           )),
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Próximos eventos agendados (${m.proximos})', style: textos.titleMedium),
+          Text(t.proximosEventos('${m.proximos}'), style: textos.titleMedium),
           const SizedBox(height: 8),
           if (proximos.isEmpty)
-            const Card(
+            Card(
               child: Padding(
-                padding: EdgeInsets.all(16),
-                child: Text('Sin eventos reservados por ahora. Registra un abono en la Agenda para reservar una fecha.'),
+                padding: const EdgeInsets.all(16),
+                child: Text(t.proximosVacio),
               ),
             )
           else
@@ -354,7 +356,7 @@ class PantallaDashboard extends ConsumerWidget {
                 child: ListTile(
                   leading: const Icon(Icons.event_outlined),
                   title: Text(e.clienteNombre),
-                  subtitle: Text('${Fechas.larga(e.fechaClave)} · Saldo ${Dinero.formatear(e.saldoCentavos)}'),
+                  subtitle: Text(t.proximoDetalle(Fechas.larga(e.fechaClave), Dinero.formatear(e.saldoCentavos))),
                   trailing: InsigniaEstado(estado: e.estado),
                 ),
               ),

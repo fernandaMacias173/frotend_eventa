@@ -8,6 +8,7 @@ import '../../../core/escritorio.dart';
 import '../../../core/plataforma.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
+import '../../../core/textos_app.dart';
 import '../../../core/utilidades/errores.dart';
 import '../../../datos/repositorios/autenticacion_repositorio.dart';
 import '../../agenda/pantallas/pantalla_agenda.dart';
@@ -30,6 +31,7 @@ import '../../perfil/pantallas/pantalla_soporte_negocio.dart';
 import '../widgets/indicador_conexion.dart';
 import '../widgets/barra_destinos.dart';
 import '../widgets/menu_lateral.dart';
+import '../widgets/textos_dashboard.dart';
 import 'pantalla_dashboard.dart';
 
 class PantallaPrincipal extends ConsumerStatefulWidget {
@@ -50,7 +52,7 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
       return;
     }
     if (opcion == 'guia') {
-      await BotonGuia.mostrar(context, _titulo, BotonGuia.guias[_titulo] ?? '');
+      await BotonGuia.mostrar(context, _titulo, _guia);
       return;
     }
     if (opcion == 'apariencia') {
@@ -98,7 +100,12 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
   /// Catálogo y Clientes están a la derecha) y el dueño puede arrastrarlo.
   static const _conAsistente = {0, 1, 2, 4};
 
-  String get _titulo => _perfil ? 'Perfil del negocio' : titulosDestinos[_indice];
+  String get _titulo => _perfil ? context.textos.perfilNegocio : titulosDestinos(context.textos)[_indice];
+
+  /// Guía de la sección visible (la del asistente sigue en español, 19.8).
+  String get _guia => _perfil ? context.textos.guiaPerfil : guiasDestinos(context.textos)[_indice];
+
+  String get _volver => context.textos.volverA(titulosDestinos(context.textos)[_indice]);
 
   // Bloqueo opcional con huella o PIN (v2.16): si no está activo, no cambia nada.
   @override
@@ -113,16 +120,19 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
 
   /// Opciones de la cuenta en el menú lateral: las mismas del menú de perfil
   /// del teléfono (en la web no hay Seguridad, v2.30).
-  List<OpcionCuenta> get _opcionesCuenta => [
-    (valor: 'perfil', etiqueta: 'Perfil del negocio', icono: Icons.storefront_outlined),
-    (valor: 'apariencia', etiqueta: 'Apariencia', icono: Icons.palette_outlined),
-    if (ref.read(proveedorCapacidades).bloqueoLocal)
-      (valor: 'seguridad', etiqueta: 'Seguridad', icono: Icons.lock_outline),
-    (valor: 'soporte', etiqueta: 'Soporte', icono: Icons.support_agent_outlined),
-    (valor: 'privacidad', etiqueta: 'Privacidad y cuenta', icono: Icons.privacy_tip_outlined),
-    (valor: 'acerca', etiqueta: 'Acerca de EventaFlex', icono: Icons.info_outline),
-    (valor: 'salir', etiqueta: 'Cerrar sesión', icono: Icons.logout),
-  ];
+  List<OpcionCuenta> _opcionesCuenta(BuildContext context) {
+    final t = context.textos;
+    return [
+      (valor: 'perfil', etiqueta: t.perfilNegocio, icono: Icons.storefront_outlined),
+      (valor: 'apariencia', etiqueta: t.aparienciaTitulo, icono: Icons.palette_outlined),
+      if (ref.read(proveedorCapacidades).bloqueoLocal)
+        (valor: 'seguridad', etiqueta: t.menuSeguridad, icono: Icons.lock_outline),
+      (valor: 'soporte', etiqueta: t.menuSoporte, icono: Icons.support_agent_outlined),
+      (valor: 'privacidad', etiqueta: t.menuPrivacidad, icono: Icons.privacy_tip_outlined),
+      (valor: 'acerca', etiqueta: t.menuAcercaDe, icono: Icons.info_outline),
+      (valor: 'salir', etiqueta: t.menuCerrarSesion, icono: Icons.logout),
+    ];
+  }
 
   /// Computadora (DERCAS 5.1, etapa 6): menú lateral fijo y el contenido con
   /// un ancho máximo legible, centrado en el espacio que queda.
@@ -135,7 +145,7 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
             indice: _indice,
             perfilAbierto: _perfil,
             seleccionar: _irA,
-            opciones: _opcionesCuenta,
+            opciones: _opcionesCuenta(context),
             alElegirOpcion: _menu,
             habilitado: !_cerrando,
           ),
@@ -149,7 +159,7 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
                     child: Row(children: [
                       if (_perfil)
                         IconButton(
-                          tooltip: 'Volver a ${titulosDestinos[_indice]}',
+                          tooltip: _volver,
                           onPressed: () => setState(() => _perfil = false),
                           icon: const Icon(Icons.arrow_back),
                         ),
@@ -159,7 +169,7 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
                           child: Text(_titulo, style: Theme.of(context).textTheme.headlineSmall),
                         ),
                       ),
-                      if (BotonGuia.guias[_titulo] case final guia?) BotonGuia(titulo: _titulo, texto: guia),
+                      BotonGuia(titulo: _titulo, texto: _guia),
                     ]),
                   ),
                 ),
@@ -195,7 +205,7 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
               children: [
                 if (_perfil)
                   IconButton(
-                    tooltip: 'Volver a ${titulosDestinos[_indice]}',
+                    tooltip: _volver,
                     onPressed: () => setState(() => _perfil = false),
                     icon: const Icon(Icons.arrow_back),
                   ),
@@ -223,54 +233,53 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal> {
                     ),
                   ),
                 ),
-                if (BotonGuia.guias[_titulo] case final guia? when BotonGuia.cabe(context))
-                  BotonGuia(titulo: _titulo, texto: guia),
+                if (BotonGuia.cabe(context)) BotonGuia(titulo: _titulo, texto: _guia),
                 PopupMenuButton<String>(
-                  tooltip: 'Menú de perfil',
+                  tooltip: context.textos.menuPerfil,
                   enabled: !_cerrando,
                   onSelected: _menu,
                   icon: const Icon(Icons.account_circle_outlined),
                   itemBuilder: (context) => [
-                    if (BotonGuia.guias.containsKey(_titulo) && !BotonGuia.cabe(context))
-                      const PopupMenuItem(
-                        key: ValueKey('menu-guia'),
+                    if (!BotonGuia.cabe(context))
+                      PopupMenuItem(
+                        key: const ValueKey('menu-guia'),
                         value: 'guia',
-                        child: Text('Cómo funciona esta sección'),
+                        child: Text(context.textos.menuGuia),
                       ),
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'perfil',
-                      child: Text('Perfil del negocio'),
+                      child: Text(context.textos.perfilNegocio),
                     ),
-                    const PopupMenuItem(
-                      key: ValueKey('menu-apariencia'),
+                    PopupMenuItem(
+                      key: const ValueKey('menu-apariencia'),
                       value: 'apariencia',
-                      child: Text('Apariencia'),
+                      child: Text(context.textos.aparienciaTitulo),
                     ),
                     // Huella o PIN del teléfono: no existe en la web (v2.30).
                     if (ref.read(proveedorCapacidades).bloqueoLocal)
-                      const PopupMenuItem(
-                        key: ValueKey('menu-seguridad'),
+                      PopupMenuItem(
+                        key: const ValueKey('menu-seguridad'),
                         value: 'seguridad',
-                        child: Text('Seguridad'),
+                        child: Text(context.textos.menuSeguridad),
                       ),
-                    const PopupMenuItem(
-                      key: ValueKey('menu-soporte'),
+                    PopupMenuItem(
+                      key: const ValueKey('menu-soporte'),
                       value: 'soporte',
-                      child: Text('Soporte'),
+                      child: Text(context.textos.menuSoporte),
                     ),
-                    const PopupMenuItem(
-                      key: ValueKey('menu-privacidad'),
+                    PopupMenuItem(
+                      key: const ValueKey('menu-privacidad'),
                       value: 'privacidad',
-                      child: Text('Privacidad y cuenta'),
+                      child: Text(context.textos.menuPrivacidad),
                     ),
-                    const PopupMenuItem(
-                      key: ValueKey('menu-acerca'),
+                    PopupMenuItem(
+                      key: const ValueKey('menu-acerca'),
                       value: 'acerca',
-                      child: Text('Acerca de EventaFlex'),
+                      child: Text(context.textos.menuAcercaDe),
                     ),
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'salir',
-                      child: Text('Cerrar sesión'),
+                      child: Text(context.textos.menuCerrarSesion),
                     ),
                   ],
                 ),

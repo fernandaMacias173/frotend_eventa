@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:eventaflex/core/tema/colores.dart';
 import 'package:eventaflex/core/tema/tema_app.dart';
 import 'package:eventaflex/funciones/dashboard/widgets/barra_destinos.dart';
+import 'package:eventaflex/funciones/dashboard/widgets/textos_dashboard.dart';
+import 'package:eventaflex/l10n/textos.dart';
 
 /// Pantalla mínima con la barra, como en PantallaPrincipal.
 class _Marco extends StatefulWidget {
@@ -62,13 +64,16 @@ Color colorPildora(WidgetTester tester, int i) {
   return (caja.decoration as BoxDecoration).color!;
 }
 
+/// Textos en español (idioma por defecto, DERCAS 19.8).
+final _es = lookupTextos(const Locale('es'));
+
 /// Comprueba que cada etiqueta se ve entera y dentro de la pantalla.
 void etiquetasCompletas(WidgetTester tester, double ancho) {
   for (var i = 0; i < 5; i++) {
-    final texto = find.text(etiquetasDestinos[i]);
+    final texto = find.text(etiquetasDestinos(_es)[i]);
     expect(texto, findsOneWidget);
     final parrafo = tester.renderObject<RenderParagraph>(texto);
-    expect(parrafo.didExceedMaxLines, isFalse, reason: etiquetasDestinos[i]);
+    expect(parrafo.didExceedMaxLines, isFalse, reason: etiquetasDestinos(_es)[i]);
     expect(parrafo.size.width, greaterThanOrEqualTo(parrafo.getMaxIntrinsicWidth(double.infinity) - 0.01));
     final caja = tester.getRect(find.byKey(ValueKey('destino-$i')));
     final visto = tester.getRect(texto);

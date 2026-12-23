@@ -36,6 +36,13 @@ extension TextoTemporada on Temporada {
         Temporada.sanValentin => t.temporadaSanValentin,
         Temporada.diaMadre => t.temporadaDiaMadre,
       };
+
+  /// Saludo de la cabecera de Inicio.
+  String saludoTraducido(Textos t) => switch (this) {
+        Temporada.navidad => t.saludoNavidad,
+        Temporada.sanValentin => t.saludoSanValentin,
+        Temporada.diaMadre => t.saludoDiaMadre,
+      };
 }
 
 extension TextoIdioma on IdiomaApp {

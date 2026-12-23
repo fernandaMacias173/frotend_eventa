@@ -121,6 +121,9 @@ class PerfilRubro {
   static bool usaHoraServicio(String rubro) => tipoDe(rubro) == TipoRubro.catering;
 
   /// Texto del cierre rápido (14.4).
+  /// El rubro alquila (se recoge al terminar) o presta un servicio (se cierra).
+  static bool seRecoge(String rubro) => _seRecoge(rubro);
+
   static String accionCierre(String rubro) => _seRecoge(rubro) ? 'Marcar recogido' : 'Marcar cerrado';
 
   static String estadoCierre(String rubro) => _seRecoge(rubro) ? 'Recogido' : 'Cerrado';

@@ -6,11 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
 import '../../../core/tema/medidas.dart';
+import '../../../core/textos_app.dart';
 import '../../../core/utilidades/fechas.dart';
 import '../../../datos/servicios/apariencia_servicio.dart';
 import '../../../logica/apariencia.dart';
 import 'controles_apariencia.dart';
 import 'escena_viva.dart';
+import 'textos_apariencia.dart';
 
 IconData iconoTemporada(Temporada t) => switch (t) {
       Temporada.navidad => Icons.ac_unit,
@@ -48,7 +50,7 @@ class CabeceraViva extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(20, 12, 8, 18),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Expanded(child: Text('Hola, $nombre', style: textos.titleLarge)),
+              Expanded(child: Text(context.textos.saludoNegocio(nombre), style: textos.titleLarge)),
               const BotonSolLuna(),
             ]),
             Text(Fechas.conDiaSemana(hoy), style: textos.bodyMedium),
@@ -66,7 +68,7 @@ class CabeceraViva extends ConsumerWidget {
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
-                      temporada.saludo,
+                      temporada.saludoTraducido(context.textos),
                       style: textos.labelLarge?.copyWith(color: ColoresEventa.primario, fontWeight: FontWeight.w600),
                     ),
                   ),
