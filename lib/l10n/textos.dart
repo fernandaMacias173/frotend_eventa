@@ -7161,6 +7161,168 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Flexi, tu asistente'**
   String get microfonoTooltip;
+
+  /// DERCAS 19.8: idioma de los textos fijos del documento para el cliente; no se guarda.
+  ///
+  /// In es, this message translates to:
+  /// **'Idioma del documento'**
+  String get documentoIdioma;
+
+  /// Nombre del idioma en su propio idioma.
+  ///
+  /// In es, this message translates to:
+  /// **'Español'**
+  String get documentoEspanol;
+
+  /// Nombre del idioma en su propio idioma.
+  ///
+  /// In es, this message translates to:
+  /// **'English'**
+  String get documentoIngles;
+
+  /// No description provided for @pdfTituloDocumento.
+  ///
+  /// In es, this message translates to:
+  /// **'Proforma {negocio}'**
+  String pdfTituloDocumento(String negocio);
+
+  /// No description provided for @pdfNotas.
+  ///
+  /// In es, this message translates to:
+  /// **'Notas: {notas}'**
+  String pdfNotas(String notas);
+
+  /// No description provided for @pdfClausulasTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cláusulas de garantía'**
+  String get pdfClausulasTitulo;
+
+  /// No description provided for @pdfSinClausulas.
+  ///
+  /// In es, this message translates to:
+  /// **'El negocio no ha configurado cláusulas de garantía.'**
+  String get pdfSinClausulas;
+
+  /// No description provided for @pdfTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'Tel.: {telefono}'**
+  String pdfTelefono(String telefono);
+
+  /// No description provided for @pdfProforma.
+  ///
+  /// In es, this message translates to:
+  /// **'PROFORMA'**
+  String get pdfProforma;
+
+  /// No description provided for @pdfNumero.
+  ///
+  /// In es, this message translates to:
+  /// **'N.º {numero}'**
+  String pdfNumero(String numero);
+
+  /// No description provided for @pdfCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente'**
+  String get pdfCliente;
+
+  /// No description provided for @pdfIdentificacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Cédula/RUC'**
+  String get pdfIdentificacion;
+
+  /// No description provided for @pdfCorreo.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo'**
+  String get pdfCorreo;
+
+  /// No description provided for @pdfDireccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección'**
+  String get pdfDireccion;
+
+  /// No description provided for @pdfEmitida.
+  ///
+  /// In es, this message translates to:
+  /// **'Emitida'**
+  String get pdfEmitida;
+
+  /// No description provided for @pdfCantidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Cant.'**
+  String get pdfCantidad;
+
+  /// No description provided for @pdfDescripcion.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción'**
+  String get pdfDescripcion;
+
+  /// No description provided for @pdfPrecioUnitario.
+  ///
+  /// In es, this message translates to:
+  /// **'P. unitario'**
+  String get pdfPrecioUnitario;
+
+  /// No description provided for @pdfSubtotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Subtotal'**
+  String get pdfSubtotal;
+
+  /// No description provided for @pdfDescuentoVolumen.
+  ///
+  /// In es, this message translates to:
+  /// **'(desc. por volumen)'**
+  String get pdfDescuentoVolumen;
+
+  /// No description provided for @pdfSubtotalProductos.
+  ///
+  /// In es, this message translates to:
+  /// **'Subtotal productos'**
+  String get pdfSubtotalProductos;
+
+  /// No description provided for @pdfDescuento.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuento'**
+  String get pdfDescuento;
+
+  /// No description provided for @pdfEnvioGratis.
+  ///
+  /// In es, this message translates to:
+  /// **'Envío gratis / Cortesía'**
+  String get pdfEnvioGratis;
+
+  /// No description provided for @pdfTransporte.
+  ///
+  /// In es, this message translates to:
+  /// **'Transporte / Envío'**
+  String get pdfTransporte;
+
+  /// No description provided for @pdfTotalPagar.
+  ///
+  /// In es, this message translates to:
+  /// **'TOTAL A PAGAR'**
+  String get pdfTotalPagar;
+
+  /// No description provided for @pdfAnticipo.
+  ///
+  /// In es, this message translates to:
+  /// **'Anticipo abonado'**
+  String get pdfAnticipo;
+
+  /// No description provided for @pdfSaldo.
+  ///
+  /// In es, this message translates to:
+  /// **'SALDO PENDIENTE'**
+  String get pdfSaldo;
 }
 
 class _TextosDelegate extends LocalizationsDelegate<Textos> {

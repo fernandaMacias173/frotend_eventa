@@ -1809,5 +1809,53 @@
     "description": "Aviso de DERCAS 19.8: vacío en español (no se muestra); en inglés avisa que la voz y Flexi funcionan en español."
   },
   "microfonoAyuda": "Mantén presionado y arrastra para moverlo",
-  "microfonoTooltip": "Flexi, tu asistente"
+  "microfonoTooltip": "Flexi, tu asistente",
+  "documentoIdioma": "Idioma del documento",
+  "@documentoIdioma": {
+    "description": "DERCAS 19.8: idioma de los textos fijos del documento para el cliente; no se guarda."
+  },
+  "documentoEspanol": "Español",
+  "@documentoEspanol": {
+    "description": "Nombre del idioma en su propio idioma."
+  },
+  "documentoIngles": "English",
+  "@documentoIngles": {
+    "description": "Nombre del idioma en su propio idioma."
+  },
+  "pdfTituloDocumento": "Proforma {negocio}",
+  "@pdfTituloDocumento": {
+    "placeholders": { "negocio": { "type": "String" } }
+  },
+  "pdfNotas": "Notas: {notas}",
+  "@pdfNotas": {
+    "placeholders": { "notas": { "type": "String" } }
+  },
+  "pdfClausulasTitulo": "Cláusulas de garantía",
+  "pdfSinClausulas": "El negocio no ha configurado cláusulas de garantía.",
+  "pdfTelefono": "Tel.: {telefono}",
+  "@pdfTelefono": {
+    "placeholders": { "telefono": { "type": "String" } }
+  },
+  "pdfProforma": "PROFORMA",
+  "pdfNumero": "N.º {numero}",
+  "@pdfNumero": {
+    "placeholders": { "numero": { "type": "String" } }
+  },
+  "pdfCliente": "Cliente",
+  "pdfIdentificacion": "Cédula/RUC",
+  "pdfCorreo": "Correo",
+  "pdfDireccion": "Dirección",
+  "pdfEmitida": "Emitida",
+  "pdfCantidad": "Cant.",
+  "pdfDescripcion": "Descripción",
+  "pdfPrecioUnitario": "P. unitario",
+  "pdfSubtotal": "Subtotal",
+  "pdfDescuentoVolumen": "(desc. por volumen)",
+  "pdfSubtotalProductos": "Subtotal productos",
+  "pdfDescuento": "Descuento",
+  "pdfEnvioGratis": "Envío gratis / Cortesía",
+  "pdfTransporte": "Transporte / Envío",
+  "pdfTotalPagar": "TOTAL A PAGAR",
+  "pdfAnticipo": "Anticipo abonado",
+  "pdfSaldo": "SALDO PENDIENTE"
 }

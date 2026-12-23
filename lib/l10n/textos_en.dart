@@ -4158,4 +4158,93 @@ class TextosEn extends Textos {
 
   @override
   String get microfonoTooltip => 'Flexi, your assistant';
+
+  @override
+  String get documentoIdioma => 'Document language';
+
+  @override
+  String get documentoEspanol => 'Español';
+
+  @override
+  String get documentoIngles => 'English';
+
+  @override
+  String pdfTituloDocumento(String negocio) {
+    return 'Quote $negocio';
+  }
+
+  @override
+  String pdfNotas(String notas) {
+    return 'Notes: $notas';
+  }
+
+  @override
+  String get pdfClausulasTitulo => 'Warranty clauses';
+
+  @override
+  String get pdfSinClausulas => 'The business has not set up warranty clauses.';
+
+  @override
+  String pdfTelefono(String telefono) {
+    return 'Phone: $telefono';
+  }
+
+  @override
+  String get pdfProforma => 'QUOTE';
+
+  @override
+  String pdfNumero(String numero) {
+    return 'No. $numero';
+  }
+
+  @override
+  String get pdfCliente => 'Client';
+
+  @override
+  String get pdfIdentificacion => 'ID / Tax number';
+
+  @override
+  String get pdfCorreo => 'Email';
+
+  @override
+  String get pdfDireccion => 'Address';
+
+  @override
+  String get pdfEmitida => 'Issued';
+
+  @override
+  String get pdfCantidad => 'Qty';
+
+  @override
+  String get pdfDescripcion => 'Description';
+
+  @override
+  String get pdfPrecioUnitario => 'Unit price';
+
+  @override
+  String get pdfSubtotal => 'Subtotal';
+
+  @override
+  String get pdfDescuentoVolumen => '(volume discount)';
+
+  @override
+  String get pdfSubtotalProductos => 'Products subtotal';
+
+  @override
+  String get pdfDescuento => 'Discount';
+
+  @override
+  String get pdfEnvioGratis => 'Free delivery / Courtesy';
+
+  @override
+  String get pdfTransporte => 'Transport / Delivery';
+
+  @override
+  String get pdfTotalPagar => 'TOTAL DUE';
+
+  @override
+  String get pdfAnticipo => 'Deposit paid';
+
+  @override
+  String get pdfSaldo => 'BALANCE DUE';
 }

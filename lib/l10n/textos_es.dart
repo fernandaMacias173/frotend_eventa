@@ -4173,4 +4173,94 @@ class TextosEs extends Textos {
 
   @override
   String get microfonoTooltip => 'Flexi, tu asistente';
+
+  @override
+  String get documentoIdioma => 'Idioma del documento';
+
+  @override
+  String get documentoEspanol => 'Español';
+
+  @override
+  String get documentoIngles => 'English';
+
+  @override
+  String pdfTituloDocumento(String negocio) {
+    return 'Proforma $negocio';
+  }
+
+  @override
+  String pdfNotas(String notas) {
+    return 'Notas: $notas';
+  }
+
+  @override
+  String get pdfClausulasTitulo => 'Cláusulas de garantía';
+
+  @override
+  String get pdfSinClausulas =>
+      'El negocio no ha configurado cláusulas de garantía.';
+
+  @override
+  String pdfTelefono(String telefono) {
+    return 'Tel.: $telefono';
+  }
+
+  @override
+  String get pdfProforma => 'PROFORMA';
+
+  @override
+  String pdfNumero(String numero) {
+    return 'N.º $numero';
+  }
+
+  @override
+  String get pdfCliente => 'Cliente';
+
+  @override
+  String get pdfIdentificacion => 'Cédula/RUC';
+
+  @override
+  String get pdfCorreo => 'Correo';
+
+  @override
+  String get pdfDireccion => 'Dirección';
+
+  @override
+  String get pdfEmitida => 'Emitida';
+
+  @override
+  String get pdfCantidad => 'Cant.';
+
+  @override
+  String get pdfDescripcion => 'Descripción';
+
+  @override
+  String get pdfPrecioUnitario => 'P. unitario';
+
+  @override
+  String get pdfSubtotal => 'Subtotal';
+
+  @override
+  String get pdfDescuentoVolumen => '(desc. por volumen)';
+
+  @override
+  String get pdfSubtotalProductos => 'Subtotal productos';
+
+  @override
+  String get pdfDescuento => 'Descuento';
+
+  @override
+  String get pdfEnvioGratis => 'Envío gratis / Cortesía';
+
+  @override
+  String get pdfTransporte => 'Transporte / Envío';
+
+  @override
+  String get pdfTotalPagar => 'TOTAL A PAGAR';
+
+  @override
+  String get pdfAnticipo => 'Anticipo abonado';
+
+  @override
+  String get pdfSaldo => 'SALDO PENDIENTE';
 }

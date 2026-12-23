@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 // Compatibilidad con F0: material_ui no es una dependencia aprobada.
 // ignore: deprecated_member_use
@@ -12,6 +14,8 @@ import '../../logica/cotizacion.dart';
 import 'datos_operacion.dart';
 import 'widgets/selector_metodo_pago.dart';
 import 'proforma_pdf.dart';
+import 'pantallas/pantalla_vista_documento.dart';
+import '../../core/idioma.dart';
 import '../../core/textos_app.dart';
 import 'textos_cotizador.dart';
 import '../agenda/textos_agenda.dart';
@@ -41,14 +45,26 @@ Future<void> abrirProforma(
   }
   try {
     final logo = await salida.logo(datos.negocio.logoPath);
-    final bytes = await ProformaPdf.generar(
-      negocio: datos.negocio,
-      evento: evento,
-      cliente: datos.cliente(evento.clienteId),
-      logo: logo,
-    );
+    // Textos fijos, fechas y dinero en el idioma elegido (DERCAS 19.8).
+    Future<Uint8List> generar(String idioma) => IdiomaActual.enDocumento(
+          idioma,
+          () => ProformaPdf.generar(
+            negocio: datos.negocio,
+            evento: evento,
+            cliente: datos.cliente(evento.clienteId),
+            logo: logo,
+          ),
+        );
+    final bytes = await generar(IdiomaActual.codigo);
     final nombre = 'proforma_${evento.clienteNombre.replaceAll(RegExp(r'[^A-Za-z0-9]+'), '_')}_${evento.fechaClave}.pdf';
-    compartir ? await salida.compartir(bytes, nombre) : await salida.previsualizar(bytes, nombre);
+    if (compartir) {
+      await salida.compartir(bytes, nombre);
+    } else if (context.mounted) {
+      // Vista previa dentro de la app: ahí se puede cambiar el idioma antes de compartir.
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => PantallaVistaDocumento(generar: generar, nombreArchivo: nombre, inicial: bytes),
+      ));
+    }
   } catch (fallo) {
     if (context.mounted) avisar(context, context.textos.pdfNoGenerado);
   }

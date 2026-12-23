@@ -57,3 +57,8 @@ String stockLibreDia(Textos t, int libres) => switch (libres) {
       _ => t.libresDia('$libres'),
     };
 
+/// Concepto del envío en el documento para el cliente: el texto prellenado
+/// "Envío y montaje" se guarda en español y se muestra en el idioma del
+/// documento (DERCAS 19.8); lo que escribió el dueño va tal cual.
+String conceptoEnvio(Textos t, String concepto) =>
+    concepto == 'Envío y montaje' ? t.maquetaEnvioMontaje : concepto;
