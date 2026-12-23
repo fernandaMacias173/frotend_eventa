@@ -4,11 +4,13 @@ import 'dart:typed_data';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../../core/textos_app.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../logica/maqueta/pieza_maqueta.dart';
 import '../maqueta_controlador.dart';
+import '../textos_maqueta.dart';
 
 /// Lo que el dueño eligió para la pieza.
 typedef DatosPieza = ({String? inventarioId, String categoria, String nombre, int precioCentavos, int? tope});
@@ -84,8 +86,8 @@ class _DialogoPiezaState extends State<DialogoPieza> {
   }
 
   String? get _errorTipo => _libre
-      ? validarCategoriaPieza(_categoria ?? '')
-      : (_articulo == null ? 'Elige el artículo del Inventario.' : null);
+      ? validarCategoriaPiezaTraducido(context.textos, _categoria ?? '')
+      : (_articulo == null ? context.textos.maquetaElegirArticulo : null);
 
   void _guardar() {
     setState(() => _intentado = true);
@@ -108,14 +110,14 @@ class _DialogoPiezaState extends State<DialogoPieza> {
 
   @override
   Widget build(BuildContext context) {
-    final errorNombre = _intentado ? validarNombrePieza(_nombreFinal) : null;
-    final errorPrecio = _intentado ? validarPrecioPieza(Dinero.aCentavos(_precio.text)) : null;
+    final errorNombre = _intentado ? validarNombrePiezaTraducido(context.textos, _nombreFinal) : null;
+    final errorPrecio = _intentado ? validarPrecioPiezaTraducido(context.textos, Dinero.aCentavos(_precio.text)) : null;
     final errorTipo = _intentado ? _errorTipo : null;
-    final errorTope = _intentado && _libre ? leerTopePieza(_tope.text).error : null;
+    final errorTope = _intentado && _libre ? errorTopePieza(context.textos, _tope.text) : null;
     final suave = TextStyle(fontSize: 12, color: context.colorTexto.withValues(alpha: .7), height: 1.35);
     final base = _articulo?.item;
     return AlertDialog(
-      title: Text(widget.pieza == null ? 'Guardar pieza' : 'Editar pieza'),
+      title: Text(widget.pieza == null ? context.textos.maquetaGuardarPieza : context.textos.maquetaEditarPiezaTitulo),
       content: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (widget.png != null)
@@ -129,16 +131,16 @@ class _DialogoPiezaState extends State<DialogoPieza> {
           SegmentedButton<bool>(
             showSelectedIcon: false,
             segments: [
-              const ButtonSegment(
+              ButtonSegment(
                 value: true,
-                icon: Icon(Icons.add_box_outlined, size: 18),
-                label: Text('Pieza nueva', key: ValueKey('maqueta-pieza-tipo-nueva')),
+                icon: const Icon(Icons.add_box_outlined, size: 18),
+                label: Text(context.textos.maquetaPiezaNueva, key: const ValueKey('maqueta-pieza-tipo-nueva')),
               ),
               ButtonSegment(
                 value: false,
                 enabled: widget.articulos.isNotEmpty,
                 icon: const Icon(Icons.inventory_2_outlined, size: 18),
-                label: const Text('Basar en artículo', key: ValueKey('maqueta-pieza-tipo-articulo')),
+                label: Text(context.textos.maquetaBasarArticulo, key: const ValueKey('maqueta-pieza-tipo-articulo')),
               ),
             ],
             selected: {_libre},
@@ -147,8 +149,8 @@ class _DialogoPiezaState extends State<DialogoPieza> {
           const SizedBox(height: 6),
           Text(
             _libre
-                ? 'Para un producto que aún no está en tu Inventario. No descuenta stock.'
-                : 'Usa las unidades disponibles de ese artículo. Su precio en el catálogo no cambia.',
+                ? context.textos.maquetaPiezaNuevaAyuda
+                : context.textos.maquetaBasadaAyuda,
             style: suave,
           ),
           const SizedBox(height: 12),
@@ -157,7 +159,7 @@ class _DialogoPiezaState extends State<DialogoPieza> {
               key: const ValueKey('maqueta-pieza-categoria'),
               initialValue: _categoria,
               isExpanded: true,
-              decoration: InputDecoration(labelText: 'Categoría', errorText: errorTipo),
+              decoration: InputDecoration(labelText: context.textos.maquetaCategoria, errorText: errorTipo),
               items: [for (final c in widget.categorias) DropdownMenuItem(value: c, child: Text(c, overflow: TextOverflow.ellipsis))],
               onChanged: (v) => setState(() => _categoria = v),
             )
@@ -166,7 +168,7 @@ class _DialogoPiezaState extends State<DialogoPieza> {
               key: const ValueKey('maqueta-pieza-articulo'),
               initialValue: base?.id,
               isExpanded: true,
-              decoration: InputDecoration(labelText: 'Artículo del Inventario', errorText: errorTipo),
+              decoration: InputDecoration(labelText: context.textos.maquetaArticuloInventario, errorText: errorTipo),
               items: [
                 for (final a in widget.articulos)
                   DropdownMenuItem(
@@ -183,8 +185,8 @@ class _DialogoPiezaState extends State<DialogoPieza> {
             maxLength: maxNombrePieza,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
-              labelText: _libre ? 'Nombre' : 'Nombre (opcional)',
-              hintText: _libre ? 'Ej.: Empanadas' : base?.nombre,
+              labelText: _libre ? context.textos.maquetaNombre : context.textos.maquetaNombreOpcional,
+              hintText: _libre ? context.textos.maquetaEjemploNombre : base?.nombre,
               errorText: errorNombre,
             ),
             onChanged: (_) => setState(() {}),
@@ -195,7 +197,7 @@ class _DialogoPiezaState extends State<DialogoPieza> {
             focusNode: _focoPrecio,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
-              labelText: 'Precio para la cotización',
+              labelText: context.textos.maquetaPrecioCotizacion,
               prefixText: r'$ ',
               hintText: '0,00',
               errorText: errorPrecio,
@@ -203,7 +205,7 @@ class _DialogoPiezaState extends State<DialogoPieza> {
                   ? null
                   : IconButton(
                       key: const ValueKey('maqueta-pieza-limpiar-precio'),
-                      tooltip: 'Borrar el precio',
+                      tooltip: context.textos.maquetaBorrarPrecio,
                       icon: const Icon(Icons.clear),
                       onPressed: () => setState(_precio.clear),
                     ),
@@ -216,9 +218,9 @@ class _DialogoPiezaState extends State<DialogoPieza> {
               controller: _tope,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
-                labelText: 'Cantidad disponible / Tope (opcional)',
-                hintText: 'Vacío = sin límite',
-                helperText: 'Ej.: 50. Al llegar a esa cantidad se muestra "Agotado".',
+                labelText: context.textos.maquetaTope,
+                hintText: context.textos.maquetaTopeVacio,
+                helperText: context.textos.maquetaTopeAyuda,
                 errorText: errorTope,
               ),
               onChanged: (_) => setState(() {}),
@@ -230,17 +232,17 @@ class _DialogoPiezaState extends State<DialogoPieza> {
                 key: const ValueKey('maqueta-pieza-usar-precio-catalogo'),
                 onPressed: () => setState(() => _precio.text = Dinero.aTextoEditable(base.precioCentavos)),
                 icon: const Icon(Icons.content_copy, size: 16),
-                label: Text('Usar el precio del catálogo (${Dinero.formatear(base.precioCentavos)})'),
+                label: Text(context.textos.maquetaUsarPrecioCatalogo(Dinero.formatear(base.precioCentavos))),
               ),
             ),
         ]),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.textos.botonCancelar)),
         FilledButton(
           key: const ValueKey('maqueta-pieza-guardar'),
           onPressed: _guardar,
-          child: const Text('Guardar pieza'),
+          child: Text(context.textos.maquetaGuardarPieza),
         ),
       ],
     );

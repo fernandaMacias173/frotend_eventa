@@ -4,6 +4,7 @@ import 'imagen_maqueta.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../../core/textos_app.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/dinero.dart';
@@ -72,9 +73,9 @@ Future<EleccionArticulo?> elegirDelCatalogo(
 }) =>
     _hoja<EleccionArticulo>(
       context,
-      titulo: 'Del Catálogo',
-      subtitulo: 'Tus artículos, piezas y fotos ya subidas. Con las tijeras recortas la foto del catálogo.',
-      vacio: 'Todavía no tienes artículos activos. Créalos en la pestaña Catálogo.',
+      titulo: context.textos.maquetaDelCatalogo,
+      subtitulo: context.textos.maquetaHojaCatalogoAyuda,
+      vacio: context.textos.maquetaHojaCatalogoVacia,
       celdas: [
         for (final a in c.articulos)
           Builder(builder: (context) {
@@ -110,8 +111,8 @@ Future<EleccionArticulo?> elegirDelCatalogo(
                           style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colorTexto)),
                       Text(
                         agotado
-                            ? 'Agotado'
-                            : '${Dinero.formatear(a.precioCentavos)}${disponible == null ? '' : ' · Disp: $disponible'}',
+                            ? context.textos.maquetaAgotadoEtiqueta
+                            : '${Dinero.formatear(a.precioCentavos)}${disponible == null ? '' : ' · ${context.textos.maquetaDisponible('$disponible')}'}',
                         maxLines: 1,
                         style: TextStyle(fontSize: 10.5, color: context.colorTexto.withValues(alpha: .7)),
                       ),
@@ -125,7 +126,7 @@ Future<EleccionArticulo?> elegirDelCatalogo(
                   right: 2,
                   child: IconButton.filledTonal(
                     key: ValueKey('maqueta-recortar-${a.id}'),
-                    tooltip: 'Recortar la foto del catálogo',
+                    tooltip: context.textos.maquetaRecortarCatalogo,
                     visualDensity: VisualDensity.compact,
                     iconSize: 16,
                     onPressed: () => Navigator.pop(context, EleccionArticulo(a, recortar: true)),
@@ -140,8 +141,8 @@ Future<EleccionArticulo?> elegirDelCatalogo(
 /// Fotos de espacios ya usadas como fondo, guardadas en el teléfono.
 Future<String?> elegirFondoGuardado(BuildContext context, List<String> fondos) => _hoja<String>(
       context,
-      titulo: 'Fotos de espacios guardadas',
-      vacio: 'Todavía no hay fotos de espacios. Las que subas desde la galería o la cámara se guardan aquí, solo en este teléfono.',
+      titulo: context.textos.maquetaFondosGuardados,
+      vacio: context.textos.maquetaFondosVacio,
       celdas: [
         for (final (i, ruta) in fondos.indexed)
           Builder(
