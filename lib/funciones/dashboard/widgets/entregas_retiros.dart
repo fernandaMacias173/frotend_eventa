@@ -1,6 +1,7 @@
 // Compatibilidad con F0: material_ui no es una dependencia aprobada.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import '../../agenda/mensajes_cliente.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/tema/colores.dart';
@@ -118,7 +119,8 @@ class _EntregasRetirosState extends ConsumerState<EntregasRetiros> {
                         ref,
                         widget.datos,
                         eventos[m.eventoId]!,
-                        mensaje: MensajesWhatsapp.movimiento(
+                        mensaje: () => mensajeMovimiento(
+                          textosActuales,
                           cliente: eventos[m.eventoId]!.clienteNombre,
                           negocio: widget.datos.negocio.nombre,
                           entrega: m.tipo == TipoMovimiento.entrega,

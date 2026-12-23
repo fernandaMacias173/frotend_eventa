@@ -16,6 +16,7 @@ import '../cotizador/datos_operacion.dart';
 import 'pantallas/pantalla_hoja_ruta.dart';
 import '../../core/textos_app.dart';
 import '../dashboard/widgets/textos_dashboard.dart';
+import 'mensajes_cliente.dart';
 
 /// Acciones de un toque sobre un evento (DERCAS v2.17): cobrar, escribir
 /// al cliente por WhatsApp y abrir la hoja de ruta. Las usan la tarjeta de
@@ -45,37 +46,45 @@ Future<void> abrirHojaRuta(
 
 /// Abre WhatsApp con un mensaje prellenado: recordatorio de cobro si hay
 /// saldo pendiente (o si [cobro] es true); si no, un saludo. El dueño
-/// revisa el texto y lo envía él mismo.
+/// revisa el texto (y su idioma, DERCAS 19.8) y lo envía él mismo.
+/// [mensaje] arma el texto con `textosActuales` en el idioma elegido.
 Future<void> escribirWhatsapp(
   BuildContext context,
   WidgetRef ref,
   DatosOperacion datos,
   Evento e, {
   bool? cobro,
-  String? mensaje,
+  String Function()? mensaje,
 }) async {
   final numero = whatsappDe(datos, e);
   final conCobro = cobro ?? puedeCobrar(e);
-  final texto = mensaje ?? (conCobro
-      ? MensajesWhatsapp.cobro(
-          cliente: e.clienteNombre,
-          negocio: datos.negocio.nombre,
-          saldoCentavos: e.saldoCentavos,
-          fechaClave: e.fechaClave,
-        )
-      : MensajesWhatsapp.saludo(
-          cliente: e.clienteNombre,
-          negocio: datos.negocio.nombre,
-          fechaClave: e.fechaClave,
-        ));
-  final enlace = MensajesWhatsapp.enlace(numero, texto);
-  if (enlace == null) {
+  if (MensajesWhatsapp.enlace(numero, '') == null) {
     avisar(
       context,
       context.textos.sinWhatsappCliente,
     );
     return;
   }
+  final texto = await vistaPreviaMensaje(
+    context,
+    generar: mensaje ??
+        () => conCobro
+            ? mensajeCobro(
+                textosActuales,
+                cliente: e.clienteNombre,
+                negocio: datos.negocio.nombre,
+                saldoCentavos: e.saldoCentavos,
+                fechaClave: e.fechaClave,
+              )
+            : mensajeSaludo(
+                textosActuales,
+                cliente: e.clienteNombre,
+                negocio: datos.negocio.nombre,
+                fechaClave: e.fechaClave,
+              ),
+  );
+  if (texto == null || !context.mounted) return;
+  final enlace = MensajesWhatsapp.enlace(numero, texto)!;
   bool ok;
   try {
     ok = await ref.read(proveedorAbrirEnlace)(enlace);

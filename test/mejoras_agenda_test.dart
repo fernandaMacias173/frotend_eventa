@@ -220,6 +220,10 @@ void main() {
       ));
       await tester.tap(find.text('enviar'));
       await tester.pumpAndSettle();
+      // Vista previa con el selector de idioma antes de abrir WhatsApp (DERCAS 19.8).
+      expect(abiertos, isEmpty);
+      await tester.tap(find.byKey(const ValueKey('mensaje-enviar')));
+      await tester.pumpAndSettle();
       expect(abiertos.single.host, 'wa.me');
       expect(abiertos.single.path, '/593991234567');
       expect(abiertos.single.queryParameters['text'], contains(r'saldo pendiente de $150,00'));
