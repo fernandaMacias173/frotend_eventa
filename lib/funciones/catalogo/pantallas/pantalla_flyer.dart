@@ -21,6 +21,9 @@ import '../../apariencia/widgets/estado_vacio.dart';
 import '../../cotizador/proforma_pdf.dart';
 import '../widgets/lienzo_flyer.dart';
 import '../widgets/selector_fotos_flyer.dart';
+import '../../../core/textos_app.dart';
+import '../textos_catalogo.dart';
+import '../../apariencia/widgets/textos_apariencia.dart';
 
 /// Generador del flyer publicitario en una sola imagen PNG 1080 × 1350
 /// (DERCAS 12.5, v2.15): plantilla sugerida por rubro o temporada, tipo de
@@ -96,7 +99,7 @@ class _PantallaFlyerState extends ConsumerState<PantallaFlyer> {
 
   Future<void> _alternar(FotoFlyer f) async {
     final nueva = Flyers.alternar(_elegidas, f.clave);
-    if (nueva == null) return _avisar('Puedes elegir hasta ${Flyers.maxFotos} fotos.');
+    if (nueva == null) return _avisar(context.textos.maxFotosFlyer('${Flyers.maxFotos}'));
     setState(() => _elegidas
       ..clear()
       ..addAll(nueva));
@@ -121,7 +124,7 @@ class _PantallaFlyerState extends ConsumerState<PantallaFlyer> {
         _elegidas.remove(f.clave);
       }
     });
-    if (b == null) _avisar('No se pudo cargar "${f.titulo}". Revisa tu conexión e intenta de nuevo.');
+    if (b == null && mounted) _avisar(context.textos.fotoNoCarga(f.titulo));
   }
 
   Future<void> _elegirFechas() async {
@@ -130,7 +133,7 @@ class _PantallaFlyerState extends ConsumerState<PantallaFlyer> {
       context: context,
       firstDate: DateTime(hoy.year, hoy.month, hoy.day),
       lastDate: DateTime(hoy.year + 2),
-      helpText: 'Fechas del aviso',
+      helpText: context.textos.fechasAviso,
     );
     if (r == null) return;
     setState(() {
@@ -140,8 +143,9 @@ class _PantallaFlyerState extends ConsumerState<PantallaFlyer> {
   }
 
   String? get _problema {
-    if (_cargando.isNotEmpty) return 'Cargando fotos…';
-    return Flyers.problema(
+    if (_cargando.isNotEmpty) return context.textos.cargandoFotos;
+    return problemaFlyer(
+      context.textos,
       fotos: _elegidas.length,
       tipo: _tipo,
       eslogan: _eslogan.text,
@@ -171,7 +175,7 @@ class _PantallaFlyerState extends ConsumerState<PantallaFlyer> {
       if (png == null) throw StateError('sin imagen');
       await ref.read(proveedorSalidaImagen).compartir(png, Flyers.nombreArchivo(widget.negocio.nombre));
     } catch (_) {
-      if (mounted) _avisar('No se pudo crear la imagen. Intenta de nuevo.');
+      if (mounted) _avisar(context.textos.imagenNoCreada);
     } finally {
       if (mounted) setState(() => _compartiendo = false);
     }
@@ -184,7 +188,7 @@ class _PantallaFlyerState extends ConsumerState<PantallaFlyer> {
     final fotos = [for (final c in _elegidas) ?porClave[c]];
     final problema = _problema;
     return Scaffold(
-      appBar: AppBar(title: const Text('Flyer publicitario')),
+      appBar: AppBar(title: Text(context.textos.flyerPublicitario)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Medidas.espacioM, Medidas.espacioM, Medidas.espacioM, Medidas.espacioL),
         children: [
@@ -219,29 +223,29 @@ class _PantallaFlyerState extends ConsumerState<PantallaFlyer> {
             ),
           ),
           const SizedBox(height: Medidas.espacioL),
-          Text('Plantilla', style: textos.titleMedium),
+          Text(context.textos.plantilla, style: textos.titleMedium),
           const SizedBox(height: Medidas.espacioS),
           Wrap(spacing: Medidas.espacioS, runSpacing: Medidas.espacioS, children: [
             for (final p in PlantillaFlyer.values)
               if (p != PlantillaFlyer.temporada || _temporada != null)
                 ChoiceChip(
                   key: ValueKey('plantilla-flyer-${p.name}'),
-                  label: Text(p == PlantillaFlyer.temporada ? _temporada!.nombre : p.nombre),
+                  label: Text(plantillaFlyer(context.textos, p, temporada: _temporada?.nombreTraducido(context.textos) ?? '')),
                   avatar: p == _sugerida ? const Icon(Icons.star_rounded, size: 18) : null,
                   selected: p == _plantilla,
                   onSelected: (_) => setState(() => _plantilla = p),
                 ),
           ]),
           const SizedBox(height: Medidas.espacioXs),
-          Text('Sugerida (★) según ${_temporada != null ? 'la temporada activa' : 'tu rubro'}.', style: textos.bodySmall),
+          Text(_temporada != null ? context.textos.sugeridaTemporada : context.textos.sugeridaRubro, style: textos.bodySmall),
           const SizedBox(height: Medidas.espacioM),
-          Text('Tipo de anuncio', style: textos.titleMedium),
+          Text(context.textos.tipoAnuncio, style: textos.titleMedium),
           const SizedBox(height: Medidas.espacioS),
           Wrap(spacing: Medidas.espacioS, runSpacing: Medidas.espacioS, children: [
             for (final t in TipoAnuncio.values)
               ChoiceChip(
                 key: ValueKey('tipo-${t.name}'),
-                label: Text(t.nombre),
+                label: Text(tipoAnuncio(context.textos, t)),
                 selected: t == _tipo,
                 onSelected: (_) => setState(() => _tipo = t),
               ),
@@ -252,7 +256,7 @@ class _PantallaFlyerState extends ConsumerState<PantallaFlyer> {
               key: const ValueKey('fechas-aviso'),
               onPressed: _elegirFechas,
               icon: const Icon(Icons.date_range_outlined),
-              label: Text(_desde.isEmpty ? 'Elegir fechas del aviso' : Flyers.textoFechas(_desde, _hasta)),
+              label: Text(_desde.isEmpty ? context.textos.elegirFechasAviso : Flyers.textoFechas(_desde, _hasta)),
             ),
           ],
           const SizedBox(height: Medidas.espacioM),
@@ -263,13 +267,14 @@ class _PantallaFlyerState extends ConsumerState<PantallaFlyer> {
             textCapitalization: TextCapitalization.sentences,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-              labelText: 'Eslogan corto (opcional)',
-              hintText: 'Ej.: Endulzamos tus mejores momentos',
-              helperText: 'Si lo dejas vacío: "${_tipo.subtitulo}".',
+              labelText: context.textos.esloganOpcional,
+              hintText: context.textos.esloganEjemplo,
+              // La frase sale en la imagen: se traduce en el paso 4.
+              helperText: context.textos.siVacio(_tipo.subtitulo),
             ),
           ),
           const SizedBox(height: Medidas.espacioM),
-          Text('Fotos (${_elegidas.length} de ${Flyers.maxFotos})', style: textos.titleMedium),
+          Text(context.textos.fotosDe('${_elegidas.length}', '${Flyers.maxFotos}'), style: textos.titleMedium),
           const SizedBox(height: Medidas.espacioS),
           ..._fotos(),
         ],
@@ -288,7 +293,7 @@ class _PantallaFlyerState extends ConsumerState<PantallaFlyer> {
               icon: _compartiendo
                   ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.share_outlined),
-              label: const Text('Compartir imagen (WhatsApp o Estados)'),
+              label: Text(context.textos.compartirImagenEstados),
             ),
           ]),
         ),
@@ -299,10 +304,10 @@ class _PantallaFlyerState extends ConsumerState<PantallaFlyer> {
   List<Widget> _fotos() {
     if (_trabajos == null) return const [Center(child: CircularProgressIndicator())];
     if (_todas.isEmpty) {
-      return const [
+      return [
         EstadoVacio(
           icono: Icons.add_photo_alternate_outlined,
-          mensaje: 'Aún no hay fotos para el flyer. Agrega fotos a tus productos o guarda trabajos en tu Portafolio.',
+          mensaje: context.textos.sinFotosFlyer,
         ),
       ];
     }

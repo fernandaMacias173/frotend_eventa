@@ -17,6 +17,7 @@ import '../../../datos/repositorios/portafolio_repositorio.dart';
 import '../../../datos/servicios/imagenes_privadas.dart' show ErrorImagenPrivada;
 import '../../../logica/portafolio.dart';
 import '../widgets/miniatura_trabajo.dart';
+import '../../../core/textos_app.dart';
 
 /// Alta o edición de un trabajo del portafolio (DERCAS 12.2, v2.15): foto,
 /// título breve, categoría y fecha opcional. Sin precio.
@@ -69,8 +70,8 @@ class _PantallaTrabajoState extends ConsumerState<PantallaTrabajo> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _error = kIsWeb
-          ? 'No se pudo abrir esa imagen. Prueba con una foto JPG o PNG.'
-          : 'No se pudo abrir la galería.');
+          ? context.textos.imagenNoAbre
+          : context.textos.noAbreGaleria);
     }
   }
 
@@ -82,7 +83,7 @@ class _PantallaTrabajoState extends ConsumerState<PantallaTrabajo> {
       initialDate: inicial,
       firstDate: DateTime(hoy.year - 15),
       lastDate: DateTime(hoy.year + 2),
-      helpText: 'Fecha del evento',
+      helpText: context.textos.fechaEvento,
     );
     if (dia != null) setState(() => _fecha = Fechas.claveDeDia(dia));
   }
@@ -90,7 +91,7 @@ class _PantallaTrabajoState extends ConsumerState<PantallaTrabajo> {
   Future<void> _guardar() async {
     if (!_formulario.currentState!.validate()) return;
     if (!_editando && _fotoNueva == null) {
-      setState(() => _error = 'Elige la foto del trabajo.');
+      setState(() => _error = context.textos.eligeFotoTrabajo);
       return;
     }
     setState(() {
@@ -107,7 +108,7 @@ class _PantallaTrabajoState extends ConsumerState<PantallaTrabajo> {
       } else {
         await repo.agregar(foto: _fotoNueva!, titulo: _titulo.text, categoria: _categoria.text, fechaClave: _fecha);
       }
-      if (mounted) Navigator.of(context).pop(_editando ? 'Trabajo actualizado.' : 'Trabajo guardado en tu portafolio.');
+      if (mounted) Navigator.of(context).pop(_editando ? context.textos.trabajoActualizado : context.textos.trabajoGuardado);
     } on ErrorImagenPrivada catch (e) {
       if (mounted) setState(() => _error = e.mensaje);
     } on StateError catch (e) {
@@ -115,8 +116,8 @@ class _PantallaTrabajoState extends ConsumerState<PantallaTrabajo> {
     } catch (_) {
       if (mounted) {
         setState(() => _error = ref.read(proveedorCapacidades).sincronizacion
-            ? 'No se pudo guardar el trabajo. Revisa tu conexión e inténtalo de nuevo.'
-            : 'No se pudo guardar en este teléfono. Revisa el espacio disponible.');
+            ? context.textos.trabajoNoGuardadoRed
+            : context.textos.trabajoNoGuardadoEspacio);
       }
     } finally {
       if (mounted) setState(() => _guardando = false);
@@ -140,7 +141,7 @@ class _PantallaTrabajoState extends ConsumerState<PantallaTrabajo> {
               controller: _titulo,
               maxLength: PortafolioReglas.maxTitulo,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Título breve', hintText: 'Ej.: Boda en jardín, 120 invitados'),
+              decoration: InputDecoration(labelText: context.textos.tituloBreve, hintText: context.textos.tituloBreveEjemplo),
               validator: PortafolioReglas.validarTitulo,
             ),
             const SizedBox(height: Medidas.espacioS),
@@ -149,7 +150,7 @@ class _PantallaTrabajoState extends ConsumerState<PantallaTrabajo> {
               controller: _categoria,
               maxLength: PortafolioReglas.maxCategoria,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Categoría', hintText: 'Ej.: Bodas'),
+              decoration: InputDecoration(labelText: context.textos.categoriaEtiqueta, hintText: context.textos.categoriaEjemplo),
               validator: PortafolioReglas.validarCategoria,
             ),
             if (widget.categorias.isNotEmpty)
@@ -158,7 +159,7 @@ class _PantallaTrabajoState extends ConsumerState<PantallaTrabajo> {
                   ActionChip(label: Text(c), onPressed: () => setState(() => _categoria.text = c)),
               ]),
             const SizedBox(height: Medidas.espacioM),
-            Text('Fecha del evento (opcional)', style: textos.titleSmall),
+            Text(context.textos.fechaEventoOpcional, style: textos.titleSmall),
             const SizedBox(height: Medidas.espacioXs),
             Row(children: [
               Expanded(
@@ -166,12 +167,12 @@ class _PantallaTrabajoState extends ConsumerState<PantallaTrabajo> {
                   key: const ValueKey('fecha-trabajo'),
                   onPressed: _elegirFecha,
                   icon: const Icon(Icons.event_outlined),
-                  label: Text(_fecha.isEmpty ? 'Elegir fecha' : Fechas.larga(_fecha)),
+                  label: Text(_fecha.isEmpty ? context.textos.elegirFecha : Fechas.larga(_fecha)),
                 ),
               ),
               if (_fecha.isNotEmpty)
                 IconButton(
-                  tooltip: 'Quitar fecha',
+                  tooltip: context.textos.quitarFecha,
                   onPressed: () => setState(() => _fecha = ''),
                   icon: const Icon(Icons.close),
                 ),
@@ -182,7 +183,7 @@ class _PantallaTrabajoState extends ConsumerState<PantallaTrabajo> {
             ],
     ];
     return Scaffold(
-      appBar: AppBar(title: Text(_editando ? 'Editar trabajo' : 'Nuevo trabajo')),
+      appBar: AppBar(title: Text(_editando ? context.textos.editarTrabajo : context.textos.nuevoTrabajo)),
       body: Form(
         key: _formulario,
         child: escritorio
@@ -224,7 +225,7 @@ class _PantallaTrabajoState extends ConsumerState<PantallaTrabajo> {
             icon: _guardando
                 ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.save_outlined),
-            label: const Text('Guardar'),
+            label: Text(context.textos.botonGuardar),
           ),
         ),
       ),
@@ -252,12 +253,12 @@ class _Foto extends StatelessWidget {
       contenido = Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         Icon(Icons.add_photo_alternate_outlined, size: 40, color: context.colorTexto),
         const SizedBox(height: Medidas.espacioS),
-        Text('Elegir foto del evento', style: Theme.of(context).textTheme.titleSmall),
+        Text(context.textos.elegirFotoEvento, style: Theme.of(context).textTheme.titleSmall),
       ]);
     }
     return Semantics(
       button: true,
-      label: 'Elegir foto del trabajo',
+      label: context.textos.elegirFotoTrabajo,
       child: Material(
         color: context.colorSuave,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Medidas.radioTarjeta)),

@@ -14,12 +14,14 @@ import '../../../datos/modelos/item_inventario.dart';
 import '../../../datos/servicios/operacion_local.dart';
 import '../../../datos/servicios/salida_imagen.dart';
 import '../../../datos/servicios/tarjetas_local.dart';
-import '../../../logica/modalidad_cobro.dart';
 import '../../../logica/ocupacion_dia.dart';
 import '../../../logica/tarjetas_estado.dart';
 import '../../cotizador/datos_operacion.dart';
 import '../../cotizador/proforma_pdf.dart';
 import '../widgets/lienzo_tarjeta_estado.dart';
+import '../../../core/textos_app.dart';
+import '../textos_catalogo.dart';
+import '../../cotizador/textos_cotizador.dart';
 
 /// Tarjetas 1:1 para Estados de WhatsApp (DERCAS 12.4, RF-08, F11): tres
 /// casos con datos reales de la Agenda y del catálogo, plantillas cerradas
@@ -29,7 +31,7 @@ class PantallaTarjetasEstado extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Tarjetas para Estados')),
+        appBar: AppBar(title: Text(context.textos.tarjetasParaEstados)),
         body: ConDatos(builder: (_, datos) => _Generador(datos: datos)),
       );
 }
@@ -80,7 +82,7 @@ class _GeneradorState extends ConsumerState<_Generador> {
 
   void _alternar(String id) {
     final nueva = TarjetasEstado.alternar(_seleccion, id);
-    if (nueva == null) return _avisar('Puedes elegir hasta ${TarjetasEstado.maxItems} productos.');
+    if (nueva == null) return _avisar(context.textos.maxProductosTarjeta('${TarjetasEstado.maxItems}'));
     setState(() => _elegidos = nueva);
   }
 
@@ -110,16 +112,16 @@ class _GeneradorState extends ConsumerState<_Generador> {
     final seguir = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Ya generaste una tarjeta hoy'),
-        content: const Text(
-          'Publicar varios Estados seguidos cansa a tus clientes. Te sugerimos espaciarlos. ¿Quieres compartir esta de todos modos?',
+        title: Text(c.textos.tarjetaHoyTitulo),
+        content: Text(
+          c.textos.tarjetaHoyDetalle,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Mejor después')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(c.textos.mejorDespues)),
           TextButton(
             key: const ValueKey('tarjeta-compartir-igual'),
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('Compartir igual'),
+            child: Text(c.textos.compartirIgual),
           ),
         ],
       ),
@@ -144,7 +146,7 @@ class _GeneradorState extends ConsumerState<_Generador> {
         }
       }
     } catch (_) {
-      if (mounted) _avisar('No se pudo crear la imagen. Intenta de nuevo.');
+      if (mounted) _avisar(context.textos.imagenNoCreada);
     } finally {
       if (mounted) setState(() => _compartiendo = false);
     }
@@ -166,7 +168,7 @@ class _GeneradorState extends ConsumerState<_Generador> {
     final seleccion = _seleccion;
     final porId = {for (final i in activos) i.id: i};
     final items = [for (final id in seleccion) ?porId[id]];
-    final problema = TarjetasEstado.problema(_tipo, rangos: rangos.length, dias: dias.length, items: items.length);
+    final problema = problemaTarjeta(context.textos, _tipo, rangos: rangos.length, dias: dias.length, items: items.length);
     final negocio = _datos.negocio;
 
     return Column(children: [
@@ -174,13 +176,13 @@ class _GeneradorState extends ConsumerState<_Generador> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(Medidas.espacioM, Medidas.espacioM, Medidas.espacioM, Medidas.espacioL),
           children: [
-            Text('¿Qué quieres anunciar?', style: textos.titleMedium),
+            Text(context.textos.queAnunciar, style: textos.titleMedium),
             const SizedBox(height: Medidas.espacioS),
             Wrap(spacing: Medidas.espacioS, runSpacing: Medidas.espacioS, children: [
               for (final t in TipoTarjeta.values)
                 ChoiceChip(
                   key: ValueKey('tarjeta-tipo-${t.name}'),
-                  label: Text(t.nombre),
+                  label: Text(tipoTarjeta(context.textos, t)),
                   selected: t == _tipo,
                   onSelected: (_) => setState(() => _tipo = t),
                 ),
@@ -215,13 +217,13 @@ class _GeneradorState extends ConsumerState<_Generador> {
               ),
             ),
             const SizedBox(height: Medidas.espacioM),
-            Text('Plantilla', style: textos.titleMedium),
+            Text(context.textos.plantilla, style: textos.titleMedium),
             const SizedBox(height: Medidas.espacioS),
             Wrap(spacing: Medidas.espacioS, children: [
               for (final p in PlantillaTarjeta.values)
                 ChoiceChip(
                   key: ValueKey('tarjeta-plantilla-${p.name}'),
-                  label: Text(p.nombre),
+                  label: Text(plantillaTarjeta(context.textos, p)),
                   selected: p == _plantilla,
                   onSelected: (_) => setState(() => _plantilla = p),
                 ),
@@ -246,7 +248,7 @@ class _GeneradorState extends ConsumerState<_Generador> {
               icon: _compartiendo
                   ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.share_outlined),
-              label: const Text('Compartir en Estados'),
+              label: Text(context.textos.compartirEstados),
             ),
           ]),
         ),
@@ -265,23 +267,21 @@ class _GeneradorState extends ConsumerState<_Generador> {
       switch (_tipo) {
         TipoTarjeta.noDisponible => [
             Text(
-              'Se toman los días en Rojo de tu Agenda (próximos ${TarjetasEstado.diasBloqueados} días). '
-              'Para cambiarlos, gestiona tus reservas en la Agenda.',
+              context.textos.datosRojos('${TarjetasEstado.diasBloqueados}'),
               style: textos.bodySmall,
             ),
           ],
         TipoTarjeta.ultimosCupos => [
             Text(
-              'Se toman los días en Amarillo (casi llenos) y Rojo (agotados) de tu Agenda, '
-              'próximos ${TarjetasEstado.diasCupos} días.',
+              context.textos.datosAmarillos('${TarjetasEstado.diasCupos}'),
               style: textos.bodySmall,
             ),
           ],
         TipoTarjeta.semana => [
-            Text('Productos y paquetes (${seleccion.length} de ${TarjetasEstado.maxItems})', style: textos.titleMedium),
+            Text(context.textos.productosPaquetes('${seleccion.length}', '${TarjetasEstado.maxItems}'), style: textos.titleMedium),
             const SizedBox(height: Medidas.espacioXs),
             if (activos.isEmpty)
-              const Text('Aún no tienes productos activos en tu catálogo.')
+              Text(context.textos.sinProductosActivos)
             else
               for (final i in activos)
                 CheckboxListTile(
@@ -291,7 +291,7 @@ class _GeneradorState extends ConsumerState<_Generador> {
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
                   title: Text(i.nombre),
-                  subtitle: Text('${Dinero.formatear(i.precioCentavos)}${ModalidadCobro.sufijo(i.reglaCobro)} · ${i.categoria}'),
+                  subtitle: Text('${Dinero.formatear(i.precioCentavos)}${sufijoPrecio(context.textos, i.reglaCobro)} · ${i.categoria}'),
                 ),
           ],
       };

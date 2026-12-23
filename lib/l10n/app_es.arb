@@ -1125,5 +1125,250 @@
   "gastoTipoInsumos": "Insumos",
   "gastoTipoDanos": "Daños",
   "gastoTipoOtro": "Otro",
-  "gastoTipoAyudante": "Ayudante"
+  "gastoTipoAyudante": "Ayudante",
+  "eliminarArticuloPregunta": "¿Eliminar artículo?",
+  "eliminarArticuloDetalle": "Se eliminará \"{articulo}\" de tu catálogo.",
+  "@eliminarArticuloDetalle": {
+    "placeholders": { "articulo": { "type": "String" } }
+  },
+  "articuloEliminado": "Artículo eliminado.",
+  "pestanaProductos": "Productos / Servicios",
+  "pestanaProductosCorta": "Productos /\nServicios",
+  "pestanaPortafolio": "Portafolio (Trabajos Realizados)",
+  "pestanaPortafolioCorta": "Portafolio\n(Trabajos Realizados)",
+  "generarCatalogoPdf": "Generar Catálogo PDF",
+  "crearFlyer": "Crear Flyer Publicitario (1 Imagen)",
+  "tarjetasEstados": "Tarjetas para Estados (1:1)",
+  "sinCategoriasCatalogo": "Para crear artículos, primero define las categorías de tu negocio en tu perfil.",
+  "irAlPerfil": "Ir al perfil",
+  "sinArticulos": "Aún no tienes artículos. Toca \"Nuevo\" para crear el primero.",
+  "sinArticulosEn": "No hay artículos en \"{categoria}\".",
+  "@sinArticulosEn": {
+    "placeholders": { "categoria": { "type": "String" } }
+  },
+  "articuloActivado": "Artículo activado.",
+  "articuloDesactivado": "Artículo desactivado.",
+  "activo": "Activo",
+  "inactivo": "Inactivo",
+  "filtroTodas": "Todas",
+  "categoriaValor": "Categoría {categoria}",
+  "@categoriaValor": {
+    "placeholders": { "categoria": { "type": "String" } }
+  },
+  "noAbreGaleria": "No se pudo abrir la galería.",
+  "comboMaxFotos": "Un combo lleva máximo {maximo} fotos.",
+  "@comboMaxFotos": {
+    "placeholders": { "maximo": { "type": "String" } }
+  },
+  "fotoAgregadaUna": "Foto agregada. Puedes sumar 1 más con \"Agregar otra foto\".",
+  "fotoAgregadaVarias": "Foto agregada. Puedes sumar {cantidad} más con \"Agregar otra foto\".",
+  "@fotoAgregadaVarias": {
+    "placeholders": { "cantidad": { "type": "String" } }
+  },
+  "cambiosGuardados": "Cambios guardados.",
+  "articuloCreado": "Artículo creado.",
+  "editarArticulo": "Editar artículo",
+  "nuevoArticulo": "Nuevo artículo",
+  "agregarFotosHasta": "Agregar fotos (hasta {maximo})",
+  "@agregarFotosHasta": {
+    "placeholders": { "maximo": { "type": "String" } }
+  },
+  "comboCompleto": "Combo completo ({maximo}/{maximo})",
+  "@comboCompleto": {
+    "placeholders": { "maximo": { "type": "String" } }
+  },
+  "agregarOtraFoto": "Agregar otra foto ({cantidad}/{maximo})",
+  "@agregarOtraFoto": {
+    "placeholders": { "cantidad": { "type": "String" }, "maximo": { "type": "String" } }
+  },
+  "soloCombosVariasFotos": "Solo los Combos llevan varias fotos: al guardar se queda la principal.",
+  "cambiarFoto": "Cambiar foto",
+  "anadirFotoOpcional": "Añadir foto (opcional)",
+  "quitarFoto": "Quitar foto",
+  "nombreEtiqueta": "Nombre",
+  "descripcionOpcional": "Descripción (opcional)",
+  "eligeCategoria": "Elige una categoría.",
+  "categoriaEtiqueta": "Categoría",
+  "precioInvalido": "Escribe un precio válido, por ejemplo 1.234,56",
+  "precioUnitario": "Precio unitario",
+  "precioAyuda": "Usa coma para los centavos: 25,50",
+  "capacidadDisponible": "Capacidad disponible",
+  "controlStock": "Stock físico (unidades)",
+  "controlProduccion": "Producción (cupo diario del perfil)",
+  "controlNinguno": "Sin límite",
+  "unidadesStock": "Unidades en stock",
+  "inactivosAyuda": "Los inactivos no aparecen en el cotizador.",
+  "ayudaCobroAlquiler": "Por día o por hora: al cotizar indicarás la duración.",
+  "ayudaCobroFijo": "Precio fijo: al cotizar solo indicas la cantidad.",
+  "comoCobras": "¿Cómo cobras este artículo?",
+  "articuloSinNombre": "Escribe el nombre del artículo o servicio.",
+  "stockInvalido": "Escribe una cantidad entera mayor o igual a 0.",
+  "ordenNoGuardado": "No se pudo guardar el nuevo orden. Intenta de nuevo.",
+  "fotoNoEncontrada": "No se encontró la foto en este teléfono.",
+  "eliminarTrabajoPregunta": "¿Eliminar trabajo?",
+  "eliminarTrabajoDetalle": "Se eliminará \"{trabajo}\" y su foto de este teléfono.",
+  "@eliminarTrabajoDetalle": {
+    "placeholders": { "trabajo": { "type": "String" } }
+  },
+  "trabajoEliminado": "Trabajo eliminado.",
+  "noSeEliminoReintenta": "No se pudo eliminar. Intenta de nuevo.",
+  "trabajosEnTelefono": "Tus trabajos realizados están guardados en tu teléfono. {aviso}",
+  "@trabajosEnTelefono": {
+    "placeholders": { "aviso": { "type": "String" } }
+  },
+  "soloAppTelefono": "Por ahora esto está solo en la app de tu teléfono.",
+  "agregarTrabajo": "Agregar trabajo",
+  "vitrinaTitulo": "Tu vitrina de trabajos",
+  "vitrinaMensaje": "Guarda fotos de tus mejores eventos (sin precio) para mostrarlas a tus clientes. Toca \"Agregar trabajo\" para subir la primera.",
+  "ordenarAyuda": "Mantén presionado o arrastra el asa para ordenar: los primeros salen destacados en el catálogo PDF y en el flyer.",
+  "unTrabajoTelefono": "1 trabajo · Las fotos se guardan solo en este teléfono.",
+  "trabajosTelefono": "{cantidad} trabajos · Las fotos se guardan solo en este teléfono.",
+  "@trabajosTelefono": {
+    "placeholders": { "cantidad": { "type": "String" } }
+  },
+  "opciones": "Opciones",
+  "editar": "Editar",
+  "compartirFoto": "Compartir foto",
+  "arrastrarOrdenar": "Arrastrar para ordenar",
+  "imagenNoAbre": "No se pudo abrir esa imagen. Prueba con una foto JPG o PNG.",
+  "eligeFotoTrabajo": "Elige la foto del trabajo.",
+  "trabajoActualizado": "Trabajo actualizado.",
+  "trabajoGuardado": "Trabajo guardado en tu portafolio.",
+  "trabajoNoGuardadoRed": "No se pudo guardar el trabajo. Revisa tu conexión e inténtalo de nuevo.",
+  "trabajoNoGuardadoEspacio": "No se pudo guardar en este teléfono. Revisa el espacio disponible.",
+  "tituloBreve": "Título breve",
+  "tituloBreveEjemplo": "Ej.: Boda en jardín, 120 invitados",
+  "categoriaEjemplo": "Ej.: Bodas",
+  "fechaEventoOpcional": "Fecha del evento (opcional)",
+  "elegirFecha": "Elegir fecha",
+  "quitarFecha": "Quitar fecha",
+  "editarTrabajo": "Editar trabajo",
+  "nuevoTrabajo": "Nuevo trabajo",
+  "elegirFotoEvento": "Elegir foto del evento",
+  "elegirFotoTrabajo": "Elegir foto del trabajo",
+  "noProductosActivos": "No tienes productos activos. Agrega o activa artículos en Catálogo para crear el PDF.",
+  "marcaUnProducto": "Marca al menos un producto para crear el catálogo.",
+  "catalogoNoGenerado": "No se pudo generar el catálogo. Intenta de nuevo.",
+  "catalogoPdf": "Catálogo PDF",
+  "productos": "Productos",
+  "todoCatalogo": "Todo el catálogo",
+  "seleccion": "Selección",
+  "productosMarcados": "{marcados} de {total} productos marcados.",
+  "@productosMarcados": {
+    "placeholders": { "marcados": { "type": "String" }, "total": { "type": "String" } }
+  },
+  "incluyeProductos": "Incluye tus {total} productos activos.",
+  "@incluyeProductos": {
+    "placeholders": { "total": { "type": "String" } }
+  },
+  "mostrarPrecios": "Mostrar precios",
+  "preciosAyuda": "Se leen del catálogo al generar el PDF.",
+  "incluirPortafolio": "Incluir trabajos del Portafolio",
+  "incluirUnTrabajo": "Agrega la sección \"Trabajos realizados\" con tu trabajo.",
+  "incluirTrabajos": "Agrega la sección \"Trabajos realizados\" con tus {cantidad} trabajos (en tu orden).",
+  "@incluirTrabajos": {
+    "placeholders": { "cantidad": { "type": "String" } }
+  },
+  "incluirPrimerosTrabajos": "Agrega la sección \"Trabajos realizados\" con tus {cantidad} primeros trabajos (en tu orden).",
+  "@incluirPrimerosTrabajos": {
+    "placeholders": { "cantidad": { "type": "String" } }
+  },
+  "tituloPortada": "Título de portada (opcional)",
+  "tituloPortadaEjemplo": "Ej.: Propuesta para Boda",
+  "siVacio": "Si lo dejas vacío: \"{texto}\".",
+  "@siVacio": {
+    "placeholders": { "texto": { "type": "String" } }
+  },
+  "plantilla": "Plantilla",
+  "vistaPrevia": "Vista previa",
+  "compartir": "Compartir",
+  "quitarTodos": "Quitar todos",
+  "marcarTodos": "Marcar todos",
+  "plantillaMenta": "Editorial Menta",
+  "plantillaMentaDetalle": "Limpia y moderna: tarjetas en 2 columnas.",
+  "plantillaGala": "Gala Nocturna",
+  "plantillaGalaDetalle": "Elegante, en Azul noche con bordes finos. Ideal para bodas.",
+  "plantillaFestiva": "Festiva Coral",
+  "plantillaFestivaDetalle": "Cálida y vibrante. Ideal para pastelería y fiestas.",
+  "plantillaTemporada": "Temporada y Festividades",
+  "plantillaTemporadaDetalle": "Motivos de la temporada activa (copos, corazones o flores) en la paleta oficial.",
+  "maxFotosFlyer": "Puedes elegir hasta {maximo} fotos.",
+  "@maxFotosFlyer": {
+    "placeholders": { "maximo": { "type": "String" } }
+  },
+  "fotoNoCarga": "No se pudo cargar \"{foto}\". Revisa tu conexión e intenta de nuevo.",
+  "@fotoNoCarga": {
+    "placeholders": { "foto": { "type": "String" } }
+  },
+  "fechasAviso": "Fechas del aviso",
+  "cargandoFotos": "Cargando fotos…",
+  "imagenNoCreada": "No se pudo crear la imagen. Intenta de nuevo.",
+  "flyerPublicitario": "Flyer publicitario",
+  "sugeridaTemporada": "Sugerida (★) según la temporada activa.",
+  "sugeridaRubro": "Sugerida (★) según tu rubro.",
+  "tipoAnuncio": "Tipo de anuncio",
+  "anuncioAgenda": "Agenda abierta",
+  "anuncioPromocion": "Promoción",
+  "anuncioAviso": "Aviso importante",
+  "elegirFechasAviso": "Elegir fechas del aviso",
+  "esloganOpcional": "Eslogan corto (opcional)",
+  "esloganEjemplo": "Ej.: Endulzamos tus mejores momentos",
+  "fotosDe": "Fotos ({cantidad} de {maximo})",
+  "@fotosDe": {
+    "placeholders": { "cantidad": { "type": "String" }, "maximo": { "type": "String" } }
+  },
+  "compartirImagenEstados": "Compartir imagen (WhatsApp o Estados)",
+  "sinFotosFlyer": "Aún no hay fotos para el flyer. Agrega fotos a tus productos o guarda trabajos en tu Portafolio.",
+  "eligeUnaFoto": "Elige al menos 1 foto.",
+  "eligeFechasAviso": "Elige las fechas del aviso.",
+  "fechaFinalAnterior": "La fecha final no puede ser anterior a la inicial.",
+  "grupoPortafolio": "Portafolio (trabajos realizados)",
+  "tarjetasParaEstados": "Tarjetas para Estados",
+  "maxProductosTarjeta": "Puedes elegir hasta {maximo} productos.",
+  "@maxProductosTarjeta": {
+    "placeholders": { "maximo": { "type": "String" } }
+  },
+  "tarjetaHoyTitulo": "Ya generaste una tarjeta hoy",
+  "tarjetaHoyDetalle": "Publicar varios Estados seguidos cansa a tus clientes. Te sugerimos espaciarlos. ¿Quieres compartir esta de todos modos?",
+  "mejorDespues": "Mejor después",
+  "compartirIgual": "Compartir igual",
+  "queAnunciar": "¿Qué quieres anunciar?",
+  "tarjetaNoDisponible": "Fechas no disponibles",
+  "tarjetaUltimosCupos": "Últimos cupos",
+  "tarjetaSemana": "Paquetes de la semana",
+  "plantillaMentaCorta": "Menta",
+  "plantillaNoche": "Noche",
+  "plantillaLila": "Lila",
+  "compartirEstados": "Compartir en Estados",
+  "datosRojos": "Se toman los días en Rojo de tu Agenda (próximos {dias} días). Para cambiarlos, gestiona tus reservas en la Agenda.",
+  "@datosRojos": {
+    "placeholders": { "dias": { "type": "String" } }
+  },
+  "datosAmarillos": "Se toman los días en Amarillo (casi llenos) y Rojo (agotados) de tu Agenda, próximos {dias} días.",
+  "@datosAmarillos": {
+    "placeholders": { "dias": { "type": "String" } }
+  },
+  "productosPaquetes": "Productos y paquetes ({cantidad} de {maximo})",
+  "@productosPaquetes": {
+    "placeholders": { "cantidad": { "type": "String" }, "maximo": { "type": "String" } }
+  },
+  "sinProductosActivos": "Aún no tienes productos activos en tu catálogo.",
+  "sinFechasBloqueadas": "No tienes fechas bloqueadas en los próximos {dias} días.",
+  "@sinFechasBloqueadas": {
+    "placeholders": { "dias": { "type": "String" } }
+  },
+  "sinFechasCasiLlenas": "No hay fechas casi llenas en los próximos {dias} días.",
+  "@sinFechasCasiLlenas": {
+    "placeholders": { "dias": { "type": "String" } }
+  },
+  "eligeUnProducto": "Elige al menos 1 producto o paquete activo.",
+  "logoDe": "Logo de {negocio}",
+  "@logoDe": {
+    "placeholders": { "negocio": { "type": "String" } }
+  },
+  "capacidadStock": "Stock: {cantidad} u.",
+  "@capacidadStock": {
+    "placeholders": { "cantidad": { "type": "String" } }
+  },
+  "capacidadProduccion": "Usa el cupo diario de producción"
 }

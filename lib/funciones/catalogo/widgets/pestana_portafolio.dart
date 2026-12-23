@@ -17,6 +17,7 @@ import '../../apariencia/widgets/estado_vacio.dart';
 import '../../perfil/widgets/estado_perfil.dart';
 import '../pantallas/pantalla_trabajo.dart';
 import 'miniatura_trabajo.dart';
+import '../../../core/textos_app.dart';
 
 /// Pestaña "Portafolio (Trabajos Realizados)" del Catálogo (DERCAS 12.2,
 /// v2.15): fotos de eventos anteriores, sin precio, que se reordenan
@@ -68,51 +69,53 @@ class _PestanaPortafolioState extends ConsumerState<PestanaPortafolio> {
   Future<void> _mover(List<TrabajoPortafolio> lista, int desde, int hasta) async {
     final nueva = PortafolioReglas.mover(lista, desde, hasta);
     setState(() => _lista = nueva);
+    final tx = context.textos;
     try {
       await _repo.reordenar(nueva);
     } catch (_) {
-      _avisar('No se pudo guardar el nuevo orden. Intenta de nuevo.');
+      _avisar(tx.ordenNoGuardado);
     }
   }
 
   Future<void> _compartir(TrabajoPortafolio t) async {
+    final tx = context.textos;
     try {
       final bytes = await _repo.foto(t);
-      if (bytes == null) return _avisar('No se encontró la foto en este teléfono.');
+      if (bytes == null) return _avisar(tx.fotoNoEncontrada);
       await ref.read(proveedorSalidaImagen).compartir(bytes, '${t.titulo.replaceAll(RegExp(r'[^\w]+'), '_')}.jpg', tipo: 'image/jpeg');
     } catch (_) {
-      _avisar('No se pudo abrir el menú de compartir.');
+      _avisar(tx.noAbreCompartir);
     }
   }
 
   Future<void> _eliminar(TrabajoPortafolio t) async {
+    final tx = context.textos;
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('¿Eliminar trabajo?'),
-        content: Text('Se eliminará "${t.titulo}" y su foto de este teléfono.'),
+        title: Text(c.textos.eliminarTrabajoPregunta),
+        content: Text(c.textos.eliminarTrabajoDetalle(t.titulo)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Eliminar')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(c.textos.botonCancelar)),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(c.textos.botonEliminar)),
         ],
       ),
     );
     if (ok != true) return;
     try {
       await _repo.eliminar(t.id);
-      _avisar('Trabajo eliminado.');
+      _avisar(tx.trabajoEliminado);
     } catch (_) {
-      _avisar('No se pudo eliminar. Intenta de nuevo.');
+      _avisar(tx.noSeEliminoReintenta);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     if (!ref.watch(proveedorCapacidades).maquetaYPortafolio) {
-      return const EstadoPerfil(
-        key: ValueKey('portafolio-solo-telefono'),
-        mensaje: 'Tus trabajos realizados están guardados en tu teléfono. '
-            '$textoSoloTelefono',
+      return EstadoPerfil(
+        key: const ValueKey('portafolio-solo-telefono'),
+        mensaje: context.textos.trabajosEnTelefono(context.textos.soloAppTelefono),
       );
     }
     return _contenido(context);
@@ -124,7 +127,7 @@ class _PestanaPortafolioState extends ConsumerState<PestanaPortafolio> {
           key: const ValueKey('nuevo-trabajo'),
           onPressed: _abrir,
           icon: const Icon(Icons.add_a_photo_outlined),
-          label: const Text('Agregar trabajo'),
+          label: Text(context.textos.agregarTrabajo),
         ),
         body: StreamBuilder<List<TrabajoPortafolio>>(
           stream: _stream,
@@ -138,12 +141,11 @@ class _PestanaPortafolioState extends ConsumerState<PestanaPortafolio> {
             if (!s.hasData) return const Center(child: CircularProgressIndicator());
             final lista = _lista != null && _lista!.length == s.data!.length && _mismos(_lista!, s.data!) ? _lista! : s.data!;
             if (lista.isEmpty) {
-              return ListView(padding: const EdgeInsets.all(Medidas.espacioM), children: const [
+              return ListView(padding: const EdgeInsets.all(Medidas.espacioM), children: [
                 EstadoVacio(
                   icono: Icons.photo_library_outlined,
-                  titulo: 'Tu vitrina de trabajos',
-                  mensaje: 'Guarda fotos de tus mejores eventos (sin precio) para mostrarlas a tus clientes. '
-                      'Toca "Agregar trabajo" para subir la primera.',
+                  titulo: context.textos.vitrinaTitulo,
+                  mensaje: context.textos.vitrinaMensaje,
                 ),
               ]);
             }
@@ -185,12 +187,12 @@ class _Cabecera extends StatelessWidget {
         padding: const EdgeInsets.only(top: Medidas.espacioM, bottom: Medidas.espacioS),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(
-            'Mantén presionado o arrastra el asa para ordenar: los primeros salen destacados en el catálogo PDF y en el flyer.',
+            context.textos.ordenarAyuda,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: Medidas.espacioXs),
           Text(
-            '$cantidad ${cantidad == 1 ? 'trabajo' : 'trabajos'} · Las fotos se guardan solo en este teléfono.',
+            cantidad == 1 ? context.textos.unTrabajoTelefono : context.textos.trabajosTelefono('$cantidad'),
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: Medidas.espacioS),
@@ -198,7 +200,7 @@ class _Cabecera extends StatelessWidget {
             key: const ValueKey('crear-flyer-portafolio'),
             onPressed: alCrearFlyer,
             icon: const Icon(Icons.auto_awesome_outlined),
-            label: const Text('Crear Flyer Publicitario (1 Imagen)'),
+            label: Text(context.textos.crearFlyer),
           ),
         ]),
       );
@@ -257,22 +259,22 @@ class _Fila extends StatelessWidget {
                 ),
                 PopupMenuButton<String>(
                   key: ValueKey('menu-trabajo-${trabajo.id}'),
-                  tooltip: 'Opciones',
+                  tooltip: context.textos.opciones,
                   onSelected: (v) => switch (v) {
                     'editar' => alEditar(),
                     'compartir' => alCompartir(),
                     _ => alEliminar(),
                   },
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'editar', child: Text('Editar')),
-                    PopupMenuItem(value: 'compartir', child: Text('Compartir foto')),
-                    PopupMenuItem(value: 'eliminar', child: Text('Eliminar')),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(value: 'editar', child: Text(context.textos.editar)),
+                    PopupMenuItem(value: 'compartir', child: Text(context.textos.compartirFoto)),
+                    PopupMenuItem(value: 'eliminar', child: Text(context.textos.botonEliminar)),
                   ],
                 ),
                 ReorderableDragStartListener(
                   index: posicion,
                   child: Semantics(
-                    label: 'Arrastrar para ordenar',
+                    label: context.textos.arrastrarOrdenar,
                     child: SizedBox.square(
                       dimension: 48,
                       child: Icon(Icons.drag_indicator, color: context.colorTexto),

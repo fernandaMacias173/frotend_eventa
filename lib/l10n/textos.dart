@@ -4282,6 +4282,990 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Ayudante'**
   String get gastoTipoAyudante;
+
+  /// No description provided for @eliminarArticuloPregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar artículo?'**
+  String get eliminarArticuloPregunta;
+
+  /// No description provided for @eliminarArticuloDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Se eliminará \"{articulo}\" de tu catálogo.'**
+  String eliminarArticuloDetalle(String articulo);
+
+  /// No description provided for @articuloEliminado.
+  ///
+  /// In es, this message translates to:
+  /// **'Artículo eliminado.'**
+  String get articuloEliminado;
+
+  /// No description provided for @pestanaProductos.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos / Servicios'**
+  String get pestanaProductos;
+
+  /// No description provided for @pestanaProductosCorta.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos /\nServicios'**
+  String get pestanaProductosCorta;
+
+  /// No description provided for @pestanaPortafolio.
+  ///
+  /// In es, this message translates to:
+  /// **'Portafolio (Trabajos Realizados)'**
+  String get pestanaPortafolio;
+
+  /// No description provided for @pestanaPortafolioCorta.
+  ///
+  /// In es, this message translates to:
+  /// **'Portafolio\n(Trabajos Realizados)'**
+  String get pestanaPortafolioCorta;
+
+  /// No description provided for @generarCatalogoPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'Generar Catálogo PDF'**
+  String get generarCatalogoPdf;
+
+  /// No description provided for @crearFlyer.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear Flyer Publicitario (1 Imagen)'**
+  String get crearFlyer;
+
+  /// No description provided for @tarjetasEstados.
+  ///
+  /// In es, this message translates to:
+  /// **'Tarjetas para Estados (1:1)'**
+  String get tarjetasEstados;
+
+  /// No description provided for @sinCategoriasCatalogo.
+  ///
+  /// In es, this message translates to:
+  /// **'Para crear artículos, primero define las categorías de tu negocio en tu perfil.'**
+  String get sinCategoriasCatalogo;
+
+  /// No description provided for @irAlPerfil.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir al perfil'**
+  String get irAlPerfil;
+
+  /// No description provided for @sinArticulos.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes artículos. Toca \"Nuevo\" para crear el primero.'**
+  String get sinArticulos;
+
+  /// No description provided for @sinArticulosEn.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay artículos en \"{categoria}\".'**
+  String sinArticulosEn(String categoria);
+
+  /// No description provided for @articuloActivado.
+  ///
+  /// In es, this message translates to:
+  /// **'Artículo activado.'**
+  String get articuloActivado;
+
+  /// No description provided for @articuloDesactivado.
+  ///
+  /// In es, this message translates to:
+  /// **'Artículo desactivado.'**
+  String get articuloDesactivado;
+
+  /// No description provided for @activo.
+  ///
+  /// In es, this message translates to:
+  /// **'Activo'**
+  String get activo;
+
+  /// No description provided for @inactivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Inactivo'**
+  String get inactivo;
+
+  /// No description provided for @filtroTodas.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas'**
+  String get filtroTodas;
+
+  /// No description provided for @categoriaValor.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría {categoria}'**
+  String categoriaValor(String categoria);
+
+  /// No description provided for @noAbreGaleria.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir la galería.'**
+  String get noAbreGaleria;
+
+  /// No description provided for @comboMaxFotos.
+  ///
+  /// In es, this message translates to:
+  /// **'Un combo lleva máximo {maximo} fotos.'**
+  String comboMaxFotos(String maximo);
+
+  /// No description provided for @fotoAgregadaUna.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto agregada. Puedes sumar 1 más con \"Agregar otra foto\".'**
+  String get fotoAgregadaUna;
+
+  /// No description provided for @fotoAgregadaVarias.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto agregada. Puedes sumar {cantidad} más con \"Agregar otra foto\".'**
+  String fotoAgregadaVarias(String cantidad);
+
+  /// No description provided for @cambiosGuardados.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios guardados.'**
+  String get cambiosGuardados;
+
+  /// No description provided for @articuloCreado.
+  ///
+  /// In es, this message translates to:
+  /// **'Artículo creado.'**
+  String get articuloCreado;
+
+  /// No description provided for @editarArticulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar artículo'**
+  String get editarArticulo;
+
+  /// No description provided for @nuevoArticulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo artículo'**
+  String get nuevoArticulo;
+
+  /// No description provided for @agregarFotosHasta.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar fotos (hasta {maximo})'**
+  String agregarFotosHasta(String maximo);
+
+  /// No description provided for @comboCompleto.
+  ///
+  /// In es, this message translates to:
+  /// **'Combo completo ({maximo}/{maximo})'**
+  String comboCompleto(String maximo);
+
+  /// No description provided for @agregarOtraFoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar otra foto ({cantidad}/{maximo})'**
+  String agregarOtraFoto(String cantidad, String maximo);
+
+  /// No description provided for @soloCombosVariasFotos.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo los Combos llevan varias fotos: al guardar se queda la principal.'**
+  String get soloCombosVariasFotos;
+
+  /// No description provided for @cambiarFoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar foto'**
+  String get cambiarFoto;
+
+  /// No description provided for @anadirFotoOpcional.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir foto (opcional)'**
+  String get anadirFotoOpcional;
+
+  /// No description provided for @quitarFoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar foto'**
+  String get quitarFoto;
+
+  /// No description provided for @nombreEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get nombreEtiqueta;
+
+  /// No description provided for @descripcionOpcional.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción (opcional)'**
+  String get descripcionOpcional;
+
+  /// No description provided for @eligeCategoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una categoría.'**
+  String get eligeCategoria;
+
+  /// No description provided for @categoriaEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get categoriaEtiqueta;
+
+  /// No description provided for @precioInvalido.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un precio válido, por ejemplo 1.234,56'**
+  String get precioInvalido;
+
+  /// No description provided for @precioUnitario.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio unitario'**
+  String get precioUnitario;
+
+  /// No description provided for @precioAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa coma para los centavos: 25,50'**
+  String get precioAyuda;
+
+  /// No description provided for @capacidadDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'Capacidad disponible'**
+  String get capacidadDisponible;
+
+  /// No description provided for @controlStock.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock físico (unidades)'**
+  String get controlStock;
+
+  /// No description provided for @controlProduccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Producción (cupo diario del perfil)'**
+  String get controlProduccion;
+
+  /// No description provided for @controlNinguno.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin límite'**
+  String get controlNinguno;
+
+  /// No description provided for @unidadesStock.
+  ///
+  /// In es, this message translates to:
+  /// **'Unidades en stock'**
+  String get unidadesStock;
+
+  /// No description provided for @inactivosAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Los inactivos no aparecen en el cotizador.'**
+  String get inactivosAyuda;
+
+  /// No description provided for @ayudaCobroAlquiler.
+  ///
+  /// In es, this message translates to:
+  /// **'Por día o por hora: al cotizar indicarás la duración.'**
+  String get ayudaCobroAlquiler;
+
+  /// No description provided for @ayudaCobroFijo.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio fijo: al cotizar solo indicas la cantidad.'**
+  String get ayudaCobroFijo;
+
+  /// No description provided for @comoCobras.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo cobras este artículo?'**
+  String get comoCobras;
+
+  /// No description provided for @articuloSinNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre del artículo o servicio.'**
+  String get articuloSinNombre;
+
+  /// No description provided for @stockInvalido.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe una cantidad entera mayor o igual a 0.'**
+  String get stockInvalido;
+
+  /// No description provided for @ordenNoGuardado.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el nuevo orden. Intenta de nuevo.'**
+  String get ordenNoGuardado;
+
+  /// No description provided for @fotoNoEncontrada.
+  ///
+  /// In es, this message translates to:
+  /// **'No se encontró la foto en este teléfono.'**
+  String get fotoNoEncontrada;
+
+  /// No description provided for @eliminarTrabajoPregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar trabajo?'**
+  String get eliminarTrabajoPregunta;
+
+  /// No description provided for @eliminarTrabajoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Se eliminará \"{trabajo}\" y su foto de este teléfono.'**
+  String eliminarTrabajoDetalle(String trabajo);
+
+  /// No description provided for @trabajoEliminado.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajo eliminado.'**
+  String get trabajoEliminado;
+
+  /// No description provided for @noSeEliminoReintenta.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo eliminar. Intenta de nuevo.'**
+  String get noSeEliminoReintenta;
+
+  /// No description provided for @trabajosEnTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus trabajos realizados están guardados en tu teléfono. {aviso}'**
+  String trabajosEnTelefono(String aviso);
+
+  /// No description provided for @soloAppTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ahora esto está solo en la app de tu teléfono.'**
+  String get soloAppTelefono;
+
+  /// No description provided for @agregarTrabajo.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar trabajo'**
+  String get agregarTrabajo;
+
+  /// No description provided for @vitrinaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu vitrina de trabajos'**
+  String get vitrinaTitulo;
+
+  /// No description provided for @vitrinaMensaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Guarda fotos de tus mejores eventos (sin precio) para mostrarlas a tus clientes. Toca \"Agregar trabajo\" para subir la primera.'**
+  String get vitrinaMensaje;
+
+  /// No description provided for @ordenarAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantén presionado o arrastra el asa para ordenar: los primeros salen destacados en el catálogo PDF y en el flyer.'**
+  String get ordenarAyuda;
+
+  /// No description provided for @unTrabajoTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'1 trabajo · Las fotos se guardan solo en este teléfono.'**
+  String get unTrabajoTelefono;
+
+  /// No description provided for @trabajosTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad} trabajos · Las fotos se guardan solo en este teléfono.'**
+  String trabajosTelefono(String cantidad);
+
+  /// No description provided for @opciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Opciones'**
+  String get opciones;
+
+  /// No description provided for @editar.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get editar;
+
+  /// No description provided for @compartirFoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir foto'**
+  String get compartirFoto;
+
+  /// No description provided for @arrastrarOrdenar.
+  ///
+  /// In es, this message translates to:
+  /// **'Arrastrar para ordenar'**
+  String get arrastrarOrdenar;
+
+  /// No description provided for @imagenNoAbre.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir esa imagen. Prueba con una foto JPG o PNG.'**
+  String get imagenNoAbre;
+
+  /// No description provided for @eligeFotoTrabajo.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la foto del trabajo.'**
+  String get eligeFotoTrabajo;
+
+  /// No description provided for @trabajoActualizado.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajo actualizado.'**
+  String get trabajoActualizado;
+
+  /// No description provided for @trabajoGuardado.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajo guardado en tu portafolio.'**
+  String get trabajoGuardado;
+
+  /// No description provided for @trabajoNoGuardadoRed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el trabajo. Revisa tu conexión e inténtalo de nuevo.'**
+  String get trabajoNoGuardadoRed;
+
+  /// No description provided for @trabajoNoGuardadoEspacio.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar en este teléfono. Revisa el espacio disponible.'**
+  String get trabajoNoGuardadoEspacio;
+
+  /// No description provided for @tituloBreve.
+  ///
+  /// In es, this message translates to:
+  /// **'Título breve'**
+  String get tituloBreve;
+
+  /// No description provided for @tituloBreveEjemplo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: Boda en jardín, 120 invitados'**
+  String get tituloBreveEjemplo;
+
+  /// No description provided for @categoriaEjemplo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: Bodas'**
+  String get categoriaEjemplo;
+
+  /// No description provided for @fechaEventoOpcional.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha del evento (opcional)'**
+  String get fechaEventoOpcional;
+
+  /// No description provided for @elegirFecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir fecha'**
+  String get elegirFecha;
+
+  /// No description provided for @quitarFecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar fecha'**
+  String get quitarFecha;
+
+  /// No description provided for @editarTrabajo.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar trabajo'**
+  String get editarTrabajo;
+
+  /// No description provided for @nuevoTrabajo.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo trabajo'**
+  String get nuevoTrabajo;
+
+  /// No description provided for @elegirFotoEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir foto del evento'**
+  String get elegirFotoEvento;
+
+  /// No description provided for @elegirFotoTrabajo.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir foto del trabajo'**
+  String get elegirFotoTrabajo;
+
+  /// No description provided for @noProductosActivos.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes productos activos. Agrega o activa artículos en Catálogo para crear el PDF.'**
+  String get noProductosActivos;
+
+  /// No description provided for @marcaUnProducto.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca al menos un producto para crear el catálogo.'**
+  String get marcaUnProducto;
+
+  /// No description provided for @catalogoNoGenerado.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo generar el catálogo. Intenta de nuevo.'**
+  String get catalogoNoGenerado;
+
+  /// No description provided for @catalogoPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'Catálogo PDF'**
+  String get catalogoPdf;
+
+  /// No description provided for @productos.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos'**
+  String get productos;
+
+  /// No description provided for @todoCatalogo.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo el catálogo'**
+  String get todoCatalogo;
+
+  /// No description provided for @seleccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Selección'**
+  String get seleccion;
+
+  /// No description provided for @productosMarcados.
+  ///
+  /// In es, this message translates to:
+  /// **'{marcados} de {total} productos marcados.'**
+  String productosMarcados(String marcados, String total);
+
+  /// No description provided for @incluyeProductos.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluye tus {total} productos activos.'**
+  String incluyeProductos(String total);
+
+  /// No description provided for @mostrarPrecios.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar precios'**
+  String get mostrarPrecios;
+
+  /// No description provided for @preciosAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Se leen del catálogo al generar el PDF.'**
+  String get preciosAyuda;
+
+  /// No description provided for @incluirPortafolio.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluir trabajos del Portafolio'**
+  String get incluirPortafolio;
+
+  /// No description provided for @incluirUnTrabajo.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega la sección \"Trabajos realizados\" con tu trabajo.'**
+  String get incluirUnTrabajo;
+
+  /// No description provided for @incluirTrabajos.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega la sección \"Trabajos realizados\" con tus {cantidad} trabajos (en tu orden).'**
+  String incluirTrabajos(String cantidad);
+
+  /// No description provided for @incluirPrimerosTrabajos.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega la sección \"Trabajos realizados\" con tus {cantidad} primeros trabajos (en tu orden).'**
+  String incluirPrimerosTrabajos(String cantidad);
+
+  /// No description provided for @tituloPortada.
+  ///
+  /// In es, this message translates to:
+  /// **'Título de portada (opcional)'**
+  String get tituloPortada;
+
+  /// No description provided for @tituloPortadaEjemplo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: Propuesta para Boda'**
+  String get tituloPortadaEjemplo;
+
+  /// No description provided for @siVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Si lo dejas vacío: \"{texto}\".'**
+  String siVacio(String texto);
+
+  /// No description provided for @plantilla.
+  ///
+  /// In es, this message translates to:
+  /// **'Plantilla'**
+  String get plantilla;
+
+  /// No description provided for @vistaPrevia.
+  ///
+  /// In es, this message translates to:
+  /// **'Vista previa'**
+  String get vistaPrevia;
+
+  /// No description provided for @compartir.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir'**
+  String get compartir;
+
+  /// No description provided for @quitarTodos.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar todos'**
+  String get quitarTodos;
+
+  /// No description provided for @marcarTodos.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar todos'**
+  String get marcarTodos;
+
+  /// No description provided for @plantillaMenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Editorial Menta'**
+  String get plantillaMenta;
+
+  /// No description provided for @plantillaMentaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpia y moderna: tarjetas en 2 columnas.'**
+  String get plantillaMentaDetalle;
+
+  /// No description provided for @plantillaGala.
+  ///
+  /// In es, this message translates to:
+  /// **'Gala Nocturna'**
+  String get plantillaGala;
+
+  /// No description provided for @plantillaGalaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegante, en Azul noche con bordes finos. Ideal para bodas.'**
+  String get plantillaGalaDetalle;
+
+  /// No description provided for @plantillaFestiva.
+  ///
+  /// In es, this message translates to:
+  /// **'Festiva Coral'**
+  String get plantillaFestiva;
+
+  /// No description provided for @plantillaFestivaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cálida y vibrante. Ideal para pastelería y fiestas.'**
+  String get plantillaFestivaDetalle;
+
+  /// No description provided for @plantillaTemporada.
+  ///
+  /// In es, this message translates to:
+  /// **'Temporada y Festividades'**
+  String get plantillaTemporada;
+
+  /// No description provided for @plantillaTemporadaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivos de la temporada activa (copos, corazones o flores) en la paleta oficial.'**
+  String get plantillaTemporadaDetalle;
+
+  /// No description provided for @maxFotosFlyer.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes elegir hasta {maximo} fotos.'**
+  String maxFotosFlyer(String maximo);
+
+  /// No description provided for @fotoNoCarga.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cargar \"{foto}\". Revisa tu conexión e intenta de nuevo.'**
+  String fotoNoCarga(String foto);
+
+  /// No description provided for @fechasAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'Fechas del aviso'**
+  String get fechasAviso;
+
+  /// No description provided for @cargandoFotos.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando fotos…'**
+  String get cargandoFotos;
+
+  /// No description provided for @imagenNoCreada.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo crear la imagen. Intenta de nuevo.'**
+  String get imagenNoCreada;
+
+  /// No description provided for @flyerPublicitario.
+  ///
+  /// In es, this message translates to:
+  /// **'Flyer publicitario'**
+  String get flyerPublicitario;
+
+  /// No description provided for @sugeridaTemporada.
+  ///
+  /// In es, this message translates to:
+  /// **'Sugerida (★) según la temporada activa.'**
+  String get sugeridaTemporada;
+
+  /// No description provided for @sugeridaRubro.
+  ///
+  /// In es, this message translates to:
+  /// **'Sugerida (★) según tu rubro.'**
+  String get sugeridaRubro;
+
+  /// No description provided for @tipoAnuncio.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de anuncio'**
+  String get tipoAnuncio;
+
+  /// No description provided for @anuncioAgenda.
+  ///
+  /// In es, this message translates to:
+  /// **'Agenda abierta'**
+  String get anuncioAgenda;
+
+  /// No description provided for @anuncioPromocion.
+  ///
+  /// In es, this message translates to:
+  /// **'Promoción'**
+  String get anuncioPromocion;
+
+  /// No description provided for @anuncioAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso importante'**
+  String get anuncioAviso;
+
+  /// No description provided for @elegirFechasAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir fechas del aviso'**
+  String get elegirFechasAviso;
+
+  /// No description provided for @esloganOpcional.
+  ///
+  /// In es, this message translates to:
+  /// **'Eslogan corto (opcional)'**
+  String get esloganOpcional;
+
+  /// No description provided for @esloganEjemplo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: Endulzamos tus mejores momentos'**
+  String get esloganEjemplo;
+
+  /// No description provided for @fotosDe.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotos ({cantidad} de {maximo})'**
+  String fotosDe(String cantidad, String maximo);
+
+  /// No description provided for @compartirImagenEstados.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir imagen (WhatsApp o Estados)'**
+  String get compartirImagenEstados;
+
+  /// No description provided for @sinFotosFlyer.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay fotos para el flyer. Agrega fotos a tus productos o guarda trabajos en tu Portafolio.'**
+  String get sinFotosFlyer;
+
+  /// No description provided for @eligeUnaFoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige al menos 1 foto.'**
+  String get eligeUnaFoto;
+
+  /// No description provided for @eligeFechasAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige las fechas del aviso.'**
+  String get eligeFechasAviso;
+
+  /// No description provided for @fechaFinalAnterior.
+  ///
+  /// In es, this message translates to:
+  /// **'La fecha final no puede ser anterior a la inicial.'**
+  String get fechaFinalAnterior;
+
+  /// No description provided for @grupoPortafolio.
+  ///
+  /// In es, this message translates to:
+  /// **'Portafolio (trabajos realizados)'**
+  String get grupoPortafolio;
+
+  /// No description provided for @tarjetasParaEstados.
+  ///
+  /// In es, this message translates to:
+  /// **'Tarjetas para Estados'**
+  String get tarjetasParaEstados;
+
+  /// No description provided for @maxProductosTarjeta.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes elegir hasta {maximo} productos.'**
+  String maxProductosTarjeta(String maximo);
+
+  /// No description provided for @tarjetaHoyTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya generaste una tarjeta hoy'**
+  String get tarjetaHoyTitulo;
+
+  /// No description provided for @tarjetaHoyDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicar varios Estados seguidos cansa a tus clientes. Te sugerimos espaciarlos. ¿Quieres compartir esta de todos modos?'**
+  String get tarjetaHoyDetalle;
+
+  /// No description provided for @mejorDespues.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejor después'**
+  String get mejorDespues;
+
+  /// No description provided for @compartirIgual.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir igual'**
+  String get compartirIgual;
+
+  /// No description provided for @queAnunciar.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué quieres anunciar?'**
+  String get queAnunciar;
+
+  /// No description provided for @tarjetaNoDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'Fechas no disponibles'**
+  String get tarjetaNoDisponible;
+
+  /// No description provided for @tarjetaUltimosCupos.
+  ///
+  /// In es, this message translates to:
+  /// **'Últimos cupos'**
+  String get tarjetaUltimosCupos;
+
+  /// No description provided for @tarjetaSemana.
+  ///
+  /// In es, this message translates to:
+  /// **'Paquetes de la semana'**
+  String get tarjetaSemana;
+
+  /// No description provided for @plantillaMentaCorta.
+  ///
+  /// In es, this message translates to:
+  /// **'Menta'**
+  String get plantillaMentaCorta;
+
+  /// No description provided for @plantillaNoche.
+  ///
+  /// In es, this message translates to:
+  /// **'Noche'**
+  String get plantillaNoche;
+
+  /// No description provided for @plantillaLila.
+  ///
+  /// In es, this message translates to:
+  /// **'Lila'**
+  String get plantillaLila;
+
+  /// No description provided for @compartirEstados.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir en Estados'**
+  String get compartirEstados;
+
+  /// No description provided for @datosRojos.
+  ///
+  /// In es, this message translates to:
+  /// **'Se toman los días en Rojo de tu Agenda (próximos {dias} días). Para cambiarlos, gestiona tus reservas en la Agenda.'**
+  String datosRojos(String dias);
+
+  /// No description provided for @datosAmarillos.
+  ///
+  /// In es, this message translates to:
+  /// **'Se toman los días en Amarillo (casi llenos) y Rojo (agotados) de tu Agenda, próximos {dias} días.'**
+  String datosAmarillos(String dias);
+
+  /// No description provided for @productosPaquetes.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos y paquetes ({cantidad} de {maximo})'**
+  String productosPaquetes(String cantidad, String maximo);
+
+  /// No description provided for @sinProductosActivos.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes productos activos en tu catálogo.'**
+  String get sinProductosActivos;
+
+  /// No description provided for @sinFechasBloqueadas.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes fechas bloqueadas en los próximos {dias} días.'**
+  String sinFechasBloqueadas(String dias);
+
+  /// No description provided for @sinFechasCasiLlenas.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay fechas casi llenas en los próximos {dias} días.'**
+  String sinFechasCasiLlenas(String dias);
+
+  /// No description provided for @eligeUnProducto.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige al menos 1 producto o paquete activo.'**
+  String get eligeUnProducto;
+
+  /// No description provided for @logoDe.
+  ///
+  /// In es, this message translates to:
+  /// **'Logo de {negocio}'**
+  String logoDe(String negocio);
+
+  /// No description provided for @capacidadStock.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock: {cantidad} u.'**
+  String capacidadStock(String cantidad);
+
+  /// No description provided for @capacidadProduccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa el cupo diario de producción'**
+  String get capacidadProduccion;
 }
 
 class _TextosDelegate extends LocalizationsDelegate<Textos> {
