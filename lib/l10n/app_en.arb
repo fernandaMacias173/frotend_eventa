@@ -1172,5 +1172,8 @@
   "maquetaSinRecorteSincronizado": "This item doesn't support a synced cutout.",
   "maquetaIdPiezaNoValido": "Invalid piece id.",
   "notificacionesCanal": "Reminders and events",
-  "notificacionesCanalDetalle": "Notices about upcoming events, balances and reminders."
+  "notificacionesCanalDetalle": "Notices about upcoming events, balances and reminders.",
+  "vozSoloEspanol": "The voice assistant and Flexi work in Spanish.",
+  "microfonoAyuda": "Press and hold, then drag to move it",
+  "microfonoTooltip": "Flexi, your assistant"
 }

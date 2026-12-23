@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/textos_app.dart';
 import '../../../datos/servicios/apariencia_servicio.dart';
 import '../../../logica/apariencia.dart';
 import 'escena_viva.dart';
@@ -54,11 +55,11 @@ class _MicrofonoArrastrableState extends ConsumerState<MicrofonoArrastrable> {
                   );
             },
             child: Semantics(
-              hint: 'Mantén presionado y arrastra para moverlo',
+              hint: context.textos.microfonoAyuda,
               child: FloatingActionButton(
                 key: const ValueKey('abrir-asistente'),
                 heroTag: 'asistente',
-                tooltip: 'Flexi, tu asistente',
+                tooltip: context.textos.microfonoTooltip,
                 onPressed: widget.alAbrir,
                 child: const Icon(Icons.mic_none),
               ),
