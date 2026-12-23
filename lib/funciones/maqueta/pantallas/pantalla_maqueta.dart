@@ -11,6 +11,8 @@ import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/textos_app.dart';
+import '../../../l10n/textos.dart';
 import '../../../core/escritorio.dart';
 import '../../../core/plataforma.dart';
 import '../../../core/utilidades/dinero.dart';
@@ -30,6 +32,7 @@ import '../widgets/hoja_del_catalogo.dart';
 import '../widgets/lienzo.dart';
 import '../widgets/panel_articulos.dart';
 import '../widgets/vista_plantillas.dart';
+import '../textos_maqueta.dart';
 import 'pantalla_recorte.dart';
 
 /// Maqueta Visual (DERCAS 12.7): se abre desde el Cotizador y devuelve un
@@ -84,11 +87,13 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
       _c.cargarGuardado(recortes: recortes, plantillas: plantillas, piezas: piezas, rutaPieza: local.rutaPieza);
       setState(() => _fondos = fondos);
     } catch (_) {
-      if (mounted) _aviso('No se pudieron abrir tus recortes, piezas y plantillas. Revisa tu conexión.');
+      if (mounted) _aviso(_t.maquetaNoAbreGuardado);
     }
   }
 
   /// Los avisos salen encima del panel, para no tapar lo que se sigue tocando.
+  Textos get _t => context.textos;
+
   void _aviso(String texto) {
     final panel = _panel.currentContext?.findRenderObject() as RenderBox?;
     final alto = panel != null && panel.hasSize ? panel.size.height : null;
@@ -114,7 +119,7 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
       final foto = await _selector.pickImage(source: origen, maxWidth: maxLado, maxHeight: maxLado, imageQuality: 90);
       return await foto?.readAsBytes();
     } catch (_) {
-      _aviso('No se pudo abrir la ${origen == ImageSource.camera ? 'cámara' : 'galería'}. Revisa los permisos de la app.');
+      _aviso(origen == ImageSource.camera ? _t.maquetaNoAbreCamara : _t.maquetaNoAbreGaleria);
       return null;
     }
   }
@@ -144,18 +149,22 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
       initialDate: actual.isBefore(hoy) ? hoy : actual,
       firstDate: DateTime(hoy.year, hoy.month, hoy.day),
       lastDate: DateTime(hoy.year + 3),
-      helpText: 'Fecha del evento',
+      helpText: context.textos.fechaEvento,
     );
     if (dia != null) _c.cambiarFecha(Fechas.fechaClave(Fechas.mediodiaEcuador(dia)));
   }
 
   Future<void> _subirFoto() async {
     final opcion = await _opciones([
-      ('galeria', Icons.photo_library_outlined, 'Elegir de la galería', null),
-      ('camara', Icons.photo_camera_outlined, 'Tomar una foto', null),
-      ('guardadas', Icons.collections_bookmark_outlined, 'Del Catálogo',
-          _fondos.isEmpty ? 'Fotos de espacios que ya subiste' : '${_fondos.length} ${_fondos.length == 1 ? 'foto guardada' : 'fotos guardadas'}'),
-      ('ejemplo', Icons.yard_outlined, 'Usar el patio de ejemplo', null),
+      ('galeria', Icons.photo_library_outlined, _t.maquetaElegirGaleria, null),
+      ('camara', Icons.photo_camera_outlined, _t.maquetaTomarFoto, null),
+      ('guardadas', Icons.collections_bookmark_outlined, _t.maquetaDelCatalogo,
+          _fondos.isEmpty
+              ? _t.maquetaFondosSubidos
+              : _fondos.length == 1
+                  ? _t.maquetaFotoGuardada
+                  : _t.maquetaFotosGuardadas('${_fondos.length}')),
+      ('ejemplo', Icons.yard_outlined, _t.maquetaPatioEjemplo, null),
     ]);
     if (opcion == null || !mounted) return;
     if (opcion == 'ejemplo') return _c.cambiarFondo(null);
@@ -178,13 +187,13 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
       setState(() => _fondos = fondos);
     } catch (_) {
       _c.cambiarFondo(ImagenesEnMemoria.guardar(foto));
-      if (mounted) _aviso('No se pudo guardar la foto del espacio para otras maquetas.');
+      if (mounted) _aviso(_t.maquetaNoGuardaFondo);
     }
   }
 
   String _sinUnidades(ArticuloMaqueta a) => a.item.control == 'produccion'
-      ? mensajeProduccionLlena(_c.pedidosProduccion, _c.limiteProduccion)
-      : mensajeAgotado(a.nombre, _c.maximo(a));
+      ? produccionLlenaMaqueta(_t, _c.pedidosProduccion, _c.limiteProduccion)
+      : agotadoMaqueta(_t, a.nombre, _c.maximo(a));
 
   void _colocar(ArticuloMaqueta a) {
     if (!_c.agregar(a)) _aviso(_sinUnidades(a));
@@ -205,13 +214,13 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
     final r = await _abrirRecorte(a.item.nombre, bytes);
     if (r == null || !mounted) return;
     final local = _local;
-    if (local == null) return _aviso('No se pudo guardar el recorte.');
+    if (local == null) return _aviso(_t.maquetaNoGuardaRecorte);
     try {
       final guardado = await local.guardarRecorte(a.id, r.png, r.proporcion);
       _c.ponerRecorte(a.id, guardado);
-      _aviso('Recorte guardado para ${a.item.nombre}.');
+      _aviso(_t.maquetaRecorteGuardado(a.item.nombre));
     } catch (e) {
-      if (mounted) _aviso(_motivo(e, 'No se pudo guardar el recorte.'));
+      if (mounted) _aviso(_motivo(e, _t.maquetaNoGuardaRecorte));
     }
   }
 
@@ -232,10 +241,10 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
   Future<void> _opcionesArticulo(ArticuloMaqueta a) async {
     if (a.esPieza) return _opcionesPieza(a);
     final opcion = await _opciones([
-      if (a.tieneFoto) ('foto', Icons.content_cut, 'Recortar la foto del catálogo', 'Quita el fondo con el borrador'),
-      ('galeria', Icons.photo_library_outlined, 'Recortar una foto de la galería', null),
-      ('camara', Icons.photo_camera_outlined, 'Tomar una foto y recortarla', null),
-      if (a.recorte != null) ('quitar', Icons.hide_image_outlined, 'Quitar el recorte', 'Vuelve a la foto o al dibujo'),
+      if (a.tieneFoto) ('foto', Icons.content_cut, _t.maquetaRecortarCatalogo, _t.maquetaQuitaFondoBorrador),
+      ('galeria', Icons.photo_library_outlined, _t.maquetaRecortarGaleria, null),
+      ('camara', Icons.photo_camera_outlined, _t.maquetaFotoYRecortar, null),
+      if (a.recorte != null) ('quitar', Icons.hide_image_outlined, _t.maquetaQuitarRecorte, _t.maquetaVuelveFoto),
     ]);
     if (opcion == null || !mounted) return;
     switch (opcion) {
@@ -250,7 +259,7 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
           await _local?.quitarRecorte(a.id);
           _c.ponerRecorte(a.id, null);
         } catch (e) {
-          _aviso(_motivo(e, 'No se pudo quitar el recorte.'));
+          _aviso(_motivo(e, _t.maquetaNoQuitaRecorte));
         }
     }
   }
@@ -258,9 +267,9 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
   Future<void> _opcionesPieza(ArticuloMaqueta a) async {
     final pieza = a.pieza!;
     final opcion = await _opciones([
-      ('editar', Icons.edit_outlined, 'Editar precio y nombre',
-          '${Dinero.formatear(pieza.precioCentavos)} · ${pieza.esLibre ? 'pieza nueva: ${pieza.categoria}${pieza.tope == null ? '' : ', tope ${pieza.tope}'}' : 'basada en ${a.item.nombre}'}'),
-      ('borrar', Icons.delete_outline, 'Borrar pieza', 'Se quita de este teléfono y del lienzo'),
+      ('editar', Icons.edit_outlined, _t.maquetaEditarPieza,
+          '${Dinero.formatear(pieza.precioCentavos)} · ${pieza.esLibre ? '${_t.maquetaPiezaNuevaDe(pieza.categoria)}${pieza.tope == null ? '' : _t.maquetaConTope('${pieza.tope}')}' : _t.maquetaBasadaEn(a.item.nombre)}'),
+      ('borrar', Icons.delete_outline, _t.maquetaBorrarPieza, _t.maquetaBorrarPiezaDetalle),
     ]);
     if (opcion == null || !mounted) return;
     final local = _local;
@@ -278,18 +287,18 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
         await local?.actualizarPieza(nueva);
         _c.ponerPieza(nueva);
       } catch (e) {
-        if (mounted) _aviso(_motivo(e, 'No se pudo guardar la pieza.'));
+        if (mounted) _aviso(_motivo(e, _t.maquetaNoGuardaPieza));
       }
       return;
     }
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('¿Borrar "${pieza.nombre}"?'),
-        content: const Text('Se borra de este teléfono y sus unidades salen del lienzo. Tu catálogo no cambia.'),
+        title: Text(context.textos.maquetaBorrarPregunta(pieza.nombre)),
+        content: Text(context.textos.maquetaBorrarPiezaAviso),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
-          FilledButton(key: const ValueKey('maqueta-confirmar-borrar-pieza'), onPressed: () => Navigator.pop(context, true), child: const Text('Borrar')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.textos.botonCancelar)),
+          FilledButton(key: const ValueKey('maqueta-confirmar-borrar-pieza'), onPressed: () => Navigator.pop(context, true), child: Text(context.textos.maquetaBorrar)),
         ],
       ),
     );
@@ -298,7 +307,7 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
       await local?.quitarPieza(pieza);
       _c.quitarPieza(pieza);
     } catch (e) {
-      if (mounted) _aviso(_motivo(e, 'No se pudo borrar la pieza.'));
+      if (mounted) _aviso(_motivo(e, _t.maquetaNoBorraPieza));
     }
   }
 
@@ -317,13 +326,13 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
   Future<void> _crearPieza(ImageSource origen) async {
     final foto = await _elegirFoto(origen, maxLado: ladoMaximoRecorte.toDouble());
     if (foto == null || !mounted) return;
-    final r = await _abrirRecorte('Nueva pieza', () async => foto);
+    final r = await _abrirRecorte(_t.maquetaNuevaPieza, () async => foto);
     if (r == null || !mounted) return;
     try {
       final datos = await _dialogoPieza(png: r.png);
       if (datos == null || !mounted) return;
       final local = _local;
-      if (local == null) return _aviso('No se pudo guardar la pieza.');
+      if (local == null) return _aviso(_t.maquetaNoGuardaPieza);
       final pieza = await local.crearPieza(
         inventarioId: datos.inventarioId,
         categoria: datos.categoria,
@@ -336,18 +345,18 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
       _c.ponerPieza(pieza);
       final nueva = _c.buscar(pieza.clave);
       if (nueva != null) _colocar(nueva);
-      if (mounted) _aviso('Pieza guardada en Mis piezas: ${pieza.nombre}, ${Dinero.formatear(pieza.precioCentavos)}.');
+      if (mounted) _aviso(_t.maquetaPiezaGuardada(pieza.nombre, Dinero.formatear(pieza.precioCentavos)));
     } catch (e) {
-      if (mounted) _aviso(_motivo(e, 'No se pudo guardar la pieza.'));
+      if (mounted) _aviso(_motivo(e, _t.maquetaNoGuardaPieza));
     }
   }
 
   /// "+ Agregar": del catálogo, o una foto nueva como pieza con precio propio.
   Future<void> _agregar() async {
     final opcion = await _opciones([
-      ('catalogo', Icons.collections_bookmark_outlined, 'Del Catálogo', 'Tus artículos con sus fotos y recortes'),
-      ('galeria', Icons.photo_library_outlined, 'Elegir de la galería', 'Nueva pieza con tu precio para la cotización'),
-      ('camara', Icons.photo_camera_outlined, 'Tomar una foto', 'Nueva pieza con tu precio para la cotización'),
+      ('catalogo', Icons.collections_bookmark_outlined, _t.maquetaDelCatalogo, _t.maquetaTusArticulos),
+      ('galeria', Icons.photo_library_outlined, _t.maquetaElegirGaleria, _t.maquetaNuevaPiezaPrecio),
+      ('camara', Icons.photo_camera_outlined, _t.maquetaTomarFoto, _t.maquetaNuevaPiezaPrecio),
     ]);
     if (opcion == null || !mounted) return;
     if (opcion == 'catalogo') {
@@ -369,24 +378,23 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
     try {
       await _local?.guardarPlantillas(_c.plantillas);
     } catch (e) {
-      if (mounted) _aviso(_motivo(e, 'No se pudieron guardar las plantillas.'));
+      if (mounted) _aviso(_motivo(e, _t.maquetaNoGuardaPlantillas));
     }
   }
 
   Future<void> _guardar() async {
-    if (_c.elementos.isEmpty) return _aviso('Agrega al menos un artículo antes de guardar.');
+    if (_c.elementos.isEmpty) return _aviso(_t.maquetaAgregaAntesGuardar);
     final nombre = await showDialog<String>(context: context, builder: (_) => DialogoGuardar(controlador: _c, sincronizada: ref.read(proveedorCapacidades).sincronizacion));
     if (nombre == null) return;
     _c.guardarPlantilla(nombre);
     await _guardarPlantillas();
-    if (mounted) _aviso('Plantilla guardada: $nombre. La encuentras en Mis plantillas.');
+    if (mounted) _aviso(_t.maquetaPlantillaGuardada(nombre));
   }
 
   void _usarPlantilla(PlantillaMaqueta p) {
     final omitidos = _c.usarPlantilla(p);
     if (omitidos > 0) {
-      _aviso('Se omitieron $omitidos ${omitidos == 1 ? 'artículo' : 'artículos'} de "${p.nombre}": '
-          'ya no están en el catálogo o no hay unidades ese día.');
+      _aviso(omitidos == 1 ? _t.maquetaOmitidoUno(p.nombre) : _t.maquetaOmitidos('$omitidos', p.nombre));
     }
   }
 
@@ -394,13 +402,13 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('¿Borrar "${p.nombre}"?'),
+        title: Text(context.textos.maquetaBorrarPregunta(p.nombre)),
         content: Text(ref.read(proveedorCapacidades).sincronizacion
-            ? 'Se borra en el teléfono y en la web.'
-            : 'Se borra solo de este teléfono.'),
+            ? context.textos.maquetaBorraEnWeb
+            : context.textos.maquetaBorraSoloTelefono),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
-          FilledButton(key: const ValueKey('maqueta-confirmar-borrar'), onPressed: () => Navigator.pop(context, true), child: const Text('Borrar')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.textos.botonCancelar)),
+          FilledButton(key: const ValueKey('maqueta-confirmar-borrar'), onPressed: () => Navigator.pop(context, true), child: Text(context.textos.maquetaBorrar)),
         ],
       ),
     );
@@ -411,7 +419,7 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
 
   /// Captura solo el fondo y los artículos (sin medidor ni selección).
   Future<void> _exportar() async {
-    if (_c.elementos.isEmpty) return _aviso('Agrega artículos al lienzo antes de exportar.');
+    if (_c.elementos.isEmpty) return _aviso(_t.maquetaAgregaAntesExportar);
     setState(() => _exportando = true);
     try {
       _c.seleccionar(null);
@@ -428,14 +436,14 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
             '(artículos, envío y montaje).',
       ));
     } catch (_) {
-      if (mounted) _aviso('No se pudo generar la imagen. Inténtalo de nuevo.');
+      if (mounted) _aviso(_t.maquetaNoGeneraImagen);
     } finally {
       if (mounted) setState(() => _exportando = false);
     }
   }
 
   void _cotizar() {
-    if (_c.elementos.isEmpty) return _aviso('Agrega artículos al lienzo para armar la cotización.');
+    if (_c.elementos.isEmpty) return _aviso(_t.maquetaAgregaAntesCotizar);
     Navigator.pop(context, _c.resultado);
   }
 
@@ -444,11 +452,11 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('¿Vaciar el lienzo?'),
-        content: const Text('Se quitan todos los artículos colocados. Tus plantillas y recortes se conservan.'),
+        title: Text(context.textos.maquetaVaciarPregunta),
+        content: Text(context.textos.maquetaVaciarDetalle),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
-          FilledButton(key: const ValueKey('maqueta-confirmar-vaciar'), onPressed: () => Navigator.pop(context, true), child: const Text('Vaciar')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.textos.botonCancelar)),
+          FilledButton(key: const ValueKey('maqueta-confirmar-vaciar'), onPressed: () => Navigator.pop(context, true), child: Text(context.textos.maquetaVaciar)),
         ],
       ),
     );
@@ -480,31 +488,31 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
-          title: const Text('Maqueta visual'),
+          title: Text(context.textos.maquetaVisual),
           actions: [
             ListenableBuilder(
               listenable: _c,
               builder: (_, _) => IconButton(
                 key: const ValueKey('maqueta-modo-rapido'),
                 isSelected: _c.modoRapido,
-                tooltip: _c.modoRapido ? 'Modo rápido activo: volver a las fotos' : 'Modo rápido: boceto solo con dibujos',
+                tooltip: _c.modoRapido ? context.textos.maquetaModoRapidoActivo : context.textos.maquetaModoRapido,
                 icon: const Icon(Icons.draw_outlined),
                 selectedIcon: const Icon(Icons.draw),
                 onPressed: () {
                   _c.alternarModoRapido();
-                  _aviso(_c.modoRapido ? 'Modo rápido: todo se dibuja sin fotos.' : 'Se muestran tus recortes y fotos.');
+                  _aviso(_c.modoRapido ? _t.maquetaModoRapidoAviso : _t.maquetaFotosAviso);
                 },
               ),
             ),
             IconButton(
               key: const ValueKey('maqueta-ajustes-presupuesto'),
-              tooltip: 'Presupuesto del cliente',
+              tooltip: context.textos.maquetaPresupuestoCliente,
               icon: const Icon(Icons.tune),
               onPressed: _editarPresupuesto,
             ),
             IconButton(
               key: const ValueKey('maqueta-vaciar'),
-              tooltip: 'Vaciar el lienzo',
+              tooltip: context.textos.maquetaVaciarLienzo,
               icon: const Icon(Icons.layers_clear_outlined),
               onPressed: _vaciar,
             ),

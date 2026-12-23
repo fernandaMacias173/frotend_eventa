@@ -2,6 +2,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../../core/textos_app.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/dinero.dart';
@@ -24,7 +25,7 @@ class VistaPlantillas extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(28),
           child: Text(
-            'Aún no tienes plantillas. Arma una maqueta en "Mi espacio" y toca "Guardar plantilla" para reutilizarla con otros clientes.',
+            context.textos.maquetaSinPlantillas,
             key: const ValueKey('maqueta-sin-plantillas'),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13.5, color: context.colorTexto.withValues(alpha: .75), height: 1.45),
@@ -69,12 +70,12 @@ class _Tarjeta extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(p.nombre, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: context.colorTexto)),
               const SizedBox(height: 2),
-              Text('Total: ${Dinero.formatear(materiales + p.envioCentavos)}',
+              Text(context.textos.maquetaTotalPlantilla(Dinero.formatear(materiales + p.envioCentavos)),
                   key: ValueKey('maqueta-total-plantilla-${p.nombre}'),
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: context.colorTexto)),
               Text(
-                '${Dinero.formatear(materiales)} en artículos + ${Dinero.formatear(p.envioCentavos)} de envío y montaje'
-                '${faltan > 0 ? '. $faltan ya no están en el catálogo.' : ''}',
+                '${context.textos.maquetaDesglosePlantilla(Dinero.formatear(materiales), Dinero.formatear(p.envioCentavos))}'
+                '${faltan > 0 ? context.textos.maquetaFaltan('$faltan') : ''}',
                 style: TextStyle(fontSize: 11.5, color: context.colorTexto.withValues(alpha: .7), height: 1.35),
               ),
               const SizedBox(height: 6),
@@ -83,12 +84,12 @@ class _Tarjeta extends StatelessWidget {
                   child: FilledButton(
                     key: ValueKey('maqueta-usar-${p.nombre}'),
                     onPressed: () => alUsar(p),
-                    child: const FittedBox(fit: BoxFit.scaleDown, child: Text('Usar plantilla')),
+                    child: FittedBox(fit: BoxFit.scaleDown, child: Text(context.textos.maquetaUsarPlantilla)),
                   ),
                 ),
                 IconButton(
                   key: ValueKey('maqueta-quitar-plantilla-${p.nombre}'),
-                  tooltip: 'Borrar plantilla',
+                  tooltip: context.textos.maquetaBorrarPlantilla,
                   onPressed: () => alQuitar(p),
                   icon: const Icon(Icons.delete_outline),
                 ),

@@ -2,6 +2,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../../core/textos_app.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/dinero.dart';
@@ -45,11 +46,11 @@ class PanelArticulos extends StatelessWidget {
   final VoidCallback alExportar;
   final VoidCallback alCotizar;
 
-  List<Widget> _pestanas(MaquetaControlador c) => [
-        _Pestana(etiqueta: 'Todas', icono: Icons.apps_outlined, clave: 'todas', activa: c.categoria == null, alTocar: () => c.cambiarCategoria(null)),
+  List<Widget> _pestanas(BuildContext context, MaquetaControlador c) => [
+        _Pestana(etiqueta: context.textos.maquetaTodas, icono: Icons.apps_outlined, clave: 'todas', activa: c.categoria == null, alTocar: () => c.cambiarCategoria(null)),
         if (c.piezas.isNotEmpty)
           _Pestana(
-            etiqueta: 'Mis piezas',
+            etiqueta: context.textos.maquetaMisPiezas,
             icono: Icons.sell_outlined,
             clave: 'piezas',
             activa: c.categoria == MaquetaControlador.categoriaPiezas,
@@ -89,14 +90,14 @@ class PanelArticulos extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-          child: Text('Artículos', style: Theme.of(context).textTheme.titleMedium),
+          child: Text(context.textos.maquetaArticulos, style: Theme.of(context).textTheme.titleMedium),
         ),
         ConstrainedBox(
           constraints: const BoxConstraints(maxHeight: 128),
           child: SingleChildScrollView(
             key: const ValueKey('maqueta-categorias'),
             padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Wrap(children: [for (final p in _pestanas(c)) SizedBox(height: 40, child: p)]),
+            child: Wrap(children: [for (final p in _pestanas(context, c)) SizedBox(height: 40, child: p)]),
           ),
         ),
         Divider(height: 1, thickness: 1, color: ColoresEventa.secundario.withValues(alpha: .5)),
@@ -135,7 +136,7 @@ class PanelArticulos extends StatelessWidget {
               key: const ValueKey('maqueta-guardar'),
               onPressed: alGuardar,
               icon: const Icon(Icons.save_outlined, size: 18),
-              label: const Text('Guardar plantilla'),
+              label: Text(context.textos.maquetaGuardarPlantilla),
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
@@ -144,14 +145,14 @@ class PanelArticulos extends StatelessWidget {
               icon: exportando
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.share_outlined, size: 18),
-              label: const Text('Exportar WhatsApp'),
+              label: Text(context.textos.maquetaExportarWhatsapp),
             ),
             const SizedBox(height: 8),
             FilledButton.icon(
               key: const ValueKey('maqueta-cotizar'),
               onPressed: alCotizar,
               icon: const Icon(Icons.request_quote_outlined, size: 18),
-              label: const Text('Añadir a Cotización'),
+              label: Text(context.textos.maquetaAnadirCotizacion),
             ),
           ]),
         ),
@@ -184,10 +185,10 @@ class PanelArticulos extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 8),
             children: [
-              _Pestana(etiqueta: 'Todas', icono: Icons.apps_outlined, clave: 'todas', activa: c.categoria == null, alTocar: () => c.cambiarCategoria(null)),
+              _Pestana(etiqueta: context.textos.maquetaTodas, icono: Icons.apps_outlined, clave: 'todas', activa: c.categoria == null, alTocar: () => c.cambiarCategoria(null)),
               if (c.piezas.isNotEmpty)
                 _Pestana(
-                  etiqueta: 'Mis piezas',
+                  etiqueta: context.textos.maquetaMisPiezas,
                   icono: Icons.sell_outlined,
                   clave: 'piezas',
                   activa: c.categoria == MaquetaControlador.categoriaPiezas,
@@ -235,7 +236,7 @@ class PanelArticulos extends StatelessWidget {
                 key: const ValueKey('maqueta-guardar'),
                 onPressed: alGuardar,
                 icon: const Icon(Icons.save_outlined, size: 16),
-                label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Guardar plantilla')),
+                label: FittedBox(fit: BoxFit.scaleDown, child: Text(context.textos.maquetaGuardarPlantilla)),
               ),
             ),
             const SizedBox(width: 6),
@@ -246,7 +247,7 @@ class PanelArticulos extends StatelessWidget {
                 icon: exportando
                     ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.share_outlined, size: 16),
-                label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Exportar WhatsApp')),
+                label: FittedBox(fit: BoxFit.scaleDown, child: Text(context.textos.maquetaExportarWhatsapp)),
               ),
             ),
             const SizedBox(width: 6),
@@ -255,7 +256,7 @@ class PanelArticulos extends StatelessWidget {
                 key: const ValueKey('maqueta-cotizar'),
                 onPressed: alCotizar,
                 icon: const Icon(Icons.request_quote_outlined, size: 16),
-                label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Añadir a Cotización')),
+                label: FittedBox(fit: BoxFit.scaleDown, child: Text(context.textos.maquetaAnadirCotizacion)),
               ),
             ),
           ]),
@@ -368,8 +369,9 @@ class _Articulo extends StatelessWidget {
     return Semantics(
       button: true,
       label: agotado
-          ? '${articulo.nombre}, ${produccion ? 'día lleno' : 'agotado'}'
-          : 'Colocar ${articulo.nombre}, ${Dinero.formatear(articulo.precioCentavos)}${disponible == null ? '' : ', quedan $disponible'}',
+          ? (produccion ? context.textos.maquetaDiaLlenoDe(articulo.nombre) : context.textos.maquetaAgotadoDe(articulo.nombre))
+          : '${context.textos.maquetaColocar(articulo.nombre, Dinero.formatear(articulo.precioCentavos))}'
+              '${disponible == null ? '' : context.textos.maquetaQuedan('$disponible')}',
       excludeSemantics: true,
       child: InkWell(
         key: ValueKey('maqueta-articulo-${articulo.id}'),
@@ -389,7 +391,7 @@ class _Articulo extends StatelessWidget {
                     radius: 10,
                     backgroundColor: articulo.esPieza ? ColoresEventa.secundario : ColoresEventa.terciario,
                     child: Icon(articulo.esPieza ? Icons.sell : Icons.content_cut,
-                        size: 12, color: ColoresEventa.primario, semanticLabel: articulo.esPieza ? 'Precio propio' : 'Con recorte'),
+                        size: 12, color: ColoresEventa.primario, semanticLabel: articulo.esPieza ? context.textos.maquetaPrecioPropio : context.textos.maquetaConRecorte),
                   ),
                 ),
             ]),
@@ -407,7 +409,7 @@ class _Articulo extends StatelessWidget {
                 key: ValueKey('maqueta-agotado-${articulo.id}'),
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(color: ColoresEventa.coral, borderRadius: BorderRadius.circular(6)),
-                child: Text(produccion ? 'Día lleno' : 'Agotado',
+                child: Text(produccion ? context.textos.maquetaDiaLleno : context.textos.maquetaAgotadoEtiqueta,
                     style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: ColoresEventa.primario)),
               )
             else if (disponible != null)
@@ -417,7 +419,7 @@ class _Articulo extends StatelessWidget {
                 decoration: disponible! <= 3
                     ? BoxDecoration(color: ColoresEventa.ambar, borderRadius: BorderRadius.circular(6))
                     : null,
-                child: Text('Disp: $disponible',
+                child: Text(context.textos.maquetaDisponible('$disponible'),
                     maxLines: 1,
                     style: TextStyle(
                       fontSize: 10,
@@ -439,7 +441,7 @@ class _BotonAgregar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
-        label: 'Agregar: del catálogo, de la galería o con la cámara',
+        label: context.textos.maquetaAgregarAyuda,
         excludeSemantics: true,
         child: InkWell(
           key: const ValueKey('maqueta-agregar'),
@@ -454,7 +456,7 @@ class _BotonAgregar extends StatelessWidget {
                 child: Icon(Icons.add, size: 30, color: ColoresEventa.primario),
               ),
               const SizedBox(height: 5),
-              Text('+ Agregar',
+              Text(context.textos.maquetaAgregar,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: context.colorTexto)),
@@ -477,7 +479,7 @@ class _SinArticulos extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.only(top: 14),
           child: Text(
-            'No hay artículos activos aquí. Créalos en la pestaña Catálogo y aparecerán en la maqueta.',
+            context.textos.maquetaSinArticulos,
             key: const ValueKey('maqueta-sin-articulos'),
             style: TextStyle(fontSize: 11.5, color: context.colorTexto.withValues(alpha: .7), height: 1.35),
           ),

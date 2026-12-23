@@ -2,6 +2,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../../core/textos_app.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../logica/maqueta/presupuesto_maqueta.dart';
@@ -21,14 +22,14 @@ class MedidorPresupuesto extends StatelessWidget {
     String f(int c) => Dinero.formatear(c);
     const fuerte = TextStyle(fontWeight: FontWeight.w700, color: texto);
     final aviso = switch (r.estado) {
-      EstadoPresupuesto.excedido when r.tope <= 0 => 'El envío ya cubre todo el presupuesto',
-      EstadoPresupuesto.excedido => 'Te pasas por ${f(-r.disponible)}',
-      EstadoPresupuesto.cerca => 'Quedan ${f(r.disponible)}',
-      EstadoPresupuesto.dentro => 'Quedan ${f(r.disponible)}',
+      EstadoPresupuesto.excedido when r.tope <= 0 => context.textos.maquetaEnvioCubreTodo,
+      EstadoPresupuesto.excedido => context.textos.maquetaTePasas(f(-r.disponible)),
+      EstadoPresupuesto.cerca => context.textos.maquetaQuedanMonto(f(r.disponible)),
+      EstadoPresupuesto.dentro => context.textos.maquetaQuedanMonto(f(r.disponible)),
     };
     return Semantics(
       button: true,
-      label: 'Material ${f(r.materiales)} de ${f(r.tope)}. Total ${f(r.total)} de ${f(r.presupuesto)}. Toca para editar el presupuesto.',
+      label: context.textos.maquetaMedidorSemantica(f(r.materiales), f(r.tope), f(r.total), f(r.presupuesto)),
       excludeSemantics: true,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 250),
@@ -58,7 +59,7 @@ class MedidorPresupuesto extends StatelessWidget {
                       Text.rich(
                         key: const ValueKey('medidor-material'),
                         TextSpan(children: [
-                          const TextSpan(text: 'Material: '),
+                          TextSpan(text: context.textos.maquetaMaterial),
                           TextSpan(text: f(r.materiales), style: fuerte),
                           TextSpan(text: ' / ${f(r.tope)}'),
                         ]),
@@ -66,11 +67,11 @@ class MedidorPresupuesto extends StatelessWidget {
                       const SizedBox(width: 6),
                       const Icon(Icons.settings_outlined, size: 15, color: texto),
                     ]),
-                    Text('Envío/Montaje: ${f(r.envio)}'),
+                    Text(context.textos.maquetaEnvioMontajeMedidor(f(r.envio))),
                     Text.rich(
                       key: const ValueKey('medidor-total'),
                       TextSpan(style: const TextStyle(fontWeight: FontWeight.w700), children: [
-                        const TextSpan(text: 'TOTAL: '),
+                        TextSpan(text: context.textos.maquetaTotalMayus),
                         TextSpan(text: f(r.total)),
                         TextSpan(text: ' / ${f(r.presupuesto)}'),
                       ]),

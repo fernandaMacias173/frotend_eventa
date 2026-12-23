@@ -4,6 +4,7 @@ import 'dart:math' as math;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../../core/textos_app.dart';
 import '../../../core/tema/colores.dart';
 import '../maqueta_controlador.dart';
 import 'vista_articulo.dart';
@@ -114,7 +115,7 @@ class _ElementoTransformableState extends State<ElementoTransformable> {
                     final p = widget.aLocal(d.globalPosition) - _centroPx;
                     widget.alTransformar(rotacion: math.atan2(p.dy, p.dx) + math.pi / 2);
                   },
-                  child: const _Manija(Icons.rotate_right, 'Rotar'),
+                  child: _Manija(Icons.rotate_right, context.textos.maquetaRotar),
                 ),
               ),
               Positioned(
@@ -132,7 +133,7 @@ class _ElementoTransformableState extends State<ElementoTransformable> {
                     final distancia = (widget.aLocal(d.globalPosition) - _centroPx).distance;
                     widget.alTransformar(escala: _escala0 * distancia / _distancia0);
                   },
-                  child: const _Manija(Icons.open_in_full, 'Cambiar tamaño'),
+                  child: _Manija(Icons.open_in_full, context.textos.maquetaCambiarTamano),
                 ),
               ),
             ],

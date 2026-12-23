@@ -2,6 +2,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../../core/textos_app.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/dinero.dart';
@@ -34,11 +35,11 @@ class _PanelPresupuestoState extends State<PanelPresupuesto> {
   Widget build(BuildContext context) {
     final p = Dinero.aCentavos(_presupuesto.text), e = Dinero.aCentavos(_envio.text);
     final error = p == null || p == 0
-        ? 'Escribe el presupuesto total del cliente.'
+        ? context.textos.maquetaPresupuestoVacio
         : e == null
-            ? 'Escribe el costo de envío y montaje (puede ser 0).'
+            ? context.textos.maquetaEnvioVacio
             : e >= p
-                ? 'El envío y montaje debe ser menor que el presupuesto.'
+                ? context.textos.maquetaEnvioMayor
                 : null;
     final resumen = error == null
         ? ResumenPresupuesto(presupuesto: p!, envio: e!, materiales: widget.controlador.resumen.materiales)
@@ -46,16 +47,16 @@ class _PanelPresupuestoState extends State<PanelPresupuesto> {
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 8, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Presupuesto del cliente', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: context.colorTexto)),
+        Text(context.textos.maquetaPresupuestoCliente, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: context.colorTexto)),
         const SizedBox(height: 4),
-        Text('Reserva primero el envío y el montaje; lo que queda es tu tope para materiales.',
+        Text(context.textos.maquetaPresupuestoAyuda,
             style: TextStyle(fontSize: 13, color: context.colorTexto.withValues(alpha: .7), height: 1.4)),
         const SizedBox(height: 16),
         TextField(
           key: const ValueKey('maqueta-campo-presupuesto'),
           controller: _presupuesto,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(labelText: 'Presupuesto total del cliente', prefixText: r'$ '),
+          decoration: InputDecoration(labelText: context.textos.maquetaPresupuestoTotal, prefixText: r'$ '),
           onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: 12),
@@ -63,7 +64,7 @@ class _PanelPresupuestoState extends State<PanelPresupuesto> {
           key: const ValueKey('maqueta-campo-envio'),
           controller: _envio,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(labelText: 'Envío / transporte y mano de obra / montaje', prefixText: r'$ '),
+          decoration: InputDecoration(labelText: context.textos.maquetaEnvioCampo, prefixText: r'$ '),
           onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: 14),
@@ -77,8 +78,7 @@ class _PanelPresupuestoState extends State<PanelPresupuesto> {
               border: Border.all(color: coloresSemaforo(resumen.estado).borde),
             ),
             child: Text(
-              'Tope disponible para materiales: ${Dinero.formatear(resumen.tope)}\n'
-              'Ya usas ${Dinero.formatear(resumen.materiales)} en el lienzo.',
+              context.textos.maquetaTopeMateriales(Dinero.formatear(resumen.tope), Dinero.formatear(resumen.materiales)),
               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: ColoresEventa.primario, height: 1.5),
             ),
           )
@@ -98,7 +98,7 @@ class _PanelPresupuestoState extends State<PanelPresupuesto> {
                   widget.controlador.fijarPresupuesto(presupuesto: resumen.presupuesto, envio: resumen.envio);
                   Navigator.pop(context);
                 },
-          child: const Text('Guardar presupuesto'),
+          child: Text(context.textos.maquetaGuardarPresupuesto),
         ),
       ]),
     );
@@ -118,7 +118,7 @@ class DialogoGuardar extends StatefulWidget {
 }
 
 class _DialogoGuardarState extends State<DialogoGuardar> {
-  late final _nombre = TextEditingController(text: 'Maqueta ${widget.controlador.plantillas.length + 1}');
+  late final _nombre = TextEditingController(text: context.textos.maquetaNombrePorDefecto('${widget.controlador.plantillas.length + 1}'));
 
   @override
   void dispose() {
@@ -131,7 +131,7 @@ class _DialogoGuardarState extends State<DialogoGuardar> {
     final r = widget.controlador.resumen;
     final valido = _nombre.text.trim().isNotEmpty;
     return AlertDialog(
-      title: const Text('Guardar plantilla'),
+      title: Text(context.textos.maquetaGuardarPlantilla),
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         TextField(
           key: const ValueKey('maqueta-nombre-plantilla'),
@@ -139,26 +139,26 @@ class _DialogoGuardarState extends State<DialogoGuardar> {
           autofocus: true,
           textCapitalization: TextCapitalization.sentences,
           maxLength: maxNombrePlantilla,
-          decoration: const InputDecoration(labelText: 'Nombre'),
+          decoration: InputDecoration(labelText: context.textos.maquetaNombre),
           onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: 14),
-        _fila('Materiales (${widget.controlador.elementos.length})', r.materiales),
-        _fila('Envío y montaje', r.envio),
-        _fila('Total todo incluido', r.total, fuerte: true),
+        _fila(context.textos.maquetaMateriales('${widget.controlador.elementos.length}'), r.materiales),
+        _fila(context.textos.maquetaEnvioMontaje, r.envio),
+        _fila(context.textos.maquetaTotalIncluido, r.total, fuerte: true),
         const SizedBox(height: 8),
         Text(
             widget.sincronizada
-                ? 'Se guarda en tu cuenta: la reutilizas en otras maquetas, en el teléfono y en la computadora.'
-                : 'Se guarda solo en este teléfono, para reutilizarla en otras maquetas.',
+                ? context.textos.maquetaGuardaCuenta
+                : context.textos.maquetaGuardaTelefono,
             style: TextStyle(fontSize: 12, color: context.colorTexto.withValues(alpha: .7))),
       ]),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.textos.botonCancelar)),
         FilledButton(
           key: const ValueKey('maqueta-confirmar-guardar'),
           onPressed: valido ? () => Navigator.pop(context, nombrePlantillaValido(_nombre.text)) : null,
-          child: const Text('Guardar'),
+          child: Text(context.textos.botonGuardar),
         ),
       ],
     );

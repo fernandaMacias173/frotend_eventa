@@ -2,6 +2,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../../core/textos_app.dart';
 import '../../../core/escritorio.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/utilidades/dinero.dart';
@@ -39,11 +40,9 @@ class Lienzo extends StatefulWidget {
 /// manijas giran y cambian el tamaño); en el teléfono, con los dedos.
 String textoAyudaLienzo(BuildContext context) {
   if (!ModoWeb.presente(context)) {
-    return 'Toca un artículo de abajo para colocarlo. Arrástralo con un dedo; con dos dedos cambias su tamaño y lo giras.';
+    return context.textos.maquetaAyudaTelefono;
   }
-  final donde = Escritorio.activo(context) ? 'de la derecha' : 'de abajo';
-  return 'Haz clic en un artículo $donde para colocarlo y arrástralo con el mouse. '
-      'Al seleccionarlo, usa las manijas para girarlo o cambiar su tamaño.';
+  return Escritorio.activo(context) ? context.textos.maquetaAyudaWebDerecha : context.textos.maquetaAyudaWebAbajo;
 }
 
 class _LienzoState extends State<Lienzo> {
@@ -115,7 +114,7 @@ class _LienzoState extends State<Lienzo> {
               child: _Chip(
                 key: const ValueKey('subir-foto'),
                 icono: Icons.photo_camera_outlined,
-                texto: c.fotoFondo == null ? 'Subir Foto' : 'Cambiar Foto',
+                texto: c.fotoFondo == null ? context.textos.maquetaSubirFoto : context.textos.maquetaCambiarFoto,
                 alTocar: widget.alSubirFoto,
               ),
             ),
@@ -136,14 +135,14 @@ class _LienzoState extends State<Lienzo> {
                   _BotonRedondo(
                     key: const ValueKey('duplicar'),
                     icono: Icons.copy_rounded,
-                    etiqueta: 'Duplicar',
+                    etiqueta: context.textos.maquetaDuplicar,
                     alTocar: widget.alDuplicar,
                   ),
                   const SizedBox(width: 8),
                   _BotonRedondo(
                     key: const ValueKey('eliminar'),
                     icono: Icons.delete_outline,
-                    etiqueta: 'Eliminar',
+                    etiqueta: context.textos.botonEliminar,
                     alTocar: c.eliminarSeleccionado,
                     peligro: true,
                   ),

@@ -5266,6 +5266,959 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Usa el cupo diario de producción'**
   String get capacidadProduccion;
+
+  /// No description provided for @maquetaNoAbreGuardado.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron abrir tus recortes, piezas y plantillas. Revisa tu conexión.'**
+  String get maquetaNoAbreGuardado;
+
+  /// No description provided for @maquetaNoAbreCamara.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir la cámara. Revisa los permisos de la app.'**
+  String get maquetaNoAbreCamara;
+
+  /// No description provided for @maquetaNoAbreGaleria.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir la galería. Revisa los permisos de la app.'**
+  String get maquetaNoAbreGaleria;
+
+  /// No description provided for @maquetaElegirGaleria.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir de la galería'**
+  String get maquetaElegirGaleria;
+
+  /// No description provided for @maquetaTomarFoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar una foto'**
+  String get maquetaTomarFoto;
+
+  /// No description provided for @maquetaDelCatalogo.
+  ///
+  /// In es, this message translates to:
+  /// **'Del Catálogo'**
+  String get maquetaDelCatalogo;
+
+  /// No description provided for @maquetaFondosSubidos.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotos de espacios que ya subiste'**
+  String get maquetaFondosSubidos;
+
+  /// No description provided for @maquetaFotoGuardada.
+  ///
+  /// In es, this message translates to:
+  /// **'1 foto guardada'**
+  String get maquetaFotoGuardada;
+
+  /// No description provided for @maquetaFotosGuardadas.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad} fotos guardadas'**
+  String maquetaFotosGuardadas(String cantidad);
+
+  /// No description provided for @maquetaPatioEjemplo.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar el patio de ejemplo'**
+  String get maquetaPatioEjemplo;
+
+  /// No description provided for @maquetaNoGuardaFondo.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar la foto del espacio para otras maquetas.'**
+  String get maquetaNoGuardaFondo;
+
+  /// No description provided for @maquetaNoGuardaRecorte.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el recorte.'**
+  String get maquetaNoGuardaRecorte;
+
+  /// No description provided for @maquetaRecorteGuardado.
+  ///
+  /// In es, this message translates to:
+  /// **'Recorte guardado para {articulo}.'**
+  String maquetaRecorteGuardado(String articulo);
+
+  /// No description provided for @maquetaRecortarCatalogo.
+  ///
+  /// In es, this message translates to:
+  /// **'Recortar la foto del catálogo'**
+  String get maquetaRecortarCatalogo;
+
+  /// No description provided for @maquetaQuitaFondoBorrador.
+  ///
+  /// In es, this message translates to:
+  /// **'Quita el fondo con el borrador'**
+  String get maquetaQuitaFondoBorrador;
+
+  /// No description provided for @maquetaRecortarGaleria.
+  ///
+  /// In es, this message translates to:
+  /// **'Recortar una foto de la galería'**
+  String get maquetaRecortarGaleria;
+
+  /// No description provided for @maquetaFotoYRecortar.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar una foto y recortarla'**
+  String get maquetaFotoYRecortar;
+
+  /// No description provided for @maquetaQuitarRecorte.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar el recorte'**
+  String get maquetaQuitarRecorte;
+
+  /// No description provided for @maquetaVuelveFoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Vuelve a la foto o al dibujo'**
+  String get maquetaVuelveFoto;
+
+  /// No description provided for @maquetaNoQuitaRecorte.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo quitar el recorte.'**
+  String get maquetaNoQuitaRecorte;
+
+  /// No description provided for @maquetaEditarPieza.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar precio y nombre'**
+  String get maquetaEditarPieza;
+
+  /// No description provided for @maquetaPiezaNuevaDe.
+  ///
+  /// In es, this message translates to:
+  /// **'pieza nueva: {categoria}'**
+  String maquetaPiezaNuevaDe(String categoria);
+
+  /// No description provided for @maquetaConTope.
+  ///
+  /// In es, this message translates to:
+  /// **', tope {tope}'**
+  String maquetaConTope(String tope);
+
+  /// No description provided for @maquetaBasadaEn.
+  ///
+  /// In es, this message translates to:
+  /// **'basada en {articulo}'**
+  String maquetaBasadaEn(String articulo);
+
+  /// No description provided for @maquetaBorrarPieza.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar pieza'**
+  String get maquetaBorrarPieza;
+
+  /// No description provided for @maquetaBorrarPiezaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Se quita de este teléfono y del lienzo'**
+  String get maquetaBorrarPiezaDetalle;
+
+  /// No description provided for @maquetaBorrarPregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Borrar \"{nombre}\"?'**
+  String maquetaBorrarPregunta(String nombre);
+
+  /// No description provided for @maquetaBorrarPiezaAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borra de este teléfono y sus unidades salen del lienzo. Tu catálogo no cambia.'**
+  String get maquetaBorrarPiezaAviso;
+
+  /// No description provided for @maquetaBorrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar'**
+  String get maquetaBorrar;
+
+  /// No description provided for @maquetaNoGuardaPieza.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar la pieza.'**
+  String get maquetaNoGuardaPieza;
+
+  /// No description provided for @maquetaNoBorraPieza.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo borrar la pieza.'**
+  String get maquetaNoBorraPieza;
+
+  /// No description provided for @maquetaNuevaPieza.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva pieza'**
+  String get maquetaNuevaPieza;
+
+  /// No description provided for @maquetaPiezaGuardada.
+  ///
+  /// In es, this message translates to:
+  /// **'Pieza guardada en Mis piezas: {nombre}, {precio}.'**
+  String maquetaPiezaGuardada(String nombre, String precio);
+
+  /// No description provided for @maquetaTusArticulos.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus artículos con sus fotos y recortes'**
+  String get maquetaTusArticulos;
+
+  /// No description provided for @maquetaNuevaPiezaPrecio.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva pieza con tu precio para la cotización'**
+  String get maquetaNuevaPiezaPrecio;
+
+  /// No description provided for @maquetaNoGuardaPlantillas.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron guardar las plantillas.'**
+  String get maquetaNoGuardaPlantillas;
+
+  /// No description provided for @maquetaAgregaAntesGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega al menos un artículo antes de guardar.'**
+  String get maquetaAgregaAntesGuardar;
+
+  /// No description provided for @maquetaPlantillaGuardada.
+  ///
+  /// In es, this message translates to:
+  /// **'Plantilla guardada: {nombre}. La encuentras en Mis plantillas.'**
+  String maquetaPlantillaGuardada(String nombre);
+
+  /// No description provided for @maquetaOmitidoUno.
+  ///
+  /// In es, this message translates to:
+  /// **'Se omitieron 1 artículo de \"{plantilla}\": ya no están en el catálogo o no hay unidades ese día.'**
+  String maquetaOmitidoUno(String plantilla);
+
+  /// No description provided for @maquetaOmitidos.
+  ///
+  /// In es, this message translates to:
+  /// **'Se omitieron {cantidad} artículos de \"{plantilla}\": ya no están en el catálogo o no hay unidades ese día.'**
+  String maquetaOmitidos(String cantidad, String plantilla);
+
+  /// No description provided for @maquetaBorraEnWeb.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borra en el teléfono y en la web.'**
+  String get maquetaBorraEnWeb;
+
+  /// No description provided for @maquetaBorraSoloTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borra solo de este teléfono.'**
+  String get maquetaBorraSoloTelefono;
+
+  /// No description provided for @maquetaAgregaAntesExportar.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega artículos al lienzo antes de exportar.'**
+  String get maquetaAgregaAntesExportar;
+
+  /// No description provided for @maquetaNoGeneraImagen.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo generar la imagen. Inténtalo de nuevo.'**
+  String get maquetaNoGeneraImagen;
+
+  /// No description provided for @maquetaAgregaAntesCotizar.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega artículos al lienzo para armar la cotización.'**
+  String get maquetaAgregaAntesCotizar;
+
+  /// No description provided for @maquetaVaciarPregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Vaciar el lienzo?'**
+  String get maquetaVaciarPregunta;
+
+  /// No description provided for @maquetaVaciarDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Se quitan todos los artículos colocados. Tus plantillas y recortes se conservan.'**
+  String get maquetaVaciarDetalle;
+
+  /// No description provided for @maquetaVaciar.
+  ///
+  /// In es, this message translates to:
+  /// **'Vaciar'**
+  String get maquetaVaciar;
+
+  /// No description provided for @maquetaModoRapidoActivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo rápido activo: volver a las fotos'**
+  String get maquetaModoRapidoActivo;
+
+  /// No description provided for @maquetaModoRapido.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo rápido: boceto solo con dibujos'**
+  String get maquetaModoRapido;
+
+  /// No description provided for @maquetaModoRapidoAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo rápido: todo se dibuja sin fotos.'**
+  String get maquetaModoRapidoAviso;
+
+  /// No description provided for @maquetaFotosAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'Se muestran tus recortes y fotos.'**
+  String get maquetaFotosAviso;
+
+  /// No description provided for @maquetaPresupuestoCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Presupuesto del cliente'**
+  String get maquetaPresupuestoCliente;
+
+  /// No description provided for @maquetaVaciarLienzo.
+  ///
+  /// In es, this message translates to:
+  /// **'Vaciar el lienzo'**
+  String get maquetaVaciarLienzo;
+
+  /// No description provided for @maquetaAgotado.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock agotado: no puedes añadir más unidades de {nombre} (máximo disponible: {maximo}).'**
+  String maquetaAgotado(String nombre, String maximo);
+
+  /// No description provided for @maquetaProduccionLlena.
+  ///
+  /// In es, this message translates to:
+  /// **'Límite de producción alcanzado ese día: ya hay {pedidos} de {limite} pedidos.'**
+  String maquetaProduccionLlena(String pedidos, String limite);
+
+  /// No description provided for @maquetaNombrePiezaVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre de la pieza.'**
+  String get maquetaNombrePiezaVacio;
+
+  /// No description provided for @maquetaNombrePiezaLargo.
+  ///
+  /// In es, this message translates to:
+  /// **'El nombre admite hasta {maximo} caracteres.'**
+  String maquetaNombrePiezaLargo(String maximo);
+
+  /// No description provided for @maquetaCategoriaPieza.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la categoría de la pieza.'**
+  String get maquetaCategoriaPieza;
+
+  /// No description provided for @maquetaPrecioPieza.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el precio de la pieza (mayor que 0).'**
+  String get maquetaPrecioPieza;
+
+  /// No description provided for @maquetaTopePieza.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe una cantidad entera de 1 a {maximo}, o déjalo vacío.'**
+  String maquetaTopePieza(String maximo);
+
+  /// No description provided for @maquetaTodas.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas'**
+  String get maquetaTodas;
+
+  /// No description provided for @maquetaMisPiezas.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis piezas'**
+  String get maquetaMisPiezas;
+
+  /// No description provided for @maquetaArticulos.
+  ///
+  /// In es, this message translates to:
+  /// **'Artículos'**
+  String get maquetaArticulos;
+
+  /// No description provided for @maquetaGuardarPlantilla.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar plantilla'**
+  String get maquetaGuardarPlantilla;
+
+  /// No description provided for @maquetaExportarWhatsapp.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar WhatsApp'**
+  String get maquetaExportarWhatsapp;
+
+  /// No description provided for @maquetaAnadirCotizacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir a Cotización'**
+  String get maquetaAnadirCotizacion;
+
+  /// No description provided for @maquetaDiaLlenoDe.
+  ///
+  /// In es, this message translates to:
+  /// **'{articulo}, día lleno'**
+  String maquetaDiaLlenoDe(String articulo);
+
+  /// No description provided for @maquetaAgotadoDe.
+  ///
+  /// In es, this message translates to:
+  /// **'{articulo}, agotado'**
+  String maquetaAgotadoDe(String articulo);
+
+  /// No description provided for @maquetaColocar.
+  ///
+  /// In es, this message translates to:
+  /// **'Colocar {articulo}, {precio}'**
+  String maquetaColocar(String articulo, String precio);
+
+  /// No description provided for @maquetaQuedan.
+  ///
+  /// In es, this message translates to:
+  /// **', quedan {cantidad}'**
+  String maquetaQuedan(String cantidad);
+
+  /// No description provided for @maquetaPrecioPropio.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio propio'**
+  String get maquetaPrecioPropio;
+
+  /// No description provided for @maquetaConRecorte.
+  ///
+  /// In es, this message translates to:
+  /// **'Con recorte'**
+  String get maquetaConRecorte;
+
+  /// No description provided for @maquetaDiaLleno.
+  ///
+  /// In es, this message translates to:
+  /// **'Día lleno'**
+  String get maquetaDiaLleno;
+
+  /// No description provided for @maquetaAgotadoEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Agotado'**
+  String get maquetaAgotadoEtiqueta;
+
+  /// No description provided for @maquetaDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'Disp: {cantidad}'**
+  String maquetaDisponible(String cantidad);
+
+  /// No description provided for @maquetaAgregarAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar: del catálogo, de la galería o con la cámara'**
+  String get maquetaAgregarAyuda;
+
+  /// No description provided for @maquetaAgregar.
+  ///
+  /// In es, this message translates to:
+  /// **'+ Agregar'**
+  String get maquetaAgregar;
+
+  /// No description provided for @maquetaSinArticulos.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay artículos activos aquí. Créalos en la pestaña Catálogo y aparecerán en la maqueta.'**
+  String get maquetaSinArticulos;
+
+  /// No description provided for @maquetaElegirArticulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el artículo del Inventario.'**
+  String get maquetaElegirArticulo;
+
+  /// No description provided for @maquetaGuardarPieza.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar pieza'**
+  String get maquetaGuardarPieza;
+
+  /// No description provided for @maquetaEditarPiezaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar pieza'**
+  String get maquetaEditarPiezaTitulo;
+
+  /// No description provided for @maquetaPiezaNueva.
+  ///
+  /// In es, this message translates to:
+  /// **'Pieza nueva'**
+  String get maquetaPiezaNueva;
+
+  /// No description provided for @maquetaBasarArticulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Basar en artículo'**
+  String get maquetaBasarArticulo;
+
+  /// No description provided for @maquetaPiezaNuevaAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Para un producto que aún no está en tu Inventario. No descuenta stock.'**
+  String get maquetaPiezaNuevaAyuda;
+
+  /// No description provided for @maquetaBasadaAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa las unidades disponibles de ese artículo. Su precio en el catálogo no cambia.'**
+  String get maquetaBasadaAyuda;
+
+  /// No description provided for @maquetaCategoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get maquetaCategoria;
+
+  /// No description provided for @maquetaArticuloInventario.
+  ///
+  /// In es, this message translates to:
+  /// **'Artículo del Inventario'**
+  String get maquetaArticuloInventario;
+
+  /// No description provided for @maquetaNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get maquetaNombre;
+
+  /// No description provided for @maquetaNombreOpcional.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre (opcional)'**
+  String get maquetaNombreOpcional;
+
+  /// No description provided for @maquetaEjemploNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: Empanadas'**
+  String get maquetaEjemploNombre;
+
+  /// No description provided for @maquetaPrecioCotizacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio para la cotización'**
+  String get maquetaPrecioCotizacion;
+
+  /// No description provided for @maquetaBorrarPrecio.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar el precio'**
+  String get maquetaBorrarPrecio;
+
+  /// No description provided for @maquetaTope.
+  ///
+  /// In es, this message translates to:
+  /// **'Cantidad disponible / Tope (opcional)'**
+  String get maquetaTope;
+
+  /// No description provided for @maquetaTopeVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Vacío = sin límite'**
+  String get maquetaTopeVacio;
+
+  /// No description provided for @maquetaTopeAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: 50. Al llegar a esa cantidad se muestra \"Agotado\".'**
+  String get maquetaTopeAyuda;
+
+  /// No description provided for @maquetaUsarPrecioCatalogo.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar el precio del catálogo ({precio})'**
+  String maquetaUsarPrecioCatalogo(String precio);
+
+  /// No description provided for @maquetaPresupuestoVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el presupuesto total del cliente.'**
+  String get maquetaPresupuestoVacio;
+
+  /// No description provided for @maquetaEnvioVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el costo de envío y montaje (puede ser 0).'**
+  String get maquetaEnvioVacio;
+
+  /// No description provided for @maquetaEnvioMayor.
+  ///
+  /// In es, this message translates to:
+  /// **'El envío y montaje debe ser menor que el presupuesto.'**
+  String get maquetaEnvioMayor;
+
+  /// No description provided for @maquetaPresupuestoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Reserva primero el envío y el montaje; lo que queda es tu tope para materiales.'**
+  String get maquetaPresupuestoAyuda;
+
+  /// No description provided for @maquetaPresupuestoTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Presupuesto total del cliente'**
+  String get maquetaPresupuestoTotal;
+
+  /// No description provided for @maquetaEnvioCampo.
+  ///
+  /// In es, this message translates to:
+  /// **'Envío / transporte y mano de obra / montaje'**
+  String get maquetaEnvioCampo;
+
+  /// No description provided for @maquetaTopeMateriales.
+  ///
+  /// In es, this message translates to:
+  /// **'Tope disponible para materiales: {tope}\nYa usas {materiales} en el lienzo.'**
+  String maquetaTopeMateriales(String tope, String materiales);
+
+  /// No description provided for @maquetaGuardarPresupuesto.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar presupuesto'**
+  String get maquetaGuardarPresupuesto;
+
+  /// Nombre sugerido de una plantilla nueva; el dueño puede cambiarlo.
+  ///
+  /// In es, this message translates to:
+  /// **'Maqueta {numero}'**
+  String maquetaNombrePorDefecto(String numero);
+
+  /// No description provided for @maquetaMateriales.
+  ///
+  /// In es, this message translates to:
+  /// **'Materiales ({cantidad})'**
+  String maquetaMateriales(String cantidad);
+
+  /// No description provided for @maquetaEnvioMontaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Envío y montaje'**
+  String get maquetaEnvioMontaje;
+
+  /// No description provided for @maquetaTotalIncluido.
+  ///
+  /// In es, this message translates to:
+  /// **'Total todo incluido'**
+  String get maquetaTotalIncluido;
+
+  /// No description provided for @maquetaGuardaCuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Se guarda en tu cuenta: la reutilizas en otras maquetas, en el teléfono y en la computadora.'**
+  String get maquetaGuardaCuenta;
+
+  /// No description provided for @maquetaGuardaTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'Se guarda solo en este teléfono, para reutilizarla en otras maquetas.'**
+  String get maquetaGuardaTelefono;
+
+  /// No description provided for @recorteNoAbre.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir la imagen. Revisa tu conexión o prueba con otra foto.'**
+  String get recorteNoAbre;
+
+  /// No description provided for @recorteFondoQuitado.
+  ///
+  /// In es, this message translates to:
+  /// **'Fondo quitado. Si quedó algo, sube la tolerancia o retoca con el borrador.'**
+  String get recorteFondoQuitado;
+
+  /// No description provided for @recorteSinFondoLiso.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontré un fondo liso en esta foto. Usa el borrador manual.'**
+  String get recorteSinFondoLiso;
+
+  /// No description provided for @recorteNoQuitaFondo.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo quitar el fondo. Usa el borrador manual.'**
+  String get recorteNoQuitaFondo;
+
+  /// No description provided for @recorteNadaVisible.
+  ///
+  /// In es, this message translates to:
+  /// **'No quedó nada visible. Toca Restablecer o usa Restaurar.'**
+  String get recorteNadaVisible;
+
+  /// No description provided for @recorteNoGuarda.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar la imagen. Inténtalo de nuevo.'**
+  String get recorteNoGuarda;
+
+  /// No description provided for @recorteTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Recortar: {titulo}'**
+  String recorteTitulo(String titulo);
+
+  /// No description provided for @recorteRestablecer.
+  ///
+  /// In es, this message translates to:
+  /// **'Restablecer'**
+  String get recorteRestablecer;
+
+  /// No description provided for @recorteGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar recorte'**
+  String get recorteGuardar;
+
+  /// No description provided for @recorteQuitarFondo.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar fondo automático'**
+  String get recorteQuitarFondo;
+
+  /// No description provided for @recorteTolerancia.
+  ///
+  /// In es, this message translates to:
+  /// **'Tolerancia'**
+  String get recorteTolerancia;
+
+  /// No description provided for @recorteBorrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar'**
+  String get recorteBorrar;
+
+  /// No description provided for @recorteRestaurar.
+  ///
+  /// In es, this message translates to:
+  /// **'Restaurar'**
+  String get recorteRestaurar;
+
+  /// No description provided for @recorteDeshacer.
+  ///
+  /// In es, this message translates to:
+  /// **'Deshacer el último trazo'**
+  String get recorteDeshacer;
+
+  /// No description provided for @recortePincel.
+  ///
+  /// In es, this message translates to:
+  /// **'Pincel'**
+  String get recortePincel;
+
+  /// No description provided for @recorteAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Pasa el dedo sobre lo que sobra. Con Restaurar recuperas lo que borraste de más.'**
+  String get recorteAyuda;
+
+  /// No description provided for @maquetaHojaCatalogoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus artículos, piezas y fotos ya subidas. Con las tijeras recortas la foto del catálogo.'**
+  String get maquetaHojaCatalogoAyuda;
+
+  /// No description provided for @maquetaHojaCatalogoVacia.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no tienes artículos activos. Créalos en la pestaña Catálogo.'**
+  String get maquetaHojaCatalogoVacia;
+
+  /// No description provided for @maquetaFondosGuardados.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotos de espacios guardadas'**
+  String get maquetaFondosGuardados;
+
+  /// No description provided for @maquetaFondosVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay fotos de espacios. Las que subas desde la galería o la cámara se guardan aquí, solo en este teléfono.'**
+  String get maquetaFondosVacio;
+
+  /// No description provided for @maquetaEnvioCubreTodo.
+  ///
+  /// In es, this message translates to:
+  /// **'El envío ya cubre todo el presupuesto'**
+  String get maquetaEnvioCubreTodo;
+
+  /// No description provided for @maquetaTePasas.
+  ///
+  /// In es, this message translates to:
+  /// **'Te pasas por {monto}'**
+  String maquetaTePasas(String monto);
+
+  /// No description provided for @maquetaQuedanMonto.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedan {monto}'**
+  String maquetaQuedanMonto(String monto);
+
+  /// No description provided for @maquetaMedidorSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'Material {materiales} de {tope}. Total {total} de {presupuesto}. Toca para editar el presupuesto.'**
+  String maquetaMedidorSemantica(
+    String materiales,
+    String tope,
+    String total,
+    String presupuesto,
+  );
+
+  /// No description provided for @maquetaMaterial.
+  ///
+  /// In es, this message translates to:
+  /// **'Material: '**
+  String get maquetaMaterial;
+
+  /// No description provided for @maquetaEnvioMontajeMedidor.
+  ///
+  /// In es, this message translates to:
+  /// **'Envío/Montaje: {monto}'**
+  String maquetaEnvioMontajeMedidor(String monto);
+
+  /// No description provided for @maquetaTotalMayus.
+  ///
+  /// In es, this message translates to:
+  /// **'TOTAL: '**
+  String get maquetaTotalMayus;
+
+  /// No description provided for @maquetaAyudaTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca un artículo de abajo para colocarlo. Arrástralo con un dedo; con dos dedos cambias su tamaño y lo giras.'**
+  String get maquetaAyudaTelefono;
+
+  /// No description provided for @maquetaAyudaWebDerecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Haz clic en un artículo de la derecha para colocarlo y arrástralo con el mouse. Al seleccionarlo, usa las manijas para girarlo o cambiar su tamaño.'**
+  String get maquetaAyudaWebDerecha;
+
+  /// No description provided for @maquetaAyudaWebAbajo.
+  ///
+  /// In es, this message translates to:
+  /// **'Haz clic en un artículo de abajo para colocarlo y arrástralo con el mouse. Al seleccionarlo, usa las manijas para girarlo o cambiar su tamaño.'**
+  String get maquetaAyudaWebAbajo;
+
+  /// No description provided for @maquetaSubirFoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir Foto'**
+  String get maquetaSubirFoto;
+
+  /// No description provided for @maquetaCambiarFoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar Foto'**
+  String get maquetaCambiarFoto;
+
+  /// No description provided for @maquetaDuplicar.
+  ///
+  /// In es, this message translates to:
+  /// **'Duplicar'**
+  String get maquetaDuplicar;
+
+  /// No description provided for @maquetaSinPlantillas.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes plantillas. Arma una maqueta en \"Mi espacio\" y toca \"Guardar plantilla\" para reutilizarla con otros clientes.'**
+  String get maquetaSinPlantillas;
+
+  /// No description provided for @maquetaTotalPlantilla.
+  ///
+  /// In es, this message translates to:
+  /// **'Total: {monto}'**
+  String maquetaTotalPlantilla(String monto);
+
+  /// No description provided for @maquetaDesglosePlantilla.
+  ///
+  /// In es, this message translates to:
+  /// **'{materiales} en artículos + {envio} de envío y montaje'**
+  String maquetaDesglosePlantilla(String materiales, String envio);
+
+  /// No description provided for @maquetaFaltan.
+  ///
+  /// In es, this message translates to:
+  /// **'. {cantidad} ya no están en el catálogo.'**
+  String maquetaFaltan(String cantidad);
+
+  /// No description provided for @maquetaUsarPlantilla.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar plantilla'**
+  String get maquetaUsarPlantilla;
+
+  /// No description provided for @maquetaBorrarPlantilla.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar plantilla'**
+  String get maquetaBorrarPlantilla;
+
+  /// No description provided for @maquetaMiEspacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Mi espacio'**
+  String get maquetaMiEspacio;
+
+  /// No description provided for @maquetaMisPlantillas.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis plantillas ({cantidad})'**
+  String maquetaMisPlantillas(String cantidad);
+
+  /// No description provided for @maquetaSinFecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin fecha: se usa el stock total'**
+  String get maquetaSinFecha;
+
+  /// No description provided for @maquetaElegirFecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir la fecha del evento'**
+  String get maquetaElegirFecha;
+
+  /// No description provided for @maquetaProduccionDia.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese día ya hay {pedidos} de {limite} pedidos de producción.'**
+  String maquetaProduccionDia(String pedidos, String limite);
+
+  /// No description provided for @maquetaProduccionLlenaChip.
+  ///
+  /// In es, this message translates to:
+  /// **'Producción llena'**
+  String get maquetaProduccionLlenaChip;
+
+  /// No description provided for @maquetaRotar.
+  ///
+  /// In es, this message translates to:
+  /// **'Rotar'**
+  String get maquetaRotar;
+
+  /// No description provided for @maquetaCambiarTamano.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar tamaño'**
+  String get maquetaCambiarTamano;
 }
 
 class _TextosDelegate extends LocalizationsDelegate<Textos> {

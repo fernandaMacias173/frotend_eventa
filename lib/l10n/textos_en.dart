@@ -3024,4 +3024,587 @@ class TextosEn extends Textos {
 
   @override
   String get capacidadProduccion => 'Uses the daily production limit';
+
+  @override
+  String get maquetaNoAbreGuardado =>
+      'Couldn\'t open your cutouts, pieces and templates. Check your connection.';
+
+  @override
+  String get maquetaNoAbreCamara =>
+      'Couldn\'t open the camera. Check the app\'s permissions.';
+
+  @override
+  String get maquetaNoAbreGaleria =>
+      'Couldn\'t open the gallery. Check the app\'s permissions.';
+
+  @override
+  String get maquetaElegirGaleria => 'Choose from gallery';
+
+  @override
+  String get maquetaTomarFoto => 'Take a photo';
+
+  @override
+  String get maquetaDelCatalogo => 'From Catalog';
+
+  @override
+  String get maquetaFondosSubidos => 'Photos of spaces you already uploaded';
+
+  @override
+  String get maquetaFotoGuardada => '1 saved photo';
+
+  @override
+  String maquetaFotosGuardadas(String cantidad) {
+    return '$cantidad saved photos';
+  }
+
+  @override
+  String get maquetaPatioEjemplo => 'Use the sample patio';
+
+  @override
+  String get maquetaNoGuardaFondo =>
+      'Couldn\'t save the space photo for other mockups.';
+
+  @override
+  String get maquetaNoGuardaRecorte => 'Couldn\'t save the cutout.';
+
+  @override
+  String maquetaRecorteGuardado(String articulo) {
+    return 'Cutout saved for $articulo.';
+  }
+
+  @override
+  String get maquetaRecortarCatalogo => 'Cut out the catalog photo';
+
+  @override
+  String get maquetaQuitaFondoBorrador =>
+      'Remove the background with the eraser';
+
+  @override
+  String get maquetaRecortarGaleria => 'Cut out a photo from the gallery';
+
+  @override
+  String get maquetaFotoYRecortar => 'Take a photo and cut it out';
+
+  @override
+  String get maquetaQuitarRecorte => 'Remove the cutout';
+
+  @override
+  String get maquetaVuelveFoto => 'Goes back to the photo or drawing';
+
+  @override
+  String get maquetaNoQuitaRecorte => 'Couldn\'t remove the cutout.';
+
+  @override
+  String get maquetaEditarPieza => 'Edit price and name';
+
+  @override
+  String maquetaPiezaNuevaDe(String categoria) {
+    return 'new piece: $categoria';
+  }
+
+  @override
+  String maquetaConTope(String tope) {
+    return ', limit $tope';
+  }
+
+  @override
+  String maquetaBasadaEn(String articulo) {
+    return 'based on $articulo';
+  }
+
+  @override
+  String get maquetaBorrarPieza => 'Delete piece';
+
+  @override
+  String get maquetaBorrarPiezaDetalle =>
+      'Removed from this phone and the canvas';
+
+  @override
+  String maquetaBorrarPregunta(String nombre) {
+    return 'Delete \"$nombre\"?';
+  }
+
+  @override
+  String get maquetaBorrarPiezaAviso =>
+      'It\'s deleted from this phone and its units leave the canvas. Your catalog doesn\'t change.';
+
+  @override
+  String get maquetaBorrar => 'Delete';
+
+  @override
+  String get maquetaNoGuardaPieza => 'Couldn\'t save the piece.';
+
+  @override
+  String get maquetaNoBorraPieza => 'Couldn\'t delete the piece.';
+
+  @override
+  String get maquetaNuevaPieza => 'New piece';
+
+  @override
+  String maquetaPiezaGuardada(String nombre, String precio) {
+    return 'Piece saved in My pieces: $nombre, $precio.';
+  }
+
+  @override
+  String get maquetaTusArticulos => 'Your items with their photos and cutouts';
+
+  @override
+  String get maquetaNuevaPiezaPrecio =>
+      'New piece with your price for the quote';
+
+  @override
+  String get maquetaNoGuardaPlantillas => 'Couldn\'t save the templates.';
+
+  @override
+  String get maquetaAgregaAntesGuardar =>
+      'Add at least one item before saving.';
+
+  @override
+  String maquetaPlantillaGuardada(String nombre) {
+    return 'Template saved: $nombre. You\'ll find it in My templates.';
+  }
+
+  @override
+  String maquetaOmitidoUno(String plantilla) {
+    return '1 item from \"$plantilla\" was skipped: it\'s no longer in the catalog or has no units that day.';
+  }
+
+  @override
+  String maquetaOmitidos(String cantidad, String plantilla) {
+    return '$cantidad items from \"$plantilla\" were skipped: they\'re no longer in the catalog or have no units that day.';
+  }
+
+  @override
+  String get maquetaBorraEnWeb => 'It\'s deleted on the phone and on the web.';
+
+  @override
+  String get maquetaBorraSoloTelefono => 'It\'s deleted only from this phone.';
+
+  @override
+  String get maquetaAgregaAntesExportar =>
+      'Add items to the canvas before exporting.';
+
+  @override
+  String get maquetaNoGeneraImagen => 'Couldn\'t create the image. Try again.';
+
+  @override
+  String get maquetaAgregaAntesCotizar =>
+      'Add items to the canvas to build the quote.';
+
+  @override
+  String get maquetaVaciarPregunta => 'Clear the canvas?';
+
+  @override
+  String get maquetaVaciarDetalle =>
+      'All placed items are removed. Your templates and cutouts are kept.';
+
+  @override
+  String get maquetaVaciar => 'Clear';
+
+  @override
+  String get maquetaModoRapidoActivo => 'Quick mode on: back to photos';
+
+  @override
+  String get maquetaModoRapido => 'Quick mode: sketch with drawings only';
+
+  @override
+  String get maquetaModoRapidoAviso =>
+      'Quick mode: everything is drawn without photos.';
+
+  @override
+  String get maquetaFotosAviso => 'Your cutouts and photos are shown.';
+
+  @override
+  String get maquetaPresupuestoCliente => 'Client\'s budget';
+
+  @override
+  String get maquetaVaciarLienzo => 'Clear the canvas';
+
+  @override
+  String maquetaAgotado(String nombre, String maximo) {
+    return 'Out of stock: you can\'t add more units of $nombre (maximum available: $maximo).';
+  }
+
+  @override
+  String maquetaProduccionLlena(String pedidos, String limite) {
+    return 'Production limit reached that day: there are already $pedidos of $limite orders.';
+  }
+
+  @override
+  String get maquetaNombrePiezaVacio => 'Enter the name of the piece.';
+
+  @override
+  String maquetaNombrePiezaLargo(String maximo) {
+    return 'The name allows up to $maximo characters.';
+  }
+
+  @override
+  String get maquetaCategoriaPieza => 'Choose the category of the piece.';
+
+  @override
+  String get maquetaPrecioPieza =>
+      'Enter the price of the piece (greater than 0).';
+
+  @override
+  String maquetaTopePieza(String maximo) {
+    return 'Enter a whole number from 1 to $maximo, or leave it empty.';
+  }
+
+  @override
+  String get maquetaTodas => 'All';
+
+  @override
+  String get maquetaMisPiezas => 'My pieces';
+
+  @override
+  String get maquetaArticulos => 'Items';
+
+  @override
+  String get maquetaGuardarPlantilla => 'Save template';
+
+  @override
+  String get maquetaExportarWhatsapp => 'Export to WhatsApp';
+
+  @override
+  String get maquetaAnadirCotizacion => 'Add to Quote';
+
+  @override
+  String maquetaDiaLlenoDe(String articulo) {
+    return '$articulo, day full';
+  }
+
+  @override
+  String maquetaAgotadoDe(String articulo) {
+    return '$articulo, sold out';
+  }
+
+  @override
+  String maquetaColocar(String articulo, String precio) {
+    return 'Place $articulo, $precio';
+  }
+
+  @override
+  String maquetaQuedan(String cantidad) {
+    return ', $cantidad left';
+  }
+
+  @override
+  String get maquetaPrecioPropio => 'Own price';
+
+  @override
+  String get maquetaConRecorte => 'With cutout';
+
+  @override
+  String get maquetaDiaLleno => 'Day full';
+
+  @override
+  String get maquetaAgotadoEtiqueta => 'Sold out';
+
+  @override
+  String maquetaDisponible(String cantidad) {
+    return 'Avail: $cantidad';
+  }
+
+  @override
+  String get maquetaAgregarAyuda =>
+      'Add: from the catalog, the gallery or the camera';
+
+  @override
+  String get maquetaAgregar => '+ Add';
+
+  @override
+  String get maquetaSinArticulos =>
+      'There are no active items here. Create them in the Catalog tab and they\'ll appear in the mockup.';
+
+  @override
+  String get maquetaElegirArticulo => 'Choose the item from your Inventory.';
+
+  @override
+  String get maquetaGuardarPieza => 'Save piece';
+
+  @override
+  String get maquetaEditarPiezaTitulo => 'Edit piece';
+
+  @override
+  String get maquetaPiezaNueva => 'New piece';
+
+  @override
+  String get maquetaBasarArticulo => 'Base on an item';
+
+  @override
+  String get maquetaPiezaNuevaAyuda =>
+      'For a product that isn\'t in your Inventory yet. It doesn\'t use stock.';
+
+  @override
+  String get maquetaBasadaAyuda =>
+      'Uses that item\'s available units. Its catalog price doesn\'t change.';
+
+  @override
+  String get maquetaCategoria => 'Category';
+
+  @override
+  String get maquetaArticuloInventario => 'Inventory item';
+
+  @override
+  String get maquetaNombre => 'Name';
+
+  @override
+  String get maquetaNombreOpcional => 'Name (optional)';
+
+  @override
+  String get maquetaEjemploNombre => 'E.g.: Empanadas';
+
+  @override
+  String get maquetaPrecioCotizacion => 'Price for the quote';
+
+  @override
+  String get maquetaBorrarPrecio => 'Clear the price';
+
+  @override
+  String get maquetaTope => 'Available quantity / Limit (optional)';
+
+  @override
+  String get maquetaTopeVacio => 'Empty = no limit';
+
+  @override
+  String get maquetaTopeAyuda =>
+      'E.g.: 50. When it reaches that quantity it shows \"Sold out\".';
+
+  @override
+  String maquetaUsarPrecioCatalogo(String precio) {
+    return 'Use the catalog price ($precio)';
+  }
+
+  @override
+  String get maquetaPresupuestoVacio => 'Enter the client\'s total budget.';
+
+  @override
+  String get maquetaEnvioVacio =>
+      'Enter the delivery and setup cost (it can be 0).';
+
+  @override
+  String get maquetaEnvioMayor =>
+      'Delivery and setup must be less than the budget.';
+
+  @override
+  String get maquetaPresupuestoAyuda =>
+      'Set aside delivery and setup first; what\'s left is your limit for materials.';
+
+  @override
+  String get maquetaPresupuestoTotal => 'Client\'s total budget';
+
+  @override
+  String get maquetaEnvioCampo => 'Delivery / transport and labor / setup';
+
+  @override
+  String maquetaTopeMateriales(String tope, String materiales) {
+    return 'Available limit for materials: $tope\nYou already use $materiales on the canvas.';
+  }
+
+  @override
+  String get maquetaGuardarPresupuesto => 'Save budget';
+
+  @override
+  String maquetaNombrePorDefecto(String numero) {
+    return 'Mockup $numero';
+  }
+
+  @override
+  String maquetaMateriales(String cantidad) {
+    return 'Materials ($cantidad)';
+  }
+
+  @override
+  String get maquetaEnvioMontaje => 'Delivery and setup';
+
+  @override
+  String get maquetaTotalIncluido => 'All-inclusive total';
+
+  @override
+  String get maquetaGuardaCuenta =>
+      'It\'s saved to your account: reuse it in other mockups, on your phone and on your computer.';
+
+  @override
+  String get maquetaGuardaTelefono =>
+      'It\'s saved only on this phone, to reuse in other mockups.';
+
+  @override
+  String get recorteNoAbre =>
+      'Couldn\'t open the image. Check your connection or try another photo.';
+
+  @override
+  String get recorteFondoQuitado =>
+      'Background removed. If something is left, raise the tolerance or touch up with the eraser.';
+
+  @override
+  String get recorteSinFondoLiso =>
+      'No plain background was found in this photo. Use the manual eraser.';
+
+  @override
+  String get recorteNoQuitaFondo =>
+      'Couldn\'t remove the background. Use the manual eraser.';
+
+  @override
+  String get recorteNadaVisible =>
+      'Nothing visible is left. Tap Reset or use Restore.';
+
+  @override
+  String get recorteNoGuarda => 'Couldn\'t save the image. Try again.';
+
+  @override
+  String recorteTitulo(String titulo) {
+    return 'Cut out: $titulo';
+  }
+
+  @override
+  String get recorteRestablecer => 'Reset';
+
+  @override
+  String get recorteGuardar => 'Save cutout';
+
+  @override
+  String get recorteQuitarFondo => 'Remove background automatically';
+
+  @override
+  String get recorteTolerancia => 'Tolerance';
+
+  @override
+  String get recorteBorrar => 'Erase';
+
+  @override
+  String get recorteRestaurar => 'Restore';
+
+  @override
+  String get recorteDeshacer => 'Undo the last stroke';
+
+  @override
+  String get recortePincel => 'Brush';
+
+  @override
+  String get recorteAyuda =>
+      'Swipe over what\'s extra. With Restore you get back what you erased by mistake.';
+
+  @override
+  String get maquetaHojaCatalogoAyuda =>
+      'Your items, pieces and uploaded photos. Use the scissors to cut out the catalog photo.';
+
+  @override
+  String get maquetaHojaCatalogoVacia =>
+      'You don\'t have active items yet. Create them in the Catalog tab.';
+
+  @override
+  String get maquetaFondosGuardados => 'Saved space photos';
+
+  @override
+  String get maquetaFondosVacio =>
+      'There are no space photos yet. The ones you upload from the gallery or the camera are saved here, only on this phone.';
+
+  @override
+  String get maquetaEnvioCubreTodo =>
+      'Delivery already covers the whole budget';
+
+  @override
+  String maquetaTePasas(String monto) {
+    return 'You\'re over by $monto';
+  }
+
+  @override
+  String maquetaQuedanMonto(String monto) {
+    return '$monto left';
+  }
+
+  @override
+  String maquetaMedidorSemantica(
+    String materiales,
+    String tope,
+    String total,
+    String presupuesto,
+  ) {
+    return 'Materials $materiales of $tope. Total $total of $presupuesto. Tap to edit the budget.';
+  }
+
+  @override
+  String get maquetaMaterial => 'Materials: ';
+
+  @override
+  String maquetaEnvioMontajeMedidor(String monto) {
+    return 'Delivery/Setup: $monto';
+  }
+
+  @override
+  String get maquetaTotalMayus => 'TOTAL: ';
+
+  @override
+  String get maquetaAyudaTelefono =>
+      'Tap an item below to place it. Drag it with one finger; with two fingers you resize and rotate it.';
+
+  @override
+  String get maquetaAyudaWebDerecha =>
+      'Click an item on the right to place it and drag it with the mouse. When it is selected, use the handles to rotate or resize it.';
+
+  @override
+  String get maquetaAyudaWebAbajo =>
+      'Click an item below to place it and drag it with the mouse. When it is selected, use the handles to rotate or resize it.';
+
+  @override
+  String get maquetaSubirFoto => 'Upload Photo';
+
+  @override
+  String get maquetaCambiarFoto => 'Change Photo';
+
+  @override
+  String get maquetaDuplicar => 'Duplicate';
+
+  @override
+  String get maquetaSinPlantillas =>
+      'You don\'t have templates yet. Build a mockup in \"My space\" and tap \"Save template\" to reuse it with other clients.';
+
+  @override
+  String maquetaTotalPlantilla(String monto) {
+    return 'Total: $monto';
+  }
+
+  @override
+  String maquetaDesglosePlantilla(String materiales, String envio) {
+    return '$materiales in items + $envio for delivery and setup';
+  }
+
+  @override
+  String maquetaFaltan(String cantidad) {
+    return '. $cantidad are no longer in the catalog.';
+  }
+
+  @override
+  String get maquetaUsarPlantilla => 'Use template';
+
+  @override
+  String get maquetaBorrarPlantilla => 'Delete template';
+
+  @override
+  String get maquetaMiEspacio => 'My space';
+
+  @override
+  String maquetaMisPlantillas(String cantidad) {
+    return 'My templates ($cantidad)';
+  }
+
+  @override
+  String get maquetaSinFecha => 'No date: total stock is used';
+
+  @override
+  String get maquetaElegirFecha => 'Choose the event date';
+
+  @override
+  String maquetaProduccionDia(String pedidos, String limite) {
+    return 'That day there are already $pedidos of $limite production orders.';
+  }
+
+  @override
+  String get maquetaProduccionLlenaChip => 'Production full';
+
+  @override
+  String get maquetaRotar => 'Rotate';
+
+  @override
+  String get maquetaCambiarTamano => 'Resize';
 }

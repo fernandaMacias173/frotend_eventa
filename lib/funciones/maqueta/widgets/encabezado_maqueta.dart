@@ -2,6 +2,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../../core/textos_app.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
 import '../../../core/utilidades/fechas.dart';
@@ -54,8 +55,8 @@ class SelectorModo extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(color: ColoresEventa.secundario, borderRadius: BorderRadius.circular(13)),
       child: Row(children: [
-        opcion(ModoMaqueta.miEspacio, 'Mi espacio', 'maqueta-modo-espacio'),
-        opcion(ModoMaqueta.plantillas, 'Mis plantillas (${c.plantillas.length})', 'maqueta-modo-plantillas'),
+        opcion(ModoMaqueta.miEspacio, context.textos.maquetaMiEspacio, 'maqueta-modo-espacio'),
+        opcion(ModoMaqueta.plantillas, context.textos.maquetaMisPlantillas('${c.plantillas.length}'), 'maqueta-modo-plantillas'),
       ]),
     );
   }
@@ -79,24 +80,24 @@ class BarraFecha extends StatelessWidget {
           avatar: Icon(fecha == null ? Icons.event_busy_outlined : Icons.event_outlined, size: 18, color: ColoresEventa.primario),
           backgroundColor: fecha == null ? ColoresEventa.ambar : null,
           label: Text(
-            fecha == null ? 'Sin fecha: se usa el stock total' : Fechas.larga(fecha),
+            fecha == null ? context.textos.maquetaSinFecha : Fechas.larga(fecha),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 12.5, color: fecha == null ? ColoresEventa.primario : context.colorTexto),
           ),
-          tooltip: 'Elegir la fecha del evento',
+          tooltip: context.textos.maquetaElegirFecha,
           onPressed: alElegir,
         ),
       ),
       if (lleno) ...[
         const SizedBox(width: 6),
         Tooltip(
-          message: 'Ese día ya hay ${c.pedidosProduccion} de ${c.limiteProduccion} pedidos de producción.',
+          message: context.textos.maquetaProduccionDia('${c.pedidosProduccion}', '${c.limiteProduccion}'),
           child: Container(
             key: const ValueKey('maqueta-produccion-llena'),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(color: ColoresEventa.coral, borderRadius: BorderRadius.circular(8)),
-            child: const Text('Producción llena', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: ColoresEventa.primario)),
+            child: Text(context.textos.maquetaProduccionLlenaChip, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: ColoresEventa.primario)),
           ),
         ),
       ],

@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../../core/textos_app.dart';
+import '../../../l10n/textos.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/colores_contexto.dart';
 import '../../../logica/maqueta/fondo_liso.dart';
@@ -122,7 +124,7 @@ class _PantallaRecorteState extends State<PantallaRecorte> {
       _rgba = datos!.buffer.asUint8List();
       await _recomponer();
     } catch (_) {
-      if (mounted) setState(() => _error = 'No se pudo abrir la imagen. Revisa tu conexión o prueba con otra foto.');
+      if (mounted) setState(() => _error = _t.recorteNoAbre);
     }
   }
 
@@ -187,12 +189,12 @@ class _PantallaRecorteState extends State<PantallaRecorte> {
       if (!mounted) return;
       _base = r.encontrado ? r.mascara : null;
       _estadoAuto = r.encontrado
-          ? 'Fondo quitado. Si quedó algo, sube la tolerancia o retoca con el borrador.'
-          : 'No encontré un fondo liso en esta foto. Usa el borrador manual.';
+          ? _t.recorteFondoQuitado
+          : _t.recorteSinFondoLiso;
       await _recomponer();
     } catch (_) {
       if (mounted) setState(() => _ocupado = false);
-      _aviso('No se pudo quitar el fondo. Usa el borrador manual.');
+      _aviso(_t.recorteNoQuitaFondo);
     }
   }
 
@@ -208,16 +210,18 @@ class _PantallaRecorteState extends State<PantallaRecorte> {
       final recorte = recortarAlContenido(componerPremultiplicado(_rgba!, _mascara()), _ancho, _alto);
       if (recorte == null) {
         setState(() => _ocupado = false);
-        _aviso('No quedó nada visible. Toca Restablecer o usa Restaurar.');
+        _aviso(_t.recorteNadaVisible);
         return;
       }
       final png = await _codificarPng(recorte.rgba, recorte.ancho, recorte.alto);
       if (mounted) Navigator.pop(context, ResultadoRecorte(png, recorte.ancho / recorte.alto));
     } catch (_) {
       if (mounted) setState(() => _ocupado = false);
-      _aviso('No se pudo guardar la imagen. Inténtalo de nuevo.');
+      _aviso(_t.recorteNoGuarda);
     }
   }
+
+  Textos get _t => context.textos;
 
   void _aviso(String texto) => ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
@@ -228,9 +232,9 @@ class _PantallaRecorteState extends State<PantallaRecorte> {
     final cargada = _vista != null;
     return Scaffold(
       appBar: AppBar(
-        title: Text('Recortar: ${widget.titulo}', maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(context.textos.recorteTitulo(widget.titulo), maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
-          TextButton(key: const ValueKey('recorte-restablecer'), onPressed: cargada ? _restablecer : null, child: const Text('Restablecer')),
+          TextButton(key: const ValueKey('recorte-restablecer'), onPressed: cargada ? _restablecer : null, child: Text(context.textos.recorteRestablecer)),
         ],
       ),
       body: SafeArea(
@@ -261,7 +265,7 @@ class _PantallaRecorteState extends State<PantallaRecorte> {
                   child: OutlinedButton(
                     key: const ValueKey('recorte-cancelar'),
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Cancelar'),
+                    child: Text(context.textos.botonCancelar),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -269,7 +273,7 @@ class _PantallaRecorteState extends State<PantallaRecorte> {
                   child: FilledButton(
                     key: const ValueKey('recorte-listo'),
                     onPressed: cargada && !_ocupado ? _listo : null,
-                    child: const Text('Guardar recorte'),
+                    child: Text(context.textos.recorteGuardar),
                   ),
                 ),
               ]),
@@ -340,7 +344,7 @@ class _PantallaRecorteState extends State<PantallaRecorte> {
           key: const ValueKey('recorte-automatico'),
           onPressed: cargada && !_ocupado ? _automatico : null,
           icon: const Icon(Icons.auto_fix_high),
-          label: const Text('Quitar fondo automático'),
+          label: Text(context.textos.recorteQuitarFondo),
         ),
         if (_estadoAuto != null)
           Padding(
@@ -351,7 +355,7 @@ class _PantallaRecorteState extends State<PantallaRecorte> {
           ),
         if (_base != null)
           Row(children: [
-            const Text('Tolerancia', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            Text(context.textos.recorteTolerancia, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             Expanded(
               child: Slider(
                 key: const ValueKey('recorte-tolerancia'),
@@ -373,9 +377,12 @@ class _PantallaRecorteState extends State<PantallaRecorte> {
           Expanded(
             child: SegmentedButton<bool>(
               showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(value: false, icon: Icon(Icons.auto_fix_normal, size: 18), label: Text('Borrar')),
-                ButtonSegment(value: true, icon: Icon(Icons.brush_outlined, size: 18), label: Text('Restaurar', key: ValueKey('recorte-modo-restaurar'))),
+              segments: [
+                ButtonSegment(value: false, icon: const Icon(Icons.auto_fix_normal, size: 18), label: Text(context.textos.recorteBorrar)),
+                ButtonSegment(
+                    value: true,
+                    icon: const Icon(Icons.brush_outlined, size: 18),
+                    label: Text(context.textos.recorteRestaurar, key: const ValueKey('recorte-modo-restaurar'))),
               ],
               selected: {_restaurar},
               onSelectionChanged: (s) => setState(() => _restaurar = s.first),
@@ -384,13 +391,13 @@ class _PantallaRecorteState extends State<PantallaRecorte> {
           const SizedBox(width: 8),
           IconButton.outlined(
             key: const ValueKey('recorte-deshacer-trazo'),
-            tooltip: 'Deshacer el último trazo',
+            tooltip: context.textos.recorteDeshacer,
             onPressed: _trazos.isEmpty ? null : _deshacer,
             icon: const Icon(Icons.undo),
           ),
         ]),
         Row(children: [
-          const Text('Pincel', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          Text(context.textos.recortePincel, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           Expanded(
             child: Slider(
               value: _pincel,
@@ -401,7 +408,7 @@ class _PantallaRecorteState extends State<PantallaRecorte> {
             ),
           ),
         ]),
-        Text('Pasa el dedo sobre lo que sobra. Con Restaurar recuperas lo que borraste de más.',
+        Text(context.textos.recorteAyuda,
             style: TextStyle(fontSize: 12, color: context.colorTexto.withValues(alpha: .7), height: 1.35)),
       ];
 }
