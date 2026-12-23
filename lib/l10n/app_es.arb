@@ -921,5 +921,209 @@
   "eligeElCliente": "Elige el cliente",
   "buscarNombreTelefono": "Buscar por nombre o teléfono",
   "crearClienteNuevo": "Crear cliente nuevo",
-  "sinClientesCoinciden": "No hay clientes que coincidan."
+  "sinClientesCoinciden": "No hay clientes que coincidan.",
+  "categoriaNormal": "Normal",
+  "categoriaRecurrente": "Recurrente",
+  "categoriaVip": "VIP",
+  "filtroVip": "VIP",
+  "filtroRecurrentes": "Recurrentes",
+  "filtroNormales": "Normales",
+  "eliminarClientePregunta": "¿Eliminar cliente?",
+  "eliminarClienteDetalle": "Se eliminarán los datos de \"{cliente}\".",
+  "@eliminarClienteDetalle": {
+    "placeholders": { "cliente": { "type": "String" } }
+  },
+  "eliminadoDispositivo": "Eliminado en el dispositivo. Se sincronizará al volver la conexión.",
+  "guardadoDispositivo": "Guardado en el dispositivo. Se sincronizará al volver la conexión.",
+  "clienteEliminado": "Cliente eliminado.",
+  "noAbreWhatsappCorto": "No se pudo abrir WhatsApp.",
+  "noAbreTelefono": "No se pudo abrir el teléfono.",
+  "limpiarBusqueda": "Limpiar búsqueda",
+  "sinClientes": "Aún no tienes clientes. Toca \"Nuevo\" para registrar el primero.",
+  "sinClientesFiltro": "Ningún cliente coincide con la búsqueda o el filtro.",
+  "accionCotizar": "Cotizar",
+  "whatsappA": "WhatsApp a {cliente}",
+  "@whatsappA": {
+    "placeholders": { "cliente": { "type": "String" } }
+  },
+  "llamarA": "Llamar a {cliente}",
+  "@llamarA": {
+    "placeholders": { "cliente": { "type": "String" } }
+  },
+  "editarA": "Editar {cliente}",
+  "@editarA": {
+    "placeholders": { "cliente": { "type": "String" } }
+  },
+  "eliminarA": "Eliminar {cliente}",
+  "@eliminarA": {
+    "placeholders": { "cliente": { "type": "String" } }
+  },
+  "clienteActualizado": "Cliente actualizado.",
+  "clienteCreado": "Cliente creado.",
+  "editarCliente": "Editar cliente",
+  "nuevoCliente": "Nuevo cliente",
+  "nombreCompleto": "Nombre completo",
+  "telefonoWhatsapp": "Teléfono / WhatsApp",
+  "telefonoAyuda": "Ej.: 0991234567 (se guarda como +593991234567)",
+  "correoOpcional": "Correo (opcional)",
+  "identificacionOpcional": "Cédula o RUC (opcional)",
+  "direccionReferenciaOpcional": "Dirección o referencia (opcional)",
+  "clienteVip": "Cliente VIP",
+  "vipManual": "Marcado a mano: siempre será VIP.",
+  "vipAutomatico": "Automático: será VIP con {umbral} eventos confirmados o finalizados (lleva {total}).",
+  "@vipAutomatico": {
+    "placeholders": { "umbral": { "type": "String" }, "total": { "type": "String" } }
+  },
+  "avisoDatosCliente": "Registra solo los datos que tu cliente te autorizó a guardar.",
+  "clienteSinNombre": "Escribe el nombre del cliente.",
+  "telefonoInvalido": "Escribe un número válido, por ejemplo 0991234567.",
+  "revisaCorreo": "Revisa el correo.",
+  "identificacionInvalida": "La cédula tiene 10 dígitos y el RUC 13.",
+  "topeMes": "Tope del mes: {monto}.",
+  "@topeMes": {
+    "placeholders": { "monto": { "type": "String" } }
+  },
+  "topeSoloSesion": "No se pudo guardar en el teléfono. Se usará solo en esta sesión.",
+  "cajaDe": "Caja de {mes}",
+  "@cajaDe": {
+    "placeholders": { "mes": { "type": "String" } }
+  },
+  "ajustar": "Ajustar",
+  "noLeeGastos": "No pudimos leer los gastos: {error}",
+  "@noLeeGastos": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "cobradoEsteMes": "Cobrado este mes",
+  "gastadoSinTope": "Gastado {monto} · sin tope",
+  "@gastadoSinTope": {
+    "placeholders": { "monto": { "type": "String" } }
+  },
+  "disponibleValor": "Disponible {monto}",
+  "@disponibleValor": {
+    "placeholders": { "monto": { "type": "String" } }
+  },
+  "excedidoValor": "Excedido {monto}",
+  "@excedidoValor": {
+    "placeholders": { "monto": { "type": "String" } }
+  },
+  "verDetalle": "Ver detalle",
+  "llevasGastos": "Llevas {monto} en gastos. Fija un tope y te avisamos antes de pasarte.",
+  "@llevasGastos": {
+    "placeholders": { "monto": { "type": "String" } }
+  },
+  "fijarTopeMes": "Fijar tope del mes",
+  "gastadoPorcentajeTope": "Gastado {porcentaje} % del tope",
+  "@gastadoPorcentajeTope": {
+    "placeholders": { "porcentaje": { "type": "String" } }
+  },
+  "gastadoPorcentaje": "Gastado · {porcentaje} %",
+  "@gastadoPorcentaje": {
+    "placeholders": { "porcentaje": { "type": "String" } }
+  },
+  "disponibleEtiqueta": "Disponible",
+  "excedidoEtiqueta": "Excedido",
+  "topeEtiqueta": "Tope",
+  "topePasado": "Te pasaste del tope por {monto}.",
+  "@topePasado": {
+    "placeholders": { "monto": { "type": "String" } }
+  },
+  "topeCasi": "Ya usaste el {porcentaje} % del tope. Quedan {monto}.",
+  "@topeCasi": {
+    "placeholders": { "porcentaje": { "type": "String" }, "monto": { "type": "String" } }
+  },
+  "porCategoria": "Por categoría",
+  "sinGastosMes": "Aún no hay gastos registrados este mes.",
+  "cajaReposicion": "Reposición de mobiliario",
+  "cajaPasajes": "Pasajes y fletes",
+  "cajaAyudantes": "Pago de ayudantes",
+  "cajaInsumos": "Insumos",
+  "cajaOtros": "Otros",
+  "topeGastosMes": "Tope de gastos del mes",
+  "montoMaximo": "Monto máximo",
+  "soloEsteTelefono": "Se guarda solo en este teléfono.",
+  "topeMayorCero": "Escribe un tope mayor que 0.",
+  "topeAlto": "El tope es demasiado alto.",
+  "pagoAyudanteRegistrado": "Pago a ayudante registrado.",
+  "gastoRegistrado": "Gasto registrado.",
+  "gastoNoGuardado": "No se pudo guardar el gasto. {error}",
+  "@gastoNoGuardado": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "eliminarGastoPregunta": "¿Eliminar este gasto?",
+  "gastoEliminado": "Gasto eliminado.",
+  "noSeEliminoError": "No se pudo eliminar. {error}",
+  "@noSeEliminoError": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "gastosEvento": "Gastos del evento",
+  "totalCobrado": "Total cobrado",
+  "gastosOperativos": "Gastos operativos",
+  "ayudantesEtiqueta": "Ayudantes",
+  "totalGastos": "Total gastos",
+  "eliminarGasto": "Eliminar gasto",
+  "registrarGasto": "Registrar gasto",
+  "pagoAyudante": "Pago a ayudante",
+  "sinGastosEvento": "Este evento no tiene gastos registrados.",
+  "gastosCerrados": "Los gastos de un evento cerrado ya no se modifican.",
+  "sinCobrosNiGastos": "Aún sin cobros ni gastos",
+  "perdidaSinCobros": "Pérdida: aún sin cobros",
+  "perdidaMargen": "Pérdida · margen {margen} %",
+  "@perdidaMargen": {
+    "placeholders": { "margen": { "type": "String" } }
+  },
+  "margenEtiqueta": "Margen {margen} %",
+  "@margenEtiqueta": {
+    "placeholders": { "margen": { "type": "String" } }
+  },
+  "gastosSinRegistrar": "Gastos sin registrar; {detalle}",
+  "@gastosSinRegistrar": {
+    "placeholders": { "detalle": { "type": "String" } }
+  },
+  "gastosRegistrados": "Gastos registrados; {detalle}",
+  "@gastosRegistrados": {
+    "placeholders": { "detalle": { "type": "String" } }
+  },
+  "nuevoGasto": "Nuevo gasto",
+  "ayudaPagoAyudante": "Personal de apoyo para este evento. Se resta de la ganancia.",
+  "ayudaGasto": "Elige la categoría y escribe el detalle. Se resta de la ganancia del evento.",
+  "nombreAyudante": "Nombre del ayudante",
+  "tareaConcepto": "Tarea o concepto",
+  "conceptoEtiqueta": "Concepto",
+  "tareaEjemplo": "Mesero, montaje…",
+  "conceptoEjemplo": "Harina y fondant, flete…",
+  "fechaGasto": "Fecha del gasto",
+  "registrarPago": "Registrar pago",
+  "gastoSinConcepto": "Escribe el concepto del gasto.",
+  "ayudanteSinNombre": "Escribe el nombre del ayudante.",
+  "montoAlto": "El monto es demasiado alto.",
+  "conceptoConCategoria": "Con la categoría, el concepto admite {libre} caracteres.",
+  "@conceptoConCategoria": {
+    "placeholders": { "libre": { "type": "String" } }
+  },
+  "gastoFlete": "Flete / Transporte",
+  "gastoPersonalMontaje": "Personal / Montaje",
+  "gastoDanos": "Daños / Reposición",
+  "gastoLavanderia": "Lavandería / Limpieza",
+  "gastoOtros": "Otros",
+  "gastoHarina": "Harina e ingredientes",
+  "gastoEmpaques": "Empaques / Cajas",
+  "gastoGas": "Gas / Servicios",
+  "gastoDelivery": "Delivery / Pasaje",
+  "gastoAyudantes": "Ayudantes",
+  "gastoInsumosAlimentos": "Insumos / Alimentos",
+  "gastoBebidas": "Bebidas / Hielo",
+  "gastoMenaje": "Menaje / Desechables",
+  "gastoMeseros": "Personal / Meseros",
+  "gastoTransporte": "Transporte",
+  "gastoGlobos": "Globos / Flores / Insumos",
+  "gastoPersonalDeMontaje": "Personal de montaje",
+  "gastoReposicion": "Reposición",
+  "gastoLimpieza": "Limpieza / Mantenimiento",
+  "gastoServicios": "Servicios / Piscina",
+  "gastoInsumosComida": "Insumos / Comida",
+  "gastoSeguridad": "Personal / Seguridad",
+  "gastoTipoInsumos": "Insumos",
+  "gastoTipoDanos": "Daños",
+  "gastoTipoOtro": "Otro",
+  "gastoTipoAyudante": "Ayudante"
 }

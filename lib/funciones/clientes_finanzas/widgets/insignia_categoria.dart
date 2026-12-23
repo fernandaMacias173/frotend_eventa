@@ -3,7 +3,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/tema/colores.dart';
-import '../../../logica/clientes.dart';
+import '../../../core/textos_app.dart';
+import '../textos_clientes.dart';
 
 /// Insignia Normal / Recurrente / VIP. Texto Azul noche sobre Lila, Menta o
 /// Blanco humo (DERCAS 19.3); siempre con ícono y texto, no solo color.
@@ -30,7 +31,7 @@ class InsigniaCategoria extends StatelessWidget {
           Icon(icono, size: 16, color: ColoresEventa.primario),
           const SizedBox(width: 4),
           Text(
-            ReglasClientes.etiquetas[categoria] ?? 'Normal',
+            categoriaCliente(context.textos, categoria),
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
               color: ColoresEventa.primario,
             ),

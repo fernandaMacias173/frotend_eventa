@@ -2006,4 +2006,459 @@ class TextosEs extends Textos {
 
   @override
   String get sinClientesCoinciden => 'No hay clientes que coincidan.';
+
+  @override
+  String get categoriaNormal => 'Normal';
+
+  @override
+  String get categoriaRecurrente => 'Recurrente';
+
+  @override
+  String get categoriaVip => 'VIP';
+
+  @override
+  String get filtroVip => 'VIP';
+
+  @override
+  String get filtroRecurrentes => 'Recurrentes';
+
+  @override
+  String get filtroNormales => 'Normales';
+
+  @override
+  String get eliminarClientePregunta => '¿Eliminar cliente?';
+
+  @override
+  String eliminarClienteDetalle(String cliente) {
+    return 'Se eliminarán los datos de \"$cliente\".';
+  }
+
+  @override
+  String get eliminadoDispositivo =>
+      'Eliminado en el dispositivo. Se sincronizará al volver la conexión.';
+
+  @override
+  String get guardadoDispositivo =>
+      'Guardado en el dispositivo. Se sincronizará al volver la conexión.';
+
+  @override
+  String get clienteEliminado => 'Cliente eliminado.';
+
+  @override
+  String get noAbreWhatsappCorto => 'No se pudo abrir WhatsApp.';
+
+  @override
+  String get noAbreTelefono => 'No se pudo abrir el teléfono.';
+
+  @override
+  String get limpiarBusqueda => 'Limpiar búsqueda';
+
+  @override
+  String get sinClientes =>
+      'Aún no tienes clientes. Toca \"Nuevo\" para registrar el primero.';
+
+  @override
+  String get sinClientesFiltro =>
+      'Ningún cliente coincide con la búsqueda o el filtro.';
+
+  @override
+  String get accionCotizar => 'Cotizar';
+
+  @override
+  String whatsappA(String cliente) {
+    return 'WhatsApp a $cliente';
+  }
+
+  @override
+  String llamarA(String cliente) {
+    return 'Llamar a $cliente';
+  }
+
+  @override
+  String editarA(String cliente) {
+    return 'Editar $cliente';
+  }
+
+  @override
+  String eliminarA(String cliente) {
+    return 'Eliminar $cliente';
+  }
+
+  @override
+  String get clienteActualizado => 'Cliente actualizado.';
+
+  @override
+  String get clienteCreado => 'Cliente creado.';
+
+  @override
+  String get editarCliente => 'Editar cliente';
+
+  @override
+  String get nuevoCliente => 'Nuevo cliente';
+
+  @override
+  String get nombreCompleto => 'Nombre completo';
+
+  @override
+  String get telefonoWhatsapp => 'Teléfono / WhatsApp';
+
+  @override
+  String get telefonoAyuda => 'Ej.: 0991234567 (se guarda como +593991234567)';
+
+  @override
+  String get correoOpcional => 'Correo (opcional)';
+
+  @override
+  String get identificacionOpcional => 'Cédula o RUC (opcional)';
+
+  @override
+  String get direccionReferenciaOpcional => 'Dirección o referencia (opcional)';
+
+  @override
+  String get clienteVip => 'Cliente VIP';
+
+  @override
+  String get vipManual => 'Marcado a mano: siempre será VIP.';
+
+  @override
+  String vipAutomatico(String umbral, String total) {
+    return 'Automático: será VIP con $umbral eventos confirmados o finalizados (lleva $total).';
+  }
+
+  @override
+  String get avisoDatosCliente =>
+      'Registra solo los datos que tu cliente te autorizó a guardar.';
+
+  @override
+  String get clienteSinNombre => 'Escribe el nombre del cliente.';
+
+  @override
+  String get telefonoInvalido =>
+      'Escribe un número válido, por ejemplo 0991234567.';
+
+  @override
+  String get revisaCorreo => 'Revisa el correo.';
+
+  @override
+  String get identificacionInvalida =>
+      'La cédula tiene 10 dígitos y el RUC 13.';
+
+  @override
+  String topeMes(String monto) {
+    return 'Tope del mes: $monto.';
+  }
+
+  @override
+  String get topeSoloSesion =>
+      'No se pudo guardar en el teléfono. Se usará solo en esta sesión.';
+
+  @override
+  String cajaDe(String mes) {
+    return 'Caja de $mes';
+  }
+
+  @override
+  String get ajustar => 'Ajustar';
+
+  @override
+  String noLeeGastos(String error) {
+    return 'No pudimos leer los gastos: $error';
+  }
+
+  @override
+  String get cobradoEsteMes => 'Cobrado este mes';
+
+  @override
+  String gastadoSinTope(String monto) {
+    return 'Gastado $monto · sin tope';
+  }
+
+  @override
+  String disponibleValor(String monto) {
+    return 'Disponible $monto';
+  }
+
+  @override
+  String excedidoValor(String monto) {
+    return 'Excedido $monto';
+  }
+
+  @override
+  String get verDetalle => 'Ver detalle';
+
+  @override
+  String llevasGastos(String monto) {
+    return 'Llevas $monto en gastos. Fija un tope y te avisamos antes de pasarte.';
+  }
+
+  @override
+  String get fijarTopeMes => 'Fijar tope del mes';
+
+  @override
+  String gastadoPorcentajeTope(String porcentaje) {
+    return 'Gastado $porcentaje % del tope';
+  }
+
+  @override
+  String gastadoPorcentaje(String porcentaje) {
+    return 'Gastado · $porcentaje %';
+  }
+
+  @override
+  String get disponibleEtiqueta => 'Disponible';
+
+  @override
+  String get excedidoEtiqueta => 'Excedido';
+
+  @override
+  String get topeEtiqueta => 'Tope';
+
+  @override
+  String topePasado(String monto) {
+    return 'Te pasaste del tope por $monto.';
+  }
+
+  @override
+  String topeCasi(String porcentaje, String monto) {
+    return 'Ya usaste el $porcentaje % del tope. Quedan $monto.';
+  }
+
+  @override
+  String get porCategoria => 'Por categoría';
+
+  @override
+  String get sinGastosMes => 'Aún no hay gastos registrados este mes.';
+
+  @override
+  String get cajaReposicion => 'Reposición de mobiliario';
+
+  @override
+  String get cajaPasajes => 'Pasajes y fletes';
+
+  @override
+  String get cajaAyudantes => 'Pago de ayudantes';
+
+  @override
+  String get cajaInsumos => 'Insumos';
+
+  @override
+  String get cajaOtros => 'Otros';
+
+  @override
+  String get topeGastosMes => 'Tope de gastos del mes';
+
+  @override
+  String get montoMaximo => 'Monto máximo';
+
+  @override
+  String get soloEsteTelefono => 'Se guarda solo en este teléfono.';
+
+  @override
+  String get topeMayorCero => 'Escribe un tope mayor que 0.';
+
+  @override
+  String get topeAlto => 'El tope es demasiado alto.';
+
+  @override
+  String get pagoAyudanteRegistrado => 'Pago a ayudante registrado.';
+
+  @override
+  String get gastoRegistrado => 'Gasto registrado.';
+
+  @override
+  String gastoNoGuardado(String error) {
+    return 'No se pudo guardar el gasto. $error';
+  }
+
+  @override
+  String get eliminarGastoPregunta => '¿Eliminar este gasto?';
+
+  @override
+  String get gastoEliminado => 'Gasto eliminado.';
+
+  @override
+  String noSeEliminoError(String error) {
+    return 'No se pudo eliminar. $error';
+  }
+
+  @override
+  String get gastosEvento => 'Gastos del evento';
+
+  @override
+  String get totalCobrado => 'Total cobrado';
+
+  @override
+  String get gastosOperativos => 'Gastos operativos';
+
+  @override
+  String get ayudantesEtiqueta => 'Ayudantes';
+
+  @override
+  String get totalGastos => 'Total gastos';
+
+  @override
+  String get eliminarGasto => 'Eliminar gasto';
+
+  @override
+  String get registrarGasto => 'Registrar gasto';
+
+  @override
+  String get pagoAyudante => 'Pago a ayudante';
+
+  @override
+  String get sinGastosEvento => 'Este evento no tiene gastos registrados.';
+
+  @override
+  String get gastosCerrados =>
+      'Los gastos de un evento cerrado ya no se modifican.';
+
+  @override
+  String get sinCobrosNiGastos => 'Aún sin cobros ni gastos';
+
+  @override
+  String get perdidaSinCobros => 'Pérdida: aún sin cobros';
+
+  @override
+  String perdidaMargen(String margen) {
+    return 'Pérdida · margen $margen %';
+  }
+
+  @override
+  String margenEtiqueta(String margen) {
+    return 'Margen $margen %';
+  }
+
+  @override
+  String gastosSinRegistrar(String detalle) {
+    return 'Gastos sin registrar; $detalle';
+  }
+
+  @override
+  String gastosRegistrados(String detalle) {
+    return 'Gastos registrados; $detalle';
+  }
+
+  @override
+  String get nuevoGasto => 'Nuevo gasto';
+
+  @override
+  String get ayudaPagoAyudante =>
+      'Personal de apoyo para este evento. Se resta de la ganancia.';
+
+  @override
+  String get ayudaGasto =>
+      'Elige la categoría y escribe el detalle. Se resta de la ganancia del evento.';
+
+  @override
+  String get nombreAyudante => 'Nombre del ayudante';
+
+  @override
+  String get tareaConcepto => 'Tarea o concepto';
+
+  @override
+  String get conceptoEtiqueta => 'Concepto';
+
+  @override
+  String get tareaEjemplo => 'Mesero, montaje…';
+
+  @override
+  String get conceptoEjemplo => 'Harina y fondant, flete…';
+
+  @override
+  String get fechaGasto => 'Fecha del gasto';
+
+  @override
+  String get registrarPago => 'Registrar pago';
+
+  @override
+  String get gastoSinConcepto => 'Escribe el concepto del gasto.';
+
+  @override
+  String get ayudanteSinNombre => 'Escribe el nombre del ayudante.';
+
+  @override
+  String get montoAlto => 'El monto es demasiado alto.';
+
+  @override
+  String conceptoConCategoria(String libre) {
+    return 'Con la categoría, el concepto admite $libre caracteres.';
+  }
+
+  @override
+  String get gastoFlete => 'Flete / Transporte';
+
+  @override
+  String get gastoPersonalMontaje => 'Personal / Montaje';
+
+  @override
+  String get gastoDanos => 'Daños / Reposición';
+
+  @override
+  String get gastoLavanderia => 'Lavandería / Limpieza';
+
+  @override
+  String get gastoOtros => 'Otros';
+
+  @override
+  String get gastoHarina => 'Harina e ingredientes';
+
+  @override
+  String get gastoEmpaques => 'Empaques / Cajas';
+
+  @override
+  String get gastoGas => 'Gas / Servicios';
+
+  @override
+  String get gastoDelivery => 'Delivery / Pasaje';
+
+  @override
+  String get gastoAyudantes => 'Ayudantes';
+
+  @override
+  String get gastoInsumosAlimentos => 'Insumos / Alimentos';
+
+  @override
+  String get gastoBebidas => 'Bebidas / Hielo';
+
+  @override
+  String get gastoMenaje => 'Menaje / Desechables';
+
+  @override
+  String get gastoMeseros => 'Personal / Meseros';
+
+  @override
+  String get gastoTransporte => 'Transporte';
+
+  @override
+  String get gastoGlobos => 'Globos / Flores / Insumos';
+
+  @override
+  String get gastoPersonalDeMontaje => 'Personal de montaje';
+
+  @override
+  String get gastoReposicion => 'Reposición';
+
+  @override
+  String get gastoLimpieza => 'Limpieza / Mantenimiento';
+
+  @override
+  String get gastoServicios => 'Servicios / Piscina';
+
+  @override
+  String get gastoInsumosComida => 'Insumos / Comida';
+
+  @override
+  String get gastoSeguridad => 'Personal / Seguridad';
+
+  @override
+  String get gastoTipoInsumos => 'Insumos';
+
+  @override
+  String get gastoTipoDanos => 'Daños';
+
+  @override
+  String get gastoTipoOtro => 'Otro';
+
+  @override
+  String get gastoTipoAyudante => 'Ayudante';
 }

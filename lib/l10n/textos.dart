@@ -3490,6 +3490,798 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'No hay clientes que coincidan.'**
   String get sinClientesCoinciden;
+
+  /// No description provided for @categoriaNormal.
+  ///
+  /// In es, this message translates to:
+  /// **'Normal'**
+  String get categoriaNormal;
+
+  /// No description provided for @categoriaRecurrente.
+  ///
+  /// In es, this message translates to:
+  /// **'Recurrente'**
+  String get categoriaRecurrente;
+
+  /// No description provided for @categoriaVip.
+  ///
+  /// In es, this message translates to:
+  /// **'VIP'**
+  String get categoriaVip;
+
+  /// No description provided for @filtroVip.
+  ///
+  /// In es, this message translates to:
+  /// **'VIP'**
+  String get filtroVip;
+
+  /// No description provided for @filtroRecurrentes.
+  ///
+  /// In es, this message translates to:
+  /// **'Recurrentes'**
+  String get filtroRecurrentes;
+
+  /// No description provided for @filtroNormales.
+  ///
+  /// In es, this message translates to:
+  /// **'Normales'**
+  String get filtroNormales;
+
+  /// No description provided for @eliminarClientePregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar cliente?'**
+  String get eliminarClientePregunta;
+
+  /// No description provided for @eliminarClienteDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Se eliminarán los datos de \"{cliente}\".'**
+  String eliminarClienteDetalle(String cliente);
+
+  /// No description provided for @eliminadoDispositivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminado en el dispositivo. Se sincronizará al volver la conexión.'**
+  String get eliminadoDispositivo;
+
+  /// No description provided for @guardadoDispositivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado en el dispositivo. Se sincronizará al volver la conexión.'**
+  String get guardadoDispositivo;
+
+  /// No description provided for @clienteEliminado.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente eliminado.'**
+  String get clienteEliminado;
+
+  /// No description provided for @noAbreWhatsappCorto.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir WhatsApp.'**
+  String get noAbreWhatsappCorto;
+
+  /// No description provided for @noAbreTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir el teléfono.'**
+  String get noAbreTelefono;
+
+  /// No description provided for @limpiarBusqueda.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar búsqueda'**
+  String get limpiarBusqueda;
+
+  /// No description provided for @sinClientes.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes clientes. Toca \"Nuevo\" para registrar el primero.'**
+  String get sinClientes;
+
+  /// No description provided for @sinClientesFiltro.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún cliente coincide con la búsqueda o el filtro.'**
+  String get sinClientesFiltro;
+
+  /// No description provided for @accionCotizar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cotizar'**
+  String get accionCotizar;
+
+  /// No description provided for @whatsappA.
+  ///
+  /// In es, this message translates to:
+  /// **'WhatsApp a {cliente}'**
+  String whatsappA(String cliente);
+
+  /// No description provided for @llamarA.
+  ///
+  /// In es, this message translates to:
+  /// **'Llamar a {cliente}'**
+  String llamarA(String cliente);
+
+  /// No description provided for @editarA.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar {cliente}'**
+  String editarA(String cliente);
+
+  /// No description provided for @eliminarA.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar {cliente}'**
+  String eliminarA(String cliente);
+
+  /// No description provided for @clienteActualizado.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente actualizado.'**
+  String get clienteActualizado;
+
+  /// No description provided for @clienteCreado.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente creado.'**
+  String get clienteCreado;
+
+  /// No description provided for @editarCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar cliente'**
+  String get editarCliente;
+
+  /// No description provided for @nuevoCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo cliente'**
+  String get nuevoCliente;
+
+  /// No description provided for @nombreCompleto.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre completo'**
+  String get nombreCompleto;
+
+  /// No description provided for @telefonoWhatsapp.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono / WhatsApp'**
+  String get telefonoWhatsapp;
+
+  /// No description provided for @telefonoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: 0991234567 (se guarda como +593991234567)'**
+  String get telefonoAyuda;
+
+  /// No description provided for @correoOpcional.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo (opcional)'**
+  String get correoOpcional;
+
+  /// No description provided for @identificacionOpcional.
+  ///
+  /// In es, this message translates to:
+  /// **'Cédula o RUC (opcional)'**
+  String get identificacionOpcional;
+
+  /// No description provided for @direccionReferenciaOpcional.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección o referencia (opcional)'**
+  String get direccionReferenciaOpcional;
+
+  /// No description provided for @clienteVip.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente VIP'**
+  String get clienteVip;
+
+  /// No description provided for @vipManual.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcado a mano: siempre será VIP.'**
+  String get vipManual;
+
+  /// No description provided for @vipAutomatico.
+  ///
+  /// In es, this message translates to:
+  /// **'Automático: será VIP con {umbral} eventos confirmados o finalizados (lleva {total}).'**
+  String vipAutomatico(String umbral, String total);
+
+  /// No description provided for @avisoDatosCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Registra solo los datos que tu cliente te autorizó a guardar.'**
+  String get avisoDatosCliente;
+
+  /// No description provided for @clienteSinNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre del cliente.'**
+  String get clienteSinNombre;
+
+  /// No description provided for @telefonoInvalido.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un número válido, por ejemplo 0991234567.'**
+  String get telefonoInvalido;
+
+  /// No description provided for @revisaCorreo.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el correo.'**
+  String get revisaCorreo;
+
+  /// No description provided for @identificacionInvalida.
+  ///
+  /// In es, this message translates to:
+  /// **'La cédula tiene 10 dígitos y el RUC 13.'**
+  String get identificacionInvalida;
+
+  /// No description provided for @topeMes.
+  ///
+  /// In es, this message translates to:
+  /// **'Tope del mes: {monto}.'**
+  String topeMes(String monto);
+
+  /// No description provided for @topeSoloSesion.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar en el teléfono. Se usará solo en esta sesión.'**
+  String get topeSoloSesion;
+
+  /// No description provided for @cajaDe.
+  ///
+  /// In es, this message translates to:
+  /// **'Caja de {mes}'**
+  String cajaDe(String mes);
+
+  /// No description provided for @ajustar.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustar'**
+  String get ajustar;
+
+  /// No description provided for @noLeeGastos.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos leer los gastos: {error}'**
+  String noLeeGastos(String error);
+
+  /// No description provided for @cobradoEsteMes.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrado este mes'**
+  String get cobradoEsteMes;
+
+  /// No description provided for @gastadoSinTope.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastado {monto} · sin tope'**
+  String gastadoSinTope(String monto);
+
+  /// No description provided for @disponibleValor.
+  ///
+  /// In es, this message translates to:
+  /// **'Disponible {monto}'**
+  String disponibleValor(String monto);
+
+  /// No description provided for @excedidoValor.
+  ///
+  /// In es, this message translates to:
+  /// **'Excedido {monto}'**
+  String excedidoValor(String monto);
+
+  /// No description provided for @verDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver detalle'**
+  String get verDetalle;
+
+  /// No description provided for @llevasGastos.
+  ///
+  /// In es, this message translates to:
+  /// **'Llevas {monto} en gastos. Fija un tope y te avisamos antes de pasarte.'**
+  String llevasGastos(String monto);
+
+  /// No description provided for @fijarTopeMes.
+  ///
+  /// In es, this message translates to:
+  /// **'Fijar tope del mes'**
+  String get fijarTopeMes;
+
+  /// No description provided for @gastadoPorcentajeTope.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastado {porcentaje} % del tope'**
+  String gastadoPorcentajeTope(String porcentaje);
+
+  /// No description provided for @gastadoPorcentaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastado · {porcentaje} %'**
+  String gastadoPorcentaje(String porcentaje);
+
+  /// No description provided for @disponibleEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Disponible'**
+  String get disponibleEtiqueta;
+
+  /// No description provided for @excedidoEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Excedido'**
+  String get excedidoEtiqueta;
+
+  /// No description provided for @topeEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Tope'**
+  String get topeEtiqueta;
+
+  /// No description provided for @topePasado.
+  ///
+  /// In es, this message translates to:
+  /// **'Te pasaste del tope por {monto}.'**
+  String topePasado(String monto);
+
+  /// No description provided for @topeCasi.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya usaste el {porcentaje} % del tope. Quedan {monto}.'**
+  String topeCasi(String porcentaje, String monto);
+
+  /// No description provided for @porCategoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Por categoría'**
+  String get porCategoria;
+
+  /// No description provided for @sinGastosMes.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay gastos registrados este mes.'**
+  String get sinGastosMes;
+
+  /// No description provided for @cajaReposicion.
+  ///
+  /// In es, this message translates to:
+  /// **'Reposición de mobiliario'**
+  String get cajaReposicion;
+
+  /// No description provided for @cajaPasajes.
+  ///
+  /// In es, this message translates to:
+  /// **'Pasajes y fletes'**
+  String get cajaPasajes;
+
+  /// No description provided for @cajaAyudantes.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago de ayudantes'**
+  String get cajaAyudantes;
+
+  /// No description provided for @cajaInsumos.
+  ///
+  /// In es, this message translates to:
+  /// **'Insumos'**
+  String get cajaInsumos;
+
+  /// No description provided for @cajaOtros.
+  ///
+  /// In es, this message translates to:
+  /// **'Otros'**
+  String get cajaOtros;
+
+  /// No description provided for @topeGastosMes.
+  ///
+  /// In es, this message translates to:
+  /// **'Tope de gastos del mes'**
+  String get topeGastosMes;
+
+  /// No description provided for @montoMaximo.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto máximo'**
+  String get montoMaximo;
+
+  /// No description provided for @soloEsteTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'Se guarda solo en este teléfono.'**
+  String get soloEsteTelefono;
+
+  /// No description provided for @topeMayorCero.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un tope mayor que 0.'**
+  String get topeMayorCero;
+
+  /// No description provided for @topeAlto.
+  ///
+  /// In es, this message translates to:
+  /// **'El tope es demasiado alto.'**
+  String get topeAlto;
+
+  /// No description provided for @pagoAyudanteRegistrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago a ayudante registrado.'**
+  String get pagoAyudanteRegistrado;
+
+  /// No description provided for @gastoRegistrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto registrado.'**
+  String get gastoRegistrado;
+
+  /// No description provided for @gastoNoGuardado.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el gasto. {error}'**
+  String gastoNoGuardado(String error);
+
+  /// No description provided for @eliminarGastoPregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar este gasto?'**
+  String get eliminarGastoPregunta;
+
+  /// No description provided for @gastoEliminado.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto eliminado.'**
+  String get gastoEliminado;
+
+  /// No description provided for @noSeEliminoError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo eliminar. {error}'**
+  String noSeEliminoError(String error);
+
+  /// No description provided for @gastosEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos del evento'**
+  String get gastosEvento;
+
+  /// No description provided for @totalCobrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Total cobrado'**
+  String get totalCobrado;
+
+  /// No description provided for @gastosOperativos.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos operativos'**
+  String get gastosOperativos;
+
+  /// No description provided for @ayudantesEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayudantes'**
+  String get ayudantesEtiqueta;
+
+  /// No description provided for @totalGastos.
+  ///
+  /// In es, this message translates to:
+  /// **'Total gastos'**
+  String get totalGastos;
+
+  /// No description provided for @eliminarGasto.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar gasto'**
+  String get eliminarGasto;
+
+  /// No description provided for @registrarGasto.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar gasto'**
+  String get registrarGasto;
+
+  /// No description provided for @pagoAyudante.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago a ayudante'**
+  String get pagoAyudante;
+
+  /// No description provided for @sinGastosEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'Este evento no tiene gastos registrados.'**
+  String get sinGastosEvento;
+
+  /// No description provided for @gastosCerrados.
+  ///
+  /// In es, this message translates to:
+  /// **'Los gastos de un evento cerrado ya no se modifican.'**
+  String get gastosCerrados;
+
+  /// No description provided for @sinCobrosNiGastos.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún sin cobros ni gastos'**
+  String get sinCobrosNiGastos;
+
+  /// No description provided for @perdidaSinCobros.
+  ///
+  /// In es, this message translates to:
+  /// **'Pérdida: aún sin cobros'**
+  String get perdidaSinCobros;
+
+  /// No description provided for @perdidaMargen.
+  ///
+  /// In es, this message translates to:
+  /// **'Pérdida · margen {margen} %'**
+  String perdidaMargen(String margen);
+
+  /// No description provided for @margenEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Margen {margen} %'**
+  String margenEtiqueta(String margen);
+
+  /// No description provided for @gastosSinRegistrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos sin registrar; {detalle}'**
+  String gastosSinRegistrar(String detalle);
+
+  /// No description provided for @gastosRegistrados.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos registrados; {detalle}'**
+  String gastosRegistrados(String detalle);
+
+  /// No description provided for @nuevoGasto.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo gasto'**
+  String get nuevoGasto;
+
+  /// No description provided for @ayudaPagoAyudante.
+  ///
+  /// In es, this message translates to:
+  /// **'Personal de apoyo para este evento. Se resta de la ganancia.'**
+  String get ayudaPagoAyudante;
+
+  /// No description provided for @ayudaGasto.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la categoría y escribe el detalle. Se resta de la ganancia del evento.'**
+  String get ayudaGasto;
+
+  /// No description provided for @nombreAyudante.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del ayudante'**
+  String get nombreAyudante;
+
+  /// No description provided for @tareaConcepto.
+  ///
+  /// In es, this message translates to:
+  /// **'Tarea o concepto'**
+  String get tareaConcepto;
+
+  /// No description provided for @conceptoEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Concepto'**
+  String get conceptoEtiqueta;
+
+  /// No description provided for @tareaEjemplo.
+  ///
+  /// In es, this message translates to:
+  /// **'Mesero, montaje…'**
+  String get tareaEjemplo;
+
+  /// No description provided for @conceptoEjemplo.
+  ///
+  /// In es, this message translates to:
+  /// **'Harina y fondant, flete…'**
+  String get conceptoEjemplo;
+
+  /// No description provided for @fechaGasto.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha del gasto'**
+  String get fechaGasto;
+
+  /// No description provided for @registrarPago.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar pago'**
+  String get registrarPago;
+
+  /// No description provided for @gastoSinConcepto.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el concepto del gasto.'**
+  String get gastoSinConcepto;
+
+  /// No description provided for @ayudanteSinNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre del ayudante.'**
+  String get ayudanteSinNombre;
+
+  /// No description provided for @montoAlto.
+  ///
+  /// In es, this message translates to:
+  /// **'El monto es demasiado alto.'**
+  String get montoAlto;
+
+  /// No description provided for @conceptoConCategoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Con la categoría, el concepto admite {libre} caracteres.'**
+  String conceptoConCategoria(String libre);
+
+  /// No description provided for @gastoFlete.
+  ///
+  /// In es, this message translates to:
+  /// **'Flete / Transporte'**
+  String get gastoFlete;
+
+  /// No description provided for @gastoPersonalMontaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Personal / Montaje'**
+  String get gastoPersonalMontaje;
+
+  /// No description provided for @gastoDanos.
+  ///
+  /// In es, this message translates to:
+  /// **'Daños / Reposición'**
+  String get gastoDanos;
+
+  /// No description provided for @gastoLavanderia.
+  ///
+  /// In es, this message translates to:
+  /// **'Lavandería / Limpieza'**
+  String get gastoLavanderia;
+
+  /// No description provided for @gastoOtros.
+  ///
+  /// In es, this message translates to:
+  /// **'Otros'**
+  String get gastoOtros;
+
+  /// No description provided for @gastoHarina.
+  ///
+  /// In es, this message translates to:
+  /// **'Harina e ingredientes'**
+  String get gastoHarina;
+
+  /// No description provided for @gastoEmpaques.
+  ///
+  /// In es, this message translates to:
+  /// **'Empaques / Cajas'**
+  String get gastoEmpaques;
+
+  /// No description provided for @gastoGas.
+  ///
+  /// In es, this message translates to:
+  /// **'Gas / Servicios'**
+  String get gastoGas;
+
+  /// No description provided for @gastoDelivery.
+  ///
+  /// In es, this message translates to:
+  /// **'Delivery / Pasaje'**
+  String get gastoDelivery;
+
+  /// No description provided for @gastoAyudantes.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayudantes'**
+  String get gastoAyudantes;
+
+  /// No description provided for @gastoInsumosAlimentos.
+  ///
+  /// In es, this message translates to:
+  /// **'Insumos / Alimentos'**
+  String get gastoInsumosAlimentos;
+
+  /// No description provided for @gastoBebidas.
+  ///
+  /// In es, this message translates to:
+  /// **'Bebidas / Hielo'**
+  String get gastoBebidas;
+
+  /// No description provided for @gastoMenaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Menaje / Desechables'**
+  String get gastoMenaje;
+
+  /// No description provided for @gastoMeseros.
+  ///
+  /// In es, this message translates to:
+  /// **'Personal / Meseros'**
+  String get gastoMeseros;
+
+  /// No description provided for @gastoTransporte.
+  ///
+  /// In es, this message translates to:
+  /// **'Transporte'**
+  String get gastoTransporte;
+
+  /// No description provided for @gastoGlobos.
+  ///
+  /// In es, this message translates to:
+  /// **'Globos / Flores / Insumos'**
+  String get gastoGlobos;
+
+  /// No description provided for @gastoPersonalDeMontaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Personal de montaje'**
+  String get gastoPersonalDeMontaje;
+
+  /// No description provided for @gastoReposicion.
+  ///
+  /// In es, this message translates to:
+  /// **'Reposición'**
+  String get gastoReposicion;
+
+  /// No description provided for @gastoLimpieza.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpieza / Mantenimiento'**
+  String get gastoLimpieza;
+
+  /// No description provided for @gastoServicios.
+  ///
+  /// In es, this message translates to:
+  /// **'Servicios / Piscina'**
+  String get gastoServicios;
+
+  /// No description provided for @gastoInsumosComida.
+  ///
+  /// In es, this message translates to:
+  /// **'Insumos / Comida'**
+  String get gastoInsumosComida;
+
+  /// No description provided for @gastoSeguridad.
+  ///
+  /// In es, this message translates to:
+  /// **'Personal / Seguridad'**
+  String get gastoSeguridad;
+
+  /// No description provided for @gastoTipoInsumos.
+  ///
+  /// In es, this message translates to:
+  /// **'Insumos'**
+  String get gastoTipoInsumos;
+
+  /// No description provided for @gastoTipoDanos.
+  ///
+  /// In es, this message translates to:
+  /// **'Daños'**
+  String get gastoTipoDanos;
+
+  /// No description provided for @gastoTipoOtro.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro'**
+  String get gastoTipoOtro;
+
+  /// No description provided for @gastoTipoAyudante.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayudante'**
+  String get gastoTipoAyudante;
 }
 
 class _TextosDelegate extends LocalizationsDelegate<Textos> {

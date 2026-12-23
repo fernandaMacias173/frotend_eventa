@@ -15,6 +15,8 @@ import '../../../logica/perfil_rubro.dart';
 import '../../cotizador/acciones_evento.dart';
 import 'formulario_gasto.dart';
 import 'indicador_ganancia.dart';
+import '../../../core/textos_app.dart';
+import '../textos_clientes.dart';
 
 /// Rentabilidad dentro de la ficha del evento (DERCAS 11): cobrado, gastos,
 /// ayudantes y Ganancia Neta Real, con la lista de gastos en tiempo real.
@@ -56,9 +58,9 @@ class _RentabilidadEventoState extends ConsumerState<RentabilidadEvento> {
           nombreAyudante: gasto.nombreAyudante,
         ),
       );
-      if (mounted) avisar(context, mensajeEscritura(r, ayudante ? 'Pago a ayudante registrado.' : 'Gasto registrado.'));
+      if (mounted) avisar(context, mensajeEscritura(r, ayudante ? context.textos.pagoAyudanteRegistrado : context.textos.gastoRegistrado));
     } catch (e) {
-      if (mounted) avisar(context, 'No se pudo guardar el gasto. ${ErroresApp.mensajeFirebase(e)}');
+      if (mounted) avisar(context, context.textos.gastoNoGuardado(ErroresApp.mensajeFirebase(e)));
     }
   }
 
@@ -72,14 +74,14 @@ class _RentabilidadEventoState extends ConsumerState<RentabilidadEvento> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('¿Eliminar este gasto?'),
-        content: Text('${g.concepto} — ${Dinero.formatear(g.montoCentavos)}'),
+        title: Text(c.textos.eliminarGastoPregunta),
+        content: Text('${conceptoGasto(c.textos, g.concepto, g.tipo)} — ${Dinero.formatear(g.montoCentavos)}'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Volver')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(c.textos.botonVolver)),
           TextButton(
             key: const ValueKey('confirmar-eliminar-gasto'),
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('Eliminar'),
+            child: Text(c.textos.botonEliminar),
           ),
         ],
       ),
@@ -87,9 +89,9 @@ class _RentabilidadEventoState extends ConsumerState<RentabilidadEvento> {
     if (ok != true || !mounted) return;
     try {
       final r = await ref.read(proveedorGastosRepositorio).eliminar(widget.evento.id, g.id);
-      if (mounted) avisar(context, mensajeEscritura(r, 'Gasto eliminado.'));
+      if (mounted) avisar(context, mensajeEscritura(r, context.textos.gastoEliminado));
     } catch (e) {
-      if (mounted) avisar(context, 'No se pudo eliminar. ${ErroresApp.mensajeFirebase(e)}');
+      if (mounted) avisar(context, context.textos.noSeEliminoError(ErroresApp.mensajeFirebase(e)));
     }
   }
 
@@ -107,7 +109,7 @@ class _RentabilidadEventoState extends ConsumerState<RentabilidadEvento> {
               onPressed: () => setState(
                 () => _gastos = ref.read(proveedorGastosRepositorio).observar(widget.evento.id),
               ),
-              child: const Text('Reintentar'),
+              child: Text(context.textos.botonReintentar),
             ),
           );
         }
@@ -134,18 +136,18 @@ class _RentabilidadEventoState extends ConsumerState<RentabilidadEvento> {
             children: [
               // "Gastos del evento" (v2.18): Total cobrado − Total gastos =
               // Ganancia neta real; los mismos datos que Clientes y Finanzas.
-              Text('Gastos del evento', style: textos.titleMedium),
+              Text(context.textos.gastosEvento, style: textos.titleMedium),
               const SizedBox(height: 8),
-              FilaMonto('Total cobrado', Dinero.formatear(r.cobradoCentavos), clave: 'rent-cobrado'),
-              FilaMonto('Gastos operativos', '− ${Dinero.formatear(r.operativosCentavos)}', clave: 'rent-operativos'),
-              FilaMonto('Ayudantes', '− ${Dinero.formatear(r.ayudantesCentavos)}', clave: 'rent-ayudantes'),
+              FilaMonto(context.textos.totalCobrado, Dinero.formatear(r.cobradoCentavos), clave: 'rent-cobrado'),
+              FilaMonto(context.textos.gastosOperativos, '− ${Dinero.formatear(r.operativosCentavos)}', clave: 'rent-operativos'),
+              FilaMonto(context.textos.ayudantesEtiqueta, '− ${Dinero.formatear(r.ayudantesCentavos)}', clave: 'rent-ayudantes'),
               FilaMonto(
-                'Total gastos',
+                context.textos.totalGastos,
                 '− ${Dinero.formatear(r.operativosCentavos + r.ayudantesCentavos)}',
                 clave: 'rent-total-gastos',
               ),
               const Divider(),
-              FilaMonto('Ganancia Neta Real', Dinero.formatear(r.gananciaCentavos), clave: 'rent-ganancia', destacada: true),
+              FilaMonto(context.textos.gananciaNetaReal, Dinero.formatear(r.gananciaCentavos), clave: 'rent-ganancia', destacada: true),
               const SizedBox(height: 10),
               IndicadorGanancia(rentabilidad: r),
               if (gastos.isNotEmpty) ...[
@@ -158,7 +160,7 @@ class _RentabilidadEventoState extends ConsumerState<RentabilidadEvento> {
                     leading: Icon(iconoGasto(g.tipo), color: context.colorTexto),
                     title: Text(_titulo(g)),
                     subtitle: Text(
-                      '${PerfilRubro.leerConcepto(g.concepto, g.tipo).categoria} · '
+                      '${categoriaDeGasto(context.textos, g.concepto, g.tipo)} · '
                       '${Fechas.legible(Fechas.fechaClave(g.fecha.toDate()))}',
                     ),
                     trailing: Row(
@@ -168,7 +170,7 @@ class _RentabilidadEventoState extends ConsumerState<RentabilidadEvento> {
                         if (_editable)
                           IconButton(
                             key: ValueKey('eliminar-gasto-${g.id}'),
-                            tooltip: 'Eliminar gasto',
+                            tooltip: context.textos.eliminarGasto,
                             icon: const Icon(Icons.delete_outline),
                             onPressed: () => _eliminar(g),
                           ),
@@ -186,19 +188,19 @@ class _RentabilidadEventoState extends ConsumerState<RentabilidadEvento> {
                       key: const ValueKey('registrar-gasto'),
                       onPressed: () => _registrar(ayudante: false),
                       icon: const Icon(Icons.add_shopping_cart_outlined),
-                      label: const Text('Registrar gasto'),
+                      label: Text(context.textos.registrarGasto),
                     ),
                     OutlinedButton.icon(
                       key: const ValueKey('registrar-ayudante'),
                       onPressed: () => _registrar(ayudante: true),
                       icon: const Icon(Icons.person_add_alt_outlined),
-                      label: const Text('Pago a ayudante'),
+                      label: Text(context.textos.pagoAyudante),
                     ),
                   ],
                 )
               else
                 Text(
-                  gastos.isEmpty ? 'Este evento no tiene gastos registrados.' : 'Los gastos de un evento cerrado ya no se modifican.',
+                  gastos.isEmpty ? context.textos.sinGastosEvento : context.textos.gastosCerrados,
                   style: textos.bodySmall,
                 ),
             ],
