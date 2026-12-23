@@ -1,0 +1,48 @@
+{
+  "@@locale": "es",
+  "aparienciaTitulo": "Apariencia",
+  "aparienciaModo": "Modo",
+  "modoClaro": "Claro",
+  "modoOscuro": "Oscuro",
+  "modoAutomatico": "Automático",
+  "aparienciaModoAyuda": "Automático sigue la configuración de tu teléfono.",
+  "aparienciaEstiloTitulo": "Estilo de tu escena",
+  "aparienciaEstiloSinRubro": "Figuras que se mueven detrás de tu pantalla de Inicio.",
+  "aparienciaEstiloSugerido": "Sugerido para \"{rubro}\": {estilo}.",
+  "@aparienciaEstiloSugerido": {
+    "description": "El rubro es un dato del negocio y no se traduce.",
+    "placeholders": { "rubro": { "type": "String" }, "estilo": { "type": "String" } }
+  },
+  "aparienciaEstiloVista": "{nombre}: {descripcion}",
+  "@aparienciaEstiloVista": {
+    "placeholders": { "nombre": { "type": "String" }, "descripcion": { "type": "String" } }
+  },
+  "aparienciaSegunRubro": "Según mi rubro",
+  "estiloDulce": "Dulce",
+  "estiloDulceDescripcion": "Chispas y ondas suaves. Repostería y bocaditos.",
+  "estiloRitmo": "Ritmo",
+  "estiloRitmoDescripcion": "Destellos y ondas rítmicas. Sonido, luces y foto.",
+  "estiloFloral": "Floral",
+  "estiloFloralDescripcion": "Pétalos y arcos finos. Decoración y bodas.",
+  "estiloGeometrico": "Geométrico",
+  "estiloGeometricoDescripcion": "Formas limpias. Mobiliario y carpas.",
+  "estiloCalido": "Cálido",
+  "estiloCalidoDescripcion": "Detalles cálidos. Catering y planificación.",
+  "aparienciaTemporada": "Tema de temporada",
+  "aparienciaTemporadaAyuda": "Detalles festivos en tu pantalla de Inicio en Navidad, San Valentín y Día de la Madre.",
+  "aparienciaTemporadaSugerida": "Sugerido ahora: {temporada}.",
+  "@aparienciaTemporadaSugerida": {
+    "placeholders": { "temporada": { "type": "String" } }
+  },
+  "aparienciaSegunFecha": "Según la fecha",
+  "temporadaNavidad": "Navidad y fin de año",
+  "temporadaSanValentin": "San Valentín",
+  "temporadaDiaMadre": "Día de la Madre",
+  "aparienciaAnimaciones": "Animaciones del fondo",
+  "aparienciaAnimacionesAyuda": "Si tu teléfono tiene activado \"Quitar animaciones\", la escena se queda quieta igual.",
+  "idiomaTitulo": "Idioma",
+  "idiomaEspanol": "Español",
+  "idiomaIngles": "Inglés (English)",
+  "idiomaSistema": "Igual que el teléfono",
+  "idiomaAyuda": "Cambia los textos de la app. Los datos de tu negocio (productos, clientes, categorías) no se traducen."
+}

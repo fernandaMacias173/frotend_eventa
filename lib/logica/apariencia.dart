@@ -13,6 +13,22 @@ enum ModoApariencia {
 
 /// Estilo visual de la escena viva. Todos usan solo la paleta oficial
 /// (19.3); cambian las figuras y cómo se combinan los colores.
+/// Idioma de la interfaz (DERCAS 19.8, v2.32). Se guarda en el dispositivo
+/// como `apariencia.idioma`.
+enum IdiomaApp {
+  es,
+  en,
+  sistema;
+
+  /// Código efectivo (`es` o `en`) según el idioma del dispositivo: "Igual
+  /// que el teléfono" usa inglés solo si el dispositivo está en inglés.
+  String codigo(String idiomaDispositivo) => switch (this) {
+        IdiomaApp.es => 'es',
+        IdiomaApp.en => 'en',
+        IdiomaApp.sistema => idiomaDispositivo.toLowerCase().startsWith('en') ? 'en' : 'es',
+      };
+}
+
 enum EstiloRubro {
   dulce('Dulce', 'Chispas y ondas suaves. Repostería y bocaditos.'),
   ritmo('Ritmo', 'Destellos y ondas rítmicas. Sonido, luces y foto.'),
@@ -134,6 +150,7 @@ class Apariencia {
     this.animaciones = true,
     this.micDerecha = PosicionMicrofono.derechaInicial,
     this.micAltura = PosicionMicrofono.alturaInicial,
+    this.idioma = IdiomaApp.es,
   });
 
   final ModoApariencia modo;
@@ -148,6 +165,9 @@ class Apariencia {
   final bool micDerecha;
   final double micAltura;
 
+  /// v2.32: por defecto, Español (Ecuador).
+  final IdiomaApp idioma;
+
   EstiloRubro estiloPara(String rubro) => estilo ?? EstilosRubro.deRubro(rubro);
 
   Temporada? temporadaPara(String fechaClave) =>
@@ -161,6 +181,7 @@ class Apariencia {
     bool? animaciones,
     bool? micDerecha,
     double? micAltura,
+    IdiomaApp? idioma,
   }) =>
       Apariencia(
         modo: modo ?? this.modo,
@@ -170,6 +191,7 @@ class Apariencia {
         animaciones: animaciones ?? this.animaciones,
         micDerecha: micDerecha ?? this.micDerecha,
         micAltura: PosicionMicrofono.limitarAltura(micAltura ?? this.micAltura),
+        idioma: idioma ?? this.idioma,
       );
 
   Map<String, Object> aMapa() => {
@@ -181,6 +203,7 @@ class Apariencia {
         'micDerecha': micDerecha,
         'micAltura': micAltura,
         'micV': PosicionMicrofono.version,
+        'idioma': idioma.name,
       };
 
   /// Tolerante: un valor ausente o desconocido usa el predeterminado.
@@ -198,6 +221,7 @@ class Apariencia {
       micDerecha: micVigente && m['micDerecha'] is bool ? m['micDerecha']! as bool : base.micDerecha,
       micAltura: PosicionMicrofono.limitarAltura(
           micVigente && m['micAltura'] is num ? (m['micAltura']! as num).toDouble() : base.micAltura),
+      idioma: buscar(IdiomaApp.values, m['idioma']) ?? base.idioma,
     );
   }
 }
