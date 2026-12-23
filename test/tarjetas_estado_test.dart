@@ -172,7 +172,7 @@ void main() {
     Future<void> abrir(WidgetTester tester, {String? ultima}) async {
       salida = SalidaImagenFalsa();
       registro = RegistroFalso(ultima);
-      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.physicalSize = const Size(1080, 2800);
       addTearDown(tester.view.reset);
       final hoy = Fechas.ahora();
       await tester.pumpWidget(ProviderScope(

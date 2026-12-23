@@ -20,6 +20,9 @@ class IdiomaActual {
   /// Genera un documento para el cliente con sus textos fijos, fechas y
   /// dinero en [idioma] (DERCAS 19.8), sin cambiar el idioma de la app: el
   /// cambio vive solo en la zona de esta generación.
-  static Future<T> enDocumento<T>(String idioma, Future<T> Function() generar) =>
-      runZoned(generar, zoneValues: {_zonaDocumento: idioma == 'en' ? 'en' : 'es'});
+  static Future<T> enDocumento<T>(String idioma, Future<T> Function() generar) => enIdioma(idioma, generar);
+
+  /// Igual que [enDocumento] para un cálculo síncrono (lienzos y textos).
+  static T enIdioma<T>(String idioma, T Function() calcular) =>
+      runZoned(calcular, zoneValues: {_zonaDocumento: idioma == 'en' ? 'en' : 'es'});
 }

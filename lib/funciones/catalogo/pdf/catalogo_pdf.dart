@@ -10,11 +10,13 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../../../core/tema/colores.dart';
 import '../../../core/tema/medidas.dart';
+import '../../../core/textos_app.dart';
 import '../../../core/utilidades/fechas.dart';
 import '../../../datos/modelos/negocio.dart';
 import '../../../logica/apariencia.dart' show Temporada;
 import '../../../logica/catalogo.dart' show iniciales;
 import '../../../logica/catalogo_pdf.dart';
+import '../../apariencia/widgets/textos_apariencia.dart';
 
 part 'marcadores_pdf.dart';
 part 'plantilla_festiva.dart';
@@ -92,7 +94,7 @@ class _Datos {
             child: pw.Text(CatalogoPdfReglas.firma, style: estilo(6.5, color: texto)),
           ),
           pw.SizedBox(width: 12),
-          pw.Text('Página ${c.pageNumber} de ${c.pagesCount}', style: estilo(8, color: texto)),
+          pw.Text(textosActuales.docPagina('${c.pageNumber}', '${c.pagesCount}'), style: estilo(8, color: texto)),
         ]),
       );
 
@@ -286,7 +288,7 @@ class _Datos {
       ];
   }
 
-  pw.Widget sinProductos() => pw.Text('No hay productos seleccionados.', style: estilo(11));
+  pw.Widget sinProductos() => pw.Text(textosActuales.docSinProductos, style: estilo(11));
 
   /// Productos de la plantilla o, si no hay ninguno ni trabajos, el aviso.
   List<pw.Widget> productos(List<pw.Widget> Function() contenido) =>
@@ -339,8 +341,8 @@ class _Datos {
         padding: const pw.EdgeInsets.only(bottom: Medidas.espacioXs),
         decoration: pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide(color: acento, width: 1.5))),
         child: pw.Row(children: [
-          pw.Expanded(child: pw.Text('Trabajos realizados', style: estilo(16, color: tituloColor, fuente: fuentes.bold))),
-          pw.Text('Portafolio', style: estilo(9, color: tituloColor)),
+          pw.Expanded(child: pw.Text(textosActuales.docTrabajos, style: estilo(16, color: tituloColor, fuente: fuentes.bold))),
+          pw.Text(textosActuales.docPortafolio, style: estilo(9, color: tituloColor)),
         ]),
       ),
       for (var i = 0; i < trabajos.length; i += 2)
@@ -410,9 +412,9 @@ class CatalogoPdf {
     final f = await _fuentes();
     final d = _Datos(
       negocio: negocio,
-      titulo: CatalogoPdfReglas.titulo(opciones.titulo),
+      titulo: opciones.titulo.trim().isEmpty ? textosActuales.docTituloCatalogo : CatalogoPdfReglas.titulo(opciones.titulo),
       fichas: fichas,
-      vigencia: opciones.mostrarPrecios ? 'Precios vigentes al ${Fechas.larga(hoy)}' : null,
+      vigencia: opciones.mostrarPrecios ? textosActuales.docVigencia(Fechas.larga(hoy)) : null,
       fuentes: f,
       logo: _imagen(logo),
       fotos: {

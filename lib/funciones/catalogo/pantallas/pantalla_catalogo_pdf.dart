@@ -16,7 +16,8 @@ import '../../cotizador/proforma_pdf.dart';
 import '../../../logica/catalogo.dart';
 import '../pdf/catalogo_pdf.dart';
 import '../widgets/selector_plantilla.dart';
-import 'pantalla_vista_catalogo.dart';
+import '../../cotizador/pantallas/pantalla_vista_documento.dart';
+import '../../../core/idioma.dart';
 import '../../../core/textos_app.dart';
 import '../../cotizador/textos_cotizador.dart';
 import '../../../core/utilidades/dinero.dart';
@@ -88,8 +89,10 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
     ..showSnackBar(SnackBar(content: Text(m)));
 
   /// Todo en el dispositivo; las fotos que no se puedan descargar (sin red)
-  /// salen con el marcador de su categoría.
-  Future<Uint8List?> _generar() async {
+  /// salen con el marcador de su categoría. Devuelve el PDF en el idioma de
+  /// la app y el generador para la vista previa, que puede cambiar el idioma
+  /// sin volver a descargar las fotos (DERCAS 19.8).
+  Future<(Uint8List, Future<Uint8List> Function(String))?> _generar() async {
     // Sin productos activos (ni trabajos) no se arma un PDF vacío.
     final sinProductos = _personalizada
         ? !_activos.any((p) => _marcados.contains(p.id))
@@ -135,16 +138,23 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
             if (b != null) fotosTrabajos[t.id] = b;
           }, onError: (_) {}),
       ]);
-      return await CatalogoPdf.generar(
-        negocio: widget.negocio,
-        fichas: fichas,
-        opciones: opciones,
-        hoy: Fechas.ahora(),
-        logo: await logo,
-        fotos: fotos,
-        trabajos: trabajos,
-        fotosTrabajos: fotosTrabajos,
-      );
+      final logoBytes = await logo;
+      // Textos fijos, precios y fechas en el idioma del documento.
+      Future<Uint8List> generar(String idioma) => IdiomaActual.enDocumento(
+            idioma,
+            () => CatalogoPdf.generar(
+              negocio: widget.negocio,
+              fichas: FichasCatalogo.fichas(_activos, opciones,
+                  precio: (p) => '${Dinero.formatear(p.precioCentavos)}${sufijoPrecio(textosActuales, p.reglaCobro)}'),
+              opciones: opciones,
+              hoy: Fechas.ahora(),
+              logo: logoBytes,
+              fotos: fotos,
+              trabajos: _conTrabajos ? TrabajoPdf.de(_trabajos) : const <TrabajoPdf>[],
+              fotosTrabajos: fotosTrabajos,
+            ),
+          );
+      return (await generar(IdiomaActual.codigo), generar);
     } catch (_) {
       if (mounted) _avisar(context.textos.catalogoNoGenerado);
       return null;
@@ -156,17 +166,17 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
   String get _archivo => CatalogoPdfReglas.nombreArchivo(widget.negocio.nombre);
 
   Future<void> _vistaPrevia() async {
-    final bytes = await _generar();
-    if (bytes == null || !mounted) return;
+    final r = await _generar();
+    if (r == null || !mounted) return;
     await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => PantallaVistaCatalogo(bytes: bytes, nombreArchivo: _archivo),
+      builder: (_) => PantallaVistaDocumento(generar: r.$2, inicial: r.$1, nombreArchivo: _archivo),
     ));
   }
 
   Future<void> _compartir() async {
-    final bytes = await _generar();
-    if (bytes == null) return;
-    await ref.read(proveedorSalidaPdf).compartir(bytes, _archivo);
+    final r = await _generar();
+    if (r == null) return;
+    await ref.read(proveedorSalidaPdf).compartir(r.$1, _archivo);
   }
 
   @override
@@ -231,7 +241,7 @@ class _PantallaCatalogoPdfState extends ConsumerState<PantallaCatalogoPdf> {
               labelText: context.textos.tituloPortada,
               hintText: context.textos.tituloPortadaEjemplo,
               // El título por defecto sale en el PDF: se traduce en el paso 4.
-              helperText: context.textos.siVacio(CatalogoPdfReglas.tituloPorDefecto),
+              helperText: context.textos.siVacio(context.textos.docTituloCatalogo),
             ),
           ),
           const SizedBox(height: 16),

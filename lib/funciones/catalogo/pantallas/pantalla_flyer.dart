@@ -23,6 +23,9 @@ import '../widgets/lienzo_flyer.dart';
 import '../widgets/selector_fotos_flyer.dart';
 import '../../../core/textos_app.dart';
 import '../textos_catalogo.dart';
+import '../textos_documentos.dart';
+import '../../../core/idioma.dart';
+import '../../cotizador/widgets/selector_idioma_documento.dart';
 import '../../apariencia/widgets/textos_apariencia.dart';
 
 /// Generador del flyer publicitario en una sola imagen PNG 1080 × 1350
@@ -45,6 +48,9 @@ class _PantallaFlyerState extends ConsumerState<PantallaFlyer> {
   late final PlantillaFlyer _sugerida;
   late PlantillaFlyer _plantilla;
   var _tipo = TipoAnuncio.agendaAbierta;
+
+  /// Idioma del flyer (DERCAS 19.8): arranca en el de la app, no se guarda.
+  String _idioma = IdiomaActual.codigo;
   var _desde = '';
   var _hasta = '';
   List<TrabajoPortafolio>? _trabajos;
@@ -192,6 +198,8 @@ class _PantallaFlyerState extends ConsumerState<PantallaFlyer> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Medidas.espacioM, Medidas.espacioM, Medidas.espacioM, Medidas.espacioL),
         children: [
+          SelectorIdiomaDocumento(idioma: _idioma, alCambiar: (i) => setState(() => _idioma = i)),
+          const SizedBox(height: Medidas.espacioS),
           Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 320),
@@ -209,12 +217,15 @@ class _PantallaFlyerState extends ConsumerState<PantallaFlyer> {
                         nombreNegocio: widget.negocio.nombre,
                         rubro: widget.negocio.rubro,
                         telefono: widget.negocio.telefono,
-                        eslogan: Flyers.eslogan(_eslogan.text, _tipo),
+                        eslogan: IdiomaActual.enIdioma(_idioma, () => esloganDocumento(textosActuales, _eslogan.text, _tipo)),
                         lineas: Flyers.lineas(fotos),
                         fotos: [for (final c in _elegidas) ?_bytes[c]],
-                        fechas: _tipo == TipoAnuncio.aviso && _desde.isNotEmpty ? Flyers.textoFechas(_desde, _hasta) : '',
+                        fechas: _tipo == TipoAnuncio.aviso && _desde.isNotEmpty
+                            ? IdiomaActual.enIdioma(_idioma, () => fechasDocumento(_desde, _hasta))
+                            : '',
                         temporada: _temporada,
                         logo: _logo,
+                        idioma: _idioma,
                       ),
                     ),
                   ),
@@ -256,7 +267,7 @@ class _PantallaFlyerState extends ConsumerState<PantallaFlyer> {
               key: const ValueKey('fechas-aviso'),
               onPressed: _elegirFechas,
               icon: const Icon(Icons.date_range_outlined),
-              label: Text(_desde.isEmpty ? context.textos.elegirFechasAviso : Flyers.textoFechas(_desde, _hasta)),
+              label: Text(_desde.isEmpty ? context.textos.elegirFechasAviso : fechasDocumento(_desde, _hasta)),
             ),
           ],
           const SizedBox(height: Medidas.espacioM),
@@ -270,7 +281,7 @@ class _PantallaFlyerState extends ConsumerState<PantallaFlyer> {
               labelText: context.textos.esloganOpcional,
               hintText: context.textos.esloganEjemplo,
               // La frase sale en la imagen: se traduce en el paso 4.
-              helperText: context.textos.siVacio(_tipo.subtitulo),
+              helperText: context.textos.siVacio(subtituloAnuncio(context.textos, _tipo)),
             ),
           ),
           const SizedBox(height: Medidas.espacioM),

@@ -1857,5 +1857,111 @@
   "pdfTransporte": "Transporte / Envío",
   "pdfTotalPagar": "TOTAL A PAGAR",
   "pdfAnticipo": "Anticipo abonado",
-  "pdfSaldo": "SALDO PENDIENTE"
+  "pdfSaldo": "SALDO PENDIENTE",
+  "docCintaAgenda": "AGENDA ABIERTA",
+  "@docCintaAgenda": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "docCintaPromocion": "PROMOCIÓN",
+  "@docCintaPromocion": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "docCintaAviso": "AVISO IMPORTANTE",
+  "@docCintaAviso": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "docSubtituloAgenda": "Reserva tu fecha con anticipación",
+  "@docSubtituloAgenda": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "docSubtituloPromocion": "Catálogo destacado",
+  "@docSubtituloPromocion": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "docSubtituloAviso": "Toma nota de estas fechas",
+  "@docSubtituloAviso": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "docCintaNoDisponible": "FECHAS NO DISPONIBLES",
+  "@docCintaNoDisponible": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "docTitularNoDisponible": "Agenda completa",
+  "@docTitularNoDisponible": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "docFraseNoDisponible": "Gracias por preferirnos. Escríbenos para otras fechas.",
+  "@docFraseNoDisponible": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "docCintaUltimosCupos": "ÚLTIMOS CUPOS",
+  "@docCintaUltimosCupos": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "docTitularUltimosCupos": "¡Quedan pocas fechas!",
+  "@docTitularUltimosCupos": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "docFraseUltimosCupos": "¡Reserva antes de que se llenen!",
+  "@docFraseUltimosCupos": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "docCintaSemana": "ESTA SEMANA",
+  "@docCintaSemana": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "docTitularSemana": "Lo mejor de la semana",
+  "@docTitularSemana": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "docFraseSemana": "Pide el tuyo por WhatsApp",
+  "@docFraseSemana": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "docEscribenos": "Escríbenos por WhatsApp",
+  "@docEscribenos": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "docUltimosCupos": "Últimos cupos",
+  "@docUltimosCupos": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "docAgotado": "Agotado",
+  "@docAgotado": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "docPagina": "Página {actual} de {total}",
+  "@docPagina": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8).",
+    "placeholders": { "actual": { "type": "String" }, "total": { "type": "String" } }
+  },
+  "docSinProductos": "No hay productos seleccionados.",
+  "@docSinProductos": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "docTrabajos": "Trabajos realizados",
+  "@docTrabajos": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "docPortafolio": "Portafolio",
+  "@docPortafolio": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "docVigencia": "Precios vigentes al {fecha}",
+  "@docVigencia": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8).",
+    "placeholders": { "fecha": { "type": "String" } }
+  },
+  "docTituloCatalogo": "Catálogo de productos y servicios",
+  "@docTituloCatalogo": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "docTemporadaDefecto": "Temporada de celebraciones",
+  "@docTemporadaDefecto": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  },
+  "docSaludoDefecto": "¡Celebremos juntos!",
+  "@docSaludoDefecto": {
+    "description": "Texto fijo del documento para el cliente (DERCAS 19.8)."
+  }
 }

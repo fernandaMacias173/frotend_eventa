@@ -7323,6 +7323,162 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'SALDO PENDIENTE'**
   String get pdfSaldo;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'AGENDA ABIERTA'**
+  String get docCintaAgenda;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'PROMOCIÓN'**
+  String get docCintaPromocion;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'AVISO IMPORTANTE'**
+  String get docCintaAviso;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Reserva tu fecha con anticipación'**
+  String get docSubtituloAgenda;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Catálogo destacado'**
+  String get docSubtituloPromocion;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Toma nota de estas fechas'**
+  String get docSubtituloAviso;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'FECHAS NO DISPONIBLES'**
+  String get docCintaNoDisponible;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Agenda completa'**
+  String get docTitularNoDisponible;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Gracias por preferirnos. Escríbenos para otras fechas.'**
+  String get docFraseNoDisponible;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'ÚLTIMOS CUPOS'**
+  String get docCintaUltimosCupos;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'¡Quedan pocas fechas!'**
+  String get docTitularUltimosCupos;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'¡Reserva antes de que se llenen!'**
+  String get docFraseUltimosCupos;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'ESTA SEMANA'**
+  String get docCintaSemana;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Lo mejor de la semana'**
+  String get docTitularSemana;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Pide el tuyo por WhatsApp'**
+  String get docFraseSemana;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Escríbenos por WhatsApp'**
+  String get docEscribenos;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Últimos cupos'**
+  String get docUltimosCupos;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Agotado'**
+  String get docAgotado;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Página {actual} de {total}'**
+  String docPagina(String actual, String total);
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'No hay productos seleccionados.'**
+  String get docSinProductos;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajos realizados'**
+  String get docTrabajos;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Portafolio'**
+  String get docPortafolio;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Precios vigentes al {fecha}'**
+  String docVigencia(String fecha);
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Catálogo de productos y servicios'**
+  String get docTituloCatalogo;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'Temporada de celebraciones'**
+  String get docTemporadaDefecto;
+
+  /// Texto fijo del documento para el cliente (DERCAS 19.8).
+  ///
+  /// In es, this message translates to:
+  /// **'¡Celebremos juntos!'**
+  String get docSaludoDefecto;
 }
 
 class _TextosDelegate extends LocalizationsDelegate<Textos> {

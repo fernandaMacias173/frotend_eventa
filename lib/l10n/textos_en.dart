@@ -4247,4 +4247,87 @@ class TextosEn extends Textos {
 
   @override
   String get pdfSaldo => 'BALANCE DUE';
+
+  @override
+  String get docCintaAgenda => 'BOOKINGS OPEN';
+
+  @override
+  String get docCintaPromocion => 'SPECIAL OFFER';
+
+  @override
+  String get docCintaAviso => 'IMPORTANT NOTICE';
+
+  @override
+  String get docSubtituloAgenda => 'Book your date early';
+
+  @override
+  String get docSubtituloPromocion => 'Featured catalog';
+
+  @override
+  String get docSubtituloAviso => 'Save these dates';
+
+  @override
+  String get docCintaNoDisponible => 'DATES UNAVAILABLE';
+
+  @override
+  String get docTitularNoDisponible => 'Fully booked';
+
+  @override
+  String get docFraseNoDisponible =>
+      'Thanks for choosing us. Message us for other dates.';
+
+  @override
+  String get docCintaUltimosCupos => 'LAST SPOTS';
+
+  @override
+  String get docTitularUltimosCupos => 'Only a few dates left!';
+
+  @override
+  String get docFraseUltimosCupos => 'Book before they are gone!';
+
+  @override
+  String get docCintaSemana => 'THIS WEEK';
+
+  @override
+  String get docTitularSemana => 'This week\'s best';
+
+  @override
+  String get docFraseSemana => 'Order yours on WhatsApp';
+
+  @override
+  String get docEscribenos => 'Message us on WhatsApp';
+
+  @override
+  String get docUltimosCupos => 'Last spots';
+
+  @override
+  String get docAgotado => 'Sold out';
+
+  @override
+  String docPagina(String actual, String total) {
+    return 'Page $actual of $total';
+  }
+
+  @override
+  String get docSinProductos => 'No products selected.';
+
+  @override
+  String get docTrabajos => 'Our work';
+
+  @override
+  String get docPortafolio => 'Portfolio';
+
+  @override
+  String docVigencia(String fecha) {
+    return 'Prices valid as of $fecha';
+  }
+
+  @override
+  String get docTituloCatalogo => 'Products and services catalog';
+
+  @override
+  String get docTemporadaDefecto => 'Celebration season';
+
+  @override
+  String get docSaludoDefecto => 'Let\'s celebrate together!';
 }

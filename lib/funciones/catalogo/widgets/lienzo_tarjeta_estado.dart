@@ -4,13 +4,17 @@ import 'dart:typed_data';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../../core/idioma.dart';
 import '../../../core/tema/colores.dart';
+import '../../../core/textos_app.dart';
+import '../../../l10n/textos.dart';
+import '../../cotizador/textos_cotizador.dart';
+import '../textos_documentos.dart';
 import '../../../core/tema/medidas.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../datos/modelos/item_inventario.dart';
 import '../../../logica/catalogo.dart' show iniciales;
 import '../../../logica/flyer.dart' show Flyers;
-import '../../../logica/modalidad_cobro.dart';
 import '../../../logica/tarjetas_estado.dart';
 import 'icono_categoria.dart';
 
@@ -33,7 +37,11 @@ class LienzoTarjetaEstado extends StatelessWidget {
     this.dias = const [],
     this.items = const [],
     this.logo,
+    this.idioma,
   });
+
+  /// Idioma de los textos fijos (DERCAS 19.8); por defecto el de la app.
+  final String? idioma;
 
   final PlantillaTarjeta plantilla;
   final TipoTarjeta tipo;
@@ -71,7 +79,11 @@ class LienzoTarjetaEstado extends StatelessWidget {
       );
 
   @override
-  Widget build(BuildContext context) => MediaQuery.withNoTextScaling(
+  Widget build(BuildContext context) => IdiomaActual.enIdioma(idioma ?? IdiomaActual.codigo, () => _construir(context));
+
+  Textos get _t => textosActuales;
+
+  Widget _construir(BuildContext context) => MediaQuery.withNoTextScaling(
         child: SizedBox.square(
           dimension: TarjetasEstado.ladoLogico,
           child: ClipRect(
@@ -87,7 +99,7 @@ class LienzoTarjetaEstado extends StatelessWidget {
                   const SizedBox(height: 14),
                   _cinta(),
                   const SizedBox(height: 8),
-                  Text(tipo.titular, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  Text(titularTarjeta(_t, tipo), maxLines: 1, overflow: TextOverflow.ellipsis,
                       style: _estilo(24, peso: FontWeight.w700)),
                   const SizedBox(height: 8),
                   // El contenido se centra en el espacio libre.
@@ -100,7 +112,7 @@ class LienzoTarjetaEstado extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(tipo.frase, maxLines: 1, overflow: TextOverflow.ellipsis, style: _estilo(11, peso: FontWeight.w600)),
+                  Text(fraseTarjeta(_t, tipo), maxLines: 1, overflow: TextOverflow.ellipsis, style: _estilo(11, peso: FontWeight.w600)),
                   const SizedBox(height: 8),
                   _contacto(),
                 ]),
@@ -162,7 +174,7 @@ class LienzoTarjetaEstado extends StatelessWidget {
           }, size: 14, color: ColoresEventa.primario),
           const SizedBox(width: 6),
           Flexible(
-            child: Text(tipo.cinta, maxLines: 1, overflow: TextOverflow.ellipsis,
+            child: Text(cintaTarjeta(_t, tipo), maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: _estilo(11.5, peso: FontWeight.w700, color: ColoresEventa.primario, espaciado: 1)),
           ),
         ]),
@@ -201,7 +213,7 @@ class LienzoTarjetaEstado extends StatelessWidget {
         for (final r in rangos)
           _pastilla(
             izquierda: const Icon(Icons.block, size: 16, color: ColoresEventa.coral),
-            texto: r.texto,
+            texto: fechasDocumento(r.desde, r.hasta),
           ),
       ]);
 
@@ -209,14 +221,14 @@ class LienzoTarjetaEstado extends StatelessWidget {
         for (final d in dias)
           _pastilla(
             izquierda: Icon(d.lleno ? Icons.block : Icons.hourglass_bottom, size: 16, color: ColoresEventa.primario),
-            texto: TarjetasEstado.diaCorto(d.fechaClave),
+            texto: diaCortoDocumento(d.fechaClave),
             derecha: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
                 color: d.lleno ? ColoresEventa.coral : ColoresEventa.ambar,
                 borderRadius: BorderRadius.circular(Medidas.radioChip),
               ),
-              child: Text(d.etiqueta, style: _estilo(9.5, peso: FontWeight.w700, color: ColoresEventa.primario)),
+              child: Text(etiquetaCupo(_t, d), style: _estilo(9.5, peso: FontWeight.w700, color: ColoresEventa.primario)),
             ),
           ),
       ]);
@@ -240,7 +252,7 @@ class LienzoTarjetaEstado extends StatelessWidget {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(i.nombre, maxLines: 1, overflow: TextOverflow.ellipsis,
                         style: _estilo(10.5, peso: FontWeight.w700, color: ColoresEventa.primario)),
-                    Text('${Dinero.formatear(i.precioCentavos)}${ModalidadCobro.sufijo(i.reglaCobro)}',
+                    Text('${Dinero.formatear(i.precioCentavos)}${sufijoPrecio(_t, i.reglaCobro)}',
                         maxLines: 1, overflow: TextOverflow.ellipsis,
                         style: _estilo(9.5, color: ColoresEventa.primario)),
                   ]),
@@ -257,7 +269,7 @@ class LienzoTarjetaEstado extends StatelessWidget {
           const Icon(Icons.chat_rounded, size: 13, color: ColoresEventa.primario),
           const SizedBox(width: 6),
           Text(
-            telefono.isEmpty ? 'Escríbenos por WhatsApp' : 'WhatsApp $telefono',
+            contactoWhatsapp(_t, telefono),
             style: _estilo(10.5, peso: FontWeight.w700, color: ColoresEventa.primario),
           ),
         ]),

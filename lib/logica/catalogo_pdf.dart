@@ -174,14 +174,17 @@ class FichasCatalogo {
     return '${(espacio > 60 ? corte.substring(0, espacio) : corte).trimRight()}…';
   }
 
-  static List<FichaCatalogo> fichas(List<ProductoCatalogo> todos, OpcionesCatalogo o) => [
+  /// [precio] permite dar el precio en el idioma del documento (DERCAS 19.8).
+  static List<FichaCatalogo> fichas(List<ProductoCatalogo> todos, OpcionesCatalogo o,
+          {String Function(ProductoCatalogo)? precio}) =>
+      [
         for (final p in CatalogoPdfReglas.seleccionar(todos, o.seleccion))
           FichaCatalogo(
             id: p.id,
             nombre: p.nombre.trim(),
             categoria: p.categoria,
             descripcion: breve(p.descripcion),
-            precio: o.mostrarPrecios ? p.precioTexto : null,
+            precio: o.mostrarPrecios ? (precio?.call(p) ?? p.precioTexto) : null,
             fotoPath: p.fotoPath,
             fotosExtra: p.fotoPath.isEmpty ? const [] : p.fotosExtra.take(2).toList(),
             marcador: CatalogoPdfReglas.marcador(p.categoria),
