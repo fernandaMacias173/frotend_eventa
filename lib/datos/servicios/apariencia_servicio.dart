@@ -1,9 +1,12 @@
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/widgets.dart' show Locale, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/idioma.dart';
+import '../../l10n/textos.dart';
 import '../../logica/apariencia.dart';
 
 /// Guarda la apariencia en el teléfono (no en Firestore: es del dispositivo).
@@ -84,9 +87,24 @@ class ControladorApariencia extends Notifier<Apariencia> {
   Future<void> aplicar(Apariencia Function(Apariencia) cambio) => _cambiar(cambio(state));
   Future<void> moverMicrofono({required bool derecha, required double altura}) =>
       _cambiar(state.copiar(micDerecha: derecha, micAltura: altura));
+  /// v2.32 (19.8): idioma de la interfaz, guardado solo en el dispositivo.
+  Future<void> cambiarIdioma(IdiomaApp idioma) => _cambiar(state.copiar(idioma: idioma));
 }
 
 final proveedorApariencia = NotifierProvider<ControladorApariencia, Apariencia>(ControladorApariencia.new);
+
+/// Idioma efectivo (`es` o `en`, DERCAS 19.8). "Igual que el teléfono" lee el
+/// idioma del dispositivo. Además lo fija para el formato de dinero y fechas.
+final proveedorIdioma = Provider<Locale>((ref) {
+  final elegido = ref.watch(proveedorApariencia.select((a) => a.idioma));
+  final codigo = elegido.codigo(WidgetsBinding.instance.platformDispatcher.locale.languageCode);
+  IdiomaActual.usar(codigo);
+  return Locale(codigo);
+});
+
+/// Lo que cada `MaterialApp` necesita para mostrar la app en el idioma elegido.
+const delegadosIdioma = Textos.localizationsDelegates;
+const idiomasSoportados = Textos.supportedLocales;
 
 /// En `flutter test` el movimiento continuo se apaga para que las pruebas
 /// puedan esperar a que la pantalla quede quieta.

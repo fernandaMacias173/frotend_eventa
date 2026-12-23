@@ -1,6 +1,6 @@
 # DERCAS
 **Documento de Especificación de Requisitos y Características del Sistema**
-**Proyecto:** EventaFlex | **Versión:** 2.31 | **Ubicación:** Chone, Manabí, Ecuador
+**Proyecto:** EventaFlex | **Versión:** 2.32 | **Ubicación:** Chone, Manabí, Ecuador
 
 > Este documento es la **fuente de verdad** del proyecto. Todo agente de IA debe leerlo antes de desarrollar cualquier funcionalidad. Si algo no está aquí, no se inventa: se pregunta.
 >
@@ -52,6 +52,8 @@
 >
 > **Versión 2.31 (cambio autorizado por la responsable del proyecto, 2026-12-20; rama `feature/app-web-sincronizacion`):** se aprueba el **contrato de sincronización** de la etapa 5 de la App Web (5.1). (1) **Portafolio:** `Negocios/{uid}/Portafolio/{id}` suma `orden` y `fechaClave` (22.1). Su foto es un JPEG privado de hasta 1 000 000 bytes. (2) **Maqueta:** nueva subcolección `Negocios/{uid}/Maqueta/{id}` con tres tipos: `recorte`, `pieza` y `plantilla` (22.1). Las imágenes de recortes y piezas son PNG privados de hasta 1 000 000 bytes. (3) **Topes:** hasta 60 trabajos en el Portafolio, 150 imágenes entre piezas y recortes, y 30 plantillas. (4) **Imágenes:** el Worker lee, sube y borra las fotos del Portafolio y la Maqueta con las mismas comprobaciones que el logo, incluido el acceso web (22.2, 24). `fotoPath` guarda la ruta relativa, no una URL. (5) **Privacidad:** las fotos del espacio del cliente **nunca** se suben (18). (6) **Migración:** la versión nueva de la app móvil sube lo que ya está en el teléfono y no borra la copia local hasta confirmar la subida. Si dos dispositivos cambian lo mismo, gana la última escritura (16).
 
+> **Versión 2.32 (cambio autorizado por la responsable del proyecto, 2026-12-23):** **Idioma de la interfaz** (19.8). (1) La app móvil y la App Web se ven en **Español (Ecuador)**, el idioma por defecto, o en **Inglés**. (2) **Selector** en Perfil > Apariencia con tres opciones (Español, Inglés e "Igual que el teléfono"); reemplaza al botón "Devolver el micrófono a su lugar", y el micrófono se reubica arrastrándolo (19.6). (3) La elección se guarda **solo en el dispositivo** (`shared_preferences`); no se usa Firestore ni cambian las reglas. (4) **Los datos del negocio no se traducen.** (5) **Voz, Flexi y el panel `ADMIN`** siguen solo en español. (6) **Documentos y mensajes para el cliente final:** usan el idioma de la app, con opción de cambiarlo al generarlos (19.8). (7) **Textos legales en inglés:** pendientes de revisión; mientras tanto se muestran en español.
+
 > **Versión 2.29 (cambio autorizado por la responsable del proyecto, 2026-12-19; rama `feature/maqueta-precio-y-fondo`):** en la **Maqueta Visual (12.7)**: (1) **piezas con precio propio** ("Mis piezas"): una foto nueva recortada se guarda en el teléfono como **pieza nueva** por categoría (producto que aún no está en el `Inventario`; sin límite o con un tope local opcional) o **basada en un artículo** del Inventario (descuenta su stock), siempre con nombre y precio libres para la cotización y sin cambiar el `Inventario`; entra al Cotizador como una línea separada. (2) **Quitar fondo automático** local para fondos lisos, sin internet ni servicios de pago, retocable con el borrador. No cambia Firestore, las reglas ni `BACK`.
 
 > **Versión 2.28 (cambio autorizado por la responsable del proyecto, 2026-12-19; rama `feature/maqueta-visual`):** **Maqueta Visual (12.7)**: boceto de la decoración sobre la foto del espacio del cliente, con los artículos reales del catálogo, presupuesto con semáforo, stock por fecha (14) y paso de las cantidades al Cotizador. Todo se guarda en el teléfono (recortes, fotos de espacios y plantillas): no hay campos, colecciones ni reglas nuevas en Firestore ni cambios en BACK.
@@ -80,7 +82,7 @@ Desarrollar una aplicación móvil inteligente con arquitectura cliente-servidor
 El sistema se compone de una aplicación móvil para el administrador del negocio (Android/iOS), su versión web de pago para computadora (v2.30, 5.1) y un panel web independiente para el superadministrador (`ADMIN`, Flutter Web). La app móvil gestiona pre-venta (proformas, portafolio), logística (agenda, ayudantes, recordatorios) y finanzas internas; el panel web solo administra cuentas de negocio y soporte, sin acceso a datos operativos.
 
 **Supuestos generales del sistema:**
-*   Idioma de la interfaz y de los documentos: español (Ecuador).
+*   Idioma de la interfaz y de los documentos: español (Ecuador) por defecto. **(v2.32)** La app móvil y la App Web también se pueden usar en inglés (19.8). El panel `ADMIN`, el asistente de voz y Flexi quedan solo en español.
 *   Moneda: dólar estadounidense (USD).
 *   Zona horaria: America/Guayaquil (UTC-5, sin horario de verano).
 *   Cada evento ocurre en **un solo día**. Los eventos de varios días quedan fuera del alcance. Excepción v2.9: los artículos de stock alquilados por días ocupan su stock durante los días que dura el alquiler, contados desde el día del evento (14).
@@ -520,7 +522,7 @@ Según la fecha del dispositivo, la app cambia **sutilmente** detalles decorativ
 *   El detalle festivo es una etiqueta Lila suave con ícono y saludo en la cabecera del Dashboard, más partículas suaves en la escena (copos, corazones o flores). No cambia los colores semánticos de alertas, finanzas ni calendario.
 
 ### 19.6. Asistente por comandos de voz (RF-10)
-*   Botón flotante de micrófono accesible en Dashboard, Agenda, Cotizador y Clientes. **(v2.14)** El dueño puede arrastrarlo libremente. Al soltarlo se acopla al borde izquierdo o derecho más cercano y su posición se guarda en el teléfono; en Perfil > Apariencia puede devolverlo a su lugar. **(v2.17)** Su lugar inicial es abajo a la derecha, justo encima de la barra inferior, con 16 dp de margen, para no tapar la columna del domingo ni los botones del Dashboard. Las posiciones guardadas antes de v2.17 se restablecen una vez a ese lugar. Mientras escucha, el micrófono del panel muestra un pulso Menta.
+*   Botón flotante de micrófono accesible en Dashboard, Agenda, Cotizador y Clientes. **(v2.14)** El dueño puede arrastrarlo libremente. Al soltarlo se acopla al borde izquierdo o derecho más cercano y su posición se guarda en el teléfono. **(v2.32)** Para reubicarlo se arrastra de nuevo; siempre queda dentro de la pantalla. Apariencia ya no tiene el botón "Devolver el micrófono a su lugar". **(v2.17)** Su lugar inicial es abajo a la derecha, justo encima de la barra inferior, con 16 dp de margen, para no tapar la columna del domingo ni los botones del Dashboard. Las posiciones guardadas antes de v2.17 se restablecen una vez a ese lugar. Mientras escucha, el micrófono del panel muestra un pulso Menta.
 *   Reconocimiento de voz nativo en español (`speech_to_text`) y retroalimentación auditiva opcional (`flutter_tts`); sin APIs de pago.
 *   Tres flujos rápidos:
     *   **Agendar:** "Guarda en la agenda un evento para [cliente] el [fecha]".
@@ -562,6 +564,47 @@ Según la fecha del dispositivo, la app cambia **sutilmente** detalles decorativ
 *   **Medidas uniformes:**
     *   Radios: 10 para chips, 12 para controles, 16 para tarjetas y 24 para hojas.
     *   Espaciados: 4, 8, 16 y 24.
+
+### 19.8. Idioma de la interfaz (v2.32)
+*   **Idiomas:** Español (Ecuador), el idioma por defecto, e Inglés. No se agregan otros sin una nueva versión de este documento.
+*   **Selector:** en Perfil > Apariencia, donde estaba el botón del micrófono, con tres opciones:
+    *   **Español**;
+    *   **Inglés**;
+    *   **Igual que el teléfono:** inglés si el dispositivo está en inglés y español en cualquier otro caso.
+
+    El cambio se aplica al instante, sin reiniciar la app. La App Web tiene el mismo selector, en su propio Apariencia.
+*   **Guardado:** solo en el dispositivo, con la clave `apariencia.idioma` (valores `es`, `en` o `sistema`; si no hay valor, `es`). En la web queda en el navegador. No es un dato del negocio y no se sincroniza.
+*   **Qué se traduce:**
+    *   pantallas, menús, botones, mensajes de error y de validación, diálogos y guías;
+    *   notificaciones locales;
+    *   las sugerencias de categorías por rubro, mientras son sugerencias (al guardarse pasan a ser datos del negocio).
+*   **Qué no se traduce:** todo lo que escribe el dueño y se guarda en Firestore:
+    *   nombres de productos y categorías, clientes y notas;
+    *   trabajos del Portafolio;
+    *   cláusulas de garantía;
+    *   nombres de plantillas.
+*   **Fechas y dinero:**
+    *   la zona horaria (America/Guayaquil), la moneda (USD) y `fechaClave` no cambian;
+    *   en inglés, las fechas usan nombres en inglés y el dinero se muestra como `$25.50`;
+    *   en español se mantiene `$25,50` (22.2).
+*   **Voz y Flexi:** siguen solo en español, porque su comprensión está hecha para el español de Ecuador. Con la app en inglés funcionan igual y muestran un aviso breve: *"The voice assistant and Flexi work in Spanish."*
+*   **Documentos y mensajes para el cliente final:**
+    *   incluye la proforma PDF, el catálogo PDF, el flyer, las tarjetas para Estados y los mensajes de WhatsApp prellenados;
+    *   el idioma de sus textos fijos sale **preseleccionado según el idioma de la app** y se puede cambiar (Español / Inglés) en la vista previa, antes de compartir;
+    *   la elección no se guarda: cada documento vuelve a partir del idioma de la app;
+    *   los textos del dueño (productos, cláusulas) van tal como los escribió;
+    *   la firma "Creado con EventaFlex" y la marca blanca (12.3) no cambian.
+*   **Textos legales:**
+    *   comprenden Términos y Condiciones, Política de Privacidad, los textos de consentimiento del registro y el aviso de privacidad de los PDF;
+    *   su versión en inglés queda marcada **"Pendiente de revisión legal"**;
+    *   hasta que la responsable la apruebe, se muestran **en español** aunque la app esté en inglés;
+    *   las casillas legales siguen separadas y desmarcadas (18).
+*   **Panel `ADMIN`:** solo en español y sin selector.
+*   **Implementación:**
+    *   `flutter_localizations` (incluido en Flutter) e `intl` (ya aprobado);
+    *   textos en `lib/l10n/app_es.arb` (la fuente) y `lib/l10n/app_en.arb`;
+    *   se migra por módulos;
+    *   las pruebas existentes siguen en español, porque es el idioma por defecto.
 
 ## 20. Arquitectura del Sistema
 ### 20.1. Diagrama de arquitectura cliente-servidor
@@ -724,7 +767,7 @@ Los nombres de colecciones y campos de esta tabla son **obligatorios y exactos**
 
 **`Negocios/{uid}/Recordatorios/{id}`**: `eventoId` (string, opcional), `titulo` (string), `fechaHora` (Timestamp), `completado` (bool).
 
-**Datos solo en el teléfono (v2.16):** el tope de la Caja del mes, la hoja de ruta de cada evento (tareas y hora de llegada) y las preferencias de bloqueo **no** son campos de Firestore. Se guardan con `shared_preferences` bajo claves separadas por uid (`caja.{uid}.topeCentavos`, `hojaRuta.{uid}.{eventoId}`, `seguridad.{uid}.bloqueoApp` y `seguridad.{uid}.bloqueoFinanzas`). Sincronizarlos requerirá aprobar antes su contrato aquí y actualizar las reglas de `BACK`. **(v2.17)** Los combos rápidos del Cotizador (13) siguen la misma regla: se guardan en `combos.{uid}` como JSON (`id`, `nombre` y `lineas` con `inventarioId`, `cantidad` y `duracion`), sin precios. **(v2.18)** La hoja de ruta guarda además `cerradoEn` (fecha y hora ISO del cierre rápido, 14.4; ausente si el evento sigue abierto). Las categorías de gasto por rubro (12.6) no son un campo: se guardan sobre los `tipo` existentes de `Gastos` con su nombre al inicio del `concepto`.
+**Datos solo en el teléfono (v2.16):** el tope de la Caja del mes, la hoja de ruta de cada evento (tareas y hora de llegada) y las preferencias de bloqueo **no** son campos de Firestore. Se guardan con `shared_preferences` bajo claves separadas por uid (`caja.{uid}.topeCentavos`, `hojaRuta.{uid}.{eventoId}`, `seguridad.{uid}.bloqueoApp` y `seguridad.{uid}.bloqueoFinanzas`). Sincronizarlos requerirá aprobar antes su contrato aquí y actualizar las reglas de `BACK`. **(v2.17)** Los combos rápidos del Cotizador (13) siguen la misma regla: se guardan en `combos.{uid}` como JSON (`id`, `nombre` y `lineas` con `inventarioId`, `cantidad` y `duracion`), sin precios. **(v2.18)** La hoja de ruta guarda además `cerradoEn` (fecha y hora ISO del cierre rápido, 14.4; ausente si el evento sigue abierto). Las categorías de gasto por rubro (12.6) no son un campo: se guardan sobre los `tipo` existentes de `Gastos` con su nombre al inicio del `concepto`. **(v2.32)** El idioma de la interfaz se guarda en `apariencia.idioma` (19.8).
 
 **`Soporte/{id}`**: `negocioId` (string, igual al uid; ausente en solicitudes pre-login), `nombreNegocio` (string, 2–80), `mensaje` (string, 10–500), `estado` (`abierto`, `respondido`, `cerrado`), `respuesta` (string), `respondidoEn` (Timestamp), `creadoEn` (Timestamp, hora del servidor). v2.11: `correoContacto` (string, 5–100), `telefonoContacto` (string, 7–20), `categoria` (`acceso`, `cobro`, `tecnico`, `consulta`), `prioridad` (`critica`, `media`, `baja`), `origen` (`pre_login`, `app_autenticada`). En las solicitudes pre-login los cinco campos v2.11 son obligatorios; en las del dueño autenticado son opcionales.
 
@@ -737,7 +780,7 @@ Los nombres de colecciones y campos de esta tabla son **obligatorios y exactos**
 Prioridad automática del formulario público: "Perdí acceso a mi cuenta/correo" → `acceso`/`critica`; "Error urgente en evento de hoy" → `tecnico`/`critica`; "Problema técnico" → `tecnico`/`media`; "Consulta general" → `consulta`/`baja`.
 
 ### 22.2. Convenciones de datos
-*   **Dinero:** siempre enteros en centavos (`2550` = 25,50 USD). Solo se convierte a texto al mostrarlo (`$25,50`). Nunca se guardan `double` para dinero.
+*   **Dinero:** siempre enteros en centavos (`2550` = 25,50 USD). Solo se convierte a texto al mostrarlo (`$25,50`). Nunca se guardan `double` para dinero. **(v2.32)** En inglés se muestra `$25.50` (19.8); el valor guardado no cambia.
 *   **Fechas y zona horaria:** `fecha` es un Timestamp; `fechaClave` es el texto `AAAA-MM-DD` del día elegido por el usuario en hora de Ecuador. Toda consulta de agenda y capacidad se hace por `fechaClave`, nunca comparando Timestamps (evita errores por zona horaria).
 *   **IDs:** identificadores automáticos de Firestore, salvo `Negocios/{uid}`.
 *   **Logo comercial (excepción v2.5):** la app sube el logo directamente a Cloudinary (`POST https://api.cloudinary.com/v1_1/gfbufvrk/image/upload`, preset unsigned `eventaflex_logos`, `folder` `eventaflex/logos`, `public_id` `{uid}_{milisegundos}`), PNG/JPG/WEBP de hasta 500 000 bytes redimensionado a 512 px, y guarda la `secure_url` en `logoPath`. El logo queda **público** (cualquiera con la URL lo ve), lo cual es aceptable porque se muestra a los clientes en proformas y catálogo. **Riesgo aceptado:** el nombre del preset viaja en la app, por lo que cualquiera podría subir imágenes a esa carpeta y consumir cuota; se mitiga configurando en Cloudinary el preset con formatos permitidos (png, jpg, webp), tamaño máximo y carpeta fija. Las reglas solo aceptan URLs de la cuenta `gfbufvrk` cuyo archivo empiece por el uid del negocio. **v2.6:** las fotos del catálogo usan el mismo preset (carpeta `eventaflex/catalogo`, `public_id` `{uid}_cat_{milisegundos}`, JPEG/PNG/WEBP hasta 1 000 000 bytes) y quedan igualmente públicas; el portafolio no usa esta excepción.
@@ -809,6 +852,7 @@ Las APIs administrativas Firestore con OAuth/IAM omiten las reglas: el Worker re
 18. (v2.18) Cada rubro ve sus modalidades y categorías de gasto, y todo se guarda con los valores de `reglaCobro` y `tipo` que aceptan las reglas de `BACK`. En la ficha, Total cobrado − Total gastos = Ganancia neta real, exacta al centavo y sincronizada con Clientes y Finanzas. "Marcar recogido" o "Marcar cerrado" se guarda en el teléfono sin cambiar el `estado`. Las categorías circulares, las tarjetas de artículo y las métricas del Dashboard funcionan a 360 dp, con áreas táctiles de al menos 48 dp y solo con la paleta 19.3.
 
 19. (v2.30) La App Web no permite crear cuentas. Sin `accesoWeb`, o con el negocio suspendido, muestra el motivo con contacto por WhatsApp y no carga datos; las reglas rechazan esa sesión web. Quitar el acceso o suspender corta una sesión web abierta. La app móvil funciona igual con o sin `accesoWeb`. Los trabajos del Portafolio y las piezas, recortes y plantillas de la Maqueta se ven en el teléfono y en la computadora.
+20. (v2.32) Al cambiar el idioma en Apariencia, la interfaz cambia al instante y se conserva al reabrir la app; "Igual que el teléfono" sigue el idioma del dispositivo; los datos del negocio no cambian; la voz y Flexi muestran su aviso en inglés; los textos legales se ven en español mientras estén pendientes de revisión; y un PDF puede generarse en el otro idioma desde la vista previa.
 
 ## 26. Restricciones del Sistema
 El sistema se abstiene de realizar conciliación bancaria automática o procesamiento con pasarelas de pago (Stripe, Kushki). Todo flujo de caja es gestionado como registro manual administrativo. No se usan bases de datos relacionales.
@@ -823,6 +867,7 @@ El sistema se abstiene de realizar conciliación bancaria automática o procesam
 *   **Control Financiero:** Módulo activo restando gastos e insumos de la venta bruta para obtener ganancia neta.
 *   **Repositorios Git:** Tres (3): `FRONT_MOVIL`, `BACK`, `ADMIN`. Documentación centralizada en la carpeta raíz.
 *   **App Web de clientes (v2.30):** función de pago activada a mano por el superadministrador, en un sitio de Hosting separado del panel, sin registro y con la misma cuenta del teléfono.
+*   **Idiomas (v2.32):** Español (Ecuador) por defecto e Inglés en la app móvil y la App Web, con la preferencia guardada en el dispositivo. `ADMIN`, la voz y Flexi quedan en español.
 *   **Panel de administración:** Flutter Web publicado en Firebase Hosting, mismo stack que la app móvil; solo superadministrador, sin datos operativos.
 *   **Superadministrador:** acceso limitado al documento principal de cada negocio y a Soporte; nunca a datos operativos.
 *   **Infraestructura sin tarjeta:** Auth/Firestore Spark, Cloudinary Free privado y Workers Free; sin R2 ni Cloud Functions. Aprobada condicionada a viabilidad B3 y protocolo B4, sin promesa de gratuidad ilimitada.

@@ -58,6 +58,9 @@ dependencies:
   firebase_app_check: ^0.5.2
   image_picker_android: 0.8.13+25
   image_picker_platform_interface: 2.11.2
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.3
 
 dev_dependencies:
   flutter_test:
@@ -76,6 +79,8 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  # Textos de la interfaz en español e inglés (DERCAS 19.8, v2.32).
+  generate: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

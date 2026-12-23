@@ -205,7 +205,7 @@ void main() {
         await pulsar(tester, find.text(texto));
         expect(find.text(titulo), findsOneWidget);
         expect(find.byKey(const ValueKey('documento-legal')), findsOneWidget);
-        await tester.pageBack();
+        await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
       }
     },
@@ -235,7 +235,7 @@ void main() {
           expect(tester.takeException(), isNull);
           await pulsar(tester, find.text('Ver Términos y Condiciones'));
           expect(tester.takeException(), isNull);
-          await tester.pageBack();
+          await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
           await pulsar(tester, find.text('Volver a iniciar sesión'));
           await pulsar(tester, find.text('¿Olvidaste tu contraseña?'));

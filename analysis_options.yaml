@@ -12,6 +12,8 @@ include: package:flutter_lints/flutter.yaml
 analyzer:
   exclude:
     - build/**
+    # Código generado por gen-l10n desde lib/l10n/*.arb (DERCAS 19.8).
+    - lib/l10n/textos*.dart
     - android/**
     - ios/**
     - web/**

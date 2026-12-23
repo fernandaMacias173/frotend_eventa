@@ -94,6 +94,10 @@ class _EventaFlexAppState extends ConsumerState<EventaFlexApp> {
         debugShowCheckedModeBanner: false,
         theme: TemaEventa.claro,
         darkTheme: TemaEventa.oscuro,
+        // v2.32 (19.8): español por defecto o inglés, elegido en Apariencia.
+        locale: ref.watch(proveedorIdioma),
+        localizationsDelegates: delegadosIdioma,
+        supportedLocales: idiomasSoportados,
         // Bienvenida y acceso conservan la tarjeta blanca de la marca:
         // el modo oscuro aplica solo con la sesión iniciada.
         themeMode: snapshot.data == null ? ThemeMode.light : modo,

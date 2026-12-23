@@ -62,6 +62,10 @@ class _EventaFlexWebState extends ConsumerState<EventaFlexWeb> {
           debugShowCheckedModeBanner: false,
           theme: TemaEventa.claro,
           darkTheme: TemaEventa.oscuro,
+          // v2.32 (19.8): español por defecto o inglés, elegido en Apariencia.
+          locale: ref.watch(proveedorIdioma),
+          localizationsDelegates: delegadosIdioma,
+          supportedLocales: idiomasSoportados,
           themeMode: cuenta?.web == true ? modo : ThemeMode.light,
           // Etapa 6: menú lateral y columnas cuando la ventana es ancha.
           builder: (context, child) => ModoWeb(child: child ?? const SizedBox.shrink()),
