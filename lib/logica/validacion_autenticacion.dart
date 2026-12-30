@@ -25,7 +25,7 @@ class ValidacionAutenticacion {
   static String? contrasenaRegistro(String? valor) {
     final vacio = contrasena(valor);
     if (vacio != null) return vacio;
-    // Minimo tecnico predeterminado de Firebase Auth, no politica adicional.
-    return valor!.length < 6 ? 'Usa al menos 6 caracteres.' : null;
+    // Mismo minimo que la politica de contrasenas de Firebase Auth (8).
+    return valor!.length < 8 ? 'Usa al menos 8 caracteres.' : null;
   }
 }
