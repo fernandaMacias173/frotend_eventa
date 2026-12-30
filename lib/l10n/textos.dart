@@ -6253,7 +6253,7 @@ abstract class Textos {
   /// No description provided for @authContrasenaCorta.
   ///
   /// In es, this message translates to:
-  /// **'Usa al menos 6 caracteres.'**
+  /// **'Usa al menos 8 caracteres.'**
   String get authContrasenaCorta;
 
   /// No description provided for @authCorreoRegistrado.
@@ -6418,11 +6418,11 @@ abstract class Textos {
   /// **'Tengo un código de soporte'**
   String get authTengoCodigo;
 
-  /// No description provided for @authAlMenos6.
+  /// No description provided for @authAlMenos8.
   ///
   /// In es, this message translates to:
-  /// **'Al menos 6 caracteres.'**
-  String get authAlMenos6;
+  /// **'Al menos 8 caracteres.'**
+  String get authAlMenos8;
 
   /// No description provided for @authRecuperarWhatsapp.
   ///
@@ -6703,7 +6703,7 @@ abstract class Textos {
   /// No description provided for @authContrasenaNuevaAyuda.
   ///
   /// In es, this message translates to:
-  /// **'Al menos 6 caracteres. Solo tú la conocerás.'**
+  /// **'Al menos 8 caracteres. Solo tú la conocerás.'**
   String get authContrasenaNuevaAyuda;
 
   /// No description provided for @authMostrarContrasena.
@@ -6895,7 +6895,7 @@ abstract class Textos {
   /// No description provided for @errorContrasenaDebil.
   ///
   /// In es, this message translates to:
-  /// **'La contraseña es muy débil. Usa al menos 6 caracteres.'**
+  /// **'La contraseña es muy débil. Usa al menos 8 caracteres.'**
   String get errorContrasenaDebil;
 
   /// No description provided for @errorCredenciales.

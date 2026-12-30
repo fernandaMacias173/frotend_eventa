@@ -116,7 +116,7 @@ void main() {
     await tester.enterText(campo('contrasena'), '123');
     await pulsar(tester, campo('validar'));
     expect(find.textContaining('Revisa el correo:'), findsOneWidget);
-    expect(find.text('Usa al menos 6 caracteres.'), findsOneWidget);
+    expect(find.text('Usa al menos 8 caracteres.'), findsOneWidget);
     await tester.enterText(campo('correo'), 'prueba@example.com');
     await tester.enterText(campo('contrasena'), 'prueba123');
     await pulsar(tester, campo('validar'));

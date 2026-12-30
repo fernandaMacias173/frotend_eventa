@@ -371,7 +371,7 @@ class _PantallaAutenticacionState extends ConsumerState<PantallaAutenticacion> {
                 ),
               if (_registro) ...[
                 const SizedBox(height: 8),
-                Text(context.textos.authAlMenos6),
+                Text(context.textos.authAlMenos8),
               ],
             ],
             if (_registro) ...[

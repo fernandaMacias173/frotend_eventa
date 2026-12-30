@@ -24,7 +24,9 @@ void main() {
   test('Contraseña de registro valida minimo sin modificar su contenido', () {
     expect(ValidacionAutenticacion.contrasenaRegistro(null), isNotNull);
     expect(ValidacionAutenticacion.contrasenaRegistro('12345'), isNotNull);
-    expect(ValidacionAutenticacion.contrasenaRegistro('123456'), isNull);
+    // Mínimo de 8, igual que la política de contraseñas de Firebase Auth.
+    expect(ValidacionAutenticacion.contrasenaRegistro('1234567'), isNotNull);
+    expect(ValidacionAutenticacion.contrasenaRegistro('12345678'), isNull);
     expect(ValidacionAutenticacion.contrasena(''), isNotNull);
   });
 }

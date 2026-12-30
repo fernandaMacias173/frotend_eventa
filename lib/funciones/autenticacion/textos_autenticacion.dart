@@ -23,7 +23,7 @@ String? mensajeValidacion(Textos t, String? mensaje) {
     'Escribe tu correo electrónico.' => t.authCorreoVacio,
     'Revisa el correo: debe tener un formato como nombre@dominio.com.' => t.authCorreoInvalido,
     'Escribe tu contraseña.' => t.authContrasenaVacia,
-    'Usa al menos 6 caracteres.' => t.authContrasenaCorta,
+    'Usa al menos 8 caracteres.' => t.authContrasenaCorta,
     'Escribe el correo con el que te registraste.' => t.authCorreoRegistrado,
     'Escribe un teléfono o WhatsApp para contactarte.' => t.soporteTelefonoVacio,
     'Revisa el número: usa solo dígitos, espacios, + o guiones.' => t.soporteTelefonoInvalido,

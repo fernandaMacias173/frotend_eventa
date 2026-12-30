@@ -23,6 +23,10 @@ void main() {
     expect(ErroresApp.mensajeFirebase(auth('email-already-in-use')),
         'Ese correo ya está registrado. Inicia sesión o recupera tu contraseña.');
     expect(ErroresApp.mensajeFirebase(auth('otro')), 'Ocurrió un error de autenticación. Inténtalo de nuevo.');
+    // Política de contraseñas de Firebase Auth (mínimo 8): mensaje claro, no el genérico.
+    for (final codigo in ['weak-password', 'password-does-not-meet-requirements']) {
+      expect(ErroresApp.mensajeFirebase(auth(codigo)), 'La contraseña es muy débil. Usa al menos 8 caracteres.');
+    }
     expect(ErroresApp.mensajeFirebase(firestore('permission-denied')), 'No tienes permiso para realizar esta acción.');
     expect(ErroresApp.mensajeFirebase(firestore('unavailable')),
         'Sin conexión a internet. Verifica tu red e inténtalo de nuevo.');
@@ -40,6 +44,8 @@ void main() {
   test('en inglés siguen el idioma elegido', () {
     IdiomaActual.usar('en');
     expect(ErroresApp.mensajeFirebase(auth('wrong-password')), 'Incorrect email or password.');
+    expect(ErroresApp.mensajeFirebase(auth('password-does-not-meet-requirements')),
+        'The password is too weak. Use at least 8 characters.');
     expect(ErroresApp.mensajeFirebase(firestore('permission-denied')), "You don't have permission to do this.");
     expect(ErroresApp.mensajeFirebase(Exception('timeout')), 'No internet connection. Check your network and try again.');
     expect(ControladorSeguridad.mensaje(ResultadoBloqueo.noDisponible),

@@ -36,7 +36,9 @@ class ErroresApp {
         return textosActuales.errorCorreoEnUso;
       case 'invalid-email':
         return textosActuales.errorCorreoFormato;
+      // La política de contraseñas de Firebase Auth exige 8 caracteres.
       case 'weak-password':
+      case 'password-does-not-meet-requirements':
         return textosActuales.errorContrasenaDebil;
       // Mismo mensaje exista o no la cuenta (sin enumeración de correos).
       case 'user-not-found':

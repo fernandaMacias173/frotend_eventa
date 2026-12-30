@@ -3636,7 +3636,7 @@ class TextosEs extends Textos {
   String get authContrasenaVacia => 'Escribe tu contraseña.';
 
   @override
-  String get authContrasenaCorta => 'Usa al menos 6 caracteres.';
+  String get authContrasenaCorta => 'Usa al menos 8 caracteres.';
 
   @override
   String get authCorreoRegistrado =>
@@ -3734,7 +3734,7 @@ class TextosEs extends Textos {
   String get authTengoCodigo => 'Tengo un código de soporte';
 
   @override
-  String get authAlMenos6 => 'Al menos 6 caracteres.';
+  String get authAlMenos8 => 'Al menos 8 caracteres.';
 
   @override
   String get authRecuperarWhatsapp =>
@@ -3900,7 +3900,7 @@ class TextosEs extends Textos {
 
   @override
   String get authContrasenaNuevaAyuda =>
-      'Al menos 6 caracteres. Solo tú la conocerás.';
+      'Al menos 8 caracteres. Solo tú la conocerás.';
 
   @override
   String get authMostrarContrasena => 'Mostrar contraseña';
@@ -4010,7 +4010,7 @@ class TextosEs extends Textos {
 
   @override
   String get errorContrasenaDebil =>
-      'La contraseña es muy débil. Usa al menos 6 caracteres.';
+      'La contraseña es muy débil. Usa al menos 8 caracteres.';
 
   @override
   String get errorCredenciales => 'Correo o contraseña incorrectos.';

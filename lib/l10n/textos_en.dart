@@ -3625,7 +3625,7 @@ class TextosEn extends Textos {
   String get authContrasenaVacia => 'Enter your password.';
 
   @override
-  String get authContrasenaCorta => 'Use at least 6 characters.';
+  String get authContrasenaCorta => 'Use at least 8 characters.';
 
   @override
   String get authCorreoRegistrado => 'Enter the email you signed up with.';
@@ -3721,7 +3721,7 @@ class TextosEn extends Textos {
   String get authTengoCodigo => 'I have a support code';
 
   @override
-  String get authAlMenos6 => 'At least 6 characters.';
+  String get authAlMenos8 => 'At least 8 characters.';
 
   @override
   String get authRecuperarWhatsapp =>
@@ -3887,7 +3887,7 @@ class TextosEn extends Textos {
 
   @override
   String get authContrasenaNuevaAyuda =>
-      'At least 6 characters. Only you will know it.';
+      'At least 8 characters. Only you will know it.';
 
   @override
   String get authMostrarContrasena => 'Show password';
@@ -3998,7 +3998,7 @@ class TextosEn extends Textos {
 
   @override
   String get errorContrasenaDebil =>
-      'The password is too weak. Use at least 6 characters.';
+      'The password is too weak. Use at least 8 characters.';
 
   @override
   String get errorCredenciales => 'Incorrect email or password.';
