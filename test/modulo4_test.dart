@@ -201,6 +201,11 @@ void main() {
   });
 
   testWidgets('calendario: semáforo con texto, filtra por día y agenda ese día', (tester) async {
+    // Pantalla alta: a fin de mes el otro día cae en la última fila del
+    // calendario, que con 800x600 queda bajo la barra inferior y no recibe el toque.
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final hoy = DateTime.parse(hoyElegido);
     // Otro día del mismo mes para que su celda esté en la vista mensual.
     final otro = Fechas.fechaClave(Fechas.mediodiaEcuador(
