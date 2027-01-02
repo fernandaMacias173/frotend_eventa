@@ -34,7 +34,8 @@ class PerfilRubro {
       };
 
   /// "Otro personalizado" cuyo texto suena a comida (bocaditos, pastelería…).
-  static bool _otroDeConsumo(String rubro) =>
+  /// También decide que la Maqueta quede oculta (12.7, v2.36).
+  static bool esOtroDeConsumo(String rubro) =>
       tipoDe(rubro) == TipoRubro.otro &&
       rubro.trim().isNotEmpty &&
       rubro.trim() != Rubros.otro &&
@@ -49,7 +50,7 @@ class PerfilRubro {
       TipoRubro.mobiliario => const ['unidad', 'dia', 'hora'],
       TipoRubro.reposteria || TipoRubro.catering => const ['unidad', 'paquete'],
       TipoRubro.decoracion => const ['paquete', 'unidad'],
-      TipoRubro.otro => _otroDeConsumo(rubro) ? const ['unidad', 'paquete'] : const ['dia', 'hora', 'paquete', 'unidad'],
+      TipoRubro.otro => esOtroDeConsumo(rubro) ? const ['unidad', 'paquete'] : const ['dia', 'hora', 'paquete', 'unidad'],
     };
     return [...base, if (actual != null && !base.contains(actual)) actual];
   }
@@ -57,7 +58,7 @@ class PerfilRubro {
   /// Nombre de la modalidad según el rubro.
   static String etiquetaModalidad(String regla, String rubro) {
     final tipo = tipoDe(rubro);
-    final consumoOtro = _otroDeConsumo(rubro);
+    final consumoOtro = esOtroDeConsumo(rubro);
     return switch ((tipo, regla)) {
       (TipoRubro.mobiliario, 'unidad') => 'Por evento',
       (TipoRubro.mobiliario, 'dia') => 'Por día / noche',
@@ -78,7 +79,7 @@ class PerfilRubro {
   /// Rubros de inventario: muestran el stock libre del día en el Cotizador.
   static bool muestraStock(String rubro) => switch (tipoDe(rubro)) {
         TipoRubro.mobiliario || TipoRubro.decoracion => true,
-        TipoRubro.otro => !_otroDeConsumo(rubro),
+        TipoRubro.otro => !esOtroDeConsumo(rubro),
         _ => false,
       };
 

@@ -7838,6 +7838,210 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Oculto'**
   String get cifraOculta;
+
+  /// No description provided for @maquetaAdornos.
+  ///
+  /// In es, this message translates to:
+  /// **'Adornos rápidos'**
+  String get maquetaAdornos;
+
+  /// No description provided for @adornoNuevo.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo adorno'**
+  String get adornoNuevo;
+
+  /// No description provided for @adornoTipo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get adornoTipo;
+
+  /// No description provided for @adornoColores.
+  ///
+  /// In es, this message translates to:
+  /// **'Colores (uno o dos)'**
+  String get adornoColores;
+
+  /// No description provided for @adornoModo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo cuenta en la cotización'**
+  String get adornoModo;
+
+  /// No description provided for @adornoRamo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ramo de flores'**
+  String get adornoRamo;
+
+  /// No description provided for @adornoRacimo.
+  ///
+  /// In es, this message translates to:
+  /// **'Racimo de globos'**
+  String get adornoRacimo;
+
+  /// No description provided for @adornoColumna.
+  ///
+  /// In es, this message translates to:
+  /// **'Columna de globos'**
+  String get adornoColumna;
+
+  /// No description provided for @adornoGuirnalda.
+  ///
+  /// In es, this message translates to:
+  /// **'Guirnalda de globos'**
+  String get adornoGuirnalda;
+
+  /// No description provided for @adornoLazo.
+  ///
+  /// In es, this message translates to:
+  /// **'Lazo'**
+  String get adornoLazo;
+
+  /// No description provided for @colorAzulNoche.
+  ///
+  /// In es, this message translates to:
+  /// **'Azul noche'**
+  String get colorAzulNoche;
+
+  /// No description provided for @colorLila.
+  ///
+  /// In es, this message translates to:
+  /// **'Lila suave'**
+  String get colorLila;
+
+  /// No description provided for @colorMenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Menta'**
+  String get colorMenta;
+
+  /// No description provided for @colorAmbar.
+  ///
+  /// In es, this message translates to:
+  /// **'Ámbar'**
+  String get colorAmbar;
+
+  /// No description provided for @colorCoral.
+  ///
+  /// In es, this message translates to:
+  /// **'Coral'**
+  String get colorCoral;
+
+  /// No description provided for @colorBlanco.
+  ///
+  /// In es, this message translates to:
+  /// **'Blanco'**
+  String get colorBlanco;
+
+  /// No description provided for @adornoModoVisual.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo visual (\$0)'**
+  String get adornoModoVisual;
+
+  /// No description provided for @adornoModoEnlazado.
+  ///
+  /// In es, this message translates to:
+  /// **'Artículo del catálogo'**
+  String get adornoModoEnlazado;
+
+  /// No description provided for @adornoModoEstimado.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio estimado'**
+  String get adornoModoEstimado;
+
+  /// No description provided for @adornoModoVisualAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Se ve en la maqueta y en la imagen, pero no suma ni pasa a la cotización.'**
+  String get adornoModoVisualAyuda;
+
+  /// No description provided for @adornoModoEnlazadoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta como una unidad del artículo, con su precio y su stock del día.'**
+  String get adornoModoEnlazadoAyuda;
+
+  /// No description provided for @adornoModoEstimadoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Suma al presupuesto y llega a la cotización marcado como precio estimado.'**
+  String get adornoModoEstimadoAyuda;
+
+  /// No description provided for @adornoArticulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Artículo'**
+  String get adornoArticulo;
+
+  /// No description provided for @adornoSinArticulos.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay artículos activos en el catálogo.'**
+  String get adornoSinArticulos;
+
+  /// No description provided for @adornoPrecio.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio estimado por unidad'**
+  String get adornoPrecio;
+
+  /// No description provided for @adornoFaltaColor.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige uno o dos colores.'**
+  String get adornoFaltaColor;
+
+  /// No description provided for @adornoFaltaArticulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el artículo del catálogo.'**
+  String get adornoFaltaArticulo;
+
+  /// No description provided for @adornoFaltaPrecio.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un precio mayor que \$0 y hasta \$1.000.000,00.'**
+  String get adornoFaltaPrecio;
+
+  /// No description provided for @adornoColocar.
+  ///
+  /// In es, this message translates to:
+  /// **'Colocar'**
+  String get adornoColocar;
+
+  /// No description provided for @adornoSoloVisual.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo dibujo'**
+  String get adornoSoloVisual;
+
+  /// No description provided for @precioEstimadoEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio estimado'**
+  String get precioEstimadoEtiqueta;
+
+  /// No description provided for @confirmarPrecio.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar precio'**
+  String get confirmarPrecio;
+
+  /// No description provided for @confirmarPrecioAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el precio final: la línea deja de estar marcada como estimada.'**
+  String get confirmarPrecioAyuda;
+
+  /// No description provided for @precioConfirmado.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio confirmado.'**
+  String get precioConfirmado;
 }
 
 class _TextosDelegate extends LocalizationsDelegate<Textos> {

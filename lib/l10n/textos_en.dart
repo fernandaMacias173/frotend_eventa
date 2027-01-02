@@ -4568,4 +4568,111 @@ class TextosEn extends Textos {
 
   @override
   String get cifraOculta => 'Hidden';
+
+  @override
+  String get maquetaAdornos => 'Quick decorations';
+
+  @override
+  String get adornoNuevo => 'New decoration';
+
+  @override
+  String get adornoTipo => 'Type';
+
+  @override
+  String get adornoColores => 'Colors (one or two)';
+
+  @override
+  String get adornoModo => 'How it counts in the quote';
+
+  @override
+  String get adornoRamo => 'Flower bouquet';
+
+  @override
+  String get adornoRacimo => 'Balloon cluster';
+
+  @override
+  String get adornoColumna => 'Balloon column';
+
+  @override
+  String get adornoGuirnalda => 'Balloon garland';
+
+  @override
+  String get adornoLazo => 'Bow';
+
+  @override
+  String get colorAzulNoche => 'Night blue';
+
+  @override
+  String get colorLila => 'Soft lilac';
+
+  @override
+  String get colorMenta => 'Mint';
+
+  @override
+  String get colorAmbar => 'Amber';
+
+  @override
+  String get colorCoral => 'Coral';
+
+  @override
+  String get colorBlanco => 'White';
+
+  @override
+  String get adornoModoVisual => 'Visual only (\$0)';
+
+  @override
+  String get adornoModoEnlazado => 'Catalog item';
+
+  @override
+  String get adornoModoEstimado => 'Estimated price';
+
+  @override
+  String get adornoModoVisualAyuda =>
+      'Shows on the mockup and the image, but doesn\'t add up or go to the quote.';
+
+  @override
+  String get adornoModoEnlazadoAyuda =>
+      'Counts as one unit of the item, with its price and that day\'s stock.';
+
+  @override
+  String get adornoModoEstimadoAyuda =>
+      'Adds to the budget and reaches the quote marked as an estimated price.';
+
+  @override
+  String get adornoArticulo => 'Item';
+
+  @override
+  String get adornoSinArticulos => 'There are no active catalog items yet.';
+
+  @override
+  String get adornoPrecio => 'Estimated price per unit';
+
+  @override
+  String get adornoFaltaColor => 'Choose one or two colors.';
+
+  @override
+  String get adornoFaltaArticulo => 'Choose the catalog item.';
+
+  @override
+  String get adornoFaltaPrecio =>
+      'Enter a price above \$0 and up to \$1,000,000.00.';
+
+  @override
+  String get adornoColocar => 'Place';
+
+  @override
+  String get adornoSoloVisual => 'Drawing only';
+
+  @override
+  String get precioEstimadoEtiqueta => 'Estimated price';
+
+  @override
+  String get confirmarPrecio => 'Confirm price';
+
+  @override
+  String get confirmarPrecioAyuda =>
+      'Enter the final price: the line is no longer marked as estimated.';
+
+  @override
+  String get precioConfirmado => 'Price confirmed.';
 }

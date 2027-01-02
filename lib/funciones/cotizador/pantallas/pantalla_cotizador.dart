@@ -17,6 +17,7 @@ import '../../../logica/analisis_ventas.dart';
 import '../../../logica/cotizacion.dart';
 import '../../../datos/servicios/seguridad_servicio.dart';
 import '../../../logica/hoja_ruta.dart';
+import '../../../logica/maqueta/adorno_maqueta.dart';
 import '../../../logica/perfil_rubro.dart';
 import '../../../logica/ubicacion.dart';
 import '../../../core/tema/colores_contexto.dart';
@@ -366,6 +367,48 @@ class _FormularioState extends ConsumerState<_Formulario> {
     );
   }
 
+  /// Precio final de un adorno estimado: quita la marca (12.7, v2.36).
+  Future<void> _confirmarPrecio(String clave, LineaCotizacion l) async {
+    final control = TextEditingController(text: Dinero.aTextoEditable(l.precioUnitarioCentavos));
+    final precio = await showDialog<int>(
+      context: context,
+      builder: (c) {
+        String? error;
+        return StatefulBuilder(
+          builder: (c, set) => AlertDialog(
+            title: Text(c.textos.confirmarPrecio),
+            content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(c.textos.confirmarPrecioAyuda, style: Theme.of(c).textTheme.bodySmall),
+              TextField(
+                key: const ValueKey('precio-confirmado'),
+                controller: control,
+                autofocus: true,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: l.nombre, prefixText: r'$ ', errorText: error),
+              ),
+            ]),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(c), child: Text(c.textos.botonCancelar)),
+              TextButton(
+                key: const ValueKey('guardar-precio-confirmado'),
+                onPressed: () {
+                  final v = Dinero.aCentavos(control.text);
+                  if (v == null || v <= 0 || v > maxPrecioAdorno) return set(() => error = c.textos.adornoFaltaPrecio);
+                  Navigator.pop(c, v);
+                },
+                child: Text(c.textos.confirmarPrecio),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    control.dispose();
+    if (precio == null || !mounted) return;
+    setState(() => _lineas[clave] = l.conPrecioConfirmado(precio));
+    avisar(context, context.textos.precioConfirmado);
+  }
+
   Widget _filaPieza(BuildContext context, String clave, LineaCotizacion l) {
     final tope = _topesPiezas[clave];
     final agotado = tope != null && l.cantidad >= tope;
@@ -385,6 +428,26 @@ class _FormularioState extends ConsumerState<_Formulario> {
                   : context.textos.precioCadaUnoTope(Dinero.formatear(l.precioUnitarioCentavos), '$tope'),
               style: textos.bodySmall,
             ),
+            // Adorno con precio estimado (12.7, v2.36): marcado hasta confirmarlo.
+            if (l.estimado)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  Container(
+                    key: ValueKey('cotizacion-estimado-$clave'),
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                    decoration: BoxDecoration(color: ColoresEventa.ambar, borderRadius: BorderRadius.circular(6)),
+                    child: Text(context.textos.precioEstimadoEtiqueta,
+                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: ColoresEventa.primario)),
+                  ),
+                  TextButton(
+                    key: ValueKey('confirmar-precio-$clave'),
+                    style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 6)),
+                    onPressed: () => _confirmarPrecio(clave, l),
+                    child: Text(context.textos.confirmarPrecio),
+                  ),
+                ]),
+              ),
             if (agotado)
               Container(
                 key: ValueKey('cotizacion-pieza-agotado-$clave'),
@@ -678,7 +741,9 @@ class _FormularioState extends ConsumerState<_Formulario> {
           ]),
           _seccion(context.textos.seccionArticulos, [
             // La Maqueta guarda fotos en el teléfono; llega a la web en la Etapa 5.
-            if (ref.watch(proveedorCapacidades).maquetaYPortafolio) ...[
+            // v2.36: Repostería y Catering no la ven (12.7).
+            if (ref.watch(proveedorCapacidades).maquetaYPortafolio &&
+                MaquetaPorRubro.nivel(rubro, todosLosRubros: maquetaTodosLosRubros) != NivelMaqueta.oculta) ...[
               Align(
                 alignment: Alignment.centerLeft,
                 child: OutlinedButton.icon(

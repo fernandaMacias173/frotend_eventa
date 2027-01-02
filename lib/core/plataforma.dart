@@ -37,6 +37,11 @@ class Capacidades {
 
 const sincronizacionActiva = bool.fromEnvironment('EVENTAFLEX_SINCRONIZACION');
 
+/// Excepción a la Maqueta por rubro (DERCAS 12.7, v2.36): con
+/// `--dart-define=EVENTAFLEX_MAQUETA_TODOS_RUBROS=true` cualquier rubro tiene
+/// la Maqueta completa. Apagado por defecto; no hay interruptor en la app.
+const maquetaTodosLosRubros = bool.fromEnvironment('EVENTAFLEX_MAQUETA_TODOS_RUBROS');
+
 final proveedorCapacidades = Provider<Capacidades>((ref) => const Capacidades());
 
 /// Texto común de lo que todavía está solo en el teléfono.

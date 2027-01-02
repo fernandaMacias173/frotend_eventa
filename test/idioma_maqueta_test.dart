@@ -89,7 +89,7 @@ void main() {
     final clientes = ClientesFalso([const Cliente(id: 'k1', nombre: 'Ana Vera', whatsapp: '+593991111111')]);
     await tester.pumpWidget(ProviderScope(
       overrides: [
-        proveedorPerfilRepositorio.overrideWithValue(PerfilFalso(negocio: negocioPrueba(categorias: const ['Mobiliario']))),
+        proveedorPerfilRepositorio.overrideWithValue(PerfilFalso(negocio: negocioPrueba(categorias: const ['Mobiliario'], rubro: 'Decoración'))),
         proveedorCatalogoRepositorio.overrideWithValue(CatalogoFalso([silla])),
         proveedorClientesRepositorio.overrideWithValue(clientes),
         proveedorEventosRepositorio.overrideWithValue(EventosFalso(null, clientes)),

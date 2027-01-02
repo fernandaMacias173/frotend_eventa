@@ -19,6 +19,9 @@ enum Dibujo {
   farol,
   velas,
   pastel,
+
+  /// Lazo o moño (v2.36, adornos rápidos).
+  lazo,
 }
 
 /// Ancho / alto natural de cada dibujo.
@@ -39,6 +42,7 @@ const proporcionDibujo = <Dibujo, double>{
   Dibujo.farol: 0.6,
   Dibujo.velas: 1.1,
   Dibujo.pastel: 0.9,
+  Dibujo.lazo: 1.4,
 };
 
 /// Ancho inicial en el lienzo, como fracción de su ancho.
@@ -59,6 +63,7 @@ const anchoBaseDibujo = <Dibujo, double>{
   Dibujo.farol: 0.08,
   Dibujo.velas: 0.12,
   Dibujo.pastel: 0.18,
+  Dibujo.lazo: 0.12,
 };
 
 String _normalizar(String texto) {
@@ -73,6 +78,7 @@ const _reglas = <(List<String>, Dibujo)>[
   (['guirnalda de globo', 'guirnalda organica', 'arco de globo'], Dibujo.guirnaldaGlobos),
   (['columna'], Dibujo.columnaGlobos),
   (['globo'], Dibujo.racimoGlobos),
+  (['lazo'], Dibujo.lazo),
   (['guirnalda', 'enredadera', 'follaje'], Dibujo.guirnaldaFloral),
   (['centro de mesa', 'centro mesa', 'centros de mesa'], Dibujo.centroMesa),
   (['arreglo', 'flor', 'ramo', 'floral'], Dibujo.arregloFloral),

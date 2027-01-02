@@ -235,6 +235,8 @@ class ProformaPdf {
                 ? '${l.nombre} × ${duracionLinea(_t, l.reglaCobro, l.duracion)}'
                 : l.nombre,
             if (l.subtotalCentavos < l.brutoCentavos) _t.pdfDescuentoVolumen,
+            // Adorno de la Maqueta sin precio confirmado (12.7, v2.36).
+            if (l.estimado) '(${_t.precioEstimadoEtiqueta})',
           ].join(' '),
           '${Dinero.formatear(l.precioUnitarioCentavos)}'
               '${l.usaDuracion ? sufijoPrecio(_t, l.reglaCobro) : ''}',

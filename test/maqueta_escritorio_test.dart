@@ -89,7 +89,7 @@ Future<void> abrirMaqueta(WidgetTester tester, {required Size tamano, required b
   await tester.pumpWidget(ProviderScope(
     overrides: [
       proveedorCapacidades.overrideWithValue(Capacidades(web: web, sincronizacion: web)),
-      proveedorPerfilRepositorio.overrideWithValue(PerfilFalso(negocio: negocioPrueba(categorias: const ['Tortas', 'Mobiliario']))),
+      proveedorPerfilRepositorio.overrideWithValue(PerfilFalso(negocio: negocioPrueba(categorias: const ['Tortas', 'Mobiliario'], rubro: 'Decoración'))),
       proveedorCatalogoRepositorio.overrideWithValue(CatalogoFalso([_torta, _silla])),
       proveedorClientesRepositorio.overrideWithValue(clientes),
       proveedorEventosRepositorio.overrideWithValue(EventosFalso(null, clientes)),

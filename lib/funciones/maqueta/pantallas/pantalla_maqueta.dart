@@ -22,10 +22,12 @@ import '../../../datos/servicios/almacen_maqueta.dart';
 import '../../../datos/servicios/imagenes_privadas.dart' show ErrorImagenPrivada;
 import '../../../datos/servicios/maqueta_local.dart';
 import '../../../datos/servicios/operacion_local.dart';
+import '../../../logica/maqueta/adorno_maqueta.dart';
 import '../../../logica/maqueta/pieza_maqueta.dart';
 import '../../../logica/maqueta/plantilla_maqueta.dart';
 import '../../cotizador/datos_operacion.dart';
 import '../maqueta_controlador.dart';
+import '../widgets/dialogo_adorno.dart';
 import '../widgets/dialogo_pieza.dart';
 import '../widgets/dialogos_maqueta.dart';
 import '../widgets/encabezado_maqueta.dart';
@@ -198,6 +200,26 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
 
   void _colocar(ArticuloMaqueta a) {
     if (!_c.agregar(a)) _aviso(_sinUnidades(a));
+  }
+
+  /// Nivel de la Maqueta según el rubro (12.7, v2.36).
+  NivelMaqueta get _nivel => MaquetaPorRubro.nivel(_rubro, todosLosRubros: maquetaTodosLosRubros);
+
+  /// "+ Nuevo adorno" (solo nivel completo): configura y coloca un ramo,
+  /// globos o un lazo. Enlazado, respeta el stock del artículo.
+  Future<void> _nuevoAdorno() async {
+    final cfg = await pedirAdorno(context, _c);
+    if (cfg == null || !mounted) return;
+    final ok = _c.crearAdorno(
+      tipo: cfg.tipo,
+      colores: cfg.colores,
+      modo: cfg.modo,
+      inventarioId: cfg.inventarioId,
+      precioCentavos: cfg.precioCentavos,
+    );
+    if (!ok && cfg.inventarioId != null) {
+      if (_c.buscar(cfg.inventarioId!) case final base?) _aviso(_sinUnidades(base));
+    }
   }
 
   void _duplicar() {
@@ -534,6 +556,7 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
             listenable: _c,
             builder: (context, _) {
               _rubro = datos.negocio.rubro;
+              _c.nombreAdorno = (tipo) => nombreTipoAdorno(_t, tipo);
               _sincronizar(datos);
               final categorias = _categorias(datos);
               _categoriasNegocio = [
@@ -544,7 +567,8 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
               final cat = _c.categoria;
               final valida = cat == null ||
                   categorias.contains(cat) ||
-                  (cat == MaquetaControlador.categoriaPiezas && _c.piezas.isNotEmpty);
+                  (cat == MaquetaControlador.categoriaPiezas && _c.piezas.isNotEmpty) ||
+                  (cat == MaquetaControlador.categoriaAdornos && _nivel == NivelMaqueta.completa);
               if (!valida) _c.categoria = null;
               final espacio = _c.modo == ModoMaqueta.miEspacio;
               if (Escritorio.activo(context)) return _escritorio(espacio, categorias);
@@ -594,6 +618,7 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
         alGuardar: _guardar,
         alExportar: _exportar,
         alCotizar: _cotizar,
+        alNuevoAdorno: _nivel == NivelMaqueta.completa ? _nuevoAdorno : null,
       );
 
   /// Computadora (App Web, 1024 px o más): el lienzo a la izquierda, con
