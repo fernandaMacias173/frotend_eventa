@@ -4585,4 +4585,112 @@ class TextosEs extends Textos {
 
   @override
   String get cifraOculta => 'Oculto';
+
+  @override
+  String get maquetaAdornos => 'Adornos rápidos';
+
+  @override
+  String get adornoNuevo => 'Nuevo adorno';
+
+  @override
+  String get adornoTipo => 'Tipo';
+
+  @override
+  String get adornoColores => 'Colores (uno o dos)';
+
+  @override
+  String get adornoModo => 'Cómo cuenta en la cotización';
+
+  @override
+  String get adornoRamo => 'Ramo de flores';
+
+  @override
+  String get adornoRacimo => 'Racimo de globos';
+
+  @override
+  String get adornoColumna => 'Columna de globos';
+
+  @override
+  String get adornoGuirnalda => 'Guirnalda de globos';
+
+  @override
+  String get adornoLazo => 'Lazo';
+
+  @override
+  String get colorAzulNoche => 'Azul noche';
+
+  @override
+  String get colorLila => 'Lila suave';
+
+  @override
+  String get colorMenta => 'Menta';
+
+  @override
+  String get colorAmbar => 'Ámbar';
+
+  @override
+  String get colorCoral => 'Coral';
+
+  @override
+  String get colorBlanco => 'Blanco';
+
+  @override
+  String get adornoModoVisual => 'Solo visual (\$0)';
+
+  @override
+  String get adornoModoEnlazado => 'Artículo del catálogo';
+
+  @override
+  String get adornoModoEstimado => 'Precio estimado';
+
+  @override
+  String get adornoModoVisualAyuda =>
+      'Se ve en la maqueta y en la imagen, pero no suma ni pasa a la cotización.';
+
+  @override
+  String get adornoModoEnlazadoAyuda =>
+      'Cuenta como una unidad del artículo, con su precio y su stock del día.';
+
+  @override
+  String get adornoModoEstimadoAyuda =>
+      'Suma al presupuesto y llega a la cotización marcado como precio estimado.';
+
+  @override
+  String get adornoArticulo => 'Artículo';
+
+  @override
+  String get adornoSinArticulos =>
+      'Aún no hay artículos activos en el catálogo.';
+
+  @override
+  String get adornoPrecio => 'Precio estimado por unidad';
+
+  @override
+  String get adornoFaltaColor => 'Elige uno o dos colores.';
+
+  @override
+  String get adornoFaltaArticulo => 'Elige el artículo del catálogo.';
+
+  @override
+  String get adornoFaltaPrecio =>
+      'Escribe un precio mayor que \$0 y hasta \$1.000.000,00.';
+
+  @override
+  String get adornoColocar => 'Colocar';
+
+  @override
+  String get adornoSoloVisual => 'Solo dibujo';
+
+  @override
+  String get precioEstimadoEtiqueta => 'Precio estimado';
+
+  @override
+  String get confirmarPrecio => 'Confirmar precio';
+
+  @override
+  String get confirmarPrecioAyuda =>
+      'Escribe el precio final: la línea deja de estar marcada como estimada.';
+
+  @override
+  String get precioConfirmado => 'Precio confirmado.';
 }

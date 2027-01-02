@@ -35,9 +35,21 @@ final _luz = Color.lerp(_am, _bl, .4)!;
 final _llama = _am;
 
 /// Dibujo vectorial de un artículo (respaldo sin foto y modo rápido, 12.7).
+/// Con [tonos] (adornos rápidos, v2.36), los ramos, globos y lazos usan esos
+/// colores de la paleta en vez de los de siempre.
 class PintorElemento extends CustomPainter {
-  const PintorElemento(this.tipo);
+  const PintorElemento(this.tipo, {this.tonos});
   final Dibujo tipo;
+  final List<Color>? tonos;
+
+  /// Variaciones (claras) de los colores elegidos, alternadas.
+  List<Color>? get _variados {
+    final t = tonos;
+    if (t == null || t.isEmpty) return null;
+    return [
+      for (final f in const [0.0, .35, .6, .15]) for (final c in t) Color.lerp(c, _bl, f)!,
+    ];
+  }
 
   @override
   void paint(Canvas c, Size s) {
@@ -57,15 +69,17 @@ class PintorElemento extends CustomPainter {
       case Dibujo.centroMesa:
         _centroMesa(c, s);
       case Dibujo.arregloFloral:
-        _arregloPiso(c, s);
+        _arregloPiso(c, s, _variados);
       case Dibujo.guirnaldaFloral:
         _guirnaldaFloral(c, s);
       case Dibujo.columnaGlobos:
-        _columnaGlobos(c, s);
+        _columnaGlobos(c, s, _variados);
       case Dibujo.racimoGlobos:
-        _racimo(c, s);
+        _racimo(c, s, _variados);
       case Dibujo.guirnaldaGlobos:
-        _guirnaldaGlobos(c, s);
+        _guirnaldaGlobos(c, s, _variados);
+      case Dibujo.lazo:
+        _lazo(c, s, tonos);
       case Dibujo.serieLuces:
         _serieLuces(c, s);
       case Dibujo.farol:
@@ -78,7 +92,16 @@ class PintorElemento extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(PintorElemento old) => old.tipo != tipo;
+  bool shouldRepaint(PintorElemento old) => old.tipo != tipo || !_mismos(old.tonos, tonos);
+}
+
+bool _mismos(List<Color>? a, List<Color>? b) {
+  if (a == null || b == null) return a == b;
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
 }
 
 Paint _relleno(Color color) => Paint()..color = color;
@@ -231,13 +254,13 @@ void _hojaEn(Canvas c, Offset centro, double largo, double angulo, {bool oscura 
 }
 
 /// Ramillete reutilizado por centros de mesa y arreglos de piso.
-void _ramillete(Canvas c, Offset centro, double radio) {
+void _ramillete(Canvas c, Offset centro, double radio, [List<Color>? tonos]) {
   final azar = math.Random(7);
   for (var i = 0; i < 9; i++) {
     final a = -math.pi + i * math.pi / 8;
     _hojaEn(c, centro + Offset(math.cos(a), math.sin(a)) * radio * .55, radio * .7, a, oscura: i.isOdd);
   }
-  final colores = [_rosa, _blanco, _rosaPalido, _rosaFuerte, _blanco, _rosa, _champan];
+  final colores = tonos ?? [_rosa, _blanco, _rosaPalido, _rosaFuerte, _blanco, _rosa, _champan];
   for (var i = 0; i < 9; i++) {
     final a = azar.nextDouble() * math.pi * 2, d = azar.nextDouble() * radio * .55;
     _flor(c, centro + Offset(math.cos(a) * d, math.sin(a) * d * .8), radio * (.26 + azar.nextDouble() * .12), colores[i % colores.length]);
@@ -257,7 +280,7 @@ void _centroMesa(Canvas c, Size s) {
   _ramillete(c, Offset(w * .5, h * .4), w * .46);
 }
 
-void _arregloPiso(Canvas c, Size s) {
+void _arregloPiso(Canvas c, Size s, [List<Color>? tonos]) {
   final w = s.width, h = s.height;
   final urna = Path()
     ..moveTo(w * .3, h * .58)
@@ -269,7 +292,7 @@ void _arregloPiso(Canvas c, Size s) {
     ..close();
   c.drawPath(urna, _relleno(_oro));
   c.drawPath(urna, _trazo(_oroClaro, w * .015));
-  _ramillete(c, Offset(w * .5, h * .34), w * .5);
+  _ramillete(c, Offset(w * .5, h * .34), w * .5, tonos);
 }
 
 Offset _cuadratica(Offset a, Offset ctrl, Offset b, double t) =>
@@ -288,23 +311,27 @@ void _guirnaldaFloral(Canvas c, Size s) {
   }
 }
 
-void _columnaGlobos(Canvas c, Size s) {
+void _columnaGlobos(Canvas c, Size s, [List<Color>? tonos]) {
   final w = s.width, h = s.height;
   c.drawOval(Rect.fromLTRB(w * .1, h * .955, w * .9, h), _relleno(_oro));
   c.drawLine(Offset(w * .5, h * .12), Offset(w * .5, h * .97), _trazo(_bronce, w * .04));
-  final colores = [_rosa, _blanco, _champan];
+  final colores = tonos ?? [_rosa, _blanco, _champan];
+  final n = colores.length;
   var fila = 0;
   for (var y = h * .9; y > h * .2; y -= w * .34, fila++) {
-    _globo(c, Offset(w * (fila.isEven ? .3 : .7), y), w * .24, colores[fila % 3]);
-    _globo(c, Offset(w * (fila.isEven ? .7 : .3), y - w * .06), w * .24, colores[(fila + 1) % 3]);
+    _globo(c, Offset(w * (fila.isEven ? .3 : .7), y), w * .24, colores[fila % n]);
+    _globo(c, Offset(w * (fila.isEven ? .7 : .3), y - w * .06), w * .24, colores[(fila + 1) % n]);
   }
-  _globo(c, Offset(w * .5, h * .1), w * .3, _rosaFuerte);
+  _globo(c, Offset(w * .5, h * .1), w * .3, tonos?.first ?? _rosaFuerte);
 }
 
-void _racimo(Canvas c, Size s) {
+void _racimo(Canvas c, Size s, [List<Color>? tonos]) {
   final w = s.width, h = s.height;
   final nudo = Offset(w * .5, h * .9);
-  final globos = [(.3, .2, _rosa), (.7, .22, _blanco), (.5, .1, _rosaFuerte), (.38, .38, _champan), (.64, .38, _rosaPalido)];
+  final base = tonos ?? [_rosa, _blanco, _rosaFuerte, _champan, _rosaPalido];
+  final globos = [
+    for (final (i, (x, y)) in const [(.3, .2), (.7, .22), (.5, .1), (.38, .38), (.64, .38)].indexed) (x, y, base[i % base.length]),
+  ];
   for (final (x, y, _) in globos) {
     c.drawLine(Offset(w * x, h * y + w * .19), nudo, _trazo(_az.withValues(alpha: .45), w * .012));
   }
@@ -314,10 +341,10 @@ void _racimo(Canvas c, Size s) {
   c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: nudo + Offset(0, h * .04), width: w * .16, height: h * .08), Radius.circular(w * .03)), _relleno(_oro));
 }
 
-void _guirnaldaGlobos(Canvas c, Size s) {
+void _guirnaldaGlobos(Canvas c, Size s, [List<Color>? tonos]) {
   final w = s.width, h = s.height;
   final azar = math.Random(21);
-  final colores = [_rosa, _blanco, _rosaPalido, _champan, _rosaFuerte, _blanco];
+  final colores = tonos ?? [_rosa, _blanco, _rosaPalido, _champan, _rosaFuerte, _blanco];
   // Curva orgánica: sube por la izquierda, cruza arriba y baja a media altura.
   Offset punto(double t) {
     final a = Offset(w * .1, h * .98), c1 = Offset(w * -.05, h * .2), c2 = Offset(w * .7, h * -.15), b = Offset(w * .92, h * .55);
@@ -484,4 +511,36 @@ class PintorPatio extends CustomPainter {
 
   @override
   bool shouldRepaint(PintorPatio old) => false;
+}
+
+/// Lazo o moño (v2.36): dos alas, dos cintas y el nudo, del primer color
+/// elegido (Coral si no hay) con el segundo en las cintas.
+void _lazo(Canvas c, Size s, List<Color>? tonos) {
+  final w = s.width, h = s.height;
+  final color = tonos == null || tonos.isEmpty ? _co : tonos.first;
+  final cinta = tonos != null && tonos.length > 1 ? tonos[1] : Color.lerp(color, _az, .2)!;
+  final oscuro = Color.lerp(color, _az, .3)!;
+  final nudo = Offset(w * .5, h * .42);
+  for (final lado in const [-1.0, 1.0]) {
+    final cola = Path()
+      ..moveTo(nudo.dx, nudo.dy)
+      ..lineTo(nudo.dx + lado * w * .22, h * .98)
+      ..lineTo(nudo.dx + lado * w * .12, h * .88)
+      ..lineTo(nudo.dx + lado * w * .04, h * .96)
+      ..close();
+    c.drawPath(cola.shift(Offset(w * .01, h * .02)), _relleno(_sombra));
+    c.drawPath(cola, _relleno(cinta));
+    final ala = Path()
+      ..moveTo(nudo.dx, nudo.dy)
+      ..cubicTo(nudo.dx + lado * w * .25, h * -.05, nudo.dx + lado * w * .58, h * .12, nudo.dx + lado * w * .46, h * .45)
+      ..cubicTo(nudo.dx + lado * w * .38, h * .72, nudo.dx + lado * w * .14, h * .6, nudo.dx, nudo.dy)
+      ..close();
+    c.drawPath(ala.shift(Offset(w * .012, h * .025)), _relleno(_sombra));
+    c.drawPath(ala, _relleno(color));
+    c.drawPath(ala, _trazo(oscuro, w * .012));
+  }
+  c.drawRRect(
+    RRect.fromRectAndRadius(Rect.fromCenter(center: nudo, width: w * .16, height: h * .3), Radius.circular(w * .04)),
+    _relleno(oscuro),
+  );
 }

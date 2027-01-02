@@ -12,6 +12,7 @@ Negocio negocioPrueba({
   String estado = 'activo',
   String logoPath = '',
   List<String> categorias = const ['Tortas'],
+  String rubro = 'Repostería y Postres',
 }) {
   final fecha = Timestamp.fromMillisecondsSinceEpoch(1000);
   return Negocio(
@@ -20,7 +21,7 @@ Negocio negocioPrueba({
     telefono: '0000000000',
     estado: estado,
     logoPath: logoPath,
-    rubro: 'Repostería y Postres',
+    rubro: rubro,
     categorias: categorias,
     clausulas: ['Condición de prueba'],
     limiteProduccionDiario: 3,

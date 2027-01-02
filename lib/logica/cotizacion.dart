@@ -64,6 +64,7 @@ class LineaCotizacion {
     this.reglaCobro = 'unidad',
     this.control = 'ninguno',
     this.descuentosVolumen = const [],
+    this.estimado = false,
   });
 
   final String inventarioId;
@@ -80,6 +81,22 @@ class LineaCotizacion {
   /// `{desdeCantidad: int, porcentaje: number}` (DERCAS 22.1).
   final List<Map<String, dynamic>> descuentosVolumen;
 
+  /// Precio estimado de un adorno rápido de la Maqueta (12.7, v2.36): se
+  /// marca en el Cotizador y en la proforma hasta que el dueño lo confirma.
+  final bool estimado;
+
+  /// Línea con el precio confirmado por el dueño: quita la marca de estimado.
+  LineaCotizacion conPrecioConfirmado(int precioCentavos) => LineaCotizacion(
+    inventarioId: inventarioId,
+    nombre: nombre,
+    precioUnitarioCentavos: precioCentavos,
+    cantidad: cantidad,
+    duracion: duracion,
+    reglaCobro: reglaCobro,
+    control: control,
+    descuentosVolumen: descuentosVolumen,
+  );
+
   /// Solo `hora` y `dia` multiplican por la duración.
   bool get usaDuracion => reglaCobro == 'hora' || reglaCobro == 'dia';
 
@@ -92,6 +109,7 @@ class LineaCotizacion {
     reglaCobro: reglaCobro,
     control: control,
     descuentosVolumen: descuentosVolumen,
+    estimado: estimado,
   );
 
   int get brutoCentavos =>
@@ -131,6 +149,8 @@ class LineaCotizacion {
     'reglaCobro': reglaCobro,
     'control': control,
     'subtotalCentavos': subtotalCentavos,
+    // Opcional (22.1, v2.36): ausente = precio confirmado.
+    if (estimado) 'estimado': true,
   };
 
   factory LineaCotizacion.desdeMapa(Map<String, dynamic> m) => LineaCotizacion(
@@ -145,6 +165,7 @@ class LineaCotizacion {
     ),
     reglaCobro: m['reglaCobro'] as String? ?? 'unidad',
     control: m['control'] as String? ?? 'ninguno',
+    estimado: m['estimado'] == true,
   );
 }
 
@@ -438,8 +459,8 @@ class ClavesLinea {
   ) {
     final principal = <String, int>{};
     for (final (i, l) in lineas.indexed) {
-      // Pieza libre (v2.29): su id `pieza:<id>` no está en el Inventario.
-      if (l.inventarioId.startsWith('pieza:')) continue;
+      // Pieza libre (v2.29) o adorno (v2.36): su id no está en el Inventario.
+      if (esPropia(l.inventarioId)) continue;
       final actual = principal[l.inventarioId];
       final coincide = l.nombre == nombresCatalogo[l.inventarioId];
       if (actual == null || (coincide && lineas[actual].nombre != nombresCatalogo[l.inventarioId])) {
@@ -448,12 +469,17 @@ class ClavesLinea {
     }
     return {
       for (final (i, l) in lineas.indexed)
-        l.inventarioId.startsWith('pieza:') || principal[l.inventarioId] != i ? 'linea:$i' : l.inventarioId: l,
+        esPropia(l.inventarioId) || principal[l.inventarioId] != i ? 'linea:$i' : l.inventarioId: l,
     };
   }
 
   /// true si la clave es la de un artículo normal (no una pieza ni otra
   /// línea del mismo artículo).
   static bool esPrincipal(String clave, LineaCotizacion l) =>
-      clave == l.inventarioId && !l.inventarioId.startsWith('pieza:');
+      clave == l.inventarioId && !esPropia(l.inventarioId);
+
+  /// `pieza:<id>` (pieza nueva, v2.29) o `adorno:<id>` (adorno con precio
+  /// estimado, v2.36): líneas sin documento en `Inventario`.
+  static bool esPropia(String inventarioId) =>
+      inventarioId.startsWith('pieza:') || inventarioId.startsWith('adorno:');
 }

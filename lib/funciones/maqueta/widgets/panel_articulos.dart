@@ -26,6 +26,7 @@ class PanelArticulos extends StatelessWidget {
     required this.alGuardar,
     required this.alExportar,
     required this.alCotizar,
+    this.alNuevoAdorno,
   });
 
   final MaquetaControlador controlador;
@@ -46,6 +47,23 @@ class PanelArticulos extends StatelessWidget {
   final VoidCallback alExportar;
   final VoidCallback alCotizar;
 
+  /// Nivel completo (12.7, v2.36): pestaña "Adornos rápidos" y su "+ Nuevo".
+  /// Null en la Maqueta ligera.
+  final VoidCallback? alNuevoAdorno;
+
+  bool get _enAdornos => controlador.categoria == MaquetaControlador.categoriaAdornos;
+
+  /// En la pestaña de adornos, el botón "+" crea un adorno nuevo.
+  VoidCallback get _alMas => _enAdornos && alNuevoAdorno != null ? alNuevoAdorno! : alAgregar;
+
+  Widget _pestanaAdornos(BuildContext context, MaquetaControlador c) => _Pestana(
+        etiqueta: context.textos.maquetaAdornos,
+        icono: Icons.celebration_outlined,
+        clave: 'adornos',
+        activa: _enAdornos,
+        alTocar: () => c.cambiarCategoria(MaquetaControlador.categoriaAdornos),
+      );
+
   List<Widget> _pestanas(BuildContext context, MaquetaControlador c) => [
         _Pestana(etiqueta: context.textos.maquetaTodas, icono: Icons.apps_outlined, clave: 'todas', activa: c.categoria == null, alTocar: () => c.cambiarCategoria(null)),
         if (c.piezas.isNotEmpty)
@@ -64,6 +82,8 @@ class PanelArticulos extends StatelessWidget {
             activa: cat == c.categoria,
             alTocar: () => c.cambiarCategoria(cat),
           ),
+        // Después de las categorías del negocio: el catálogo real va primero.
+        if (alNuevoAdorno != null) _pestanaAdornos(context, c),
       ];
 
   Widget _articulo(MaquetaControlador c, ArticuloMaqueta a) => _Articulo(
@@ -107,8 +127,8 @@ class PanelArticulos extends StatelessWidget {
                   key: const ValueKey('maqueta-articulos'),
                   padding: const EdgeInsets.all(14),
                   children: [
-                    Align(alignment: Alignment.centerLeft, child: _BotonAgregar(alTocar: alAgregar)),
-                    const _SinArticulos(ancho: null),
+                    Align(alignment: Alignment.centerLeft, child: _BotonAgregar(alTocar: _alMas, adorno: _enAdornos)),
+                    if (!_enAdornos) const _SinArticulos(ancho: null),
                   ],
                 )
               : GridView.builder(
@@ -124,7 +144,7 @@ class PanelArticulos extends StatelessWidget {
                   itemCount: articulos.length + 1,
                   itemBuilder: (_, i) => Align(
                     alignment: Alignment.topCenter,
-                    child: i == articulos.length ? _BotonAgregar(alTocar: alAgregar) : _articulo(c, articulos[i]),
+                    child: i == articulos.length ? _BotonAgregar(alTocar: _alMas, adorno: _enAdornos) : _articulo(c, articulos[i]),
                   ),
                 ),
         ),
@@ -202,6 +222,7 @@ class PanelArticulos extends StatelessWidget {
                   activa: cat == c.categoria,
                   alTocar: () => c.cambiarCategoria(cat),
                 ),
+              if (alNuevoAdorno != null) _pestanaAdornos(context, c),
             ],
           ),
         ),
@@ -212,10 +233,10 @@ class PanelArticulos extends StatelessWidget {
             key: const ValueKey('maqueta-articulos'),
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
-            itemCount: articulos.length + (articulos.isEmpty ? 2 : 1),
+            itemCount: articulos.length + (articulos.isEmpty && !_enAdornos ? 2 : 1),
             separatorBuilder: (_, _) => const SizedBox(width: 10),
             itemBuilder: (_, i) => i == articulos.length
-                ? _BotonAgregar(alTocar: alAgregar)
+                ? _BotonAgregar(alTocar: _alMas, adorno: _enAdornos)
                 : i > articulos.length
                     ? const _SinArticulos()
                     : _Articulo(
@@ -312,10 +333,16 @@ class _PestanaState extends State<_Pestana> {
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: activa ? ColoresEventa.secundario : Colors.transparent, width: 3)),
           ),
-          child: Row(children: [
+          // Con letra grande, una etiqueta larga se recorta en vez de desbordar.
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(widget.icono, size: 17, color: color),
             const SizedBox(width: 5),
-            Text(widget.etiqueta, style: TextStyle(fontSize: 13, color: color, fontWeight: activa ? FontWeight.w700 : FontWeight.w500)),
+            Flexible(
+              child: Text(widget.etiqueta,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 13, color: color, fontWeight: activa ? FontWeight.w700 : FontWeight.w500)),
+            ),
           ]),
         ),
       ),
@@ -403,7 +430,11 @@ class _Articulo extends StatelessWidget {
                 style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: context.colorTexto.withValues(alpha: agotado ? .6 : 1))),
             // Agotado: la insignia ocupa el lugar del precio (cabe con letra grande).
             if (!agotado)
-              Text(Dinero.formatear(articulo.precioCentavos), maxLines: 1, style: TextStyle(fontSize: 11, color: context.colorTexto.withValues(alpha: .7))),
+              Text(
+                articulo.soloVisual ? context.textos.adornoSoloVisual : Dinero.formatear(articulo.precioCentavos),
+                maxLines: 1,
+                style: TextStyle(fontSize: 11, color: context.colorTexto.withValues(alpha: .7)),
+              ),
             if (agotado)
               Container(
                 key: ValueKey('maqueta-agotado-${articulo.id}'),
@@ -435,16 +466,19 @@ class _Articulo extends StatelessWidget {
 }
 
 class _BotonAgregar extends StatelessWidget {
-  const _BotonAgregar({required this.alTocar});
+  const _BotonAgregar({required this.alTocar, this.adorno = false});
   final VoidCallback alTocar;
+
+  /// En la pestaña de adornos: "Nuevo adorno".
+  final bool adorno;
 
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
-        label: context.textos.maquetaAgregarAyuda,
+        label: adorno ? context.textos.adornoNuevo : context.textos.maquetaAgregarAyuda,
         excludeSemantics: true,
         child: InkWell(
-          key: const ValueKey('maqueta-agregar'),
+          key: ValueKey(adorno ? 'maqueta-nuevo-adorno' : 'maqueta-agregar'),
           borderRadius: BorderRadius.circular(14),
           onTap: alTocar,
           child: SizedBox(
@@ -456,7 +490,7 @@ class _BotonAgregar extends StatelessWidget {
                 child: Icon(Icons.add, size: 30, color: ColoresEventa.primario),
               ),
               const SizedBox(height: 5),
-              Text(context.textos.maquetaAgregar,
+              Text(adorno ? context.textos.adornoNuevo : context.textos.maquetaAgregar,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: context.colorTexto)),

@@ -1,24 +1,43 @@
 // Maqueta Visual (DERCAS 12.7): plantillas guardadas en el teléfono y reglas
 // de stock dentro de la maqueta. Puro Dart, sin Flutter ni Firebase.
 
+import 'adorno_maqueta.dart';
+
 /// Un artículo colocado: [x] e [y] en fracciones (0–1) del lienzo.
 class Colocacion {
-  const Colocacion(this.inventarioId, this.x, this.y, {this.escala = 1, this.rotacion = 0});
+  const Colocacion(this.inventarioId, this.x, this.y, {this.escala = 1, this.rotacion = 0, this.adorno});
   final String inventarioId;
   final double x;
   final double y;
   final double escala;
   final double rotacion;
 
-  Map<String, Object> aJson() => {'id': inventarioId, 'x': x, 'y': y, 'escala': escala, 'rotacion': rotacion};
+  /// Adorno rápido con su configuración (22.1, v2.36); [inventarioId] es
+  /// entonces su clave `adorno:<id>` dentro de la plantilla.
+  final AdornoMaqueta? adorno;
 
-  static Colocacion desdeJson(Map<String, Object?> j) => Colocacion(
-        j['id']! as String,
-        (j['x']! as num).toDouble(),
-        (j['y']! as num).toDouble(),
-        escala: (j['escala'] as num? ?? 1).toDouble(),
-        rotacion: (j['rotacion'] as num? ?? 0).toDouble(),
-      );
+  Map<String, Object> aJson() => {
+        'id': inventarioId,
+        'x': x,
+        'y': y,
+        'escala': escala,
+        'rotacion': rotacion,
+        if (adorno case final a?) 'adorno': a.aJson(),
+      };
+
+  static Colocacion desdeJson(Map<String, Object?> j) {
+    final id = j['id']! as String;
+    return Colocacion(
+      id,
+      (j['x']! as num).toDouble(),
+      (j['y']! as num).toDouble(),
+      escala: (j['escala'] as num? ?? 1).toDouble(),
+      rotacion: (j['rotacion'] as num? ?? 0).toDouble(),
+      adorno: j.containsKey('adorno')
+          ? AdornoMaqueta.desdeJson(id.startsWith(AdornoMaqueta.prefijo) ? id.substring(AdornoMaqueta.prefijo.length) : id, j['adorno'])
+          : null,
+    );
+  }
 }
 
 /// Largo máximo del nombre de una plantilla (DERCAS 22.1 v2.31: 1–40).

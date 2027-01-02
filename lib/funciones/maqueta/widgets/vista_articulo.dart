@@ -5,6 +5,7 @@ import 'imagen_maqueta.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/tema/colores.dart';
+import '../../../logica/maqueta/adorno_maqueta.dart';
 import '../../../logica/maqueta/presupuesto_maqueta.dart';
 import '../../catalogo/widgets/icono_categoria.dart';
 import '../maqueta_controlador.dart';
@@ -24,6 +25,16 @@ Size tamanoEn(ArticuloMaqueta a, double escala, Size lienzo, {required bool modo
       EstadoPresupuesto.excedido => (fondo: Color.lerp(ColoresEventa.coral, ColoresEventa.superficie, .75)!, borde: ColoresEventa.coral),
     };
 
+/// Color de la paleta oficial de cada opción de adorno (19.3; sin Lila fuerte).
+Color colorDeAdorno(ColorAdorno c) => switch (c) {
+      ColorAdorno.azulNoche => ColoresEventa.primario,
+      ColorAdorno.lila => ColoresEventa.secundario,
+      ColorAdorno.menta => ColoresEventa.terciario,
+      ColorAdorno.ambar => ColoresEventa.ambar,
+      ColorAdorno.coral => ColoresEventa.coral,
+      ColorAdorno.blanco => ColoresEventa.superficie,
+    };
+
 /// Cómo se ve un artículo: recorte → foto del catálogo → dibujo → ícono de
 /// su categoría. En el modo rápido, dibujo → ícono.
 class VistaArticulo extends StatelessWidget {
@@ -40,7 +51,8 @@ class VistaArticulo extends StatelessWidget {
     final a = articulo;
     Widget dibujoOIcono() {
       if (a.dibujo != null) {
-        final dibujo = SizedBox.expand(child: CustomPaint(painter: PintorElemento(a.dibujo!)));
+        final tonos = a.adorno == null ? null : [for (final c in a.adorno!.colores) colorDeAdorno(c)];
+        final dibujo = SizedBox.expand(child: CustomPaint(painter: PintorElemento(a.dibujo!, tonos: tonos)));
         return miniatura ? Padding(padding: const EdgeInsets.all(8), child: dibujo) : dibujo;
       }
       return LayoutBuilder(
@@ -57,7 +69,8 @@ class VistaArticulo extends StatelessWidget {
       );
     }
 
-    if (modoRapido) return dibujoOIcono();
+    // Un adorno rápido siempre es su dibujo con sus colores (v2.36).
+    if (modoRapido || a.esAdorno) return dibujoOIcono();
     if (a.recorte != null) {
       return ImagenMaqueta(
         ruta: a.recorte!.ruta,

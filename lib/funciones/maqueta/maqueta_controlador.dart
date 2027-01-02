@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../datos/modelos/item_inventario.dart';
 import '../../datos/servicios/maqueta_local.dart';
 import '../../logica/cotizacion.dart';
+import '../../logica/maqueta/adorno_maqueta.dart';
 import '../../logica/maqueta/dibujo_sugerido.dart';
 import '../../logica/maqueta/pieza_maqueta.dart';
 import '../../logica/maqueta/plantilla_maqueta.dart';
@@ -14,25 +15,42 @@ import '../../logica/maqueta/presupuesto_maqueta.dart';
 
 enum ModoMaqueta { miEspacio, plantillas }
 
-/// Un artículo del catálogo real tal como se dibuja en la maqueta, o una
-/// pieza con precio propio basada en él (v2.29).
+/// Un artículo del catálogo real tal como se dibuja en la maqueta, una
+/// pieza con precio propio basada en él (v2.29) o un adorno rápido (v2.36).
 class ArticuloMaqueta {
-  ArticuloMaqueta(this.item, {this.recorte, this.pieza}) : dibujo = dibujoSugerido(item.nombre, item.categoria);
+  ArticuloMaqueta(this.item, {this.recorte, this.pieza, this.adorno, this.nombreAdorno})
+      : dibujo = adorno?.dibujo ?? dibujoSugerido(item.nombre, item.categoria);
   final ItemInventario item;
   final RecorteArticulo? recorte;
 
   /// Pieza con nombre y precio propios; null en un artículo normal.
   final PiezaMaqueta? pieza;
 
+  /// Adorno rápido (ramo, globos o lazo); null en lo demás.
+  final AdornoMaqueta? adorno;
+  /// Nombre visible del adorno (el tipo traducido, o el del artículo enlazado).
+  final String? nombreAdorno;
+
+  bool get esAdorno => adorno != null;
+
+  /// Solo visual ($0): se dibuja, pero no suma ni pasa al Cotizador.
+  bool get soloVisual => adorno?.modo == ModoAdorno.visual;
+
+  /// Clave de su línea en la cotización. El adorno enlazado cuenta como una
+  /// unidad del artículo del catálogo.
+  String get claveLinea => adorno?.modo == ModoAdorno.enlazado ? item.id : id;
+
   /// Dibujo vectorial de respaldo (y del modo rápido); null = ícono.
   final Dibujo? dibujo;
 
   /// Clave en la maqueta y en el Cotizador: `inventarioId` o `pieza:<id>`.
-  String get id => pieza?.clave ?? item.id;
-  String get nombre => pieza?.nombre ?? item.nombre;
+  String get id => adorno?.clave ?? pieza?.clave ?? item.id;
+  String get nombre => nombreAdorno ?? pieza?.nombre ?? item.nombre;
   int get precioCentavos => pieza?.precioCentavos ?? item.precioCentavos;
   bool get esPieza => pieza != null;
-  bool get tieneFoto => pieza == null && item.fotoPath.startsWith('https://');
+
+  /// El adorno siempre se dibuja con su vector y sus colores.
+  bool get tieneFoto => pieza == null && adorno == null && item.fotoPath.startsWith('https://');
 
   /// Línea de cotización con [cantidad]. La pieza hereda regla de cobro y
   /// control del artículo, con su nombre y precio y sin descuentos por
@@ -45,6 +63,7 @@ class ArticuloMaqueta {
         // Pieza libre: su tope es local; en la agenda no ocupa stock.
         control: pieza?.esLibre == true ? 'ninguno' : item.control,
         descuentosVolumen: pieza == null ? item.descuentosVolumen : const [],
+        estimado: adorno?.modo == ModoAdorno.estimado,
       ).con(cantidad: cantidad);
 
   /// Tope de una pieza libre (null = sin límite o no es pieza libre).
@@ -53,6 +72,7 @@ class ArticuloMaqueta {
   /// Ancho / alto con que se dibuja: el recorte manda; la foto se muestra
   /// como tarjeta cuadrada; el dibujo, con su proporción.
   double proporcion({required bool modoRapido}) {
+    if (adorno != null) return proporcionDibujo[dibujo] ?? 1;
     if (!modoRapido && recorte != null) return recorte!.proporcion;
     if (!modoRapido && tieneFoto) return 1;
     return proporcionDibujo[dibujo] ?? 1;
@@ -91,6 +111,11 @@ class MaquetaControlador extends ChangeNotifier {
   Map<String, ArticuloMaqueta> _articulos = {};
   Map<String, RecorteArticulo> _recortes = {};
   List<PiezaMaqueta> _piezas = [];
+  List<AdornoMaqueta> _adornos = [];
+  var _siguienteAdorno = 1;
+
+  /// Nombre visible de cada tipo de adorno (lo pone la pantalla, traducido).
+  String Function(TipoAdorno) nombreAdorno = (t) => t.name;
 
   /// PNG de cada pieza (lo da el almacén local).
   String Function(PiezaMaqueta) _rutaPieza = (p) => p.archivo;
@@ -125,18 +150,24 @@ class MaquetaControlador extends ChangeNotifier {
   /// Artículos activos del catálogo y luego las piezas.
   List<ArticuloMaqueta> get articulos => _articulos.values.toList();
 
-  /// Solo los artículos del catálogo (para ligar una pieza o un recorte).
-  List<ArticuloMaqueta> get delCatalogo => articulos.where((a) => !a.esPieza).toList();
+  /// Solo los artículos del catálogo (para ligar una pieza, un recorte o un adorno).
+  List<ArticuloMaqueta> get delCatalogo => articulos.where((a) => !a.esPieza && !a.esAdorno).toList();
 
   List<ArticuloMaqueta> get piezas => articulos.where((a) => a.esPieza).toList();
+
+  List<ArticuloMaqueta> get adornos => articulos.where((a) => a.esAdorno).toList();
 
   /// Categoría especial de la barra con las piezas.
   static const categoriaPiezas = '\u0000piezas';
 
+  /// Categoría especial con los adornos rápidos (v2.36).
+  static const categoriaAdornos = '\u0000adornos';
+
   List<ArticuloMaqueta> deCategoria(String? c) => switch (c) {
         null => articulos,
         categoriaPiezas => piezas,
-        _ => articulos.where((a) => !a.esPieza && a.item.categoria == c).toList(),
+        categoriaAdornos => adornos,
+        _ => articulos.where((a) => !a.esPieza && !a.esAdorno && a.item.categoria == c).toList(),
       };
 
   ArticuloMaqueta? buscar(String id) => _articulos[id];
@@ -188,7 +219,56 @@ class MaquetaControlador extends ChangeNotifier {
       for (final p in _piezas)
         if (_basePieza(p) case final i?)
           p.clave: ArticuloMaqueta(i, pieza: p, recorte: RecorteArticulo(_rutaPieza(p), p.proporcion)),
+      for (final a in _adornos)
+        if (_baseAdorno(a) case final i?) a.clave: ArticuloMaqueta(i, adorno: a, nombreAdorno: _nombreDe(a, i)),
     };
+  }
+
+  String _nombreDe(AdornoMaqueta a, ItemInventario base) =>
+      a.modo == ModoAdorno.enlazado ? base.nombre : nombreAdorno(a.tipo);
+
+  /// Artículo de un adorno: el del catálogo (enlazado, debe seguir activo) o
+  /// uno interno sin stock con su precio estimado (o $0 si es solo visual).
+  ItemInventario? _baseAdorno(AdornoMaqueta a) => switch (a.modo) {
+        ModoAdorno.enlazado => _items[a.inventarioId],
+        _ => ItemInventario(
+            id: a.clave,
+            nombre: nombreAdorno(a.tipo),
+            categoria: '',
+            precioCentavos: a.modo == ModoAdorno.estimado ? a.precioCentavos ?? 0 : 0,
+            control: 'ninguno',
+          ),
+      };
+
+  /// Registra un adorno nuevo (con id local) y lo coloca. Devuelve false si
+  /// el artículo enlazado ya no tiene unidades ese día.
+  bool crearAdorno({
+    required TipoAdorno tipo,
+    required List<ColorAdorno> colores,
+    required ModoAdorno modo,
+    String? inventarioId,
+    int? precioCentavos,
+  }) {
+    final a = AdornoMaqueta(
+      id: 'a${_siguienteAdorno++}',
+      tipo: tipo,
+      colores: colores,
+      modo: modo,
+      inventarioId: inventarioId,
+      precioCentavos: precioCentavos,
+    );
+    if (!a.valido) return false;
+    _adornos = [..._adornos, a];
+    _construirArticulos();
+    final articulo = _articulos[a.clave];
+    if (articulo == null || !agregar(articulo)) {
+      _adornos = [for (final o in _adornos) if (o.id != a.id) o];
+      _construirArticulos();
+      notifyListeners();
+      return false;
+    }
+    categoria = categoriaAdornos;
+    return true;
   }
 
   /// Artículo de una pieza: el del Inventario (debe seguir activo) o, en una
@@ -261,11 +341,13 @@ class MaquetaControlador extends ChangeNotifier {
   /// Máximo de unidades del artículo ese día (para el aviso de agotado).
   int maximo(ArticuloMaqueta a) => a.tope ?? _libres[a.item.id] ?? 0;
 
-  /// Clave → cantidad, en el orden en que se colocaron.
+  /// Clave de línea → cantidad, en el orden en que se colocaron. Los adornos
+  /// solo visuales no cuentan; los enlazados suman al artículo (v2.36).
   Map<String, int> get cantidades {
     final c = <String, int>{};
     for (final e in _elementos) {
-      c.update(e.articulo.id, (n) => n + 1, ifAbsent: () => 1);
+      if (e.articulo.soloVisual) continue;
+      c.update(e.articulo.claveLinea, (n) => n + 1, ifAbsent: () => 1);
     }
     return c;
   }
@@ -417,10 +499,22 @@ class MaquetaControlador extends ChangeNotifier {
 
   int materialesDe(PlantillaMaqueta p) {
     final c = <String, int>{};
+    var total = 0;
     for (final col in p.colocaciones) {
+      final adorno = col.adorno;
+      if (adorno != null) {
+        // Adorno: solo suma si tiene precio (enlazado al artículo o estimado).
+        if (adorno.modo == ModoAdorno.visual) continue;
+        final clave = adorno.modo == ModoAdorno.enlazado ? adorno.inventarioId! : null;
+        if (clave != null && _articulos.containsKey(clave)) {
+          c.update(clave, (n) => n + 1, ifAbsent: () => 1);
+        } else if (clave == null) {
+          total += adorno.precioCentavos ?? 0;
+        }
+        continue;
+      }
       if (_articulos.containsKey(col.inventarioId)) c.update(col.inventarioId, (n) => n + 1, ifAbsent: () => 1);
     }
-    var total = 0;
     for (final MapEntry(:key, :value) in c.entries) {
       total += _articulos[key]!.linea(value).subtotalCentavos;
     }
@@ -431,9 +525,28 @@ class MaquetaControlador extends ChangeNotifier {
   /// del catálogo o sin unidades ese día).
   int usarPlantilla(PlantillaMaqueta p) {
     _elementos.clear();
+    // Cada configuración de adorno de la plantilla vuelve como adorno propio.
+    final deLaPlantilla = <String, String>{};
+    for (final c in p.colocaciones) {
+      final adorno = c.adorno;
+      if (adorno == null) continue;
+      final firma = c.inventarioId;
+      if (deLaPlantilla.containsKey(firma)) continue;
+      final nuevo = AdornoMaqueta(
+        id: 'a${_siguienteAdorno++}',
+        tipo: adorno.tipo,
+        colores: adorno.colores,
+        modo: adorno.modo,
+        inventarioId: adorno.inventarioId,
+        precioCentavos: adorno.precioCentavos,
+      );
+      _adornos = [..._adornos, nuevo];
+      deLaPlantilla[firma] = nuevo.clave;
+    }
+    if (deLaPlantilla.isNotEmpty) _construirArticulos();
     var omitidos = 0;
     for (final c in p.colocaciones) {
-      final a = _articulos[c.inventarioId];
+      final a = _articulos[deLaPlantilla[c.inventarioId] ?? c.inventarioId];
       if (a == null || !_hayUnidad(a)) {
         omitidos++;
         continue;
@@ -461,7 +574,9 @@ class MaquetaControlador extends ChangeNotifier {
       presupuestoCentavos: presupuesto,
       envioCentavos: envio,
       colocaciones: [
-        for (final e in _elementos) Colocacion(e.articulo.id, e.centro.dx, e.centro.dy, escala: e.escala, rotacion: e.rotacion),
+        for (final e in _elementos)
+          Colocacion(e.articulo.id, e.centro.dx, e.centro.dy,
+              escala: e.escala, rotacion: e.rotacion, adorno: e.articulo.adorno),
       ],
     );
     _plantillas.insert(0, p);

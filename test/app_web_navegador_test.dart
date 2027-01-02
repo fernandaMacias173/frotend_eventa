@@ -52,7 +52,8 @@ Future<void> montar(WidgetTester tester, {required bool web}) async {
   await tester.pumpWidget(ProviderScope(
     overrides: [
       proveedorCapacidades.overrideWithValue(Capacidades(web: web)),
-      proveedorPerfilRepositorio.overrideWithValue(PerfilFalso(negocio: negocioPrueba())),
+      // Decoración (12.7, v2.36): aquí se prueba la Maqueta por plataforma, no por rubro.
+      proveedorPerfilRepositorio.overrideWithValue(PerfilFalso(negocio: negocioPrueba(rubro: 'Decoración'))),
       proveedorLogoRepositorio.overrideWithValue(LogoFalso()),
       proveedorCatalogoRepositorio.overrideWithValue(CatalogoFalso()),
       proveedorClientesRepositorio.overrideWithValue(ClientesFalso()),
