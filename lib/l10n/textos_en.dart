@@ -271,6 +271,30 @@ class TextosEn extends Textos {
       'You don\'t have any clients yet. They\'re added when you quote or from Clients & Finances.';
 
   @override
+  String get seguimientoPendientesAyuda =>
+      'Drafts and sent quotes from every date, including earlier months. Tap one to open it in Quotes.';
+
+  @override
+  String get seguimientoPorCobrarAyuda =>
+      'Balances of your partial bookings by client. Tap the client to see their profile or an event to open its quote.';
+
+  @override
+  String get seguimientoFechaPasada => 'This date has passed';
+
+  @override
+  String get seguimientoSinCliente => 'No client';
+
+  @override
+  String seguimientoDetalle(String fecha, String total) {
+    return '$fecha · Total $total';
+  }
+
+  @override
+  String seguimientoSaldoEvento(String fecha, String saldo, String total) {
+    return '$fecha · Balance $saldo of $total';
+  }
+
+  @override
   String proximosEventos(String cantidad) {
     return 'Upcoming booked events ($cantidad)';
   }

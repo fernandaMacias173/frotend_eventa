@@ -273,6 +273,30 @@ class TextosEs extends Textos {
       'Aún no tienes clientes. Se agregan al cotizar o desde Clientes y Finanzas.';
 
   @override
+  String get seguimientoPendientesAyuda =>
+      'Borradores y enviadas de todas las fechas, también de meses anteriores. Toca una para abrirla en el Cotizador.';
+
+  @override
+  String get seguimientoPorCobrarAyuda =>
+      'Saldos de tus reservas parciales por cliente. Toca el cliente para ver su ficha o un evento para abrir su cotización.';
+
+  @override
+  String get seguimientoFechaPasada => 'La fecha ya pasó';
+
+  @override
+  String get seguimientoSinCliente => 'Sin cliente';
+
+  @override
+  String seguimientoDetalle(String fecha, String total) {
+    return '$fecha · Total $total';
+  }
+
+  @override
+  String seguimientoSaldoEvento(String fecha, String saldo, String total) {
+    return '$fecha · Saldo $saldo de $total';
+  }
+
+  @override
   String proximosEventos(String cantidad) {
     return 'Próximos eventos agendados ($cantidad)';
   }

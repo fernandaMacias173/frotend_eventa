@@ -104,6 +104,18 @@
   "metricaPendientesVacia": "No tienes cotizaciones pendientes. Crea una en el Cotizador.",
   "metricaClientes": "Clientes · VIP",
   "metricaClientesVacia": "Aún no tienes clientes. Se agregan al cotizar o desde Clientes y Finanzas.",
+  "seguimientoPendientesAyuda": "Borradores y enviadas de todas las fechas, también de meses anteriores. Toca una para abrirla en el Cotizador.",
+  "seguimientoPorCobrarAyuda": "Saldos de tus reservas parciales por cliente. Toca el cliente para ver su ficha o un evento para abrir su cotización.",
+  "seguimientoFechaPasada": "La fecha ya pasó",
+  "seguimientoSinCliente": "Sin cliente",
+  "seguimientoDetalle": "{fecha} · Total {total}",
+  "@seguimientoDetalle": {
+    "placeholders": { "fecha": { "type": "String" }, "total": { "type": "String" } }
+  },
+  "seguimientoSaldoEvento": "{fecha} · Saldo {saldo} de {total}",
+  "@seguimientoSaldoEvento": {
+    "placeholders": { "fecha": { "type": "String" }, "saldo": { "type": "String" }, "total": { "type": "String" } }
+  },
   "proximosEventos": "Próximos eventos agendados ({cantidad})",
   "@proximosEventos": {
     "placeholders": { "cantidad": { "type": "String" } }
