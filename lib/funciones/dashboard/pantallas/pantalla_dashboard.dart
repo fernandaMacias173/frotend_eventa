@@ -56,28 +56,41 @@ class PantallaDashboard extends ConsumerWidget {
   /// Las tres métricas tocables (v2.18), iguales en teléfono y computadora.
   /// Con valor 0 explican en vez de navegar. "Por cobrar" y "Pendientes" abren
   /// su detalle en una hoja inferior (drill-down); "Clientes" abre la pestaña.
-  List<Widget> _metricas(BuildContext context, DatosOperacion datos, Metricas m, String hoy, int vip, double ancho,
-      PaletaRubro paleta, bool mover) {
+  /// Con "Proteger Finanzas" (DERCAS 24.1) la cifra de "Por cobrar" se oculta y
+  /// las dos hojas, que muestran montos, piden antes la huella o el PIN.
+  List<Widget> _metricas(BuildContext context, WidgetRef ref, DatosOperacion datos, Metricas m, String hoy, int vip,
+      double ancho, PaletaRubro paleta, bool mover) {
     final t = context.textos;
     final ir = alIrA;
+    final oculto = finanzasOcultas(ref);
+    final estiloCifra = Theme.of(context).textTheme.headlineSmall?.copyWith(color: ColoresEventa.primario);
     VoidCallback tocar(bool vacia, String avisoVacio, VoidCallback abrir) =>
         () => vacia ? avisar(context, avisoVacio) : abrir();
+    VoidCallback protegido(bool Function() vacia, String avisoVacio, VoidCallback abrir) =>
+        () => conFinanzasAbiertas(context, ref, () => vacia() ? avisar(context, avisoVacio) : abrir());
     return [
       TarjetaMetrica(
         clave: 'metrica-por-cobrar',
         icono: Icons.account_balance_wallet_outlined,
         titulo: t.metricaPorCobrar,
-        valor: CifraAnimada(
-          centavos: m.porCobrar,
-          activo: mover,
-          claveTexto: const ValueKey('metrica-por-cobrar'),
-          estilo: Theme.of(context).textTheme.headlineSmall?.copyWith(color: ColoresEventa.primario),
-        ),
+        valor: oculto
+            ? Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.lock_outline, size: 18, color: ColoresEventa.primario),
+                const SizedBox(width: 4),
+                Text(t.cifraOculta, key: const ValueKey('metrica-por-cobrar'), style: estiloCifra),
+              ])
+            : CifraAnimada(
+                centavos: m.porCobrar,
+                activo: mover,
+                claveTexto: const ValueKey('metrica-por-cobrar'),
+                estilo: estiloCifra,
+              ),
         fondo: ColoresEventa.ambar,
         ancho: ancho,
         paleta: paleta,
         mover: mover,
-        alTocar: tocar(m.porCobrar == 0, t.metricaPorCobrarVacia, () => abrirPorCobrar(context, datos)),
+        // Oculto: no se revela si es 0 hasta que el dueño se identifique.
+        alTocar: protegido(() => m.porCobrar == 0, t.metricaPorCobrarVacia, () => abrirPorCobrar(context, datos)),
       ),
       const SizedBox(width: 8),
       TarjetaMetrica(
@@ -89,7 +102,10 @@ class PantallaDashboard extends ConsumerWidget {
         ancho: ancho,
         paleta: paleta,
         mover: mover,
-        alTocar: tocar(m.pendientes == 0, t.metricaPendientesVacia, () => abrirPendientes(context, datos, hoy)),
+        // La cantidad no es un monto; la hoja sí muestra totales.
+        alTocar: m.pendientes == 0
+            ? tocar(true, t.metricaPendientesVacia, () {})
+            : protegido(() => false, t.metricaPendientesVacia, () => abrirPendientes(context, datos, hoy)),
       ),
       const SizedBox(width: 8),
       TarjetaMetrica(
@@ -189,7 +205,7 @@ class PantallaDashboard extends ConsumerWidget {
                 clipBehavior: Clip.none,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: _metricas(context, datos, m, hoy, vip, ancho, PaletaRubro.de(estilo), mover),
+                  children: _metricas(context, ref, datos, m, hoy, vip, ancho, PaletaRubro.de(estilo), mover),
                 ),
               );
             },
@@ -232,7 +248,7 @@ class PantallaDashboard extends ConsumerWidget {
                 clipBehavior: Clip.none,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: _metricas(context, datos, m, hoy, vip, ancho, PaletaRubro.de(estilo), mover),
+                  children: _metricas(context, ref, datos, m, hoy, vip, ancho, PaletaRubro.de(estilo), mover),
                 ),
               );
             },

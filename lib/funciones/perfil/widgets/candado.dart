@@ -147,6 +147,25 @@ class _CandadoAppState extends ConsumerState<CandadoApp> with WidgetsBindingObse
   }
 }
 
+/// True si "Proteger Finanzas" (DERCAS 24.1) oculta ahora las cifras. Para
+/// cifras sueltas fuera de [CandadoFinanzas], como "Por cobrar" del Dashboard.
+bool finanzasOcultas(WidgetRef ref) => ref.watch(proveedorSeguridad(uidSesion(ref) ?? '')).finanzasBloqueadas;
+
+/// Ejecuta [accion] con las finanzas visibles: si están ocultas, pide antes
+/// la huella o el PIN y no hace nada si el dueño no se identifica (v2.35).
+Future<void> conFinanzasAbiertas(BuildContext context, WidgetRef ref, VoidCallback accion) async {
+  final uid = uidSesion(ref) ?? '';
+  if (ref.read(proveedorSeguridad(uid)).finanzasBloqueadas) {
+    final error = await ref.read(proveedorSeguridad(uid).notifier).desbloquear(finanzas: true);
+    if (!context.mounted) return;
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+      return;
+    }
+  }
+  accion();
+}
+
 /// Oculta las cifras de finanzas hasta confirmar huella o PIN, si el dueño
 /// activó "Proteger Finanzas" (DERCAS 24.1, v2.16).
 class CandadoFinanzas extends ConsumerStatefulWidget {

@@ -3965,18 +3965,6 @@ abstract class Textos {
   /// **'No se pudo guardar el gasto. {error}'**
   String gastoNoGuardado(String error);
 
-  /// No description provided for @eliminarGastoPregunta.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Eliminar este gasto?'**
-  String get eliminarGastoPregunta;
-
-  /// No description provided for @gastoEliminado.
-  ///
-  /// In es, this message translates to:
-  /// **'Gasto eliminado.'**
-  String get gastoEliminado;
-
   /// No description provided for @noSeEliminoError.
   ///
   /// In es, this message translates to:
@@ -4012,12 +4000,6 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Total gastos'**
   String get totalGastos;
-
-  /// No description provided for @eliminarGasto.
-  ///
-  /// In es, this message translates to:
-  /// **'Eliminar gasto'**
-  String get eliminarGasto;
 
   /// No description provided for @registrarGasto.
   ///
@@ -7670,6 +7652,192 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Por hacer'**
   String get hrPendientes;
+
+  /// No description provided for @anularGasto.
+  ///
+  /// In es, this message translates to:
+  /// **'Anular gasto'**
+  String get anularGasto;
+
+  /// No description provided for @anularGastoPregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Anular este gasto?'**
+  String get anularGastoPregunta;
+
+  /// No description provided for @anularGastoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Queda visible en la lista con su motivo, pero deja de sumar. No se puede deshacer.'**
+  String get anularGastoAyuda;
+
+  /// No description provided for @motivoAnulacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo'**
+  String get motivoAnulacion;
+
+  /// No description provided for @motivoAnulacionCorto.
+  ///
+  /// In es, this message translates to:
+  /// **'Explica el motivo (al menos 3 caracteres).'**
+  String get motivoAnulacionCorto;
+
+  /// No description provided for @registrarCorreccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar el gasto corregido'**
+  String get registrarCorreccion;
+
+  /// No description provided for @registrarCorreccionAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Luego escribes el monto o concepto correcto; se guarda enlazado al anulado.'**
+  String get registrarCorreccionAyuda;
+
+  /// No description provided for @botonAnular.
+  ///
+  /// In es, this message translates to:
+  /// **'Anular'**
+  String get botonAnular;
+
+  /// No description provided for @gastoAnulado.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto anulado.'**
+  String get gastoAnulado;
+
+  /// No description provided for @gastoAnuladoCorregido.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto anulado y corrección registrada.'**
+  String get gastoAnuladoCorregido;
+
+  /// No description provided for @gastoAnuladoEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Anulado · {motivo} · {fecha}'**
+  String gastoAnuladoEtiqueta(String fecha, String motivo);
+
+  /// No description provided for @gastoAnuladoSinFecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Anulado · {motivo}'**
+  String gastoAnuladoSinFecha(String motivo);
+
+  /// No description provided for @gastoCorrigeA.
+  ///
+  /// In es, this message translates to:
+  /// **'Corrige un gasto anulado'**
+  String get gastoCorrigeA;
+
+  /// No description provided for @gastoNoAnulado.
+  ///
+  /// In es, this message translates to:
+  /// **'No se anuló: {error}'**
+  String gastoNoAnulado(String error);
+
+  /// No description provided for @gastosFinalizado.
+  ///
+  /// In es, this message translates to:
+  /// **'El evento ya terminó: no se agregan gastos nuevos, pero puedes anular uno y registrar su corrección.'**
+  String get gastosFinalizado;
+
+  /// No description provided for @finanzasPorMes.
+  ///
+  /// In es, this message translates to:
+  /// **'Finanzas por mes'**
+  String get finanzasPorMes;
+
+  /// No description provided for @verPorMes.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver por mes'**
+  String get verPorMes;
+
+  /// No description provided for @pestanaGananciaEventos.
+  ///
+  /// In es, this message translates to:
+  /// **'Ganancia por eventos'**
+  String get pestanaGananciaEventos;
+
+  /// No description provided for @pestanaCobradoMes.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrado en el mes'**
+  String get pestanaCobradoMes;
+
+  /// No description provided for @pestanaPorConciliar.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendientes'**
+  String get pestanaPorConciliar;
+
+  /// No description provided for @gananciaEventosMesAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Ganancia por eventos del mes: eventos Confirmados o Finalizados con fecha en {mes}, lo cobrado de cada uno menos sus gastos (sin los anulados), aunque el dinero llegara otro mes.'**
+  String gananciaEventosMesAyuda(String mes);
+
+  /// No description provided for @cobradoMesAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagos recibidos en {mes} según su fecha, de cualquier evento: incluye anticipos de eventos de otros meses.'**
+  String cobradoMesAyuda(String mes);
+
+  /// No description provided for @conciliarMesAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendientes / por conciliar: reservas de {mes} con saldo y cotizaciones cuya fecha ya pasó.'**
+  String conciliarMesAyuda(String mes);
+
+  /// No description provided for @sinEventosMes.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay eventos Confirmados ni Finalizados en {mes}.'**
+  String sinEventosMes(String mes);
+
+  /// No description provided for @sinPagosMes.
+  ///
+  /// In es, this message translates to:
+  /// **'No se registraron pagos en {mes}.'**
+  String sinPagosMes(String mes);
+
+  /// No description provided for @sinConciliarMes.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada por conciliar en {mes}.'**
+  String sinConciliarMes(String mes);
+
+  /// No description provided for @reservasConSaldo.
+  ///
+  /// In es, this message translates to:
+  /// **'Reservas con saldo: {saldo}'**
+  String reservasConSaldo(String saldo);
+
+  /// No description provided for @cotizacionesVencidas.
+  ///
+  /// In es, this message translates to:
+  /// **'Cotizaciones con fecha pasada'**
+  String get cotizacionesVencidas;
+
+  /// No description provided for @pagoDeEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'{fecha} · Evento del {evento}'**
+  String pagoDeEvento(String fecha, String evento);
+
+  /// No description provided for @eventoGananciaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'{fecha} · Cobrado {cobrado} · Gastos {gastos}'**
+  String eventoGananciaDetalle(String fecha, String cobrado, String gastos);
+
+  /// No description provided for @cifraOculta.
+  ///
+  /// In es, this message translates to:
+  /// **'Oculto'**
+  String get cifraOculta;
 }
 
 class _TextosDelegate extends LocalizationsDelegate<Textos> {

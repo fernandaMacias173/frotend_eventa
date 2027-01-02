@@ -152,12 +152,17 @@ class _Encabezado extends StatelessWidget {
 /// Cierra la hoja antes de navegar: al volver, el Dashboard muestra los
 /// datos ya actualizados en lugar de una lista vieja.
 Future<void> _abrirCotizacion(BuildContext context, BuildContext hoja, DatosOperacion datos, String id) async {
+  Navigator.of(hoja).pop();
+  await abrirCotizacionDe(context, datos, id);
+}
+
+/// Abre la cotización [id] en el Cotizador (también desde Finanzas por mes).
+Future<void> abrirCotizacionDe(BuildContext context, DatosOperacion datos, String id) async {
   Evento? evento;
   for (final e in datos.eventos) {
     if (e.id == id) evento = e;
   }
   if (evento == null) return;
-  Navigator.of(hoja).pop();
   final mensaje = await Navigator.of(context).push<String>(
     MaterialPageRoute(builder: (_) => PantallaCotizador(evento: evento)),
   );

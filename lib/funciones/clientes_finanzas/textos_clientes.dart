@@ -103,6 +103,12 @@ String? validarNombreAyudante(Textos t, String v) => switch (ValidacionGasto.nom
       _ => t.recordatorioMaximo('${ValidacionGasto.maxNombreAyudante}'),
     };
 
+String? validarMotivoAnulacion(Textos t, String v) => switch (ValidacionGasto.motivoAnulacion(v)) {
+      null => null,
+      _ when v.trim().length < ValidacionGasto.minMotivo => t.motivoAnulacionCorto,
+      _ => t.maximoCaracteres('${ValidacionGasto.maxMotivo}'),
+    };
+
 String? validarMontoGasto(Textos t, int? centavos) => switch (ValidacionGasto.monto(centavos)) {
       null => null,
       _ when centavos == null || centavos <= 0 => t.montoMayorCero,

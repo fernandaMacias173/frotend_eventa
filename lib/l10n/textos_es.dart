@@ -2295,12 +2295,6 @@ class TextosEs extends Textos {
   }
 
   @override
-  String get eliminarGastoPregunta => '¿Eliminar este gasto?';
-
-  @override
-  String get gastoEliminado => 'Gasto eliminado.';
-
-  @override
   String noSeEliminoError(String error) {
     return 'No se pudo eliminar. $error';
   }
@@ -2319,9 +2313,6 @@ class TextosEs extends Textos {
 
   @override
   String get totalGastos => 'Total gastos';
-
-  @override
-  String get eliminarGasto => 'Eliminar gasto';
 
   @override
   String get registrarGasto => 'Registrar gasto';
@@ -4473,4 +4464,125 @@ class TextosEs extends Textos {
 
   @override
   String get hrPendientes => 'Por hacer';
+
+  @override
+  String get anularGasto => 'Anular gasto';
+
+  @override
+  String get anularGastoPregunta => '¿Anular este gasto?';
+
+  @override
+  String get anularGastoAyuda =>
+      'Queda visible en la lista con su motivo, pero deja de sumar. No se puede deshacer.';
+
+  @override
+  String get motivoAnulacion => 'Motivo';
+
+  @override
+  String get motivoAnulacionCorto =>
+      'Explica el motivo (al menos 3 caracteres).';
+
+  @override
+  String get registrarCorreccion => 'Registrar el gasto corregido';
+
+  @override
+  String get registrarCorreccionAyuda =>
+      'Luego escribes el monto o concepto correcto; se guarda enlazado al anulado.';
+
+  @override
+  String get botonAnular => 'Anular';
+
+  @override
+  String get gastoAnulado => 'Gasto anulado.';
+
+  @override
+  String get gastoAnuladoCorregido => 'Gasto anulado y corrección registrada.';
+
+  @override
+  String gastoAnuladoEtiqueta(String fecha, String motivo) {
+    return 'Anulado · $motivo · $fecha';
+  }
+
+  @override
+  String gastoAnuladoSinFecha(String motivo) {
+    return 'Anulado · $motivo';
+  }
+
+  @override
+  String get gastoCorrigeA => 'Corrige un gasto anulado';
+
+  @override
+  String gastoNoAnulado(String error) {
+    return 'No se anuló: $error';
+  }
+
+  @override
+  String get gastosFinalizado =>
+      'El evento ya terminó: no se agregan gastos nuevos, pero puedes anular uno y registrar su corrección.';
+
+  @override
+  String get finanzasPorMes => 'Finanzas por mes';
+
+  @override
+  String get verPorMes => 'Ver por mes';
+
+  @override
+  String get pestanaGananciaEventos => 'Ganancia por eventos';
+
+  @override
+  String get pestanaCobradoMes => 'Cobrado en el mes';
+
+  @override
+  String get pestanaPorConciliar => 'Pendientes';
+
+  @override
+  String gananciaEventosMesAyuda(String mes) {
+    return 'Ganancia por eventos del mes: eventos Confirmados o Finalizados con fecha en $mes, lo cobrado de cada uno menos sus gastos (sin los anulados), aunque el dinero llegara otro mes.';
+  }
+
+  @override
+  String cobradoMesAyuda(String mes) {
+    return 'Pagos recibidos en $mes según su fecha, de cualquier evento: incluye anticipos de eventos de otros meses.';
+  }
+
+  @override
+  String conciliarMesAyuda(String mes) {
+    return 'Pendientes / por conciliar: reservas de $mes con saldo y cotizaciones cuya fecha ya pasó.';
+  }
+
+  @override
+  String sinEventosMes(String mes) {
+    return 'No hay eventos Confirmados ni Finalizados en $mes.';
+  }
+
+  @override
+  String sinPagosMes(String mes) {
+    return 'No se registraron pagos en $mes.';
+  }
+
+  @override
+  String sinConciliarMes(String mes) {
+    return 'Nada por conciliar en $mes.';
+  }
+
+  @override
+  String reservasConSaldo(String saldo) {
+    return 'Reservas con saldo: $saldo';
+  }
+
+  @override
+  String get cotizacionesVencidas => 'Cotizaciones con fecha pasada';
+
+  @override
+  String pagoDeEvento(String fecha, String evento) {
+    return '$fecha · Evento del $evento';
+  }
+
+  @override
+  String eventoGananciaDetalle(String fecha, String cobrado, String gastos) {
+    return '$fecha · Cobrado $cobrado · Gastos $gastos';
+  }
+
+  @override
+  String get cifraOculta => 'Oculto';
 }

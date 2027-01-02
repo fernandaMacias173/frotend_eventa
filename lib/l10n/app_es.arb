@@ -1061,8 +1061,6 @@
   "@gastoNoGuardado": {
     "placeholders": { "error": { "type": "String" } }
   },
-  "eliminarGastoPregunta": "¿Eliminar este gasto?",
-  "gastoEliminado": "Gasto eliminado.",
   "noSeEliminoError": "No se pudo eliminar. {error}",
   "@noSeEliminoError": {
     "placeholders": { "error": { "type": "String" } }
@@ -1072,7 +1070,6 @@
   "gastosOperativos": "Gastos operativos",
   "ayudantesEtiqueta": "Ayudantes",
   "totalGastos": "Total gastos",
-  "eliminarGasto": "Eliminar gasto",
   "registrarGasto": "Registrar gasto",
   "pagoAyudante": "Pago a ayudante",
   "sinGastosEvento": "Este evento no tiene gastos registrados.",
@@ -2077,5 +2074,72 @@
   "hrPendientes": "Por hacer",
   "@hrPendientes": {
     "description": "Indicaciones de la hoja de ruta (DERCAS 19.8)."
-  }
+  },
+  "anularGasto": "Anular gasto",
+  "anularGastoPregunta": "¿Anular este gasto?",
+  "anularGastoAyuda": "Queda visible en la lista con su motivo, pero deja de sumar. No se puede deshacer.",
+  "motivoAnulacion": "Motivo",
+  "motivoAnulacionCorto": "Explica el motivo (al menos 3 caracteres).",
+  "registrarCorreccion": "Registrar el gasto corregido",
+  "registrarCorreccionAyuda": "Luego escribes el monto o concepto correcto; se guarda enlazado al anulado.",
+  "botonAnular": "Anular",
+  "gastoAnulado": "Gasto anulado.",
+  "gastoAnuladoCorregido": "Gasto anulado y corrección registrada.",
+  "gastoAnuladoEtiqueta": "Anulado · {motivo} · {fecha}",
+  "@gastoAnuladoEtiqueta": {
+    "placeholders": {"fecha": {"type": "String"}, "motivo": {"type": "String"}}
+  },
+  "gastoAnuladoSinFecha": "Anulado · {motivo}",
+  "@gastoAnuladoSinFecha": {
+    "placeholders": {"motivo": {"type": "String"}}
+  },
+  "gastoCorrigeA": "Corrige un gasto anulado",
+  "gastoNoAnulado": "No se anuló: {error}",
+  "@gastoNoAnulado": {
+    "placeholders": {"error": {"type": "String"}}
+  },
+  "gastosFinalizado": "El evento ya terminó: no se agregan gastos nuevos, pero puedes anular uno y registrar su corrección.",
+  "finanzasPorMes": "Finanzas por mes",
+  "verPorMes": "Ver por mes",
+  "pestanaGananciaEventos": "Ganancia por eventos",
+  "pestanaCobradoMes": "Cobrado en el mes",
+  "pestanaPorConciliar": "Pendientes",
+  "gananciaEventosMesAyuda": "Ganancia por eventos del mes: eventos Confirmados o Finalizados con fecha en {mes}, lo cobrado de cada uno menos sus gastos (sin los anulados), aunque el dinero llegara otro mes.",
+  "@gananciaEventosMesAyuda": {
+    "placeholders": {"mes": {"type": "String"}}
+  },
+  "cobradoMesAyuda": "Pagos recibidos en {mes} según su fecha, de cualquier evento: incluye anticipos de eventos de otros meses.",
+  "@cobradoMesAyuda": {
+    "placeholders": {"mes": {"type": "String"}}
+  },
+  "conciliarMesAyuda": "Pendientes / por conciliar: reservas de {mes} con saldo y cotizaciones cuya fecha ya pasó.",
+  "@conciliarMesAyuda": {
+    "placeholders": {"mes": {"type": "String"}}
+  },
+  "sinEventosMes": "No hay eventos Confirmados ni Finalizados en {mes}.",
+  "@sinEventosMes": {
+    "placeholders": {"mes": {"type": "String"}}
+  },
+  "sinPagosMes": "No se registraron pagos en {mes}.",
+  "@sinPagosMes": {
+    "placeholders": {"mes": {"type": "String"}}
+  },
+  "sinConciliarMes": "Nada por conciliar en {mes}.",
+  "@sinConciliarMes": {
+    "placeholders": {"mes": {"type": "String"}}
+  },
+  "reservasConSaldo": "Reservas con saldo: {saldo}",
+  "@reservasConSaldo": {
+    "placeholders": {"saldo": {"type": "String"}}
+  },
+  "cotizacionesVencidas": "Cotizaciones con fecha pasada",
+  "pagoDeEvento": "{fecha} · Evento del {evento}",
+  "@pagoDeEvento": {
+    "placeholders": {"fecha": {"type": "String"}, "evento": {"type": "String"}}
+  },
+  "eventoGananciaDetalle": "{fecha} · Cobrado {cobrado} · Gastos {gastos}",
+  "@eventoGananciaDetalle": {
+    "placeholders": {"fecha": {"type": "String"}, "cobrado": {"type": "String"}, "gastos": {"type": "String"}}
+  },
+  "cifraOculta": "Oculto"
 }

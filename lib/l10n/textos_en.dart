@@ -2289,12 +2289,6 @@ class TextosEn extends Textos {
   }
 
   @override
-  String get eliminarGastoPregunta => 'Delete this expense?';
-
-  @override
-  String get gastoEliminado => 'Expense deleted.';
-
-  @override
   String noSeEliminoError(String error) {
     return 'Couldn\'t delete. $error';
   }
@@ -2313,9 +2307,6 @@ class TextosEn extends Textos {
 
   @override
   String get totalGastos => 'Total expenses';
-
-  @override
-  String get eliminarGasto => 'Delete expense';
 
   @override
   String get registrarGasto => 'Record expense';
@@ -4457,4 +4448,124 @@ class TextosEn extends Textos {
 
   @override
   String get hrPendientes => 'To do';
+
+  @override
+  String get anularGasto => 'Void expense';
+
+  @override
+  String get anularGastoPregunta => 'Void this expense?';
+
+  @override
+  String get anularGastoAyuda =>
+      'It stays on the list with its reason but no longer counts. This can\'t be undone.';
+
+  @override
+  String get motivoAnulacion => 'Reason';
+
+  @override
+  String get motivoAnulacionCorto => 'Give a reason (at least 3 characters).';
+
+  @override
+  String get registrarCorreccion => 'Record the corrected expense';
+
+  @override
+  String get registrarCorreccionAyuda =>
+      'Next you enter the right amount or description; it\'s saved linked to the voided one.';
+
+  @override
+  String get botonAnular => 'Void';
+
+  @override
+  String get gastoAnulado => 'Expense voided.';
+
+  @override
+  String get gastoAnuladoCorregido => 'Expense voided and correction recorded.';
+
+  @override
+  String gastoAnuladoEtiqueta(String fecha, String motivo) {
+    return 'Voided · $motivo · $fecha';
+  }
+
+  @override
+  String gastoAnuladoSinFecha(String motivo) {
+    return 'Voided · $motivo';
+  }
+
+  @override
+  String get gastoCorrigeA => 'Corrects a voided expense';
+
+  @override
+  String gastoNoAnulado(String error) {
+    return 'Couldn\'t void it: $error';
+  }
+
+  @override
+  String get gastosFinalizado =>
+      'The event is over: no new expenses, but you can void one and record its correction.';
+
+  @override
+  String get finanzasPorMes => 'Finances by month';
+
+  @override
+  String get verPorMes => 'View by month';
+
+  @override
+  String get pestanaGananciaEventos => 'Profit by events';
+
+  @override
+  String get pestanaCobradoMes => 'Collected in the month';
+
+  @override
+  String get pestanaPorConciliar => 'Pending';
+
+  @override
+  String gananciaEventosMesAyuda(String mes) {
+    return 'Profit by the month\'s events: Confirmed or Finished events dated in $mes, what each collected minus its expenses (voided ones excluded), even if the money came in another month.';
+  }
+
+  @override
+  String cobradoMesAyuda(String mes) {
+    return 'Payments received in $mes by their date, from any event, including deposits for events in other months.';
+  }
+
+  @override
+  String conciliarMesAyuda(String mes) {
+    return 'Pending / to reconcile: $mes bookings with a balance and quotes whose date has passed.';
+  }
+
+  @override
+  String sinEventosMes(String mes) {
+    return 'No Confirmed or Finished events in $mes.';
+  }
+
+  @override
+  String sinPagosMes(String mes) {
+    return 'No payments were recorded in $mes.';
+  }
+
+  @override
+  String sinConciliarMes(String mes) {
+    return 'Nothing to reconcile in $mes.';
+  }
+
+  @override
+  String reservasConSaldo(String saldo) {
+    return 'Bookings with a balance: $saldo';
+  }
+
+  @override
+  String get cotizacionesVencidas => 'Quotes with a past date';
+
+  @override
+  String pagoDeEvento(String fecha, String evento) {
+    return '$fecha · Event on $evento';
+  }
+
+  @override
+  String eventoGananciaDetalle(String fecha, String cobrado, String gastos) {
+    return '$fecha · Collected $cobrado · Expenses $gastos';
+  }
+
+  @override
+  String get cifraOculta => 'Hidden';
 }
