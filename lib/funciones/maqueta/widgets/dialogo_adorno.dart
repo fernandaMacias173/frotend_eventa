@@ -19,6 +19,7 @@ typedef ConfigAdorno = ({
   ModoAdorno modo,
   String? inventarioId,
   int? precioCentavos,
+  bool conLazo,
 });
 
 String nombreTipoAdorno(Textos t, TipoAdorno tipo) => switch (tipo) {
@@ -59,6 +60,9 @@ class _DialogoAdornoState extends State<_DialogoAdorno> {
   var _tipo = TipoAdorno.racimoGlobos;
   var _colores = <ColorAdorno>[ColorAdorno.lila, ColorAdorno.blanco];
   var _modo = ModoAdorno.visual;
+  var _conLazo = false;
+
+  bool get _admiteLazo => tiposConLazo.contains(_tipo);
   String? _articulo;
   final _precio = TextEditingController();
   String? _error;
@@ -96,6 +100,7 @@ class _DialogoAdornoState extends State<_DialogoAdorno> {
       modo: _modo,
       inventarioId: _modo == ModoAdorno.enlazado ? _articulo : null,
       precioCentavos: precio,
+      conLazo: _conLazo && _admiteLazo,
     ));
   }
 
@@ -123,7 +128,8 @@ class _DialogoAdornoState extends State<_DialogoAdorno> {
                 aspectRatio: proporcionDibujo[dibujo] ?? 1,
                 child: CustomPaint(
                   key: const ValueKey('adorno-vista'),
-                  painter: PintorElemento(dibujo, tonos: [for (final c in _colores) colorDeAdorno(c)]),
+                  painter: PintorElemento(dibujo,
+                      tonos: [for (final c in _colores) colorDeAdorno(c)], conLazo: _conLazo && _admiteLazo),
                 ),
               ),
             ),
@@ -139,6 +145,16 @@ class _DialogoAdornoState extends State<_DialogoAdorno> {
                 onSelected: (_) => setState(() => _tipo = tipo),
               ),
           ]),
+          // Adorno armado (v2.37): ramo con lazo, o globos con lazo.
+          if (_admiteLazo)
+            CheckboxListTile(
+              key: const ValueKey('adorno-con-lazo'),
+              contentPadding: EdgeInsets.zero,
+              value: _conLazo,
+              onChanged: (v) => setState(() => _conLazo = v ?? false),
+              title: Text(t.adornoConLazo),
+              subtitle: Text(t.adornoConLazoAyuda),
+            ),
           titulo(t.adornoColores),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final c in ColorAdorno.values)

@@ -248,6 +248,7 @@ class MaquetaControlador extends ChangeNotifier {
     required ModoAdorno modo,
     String? inventarioId,
     int? precioCentavos,
+    bool conLazo = false,
   }) {
     final a = AdornoMaqueta(
       id: 'a${_siguienteAdorno++}',
@@ -256,6 +257,7 @@ class MaquetaControlador extends ChangeNotifier {
       modo: modo,
       inventarioId: inventarioId,
       precioCentavos: precioCentavos,
+      conLazo: conLazo,
     );
     if (!a.valido) return false;
     _adornos = [..._adornos, a];
@@ -539,6 +541,7 @@ class MaquetaControlador extends ChangeNotifier {
         modo: adorno.modo,
         inventarioId: adorno.inventarioId,
         precioCentavos: adorno.precioCentavos,
+        conLazo: adorno.conLazo,
       );
       _adornos = [..._adornos, nuevo];
       deLaPlantilla[firma] = nuevo.clave;

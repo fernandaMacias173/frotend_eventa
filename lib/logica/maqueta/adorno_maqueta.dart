@@ -42,6 +42,9 @@ enum ModoAdorno { visual, enlazado, estimado }
 /// Tope del precio estimado, igual que el de una pieza (22.1): $1 000 000,00.
 const maxPrecioAdorno = 100000000;
 
+/// Tipos que admiten "Con lazo" (v2.37): el adorno armado.
+const tiposConLazo = {TipoAdorno.ramo, TipoAdorno.racimoGlobos, TipoAdorno.columnaGlobos};
+
 const dibujoDeAdorno = <TipoAdorno, Dibujo>{
   TipoAdorno.ramo: Dibujo.arregloFloral,
   TipoAdorno.racimoGlobos: Dibujo.racimoGlobos,
@@ -60,6 +63,7 @@ class AdornoMaqueta {
     this.modo = ModoAdorno.visual,
     this.inventarioId,
     this.precioCentavos,
+    this.conLazo = false,
   });
 
   final String id;
@@ -75,6 +79,9 @@ class AdornoMaqueta {
   /// Precio estimado por unidad (solo estimado).
   final int? precioCentavos;
 
+  /// Adorno armado con un lazo (v2.37; solo [tiposConLazo]).
+  final bool conLazo;
+
   static const prefijo = 'adorno:';
   String get clave => '$prefijo$id';
   Dibujo get dibujo => dibujoDeAdorno[tipo]!;
@@ -85,8 +92,11 @@ class AdornoMaqueta {
     required ModoAdorno modo,
     String? inventarioId,
     int? precioCentavos,
+    TipoAdorno? tipo,
+    bool conLazo = false,
   }) {
     if (colores.isEmpty || colores.length > 2) return 'colores';
+    if (conLazo && tipo != null && !tiposConLazo.contains(tipo)) return 'lazo';
     if (modo == ModoAdorno.enlazado && (inventarioId == null || inventarioId.isEmpty)) return 'articulo';
     if (modo == ModoAdorno.estimado &&
         (precioCentavos == null || precioCentavos <= 0 || precioCentavos > maxPrecioAdorno)) {
@@ -96,15 +106,24 @@ class AdornoMaqueta {
   }
 
   bool get valido =>
-      validar(colores: colores, modo: modo, inventarioId: inventarioId, precioCentavos: precioCentavos) == null;
+      validar(
+        colores: colores,
+        modo: modo,
+        inventarioId: inventarioId,
+        precioCentavos: precioCentavos,
+        tipo: tipo,
+        conLazo: conLazo,
+      ) ==
+      null;
 
-  /// Forma guardada en la plantilla (22.1): `{tipo, colores, modo, inventarioId?, precioCentavos?}`.
+  /// Forma guardada en la plantilla (22.1): `{tipo, colores, modo, inventarioId?, precioCentavos?, conLazo?}`.
   Map<String, Object> aJson() => {
         'tipo': tipo.name,
         'colores': [for (final c in colores) c.name],
         'modo': modo.name,
         if (modo == ModoAdorno.enlazado) 'inventarioId': ?inventarioId,
         if (modo == ModoAdorno.estimado) 'precioCentavos': ?precioCentavos,
+        if (conLazo) 'conLazo': true,
       };
 
   /// Null si el JSON no es un adorno válido (una plantilla dañada no rompe la
@@ -131,6 +150,7 @@ class AdornoMaqueta {
       modo: modo,
       inventarioId: j['inventarioId'] as String?,
       precioCentavos: (j['precioCentavos'] as num?)?.toInt(),
+      conLazo: j['conLazo'] == true,
     );
     return a.valido ? a : null;
   }

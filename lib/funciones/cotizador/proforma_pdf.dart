@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/tema/colores.dart';
 import '../../core/textos_app.dart';
@@ -381,6 +382,14 @@ class SalidaPdf {
   /// Menú nativo de compartir (Android) o descarga (Web).
   Future<void> compartir(Uint8List bytes, String nombre) =>
       Printing.sharePdf(bytes: bytes, filename: nombre);
+
+  /// Menú nativo de compartir con un texto para el cliente (Maqueta, v2.37).
+  Future<void> compartirArchivo(Uint8List bytes, String nombre, String tipo, String texto) =>
+      SharePlus.instance.share(ShareParams(
+        files: [XFile.fromData(bytes, mimeType: tipo, name: nombre)],
+        fileNameOverrides: [nombre],
+        text: texto,
+      ));
 
   /// Vista previa / impresión del sistema.
   Future<void> previsualizar(Uint8List bytes, String nombre) =>

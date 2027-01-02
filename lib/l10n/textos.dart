@@ -5678,7 +5678,7 @@ abstract class Textos {
   /// No description provided for @maquetaExportarWhatsapp.
   ///
   /// In es, this message translates to:
-  /// **'Exportar WhatsApp'**
+  /// **'Exportar'**
   String get maquetaExportarWhatsapp;
 
   /// No description provided for @maquetaAnadirCotizacion.
@@ -8042,6 +8042,270 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Precio confirmado.'**
   String get precioConfirmado;
+
+  /// No description provided for @adornoConLazo.
+  ///
+  /// In es, this message translates to:
+  /// **'Con lazo'**
+  String get adornoConLazo;
+
+  /// No description provided for @adornoConLazoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Añade un lazo del segundo color en la base.'**
+  String get adornoConLazoAyuda;
+
+  /// No description provided for @exportarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo quieres compartir la maqueta?'**
+  String get exportarTitulo;
+
+  /// No description provided for @exportarJpeg.
+  ///
+  /// In es, this message translates to:
+  /// **'Imagen para WhatsApp'**
+  String get exportarJpeg;
+
+  /// No description provided for @exportarJpegAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'JPEG de 1080 px con tu logo y el nombre del negocio.'**
+  String get exportarJpegAyuda;
+
+  /// No description provided for @exportarPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'Plano en PDF A4'**
+  String get exportarPdf;
+
+  /// No description provided for @exportarPdfAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Ficha con cantidades, acabados, medidas y ubicación de cada elemento.'**
+  String get exportarPdfAyuda;
+
+  /// No description provided for @exportarMedidasAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Medidas del espacio (opcionales). Sin ellas, la ficha indica solo la zona de cada elemento.'**
+  String get exportarMedidasAyuda;
+
+  /// No description provided for @exportarAncho.
+  ///
+  /// In es, this message translates to:
+  /// **'Ancho'**
+  String get exportarAncho;
+
+  /// No description provided for @exportarFondo.
+  ///
+  /// In es, this message translates to:
+  /// **'Fondo'**
+  String get exportarFondo;
+
+  /// No description provided for @exportarMedidaInvalida.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe metros entre 0,5 y 200, por ejemplo 6,5.'**
+  String get exportarMedidaInvalida;
+
+  /// No description provided for @exportarGenerarPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'Generar PDF'**
+  String get exportarGenerarPdf;
+
+  /// No description provided for @maquetaNoGeneraPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo generar el PDF. Inténtalo de nuevo.'**
+  String get maquetaNoGeneraPdf;
+
+  /// No description provided for @planoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Plano de la decoración'**
+  String get planoTitulo;
+
+  /// No description provided for @planoTituloDocumento.
+  ///
+  /// In es, this message translates to:
+  /// **'Plano · {negocio}'**
+  String planoTituloDocumento(String negocio);
+
+  /// No description provided for @planoSinMedidas.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin medidas del espacio: la ubicación se indica por zonas.'**
+  String get planoSinMedidas;
+
+  /// No description provided for @planoMedidas.
+  ///
+  /// In es, this message translates to:
+  /// **'Espacio: {medidas}. Medidas aproximadas, como guía visual; no es un plano técnico.'**
+  String planoMedidas(String medidas);
+
+  /// No description provided for @planoAnchoEspacio.
+  ///
+  /// In es, this message translates to:
+  /// **'{metros} de ancho'**
+  String planoAnchoEspacio(String metros);
+
+  /// No description provided for @planoFondoEspacio.
+  ///
+  /// In es, this message translates to:
+  /// **'{metros} de fondo'**
+  String planoFondoEspacio(String metros);
+
+  /// No description provided for @planoEspacioTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Maqueta del espacio'**
+  String get planoEspacioTitulo;
+
+  /// No description provided for @planoAdornosTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Adornos (capa adicional)'**
+  String get planoAdornosTitulo;
+
+  /// No description provided for @planoSinEspacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay artículos del espacio en la maqueta.'**
+  String get planoSinEspacio;
+
+  /// No description provided for @planoColElemento.
+  ///
+  /// In es, this message translates to:
+  /// **'Elemento'**
+  String get planoColElemento;
+
+  /// No description provided for @planoColCantidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Cant.'**
+  String get planoColCantidad;
+
+  /// No description provided for @planoColAcabado.
+  ///
+  /// In es, this message translates to:
+  /// **'Acabado'**
+  String get planoColAcabado;
+
+  /// No description provided for @planoColMedida.
+  ///
+  /// In es, this message translates to:
+  /// **'Medida'**
+  String get planoColMedida;
+
+  /// No description provided for @planoColUbicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Ubicación propuesta'**
+  String get planoColUbicacion;
+
+  /// No description provided for @planoColSubtotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Subtotal'**
+  String get planoColSubtotal;
+
+  /// No description provided for @planoDelCatalogo.
+  ///
+  /// In es, this message translates to:
+  /// **'Del catálogo'**
+  String get planoDelCatalogo;
+
+  /// No description provided for @planoPiezaPropia.
+  ///
+  /// In es, this message translates to:
+  /// **'Pieza propia'**
+  String get planoPiezaPropia;
+
+  /// No description provided for @planoConLazo.
+  ///
+  /// In es, this message translates to:
+  /// **'con lazo'**
+  String get planoConLazo;
+
+  /// No description provided for @planoAncho.
+  ///
+  /// In es, this message translates to:
+  /// **'≈ {metros} de ancho'**
+  String planoAncho(String metros);
+
+  /// No description provided for @planoDesdeIzquierda.
+  ///
+  /// In es, this message translates to:
+  /// **'{metros} desde la izquierda'**
+  String planoDesdeIzquierda(String metros);
+
+  /// No description provided for @planoDesdeFondo.
+  ///
+  /// In es, this message translates to:
+  /// **'{metros} desde el fondo'**
+  String planoDesdeFondo(String metros);
+
+  /// No description provided for @zonaFondo.
+  ///
+  /// In es, this message translates to:
+  /// **'Fondo'**
+  String get zonaFondo;
+
+  /// No description provided for @zonaCentro.
+  ///
+  /// In es, this message translates to:
+  /// **'Centro'**
+  String get zonaCentro;
+
+  /// No description provided for @zonaFrente.
+  ///
+  /// In es, this message translates to:
+  /// **'Frente'**
+  String get zonaFrente;
+
+  /// No description provided for @ladoIzquierda.
+  ///
+  /// In es, this message translates to:
+  /// **'izquierda'**
+  String get ladoIzquierda;
+
+  /// No description provided for @ladoDerecha.
+  ///
+  /// In es, this message translates to:
+  /// **'derecha'**
+  String get ladoDerecha;
+
+  /// No description provided for @planoArticulos.
+  ///
+  /// In es, this message translates to:
+  /// **'Artículos'**
+  String get planoArticulos;
+
+  /// No description provided for @planoEnvio.
+  ///
+  /// In es, this message translates to:
+  /// **'Envío y montaje'**
+  String get planoEnvio;
+
+  /// No description provided for @planoTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get planoTotal;
+
+  /// No description provided for @planoPresupuesto.
+  ///
+  /// In es, this message translates to:
+  /// **'Presupuesto del cliente'**
+  String get planoPresupuesto;
+
+  /// No description provided for @planoNotaEstimado.
+  ///
+  /// In es, this message translates to:
+  /// **'({etiqueta}): precio por confirmar con el negocio.'**
+  String planoNotaEstimado(String etiqueta);
 }
 
 class _TextosDelegate extends LocalizationsDelegate<Textos> {

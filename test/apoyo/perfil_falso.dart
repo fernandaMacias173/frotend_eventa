@@ -13,6 +13,7 @@ Negocio negocioPrueba({
   String logoPath = '',
   List<String> categorias = const ['Tortas'],
   String rubro = 'Repostería y Postres',
+  bool accesoWeb = false,
 }) {
   final fecha = Timestamp.fromMillisecondsSinceEpoch(1000);
   return Negocio(
@@ -29,6 +30,7 @@ Negocio negocioPrueba({
     consentimientos: {'terminos': fecha},
     creadoEn: fecha,
     actualizadoEn: fecha,
+    accesoWeb: accesoWeb,
   );
 }
 

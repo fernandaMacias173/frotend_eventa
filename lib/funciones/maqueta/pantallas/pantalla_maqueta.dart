@@ -10,7 +10,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../../core/textos_app.dart';
 import '../../../l10n/textos.dart';
@@ -18,6 +17,7 @@ import '../../../core/escritorio.dart';
 import '../../../core/plataforma.dart';
 import '../../../core/utilidades/dinero.dart';
 import '../../../core/utilidades/fechas.dart';
+import '../../../datos/modelos/negocio.dart';
 import '../../../datos/servicios/almacen_maqueta.dart';
 import '../../../datos/servicios/imagenes_privadas.dart' show ErrorImagenPrivada;
 import '../../../datos/servicios/maqueta_local.dart';
@@ -26,6 +26,12 @@ import '../../../logica/maqueta/adorno_maqueta.dart';
 import '../../../logica/maqueta/pieza_maqueta.dart';
 import '../../../logica/maqueta/plantilla_maqueta.dart';
 import '../../cotizador/datos_operacion.dart';
+import '../../cotizador/proforma_pdf.dart' show proveedorSalidaPdf;
+import '../exportar/filas_plano.dart';
+import '../exportar/hoja_exportar.dart';
+import '../exportar/imagen_whatsapp.dart';
+import '../exportar/plano_maqueta_pdf.dart';
+import '../../../logica/maqueta/ficha_maqueta.dart';
 import '../maqueta_controlador.dart';
 import '../widgets/dialogo_adorno.dart';
 import '../widgets/dialogo_pieza.dart';
@@ -64,6 +70,7 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
   bool _exportando = false;
   AlmacenMaqueta? _local;
   String _rubro = '';
+  Negocio? _negocio;
 
   /// Categorías del perfil (y las que ya usan los artículos o piezas).
   List<String> _categoriasNegocio = const [];
@@ -216,6 +223,7 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
       modo: cfg.modo,
       inventarioId: cfg.inventarioId,
       precioCentavos: cfg.precioCentavos,
+      conLazo: cfg.conLazo,
     );
     if (!ok && cfg.inventarioId != null) {
       if (_c.buscar(cfg.inventarioId!) case final base?) _aviso(_sinUnidades(base));
@@ -440,9 +448,15 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
     await _guardarPlantillas();
   }
 
-  /// Captura solo el fondo y los artículos (sin medidor ni selección).
+  /// Exportar (12.7, v2.37): imagen JPEG para WhatsApp o plano en PDF A4.
+  /// Se captura solo el fondo y los elementos (sin medidor ni selección): la
+  /// maqueta del espacio completa, con los adornos encima como capa extra.
   Future<void> _exportar() async {
     if (_c.elementos.isEmpty) return _aviso(_t.maquetaAgregaAntesExportar);
+    final negocio = _negocio;
+    if (negocio == null) return;
+    final pedido = await pedirExportacion(context);
+    if (pedido == null || !mounted) return;
     // Texto para el cliente en el idioma elegido en la vista previa (DERCAS 19.8).
     final texto = await vistaPreviaMensaje(
       context,
@@ -451,26 +465,51 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
       icono: Icons.share_outlined,
     );
     if (texto == null || !mounted) return;
+    final salida = ref.read(proveedorSalidaPdf);
+    final t = textosActuales;
     setState(() => _exportando = true);
     try {
       _c.seleccionar(null);
       await WidgetsBinding.instance.endOfFrame;
       final limite = _captura.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      final imagen = await limite.toImage(pixelRatio: 2.5);
-      final bytes = await imagen.toByteData(format: ui.ImageByteFormat.png);
-      imagen.dispose();
-      final nombre = 'maqueta_${DateTime.now().millisecondsSinceEpoch}.png';
-      await SharePlus.instance.share(ShareParams(
-        files: [XFile.fromData(bytes!.buffer.asUint8List(), mimeType: 'image/png', name: nombre)],
-        fileNameOverrides: [nombre],
-        text: texto,
-      ));
+      // Al menos 1080 px de ancho para que la imagen no se vea borrosa.
+      final proporcion = (anchoJpegWhatsapp / limite.size.width).clamp(1.0, 4.0);
+      final captura = await limite.toImage(pixelRatio: proporcion);
+      final logo = await salida.logo(negocio.logoPath);
+      final marca = DateTime.now().millisecondsSinceEpoch;
+      try {
+        if (pedido.pdf) {
+          final png = await captura.toByteData(format: ui.ImageByteFormat.png);
+          final bytes = await PlanoMaquetaPdf.generar(
+            t: t,
+            negocio: negocio,
+            imagen: png!.buffer.asUint8List(),
+            filas: filasPlano(_c, t, medidas: pedido.medidas),
+            resumen: _c.resumen,
+            medidas: pedido.medidas,
+            logo: logo,
+          );
+          await salida.compartirArchivo(bytes, 'plano_maqueta_$marca.pdf', 'application/pdf', texto);
+        } else {
+          final bytes = await imagenWhatsapp(
+            maqueta: captura,
+            nombre: negocio.nombre,
+            rubro: negocio.rubro,
+            logo: logo,
+            accesoWeb: negocio.accesoWeb,
+          );
+          await salida.compartirArchivo(bytes, 'maqueta_$marca.jpg', 'image/jpeg', texto);
+        }
+      } finally {
+        captura.dispose();
+      }
     } catch (_) {
-      if (mounted) _aviso(_t.maquetaNoGeneraImagen);
+      if (mounted) _aviso(pedido.pdf ? _t.maquetaNoGeneraPdf : _t.maquetaNoGeneraImagen);
     } finally {
       if (mounted) setState(() => _exportando = false);
     }
   }
+
 
   void _cotizar() {
     if (_c.elementos.isEmpty) return _aviso(_t.maquetaAgregaAntesCotizar);
@@ -556,6 +595,7 @@ class _PantallaMaquetaState extends ConsumerState<PantallaMaqueta> {
             listenable: _c,
             builder: (context, _) {
               _rubro = datos.negocio.rubro;
+              _negocio = datos.negocio;
               _c.nombreAdorno = (tipo) => nombreTipoAdorno(_t, tipo);
               _sincronizar(datos);
               final categorias = _categorias(datos);

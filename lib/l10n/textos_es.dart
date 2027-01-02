@@ -3288,7 +3288,7 @@ class TextosEs extends Textos {
   String get maquetaGuardarPlantilla => 'Guardar plantilla';
 
   @override
-  String get maquetaExportarWhatsapp => 'Exportar WhatsApp';
+  String get maquetaExportarWhatsapp => 'Exportar';
 
   @override
   String get maquetaAnadirCotizacion => 'Añadir a Cotización';
@@ -4693,4 +4693,160 @@ class TextosEs extends Textos {
 
   @override
   String get precioConfirmado => 'Precio confirmado.';
+
+  @override
+  String get adornoConLazo => 'Con lazo';
+
+  @override
+  String get adornoConLazoAyuda =>
+      'Añade un lazo del segundo color en la base.';
+
+  @override
+  String get exportarTitulo => '¿Cómo quieres compartir la maqueta?';
+
+  @override
+  String get exportarJpeg => 'Imagen para WhatsApp';
+
+  @override
+  String get exportarJpegAyuda =>
+      'JPEG de 1080 px con tu logo y el nombre del negocio.';
+
+  @override
+  String get exportarPdf => 'Plano en PDF A4';
+
+  @override
+  String get exportarPdfAyuda =>
+      'Ficha con cantidades, acabados, medidas y ubicación de cada elemento.';
+
+  @override
+  String get exportarMedidasAyuda =>
+      'Medidas del espacio (opcionales). Sin ellas, la ficha indica solo la zona de cada elemento.';
+
+  @override
+  String get exportarAncho => 'Ancho';
+
+  @override
+  String get exportarFondo => 'Fondo';
+
+  @override
+  String get exportarMedidaInvalida =>
+      'Escribe metros entre 0,5 y 200, por ejemplo 6,5.';
+
+  @override
+  String get exportarGenerarPdf => 'Generar PDF';
+
+  @override
+  String get maquetaNoGeneraPdf =>
+      'No se pudo generar el PDF. Inténtalo de nuevo.';
+
+  @override
+  String get planoTitulo => 'Plano de la decoración';
+
+  @override
+  String planoTituloDocumento(String negocio) {
+    return 'Plano · $negocio';
+  }
+
+  @override
+  String get planoSinMedidas =>
+      'Sin medidas del espacio: la ubicación se indica por zonas.';
+
+  @override
+  String planoMedidas(String medidas) {
+    return 'Espacio: $medidas. Medidas aproximadas, como guía visual; no es un plano técnico.';
+  }
+
+  @override
+  String planoAnchoEspacio(String metros) {
+    return '$metros de ancho';
+  }
+
+  @override
+  String planoFondoEspacio(String metros) {
+    return '$metros de fondo';
+  }
+
+  @override
+  String get planoEspacioTitulo => 'Maqueta del espacio';
+
+  @override
+  String get planoAdornosTitulo => 'Adornos (capa adicional)';
+
+  @override
+  String get planoSinEspacio =>
+      'Aún no hay artículos del espacio en la maqueta.';
+
+  @override
+  String get planoColElemento => 'Elemento';
+
+  @override
+  String get planoColCantidad => 'Cant.';
+
+  @override
+  String get planoColAcabado => 'Acabado';
+
+  @override
+  String get planoColMedida => 'Medida';
+
+  @override
+  String get planoColUbicacion => 'Ubicación propuesta';
+
+  @override
+  String get planoColSubtotal => 'Subtotal';
+
+  @override
+  String get planoDelCatalogo => 'Del catálogo';
+
+  @override
+  String get planoPiezaPropia => 'Pieza propia';
+
+  @override
+  String get planoConLazo => 'con lazo';
+
+  @override
+  String planoAncho(String metros) {
+    return '≈ $metros de ancho';
+  }
+
+  @override
+  String planoDesdeIzquierda(String metros) {
+    return '$metros desde la izquierda';
+  }
+
+  @override
+  String planoDesdeFondo(String metros) {
+    return '$metros desde el fondo';
+  }
+
+  @override
+  String get zonaFondo => 'Fondo';
+
+  @override
+  String get zonaCentro => 'Centro';
+
+  @override
+  String get zonaFrente => 'Frente';
+
+  @override
+  String get ladoIzquierda => 'izquierda';
+
+  @override
+  String get ladoDerecha => 'derecha';
+
+  @override
+  String get planoArticulos => 'Artículos';
+
+  @override
+  String get planoEnvio => 'Envío y montaje';
+
+  @override
+  String get planoTotal => 'Total';
+
+  @override
+  String get planoPresupuesto => 'Presupuesto del cliente';
+
+  @override
+  String planoNotaEstimado(String etiqueta) {
+    return '($etiqueta): precio por confirmar con el negocio.';
+  }
 }

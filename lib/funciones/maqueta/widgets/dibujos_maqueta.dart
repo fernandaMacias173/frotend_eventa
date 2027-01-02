@@ -38,9 +38,12 @@ final _llama = _am;
 /// Con [tonos] (adornos rápidos, v2.36), los ramos, globos y lazos usan esos
 /// colores de la paleta en vez de los de siempre.
 class PintorElemento extends CustomPainter {
-  const PintorElemento(this.tipo, {this.tonos});
+  const PintorElemento(this.tipo, {this.tonos, this.conLazo = false});
   final Dibujo tipo;
   final List<Color>? tonos;
+
+  /// Adorno armado (v2.37): un lazo pequeño en la base del ramo o los globos.
+  final bool conLazo;
 
   /// Variaciones (claras) de los colores elegidos, alternadas.
   List<Color>? get _variados {
@@ -89,10 +92,11 @@ class PintorElemento extends CustomPainter {
       case Dibujo.pastel:
         _pastel(c, s);
     }
+    if (conLazo && tipo != Dibujo.lazo) _lazoEnBase(c, s, tipo, tonos);
   }
 
   @override
-  bool shouldRepaint(PintorElemento old) => old.tipo != tipo || !_mismos(old.tonos, tonos);
+  bool shouldRepaint(PintorElemento old) => old.tipo != tipo || old.conLazo != conLazo || !_mismos(old.tonos, tonos);
 }
 
 bool _mismos(List<Color>? a, List<Color>? b) {
@@ -543,4 +547,21 @@ void _lazo(Canvas c, Size s, List<Color>? tonos) {
     RRect.fromRectAndRadius(Rect.fromCenter(center: nudo, width: w * .16, height: h * .3), Radius.circular(w * .04)),
     _relleno(oscuro),
   );
+}
+
+/// Lazo pequeño del adorno armado: en el cuello del florero o en el nudo de
+/// los globos. Usa el segundo color (o el primero) para contrastar.
+void _lazoEnBase(Canvas c, Size s, Dibujo tipo, List<Color>? tonos) {
+  final w = s.width, h = s.height;
+  final (cx, cy, ancho) = switch (tipo) {
+    Dibujo.arregloFloral => (.5, .6, .42),
+    Dibujo.columnaGlobos => (.5, .9, .8),
+    _ => (.5, .86, .38),
+  };
+  final color = tonos == null || tonos.isEmpty ? null : [tonos.length > 1 ? tonos[1] : tonos.first];
+  final tam = Size(w * ancho, w * ancho / 1.4);
+  c.save();
+  c.translate(w * cx - tam.width / 2, h * cy - tam.height * .42);
+  _lazo(c, tam, color);
+  c.restore();
 }

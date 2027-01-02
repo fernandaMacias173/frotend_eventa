@@ -52,7 +52,9 @@ class VistaArticulo extends StatelessWidget {
     Widget dibujoOIcono() {
       if (a.dibujo != null) {
         final tonos = a.adorno == null ? null : [for (final c in a.adorno!.colores) colorDeAdorno(c)];
-        final dibujo = SizedBox.expand(child: CustomPaint(painter: PintorElemento(a.dibujo!, tonos: tonos)));
+        final dibujo = SizedBox.expand(
+          child: CustomPaint(painter: PintorElemento(a.dibujo!, tonos: tonos, conLazo: a.adorno?.conLazo ?? false)),
+        );
         return miniatura ? Padding(padding: const EdgeInsets.all(8), child: dibujo) : dibujo;
       }
       return LayoutBuilder(
