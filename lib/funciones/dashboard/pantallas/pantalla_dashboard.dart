@@ -25,8 +25,10 @@ import '../../cotizador/acciones_evento.dart';
 import '../../cotizador/datos_operacion.dart';
 import '../../perfil/widgets/candado.dart';
 import '../widgets/entregas_retiros.dart';
+import '../widgets/hoja_seguimiento.dart';
 import '../widgets/resumen_financiero.dart';
 import '../widgets/tablero_avisos.dart';
+import '../widgets/tarjeta_metrica.dart';
 
 /// Resumen en tiempo real (DERCAS 9 y 11) y accesos directos.
 class PantallaDashboard extends ConsumerWidget {
@@ -39,8 +41,9 @@ class PantallaDashboard extends ConsumerWidget {
   final VoidCallback alNuevaCotizacion;
   final VoidCallback alAbrirPerfil;
 
-  /// Abre una pestaña (1 Agenda, 4 Clientes y Finanzas) desde una métrica
-  /// del resumen (v2.18). Null: las métricas no navegan.
+  /// Abre la pestaña Clientes y Finanzas (4) desde la métrica de clientes
+  /// (v2.18). Null: esa métrica no navega. "Por cobrar" y "Pendientes" abren
+  /// siempre su hoja de detalle.
   final ValueChanged<int>? alIrA;
 
   Future<void> _abrir(BuildContext context, Widget pantalla) async {
@@ -48,6 +51,59 @@ class PantallaDashboard extends ConsumerWidget {
       MaterialPageRoute(builder: (_) => pantalla),
     );
     if (mensaje != null && context.mounted) avisar(context, mensaje);
+  }
+
+  /// Las tres métricas tocables (v2.18), iguales en teléfono y computadora.
+  /// Con valor 0 explican en vez de navegar. "Por cobrar" y "Pendientes" abren
+  /// su detalle en una hoja inferior (drill-down); "Clientes" abre la pestaña.
+  List<Widget> _metricas(BuildContext context, DatosOperacion datos, Metricas m, String hoy, int vip, double ancho,
+      PaletaRubro paleta, bool mover) {
+    final t = context.textos;
+    final ir = alIrA;
+    VoidCallback tocar(bool vacia, String avisoVacio, VoidCallback abrir) =>
+        () => vacia ? avisar(context, avisoVacio) : abrir();
+    return [
+      TarjetaMetrica(
+        clave: 'metrica-por-cobrar',
+        icono: Icons.account_balance_wallet_outlined,
+        titulo: t.metricaPorCobrar,
+        valor: CifraAnimada(
+          centavos: m.porCobrar,
+          activo: mover,
+          claveTexto: const ValueKey('metrica-por-cobrar'),
+          estilo: Theme.of(context).textTheme.headlineSmall?.copyWith(color: ColoresEventa.primario),
+        ),
+        fondo: ColoresEventa.ambar,
+        ancho: ancho,
+        paleta: paleta,
+        mover: mover,
+        alTocar: tocar(m.porCobrar == 0, t.metricaPorCobrarVacia, () => abrirPorCobrar(context, datos)),
+      ),
+      const SizedBox(width: 8),
+      TarjetaMetrica(
+        clave: 'metrica-pendientes',
+        icono: Icons.pending_actions_outlined,
+        titulo: t.metricaPendientes,
+        valor: Text('${m.pendientes}', key: const ValueKey('metrica-pendientes')),
+        fondo: ColoresEventa.secundario,
+        ancho: ancho,
+        paleta: paleta,
+        mover: mover,
+        alTocar: tocar(m.pendientes == 0, t.metricaPendientesVacia, () => abrirPendientes(context, datos, hoy)),
+      ),
+      const SizedBox(width: 8),
+      TarjetaMetrica(
+        clave: 'metrica-clientes',
+        icono: Icons.people_outline,
+        titulo: t.metricaClientes,
+        valor: Text('${datos.clientes.length} · $vip', key: const ValueKey('metrica-clientes')),
+        fondo: null,
+        ancho: ancho,
+        paleta: paleta,
+        mover: mover,
+        alTocar: ir == null ? null : tocar(datos.clientes.isEmpty, t.metricaClientesVacia, () => ir(4)),
+      ),
+    ];
   }
 
   @override
@@ -126,52 +182,6 @@ class PantallaDashboard extends ConsumerWidget {
               final ancho = c.maxWidth >= 600
                   ? (c.maxWidth - 16) / 3
                   : ((c.maxWidth + 16 - PosicionMicrofono.franjaDerecha - 8 - 8) / 2).clamp(112.0, c.maxWidth * 0.46);
-              final paleta = PaletaRubro.de(estilo);
-              // Métrica tocable (v2.18): con valor 0 explica en vez de navegar.
-              Widget tarjeta(String clave, IconData icono, String titulo, Widget valor, Color? fondo,
-                  {required bool vacia, required int destino, required String avisoVacio}) {
-                // Ámbar y Lila conservan su significado y llevan texto Azul noche.
-                final texto = fondo == null ? context.colorTexto : ColoresEventa.primario;
-                final ir = alIrA;
-                return Rebote(
-                  activo: mover,
-                  child: Material(
-                   type: MaterialType.transparency,
-                   child: InkWell(
-                   key: ValueKey('ir-$clave'),
-                   borderRadius: BorderRadius.circular(Medidas.radioTarjeta),
-                   onTap: ir == null ? null : () => vacia ? avisar(context, avisoVacio) : ir(destino),
-                   child: Ink(
-                    width: ancho,
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: fondo,
-                      gradient: fondo == null ? paleta.degradado(oscuro: context.modoOscuro) : null,
-                      borderRadius: BorderRadius.circular(Medidas.radioTarjeta),
-                      border: Border.all(color: fondo == null ? context.colorBorde : ColoresEventa.superficie.withValues(alpha: 0.5)),
-                      boxShadow: context.modoOscuro
-                          ? null
-                          : [BoxShadow(color: (fondo ?? paleta.acentoA).withValues(alpha: 0.35), blurRadius: 14, offset: const Offset(0, 6))],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(children: [
-                          Icon(icono, color: texto),
-                          const Spacer(),
-                          if (ir != null) Icon(Icons.chevron_right, color: texto),
-                        ]),
-                        const SizedBox(height: 8),
-                        FittedBox(child: DefaultTextStyle.merge(style: textos.headlineSmall?.copyWith(color: texto), child: valor)),
-                        Text(titulo, style: textos.bodySmall?.copyWith(color: texto)),
-                      ],
-                    ),
-                  ),
-                  ),
-                  ),
-                );
-              }
-              final estiloValor = textos.headlineSmall;
               return SingleChildScrollView(
                 key: const ValueKey('carrusel-metricas'),
                 scrollDirection: Axis.horizontal,
@@ -179,31 +189,7 @@ class PantallaDashboard extends ConsumerWidget {
                 clipBehavior: Clip.none,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    tarjeta('metrica-por-cobrar', Icons.account_balance_wallet_outlined, t.metricaPorCobrar,
-                        CifraAnimada(
-                          centavos: m.porCobrar,
-                          activo: mover,
-                          claveTexto: const ValueKey('metrica-por-cobrar'),
-                          estilo: estiloValor?.copyWith(color: ColoresEventa.primario),
-                        ),
-                        ColoresEventa.ambar,
-                        vacia: m.porCobrar == 0,
-                        destino: 4,
-                        avisoVacio: t.metricaPorCobrarVacia),
-                    const SizedBox(width: 8),
-                    tarjeta('metrica-pendientes', Icons.pending_actions_outlined, t.metricaPendientes,
-                        Text('${m.pendientes}', key: const ValueKey('metrica-pendientes')), ColoresEventa.secundario,
-                        vacia: m.pendientes == 0,
-                        destino: 1,
-                        avisoVacio: t.metricaPendientesVacia),
-                    const SizedBox(width: 8),
-                    tarjeta('metrica-clientes', Icons.people_outline, t.metricaClientes,
-                        Text('${datos.clientes.length} · $vip', key: const ValueKey('metrica-clientes')), null,
-                        vacia: datos.clientes.isEmpty,
-                        destino: 4,
-                        avisoVacio: t.metricaClientesVacia),
-                  ],
+                  children: _metricas(context, datos, m, hoy, vip, ancho, PaletaRubro.de(estilo), mover),
                 ),
               );
             },
@@ -239,52 +225,6 @@ class PantallaDashboard extends ConsumerWidget {
               final ancho = c.maxWidth >= 600
                   ? (c.maxWidth - 16) / 3
                   : ((c.maxWidth + 16 - PosicionMicrofono.franjaDerecha - 8 - 8) / 2).clamp(112.0, c.maxWidth * 0.46);
-              final paleta = PaletaRubro.de(estilo);
-              // Métrica tocable (v2.18): con valor 0 explica en vez de navegar.
-              Widget tarjeta(String clave, IconData icono, String titulo, Widget valor, Color? fondo,
-                  {required bool vacia, required int destino, required String avisoVacio}) {
-                // Ámbar y Lila conservan su significado y llevan texto Azul noche.
-                final texto = fondo == null ? context.colorTexto : ColoresEventa.primario;
-                final ir = alIrA;
-                return Rebote(
-                  activo: mover,
-                  child: Material(
-                   type: MaterialType.transparency,
-                   child: InkWell(
-                   key: ValueKey('ir-$clave'),
-                   borderRadius: BorderRadius.circular(Medidas.radioTarjeta),
-                   onTap: ir == null ? null : () => vacia ? avisar(context, avisoVacio) : ir(destino),
-                   child: Ink(
-                    width: ancho,
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: fondo,
-                      gradient: fondo == null ? paleta.degradado(oscuro: context.modoOscuro) : null,
-                      borderRadius: BorderRadius.circular(Medidas.radioTarjeta),
-                      border: Border.all(color: fondo == null ? context.colorBorde : ColoresEventa.superficie.withValues(alpha: 0.5)),
-                      boxShadow: context.modoOscuro
-                          ? null
-                          : [BoxShadow(color: (fondo ?? paleta.acentoA).withValues(alpha: 0.35), blurRadius: 14, offset: const Offset(0, 6))],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(children: [
-                          Icon(icono, color: texto),
-                          const Spacer(),
-                          if (ir != null) Icon(Icons.chevron_right, color: texto),
-                        ]),
-                        const SizedBox(height: 8),
-                        FittedBox(child: DefaultTextStyle.merge(style: textos.headlineSmall?.copyWith(color: texto), child: valor)),
-                        Text(titulo, style: textos.bodySmall?.copyWith(color: texto)),
-                      ],
-                    ),
-                  ),
-                  ),
-                  ),
-                );
-              }
-              final estiloValor = textos.headlineSmall;
               return SingleChildScrollView(
                 key: const ValueKey('carrusel-metricas'),
                 scrollDirection: Axis.horizontal,
@@ -292,31 +232,7 @@ class PantallaDashboard extends ConsumerWidget {
                 clipBehavior: Clip.none,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    tarjeta('metrica-por-cobrar', Icons.account_balance_wallet_outlined, t.metricaPorCobrar,
-                        CifraAnimada(
-                          centavos: m.porCobrar,
-                          activo: mover,
-                          claveTexto: const ValueKey('metrica-por-cobrar'),
-                          estilo: estiloValor?.copyWith(color: ColoresEventa.primario),
-                        ),
-                        ColoresEventa.ambar,
-                        vacia: m.porCobrar == 0,
-                        destino: 4,
-                        avisoVacio: t.metricaPorCobrarVacia),
-                    const SizedBox(width: 8),
-                    tarjeta('metrica-pendientes', Icons.pending_actions_outlined, t.metricaPendientes,
-                        Text('${m.pendientes}', key: const ValueKey('metrica-pendientes')), ColoresEventa.secundario,
-                        vacia: m.pendientes == 0,
-                        destino: 1,
-                        avisoVacio: t.metricaPendientesVacia),
-                    const SizedBox(width: 8),
-                    tarjeta('metrica-clientes', Icons.people_outline, t.metricaClientes,
-                        Text('${datos.clientes.length} · $vip', key: const ValueKey('metrica-clientes')), null,
-                        vacia: datos.clientes.isEmpty,
-                        destino: 4,
-                        avisoVacio: t.metricaClientesVacia),
-                  ],
+                  children: _metricas(context, datos, m, hoy, vip, ancho, PaletaRubro.de(estilo), mover),
                 ),
               );
             },

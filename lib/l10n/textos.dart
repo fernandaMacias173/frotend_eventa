@@ -565,6 +565,42 @@ abstract class Textos {
   /// **'Aún no tienes clientes. Se agregan al cotizar o desde Clientes y Finanzas.'**
   String get metricaClientesVacia;
 
+  /// No description provided for @seguimientoPendientesAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Borradores y enviadas de todas las fechas, también de meses anteriores. Toca una para abrirla en el Cotizador.'**
+  String get seguimientoPendientesAyuda;
+
+  /// No description provided for @seguimientoPorCobrarAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldos de tus reservas parciales por cliente. Toca el cliente para ver su ficha o un evento para abrir su cotización.'**
+  String get seguimientoPorCobrarAyuda;
+
+  /// No description provided for @seguimientoFechaPasada.
+  ///
+  /// In es, this message translates to:
+  /// **'La fecha ya pasó'**
+  String get seguimientoFechaPasada;
+
+  /// No description provided for @seguimientoSinCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin cliente'**
+  String get seguimientoSinCliente;
+
+  /// No description provided for @seguimientoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'{fecha} · Total {total}'**
+  String seguimientoDetalle(String fecha, String total);
+
+  /// No description provided for @seguimientoSaldoEvento.
+  ///
+  /// In es, this message translates to:
+  /// **'{fecha} · Saldo {saldo} de {total}'**
+  String seguimientoSaldoEvento(String fecha, String saldo, String total);
+
   /// No description provided for @proximosEventos.
   ///
   /// In es, this message translates to:
