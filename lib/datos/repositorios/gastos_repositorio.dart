@@ -7,8 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../modelos/gasto.dart';
 import 'catalogo_repositorio.dart' show ResultadoEscritura, esperarEscritura;
 
-/// Gastos y ayudantes de cada evento (DERCAS 11). Solo alta y baja: un gasto
-/// mal escrito se elimina y se vuelve a registrar.
+/// Gastos y ayudantes de cada evento (DERCAS 11). Alta y anulación (v2.35):
+/// un gasto mal escrito no se borra ni se edita; se anula con su motivo y, si
+/// hace falta, se registra el gasto corregido enlazado.
 abstract class GastosRepositorio {
   Stream<List<Gasto>> observar(String eventoId);
 
@@ -18,7 +19,11 @@ abstract class GastosRepositorio {
 
   String nuevoId(String eventoId);
   Future<ResultadoEscritura> crear(String eventoId, Gasto gasto);
-  Future<ResultadoEscritura> eliminar(String eventoId, String gastoId);
+
+  /// Anula [gastoId] con [motivo]. Con [reemplazo], lo crea en la misma
+  /// escritura (lote) como gasto corregido: las reglas exigen los dos lados
+  /// del enlace (`reemplazadoPor` y `corrigeA`).
+  Future<ResultadoEscritura> anular(String eventoId, String gastoId, String motivo, {Gasto? reemplazo});
 }
 
 class GastosRepositorioFirebase implements GastosRepositorio {
@@ -60,8 +65,27 @@ class GastosRepositorioFirebase implements GastosRepositorio {
       );
 
   @override
-  Future<ResultadoEscritura> eliminar(String eventoId, String gastoId) =>
-      esperarEscritura(_coleccion(eventoId).doc(gastoId).delete());
+  Future<ResultadoEscritura> anular(String eventoId, String gastoId, String motivo, {Gasto? reemplazo}) {
+    final coleccion = _coleccion(eventoId);
+    final nuevo = reemplazo?.comoCorreccionDe(reemplazo.id, gastoId);
+    final lote = _firestore.batch()
+      ..update(coleccion.doc(gastoId), {
+        'anulado': true,
+        // Las reglas exigen la hora del servidor (request.time).
+        'anuladoEn': FieldValue.serverTimestamp(),
+        'motivoAnulacion': motivo.trim(),
+        if (nuevo != null) 'reemplazadoPor': nuevo.id,
+        'actualizadoEn': FieldValue.serverTimestamp(),
+      });
+    if (nuevo != null) {
+      lote.set(coleccion.doc(nuevo.id), {
+        ...nuevo.aMapa(),
+        'creadoEn': FieldValue.serverTimestamp(),
+        'actualizadoEn': FieldValue.serverTimestamp(),
+      });
+    }
+    return esperarEscritura(lote.commit());
+  }
 }
 
 /// Combina un stream por evento en un mapa id → gastos. Emite cuando todos

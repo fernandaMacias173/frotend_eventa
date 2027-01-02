@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:eventaflex/datos/modelos/gasto.dart';
 import 'package:eventaflex/datos/repositorios/catalogo_repositorio.dart';
 import 'package:eventaflex/datos/repositorios/gastos_repositorio.dart';
@@ -34,8 +35,19 @@ class GastosFalso implements GastosRepositorio {
   }
 
   @override
-  Future<ResultadoEscritura> eliminar(String eventoId, String gastoId) async {
-    gastos[eventoId]?.removeWhere((g) => g.id == gastoId);
+  Future<ResultadoEscritura> anular(String eventoId, String gastoId, String motivo, {Gasto? reemplazo}) async {
+    final lista = gastos[eventoId] ?? [];
+    final i = lista.indexWhere((g) => g.id == gastoId);
+    if (i < 0 || lista[i].anulado) throw StateError('permission-denied');
+    final g = lista[i];
+    final nuevo = reemplazo?.comoCorreccionDe(reemplazo.id, gastoId);
+    lista[i] = Gasto(
+      id: g.id, concepto: g.concepto, tipo: g.tipo, montoCentavos: g.montoCentavos, fecha: g.fecha,
+      nombreAyudante: g.nombreAyudante, corrigeA: g.corrigeA,
+      anulado: true, anuladoEn: Timestamp.now(), motivoAnulacion: motivo.trim(), reemplazadoPor: nuevo?.id ?? '',
+    );
+    if (nuevo != null) lista.add(nuevo);
+    gastos[eventoId] = lista;
     _cambios.add(eventoId);
     return ResultadoEscritura.sincronizado;
   }

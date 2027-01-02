@@ -68,7 +68,9 @@ ContextoVoz contextoAsistente(
       nombreNegocio: d.negocio.nombre,
       gastos: [
         for (final lista in gastos?.values ?? const <List<Gasto>>[])
-          for (final g in lista) MovimientoVoz(Fechas.fechaClave(g.fecha.toDate()), g.montoCentavos),
+          // Los gastos anulados (v2.35) no suman en las consultas.
+          for (final g in lista)
+            if (!g.anulado) MovimientoVoz(Fechas.fechaClave(g.fecha.toDate()), g.montoCentavos),
       ],
       // Solo productos activos, con la misma línea que arma el Cotizador.
       productos: [for (final i in d.items) if (i.activo) ProductoVoz(ListaArticulos.nueva(i))],

@@ -84,6 +84,7 @@ class EstadoCaja {
     for (final MapEntry(key: id, value: e) in eventos.entries) {
       if (!cuentaEnCaja(e, hoy)) continue;
       for (final g in gastosPorEvento[id] ?? const <MovimientoGasto>[]) {
+        if (g.anulado) continue;
         gastado += g.montoCentavos;
         final tipo = CategoriasCaja.etiquetas.containsKey(g.tipo) ? g.tipo : TiposGasto.otro;
         porCategoria[tipo] = (porCategoria[tipo] ?? 0) + g.montoCentavos;

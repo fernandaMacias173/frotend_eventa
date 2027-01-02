@@ -187,20 +187,23 @@ void main() {
       expect(texto(tester, 'rent-ayudantes'), '− \$20,00');
       expect(texto(tester, 'rent-ganancia'), '\$54,50');
 
-      await pulsar(tester, find.byKey(const ValueKey('eliminar-gasto-h')));
-      await pulsar(tester, find.byKey(const ValueKey('confirmar-eliminar-gasto')));
-      expect(gastos.gastos['e1']!.map((g) => g.id), ['g0']);
+      // v2.35: un gasto no se borra; se anula y queda visible sin sumar.
+      await pulsar(tester, find.byKey(const ValueKey('anular-gasto-h')));
+      await tester.enterText(find.byKey(const ValueKey('motivo-anulacion')), 'Repetido');
+      await pulsar(tester, find.byKey(const ValueKey('anular-con-correccion')));
+      await pulsar(tester, find.byKey(const ValueKey('confirmar-anular-gasto')));
+      expect(gastos.gastos['e1']!.map((g) => (g.id, g.anulado)), [('h', true), ('g0', false)]);
       expect(texto(tester, 'rent-ganancia'), '\$80,00');
     });
 
-    testWidgets('evento finalizado: muestra la ganancia pero no permite editar gastos', (tester) async {
+    testWidgets('evento finalizado: muestra la ganancia; no agrega gastos, solo permite anular', (tester) async {
       await tester.pumpWidget(marco(EventosFalso([evento('e1', EstadosEvento.finalizado)]), GastosFalso({'e1': [harina]})));
       await tester.pumpAndSettle();
       await pulsar(tester, find.byKey(const ValueKey('destino-1')));
       await pulsar(tester, find.byKey(const ValueKey('evento-e1')));
       expect(texto(tester, 'rent-ganancia'), '\$74,50');
       expect(find.byKey(const ValueKey('registrar-gasto')), findsNothing);
-      expect(find.byKey(const ValueKey('eliminar-gasto-h')), findsNothing);
+      expect(find.byKey(const ValueKey('anular-gasto-h')), findsOneWidget);
     });
   });
 }

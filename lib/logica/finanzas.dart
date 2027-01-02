@@ -24,9 +24,12 @@ class TiposGasto {
 
 /// Lo mínimo de un gasto para calcular (sin Firebase).
 class MovimientoGasto {
-  const MovimientoGasto({required this.tipo, required this.montoCentavos});
+  const MovimientoGasto({required this.tipo, required this.montoCentavos, this.anulado = false});
   final String tipo;
   final int montoCentavos;
+
+  /// Anulado (v2.35): sigue visible en la lista, pero no suma en ningún cálculo.
+  final bool anulado;
 }
 
 /// Ganancia Neta Real de un evento (DERCAS 11):
@@ -61,6 +64,7 @@ class Rentabilidad {
   }) {
     var operativos = 0, ayudantes = 0;
     for (final g in gastos) {
+      if (g.anulado) continue;
       if (g.tipo == TiposGasto.ayudante) {
         ayudantes += g.montoCentavos;
       } else {
@@ -119,7 +123,7 @@ class ResumenMes {
       cuenta++;
       cobrado += e.pagadoCentavos;
       for (final g in gastosPorEvento[id] ?? const <MovimientoGasto>[]) {
-        gastos += g.montoCentavos;
+        if (!g.anulado) gastos += g.montoCentavos;
       }
     }
     return ResumenMes(
@@ -145,6 +149,20 @@ class ValidacionGasto {
   /// reservada (Reserva parcial) o Confirmados (DERCAS 11). Finalizado y
   /// Cancelado ya no se editan (DERCAS 15, reglas B2).
   static bool admiteGastos(String estado) => EstadosEvento.bloqueaCapacidad(estado);
+
+  /// Anular o corregir un gasto (v2.35): también en Finalizado, para conciliar
+  /// meses anteriores (excepción a DERCAS 15); nunca en Cancelado.
+  static bool admiteAnulacion(String estado) => estado != EstadosEvento.cancelado;
+
+  static const minMotivo = 3;
+  static const maxMotivo = 120;
+
+  static String? motivoAnulacion(String texto) {
+    final t = texto.trim();
+    if (t.length < minMotivo) return 'Explica el motivo (al menos 3 caracteres).';
+    if (t.length > maxMotivo) return 'Usa como máximo 120 caracteres.';
+    return null;
+  }
 
   static String? concepto(String texto) {
     final t = texto.trim();

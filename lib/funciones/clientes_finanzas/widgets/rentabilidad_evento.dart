@@ -20,6 +20,8 @@ import '../textos_clientes.dart';
 
 /// Rentabilidad dentro de la ficha del evento (DERCAS 11): cobrado, gastos,
 /// ayudantes y Ganancia Neta Real, con la lista de gastos en tiempo real.
+/// Un gasto no se borra: se anula con su motivo y, si hace falta, se registra
+/// su corrección enlazada (v2.35).
 class RentabilidadEvento extends ConsumerStatefulWidget {
   const RentabilidadEvento({super.key, required this.evento, this.rubro = ''});
   final Evento evento;
@@ -35,6 +37,9 @@ class _RentabilidadEventoState extends ConsumerState<RentabilidadEvento> {
   late Stream<List<Gasto>> _gastos = ref.read(proveedorGastosRepositorio).observar(widget.evento.id);
 
   bool get _editable => ValidacionGasto.admiteGastos(widget.evento.estado);
+
+  /// Anular también en Finalizado (excepción a DERCAS 15); nunca en Cancelado.
+  bool get _anulable => ValidacionGasto.admiteAnulacion(widget.evento.estado);
 
   Future<void> _registrar({required bool ayudante}) async {
     final gasto = await pedirGasto(
@@ -70,30 +75,58 @@ class _RentabilidadEventoState extends ConsumerState<RentabilidadEvento> {
     return g.esAyudante && g.nombreAyudante.isNotEmpty ? '${g.nombreAyudante} · $c' : c;
   }
 
-  Future<void> _eliminar(Gasto g) async {
-    final ok = await showDialog<bool>(
+  Future<void> _anular(Gasto g) async {
+    final decision = await showDialog<({String motivo, bool corregir})>(
       context: context,
-      builder: (c) => AlertDialog(
-        title: Text(c.textos.eliminarGastoPregunta),
-        content: Text('${conceptoGasto(c.textos, g.concepto, g.tipo)} — ${Dinero.formatear(g.montoCentavos)}'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(c.textos.botonVolver)),
-          TextButton(
-            key: const ValueKey('confirmar-eliminar-gasto'),
-            onPressed: () => Navigator.pop(c, true),
-            child: Text(c.textos.botonEliminar),
-          ),
-        ],
-      ),
+      builder: (_) => _DialogoAnular(gasto: g),
     );
-    if (ok != true || !mounted) return;
+    if (decision == null || !mounted) return;
+    final repo = ref.read(proveedorGastosRepositorio);
+    final id = widget.evento.id;
+    Gasto? reemplazo;
+    if (decision.corregir) {
+      final corregido = await pedirGasto(
+        context,
+        ayudante: g.esAyudante,
+        fechaEvento: Fechas.fechaClave(g.fecha.toDate()),
+        rubro: widget.rubro,
+      );
+      // Sin corrección no se anula: nada queda a medias.
+      if (corregido == null || !mounted) return;
+      reemplazo = Gasto(
+        id: repo.nuevoId(id),
+        concepto: corregido.concepto,
+        tipo: corregido.tipo,
+        montoCentavos: corregido.montoCentavos,
+        fecha: corregido.fecha,
+        nombreAyudante: corregido.nombreAyudante,
+      );
+    }
     try {
-      final r = await ref.read(proveedorGastosRepositorio).eliminar(widget.evento.id, g.id);
-      if (mounted) avisar(context, mensajeEscritura(r, context.textos.gastoEliminado));
+      final r = await repo.anular(id, g.id, decision.motivo, reemplazo: reemplazo);
+      if (mounted) {
+        avisar(context, mensajeEscritura(r, reemplazo == null ? context.textos.gastoAnulado : context.textos.gastoAnuladoCorregido));
+      }
     } catch (e) {
-      if (mounted) avisar(context, context.textos.noSeEliminoError(ErroresApp.mensajeFirebase(e)));
+      if (mounted) avisar(context, context.textos.gastoNoAnulado(ErroresApp.mensajeFirebase(e)));
     }
   }
+
+  String _detalle(Gasto g) {
+    final t = context.textos;
+    final anuladoEn = g.anuladoEn;
+    return [
+      '${categoriaDeGasto(t, g.concepto, g.tipo)} · ${Fechas.legible(Fechas.fechaClave(g.fecha.toDate()))}',
+      if (g.esCorreccion) t.gastoCorrigeA,
+      if (g.anulado)
+        // Sin conexión, la hora del servidor aún no llega.
+        anuladoEn == null
+            ? t.gastoAnuladoSinFecha(g.motivoAnulacion)
+            : t.gastoAnuladoEtiqueta(Fechas.legible(Fechas.fechaClave(anuladoEn.toDate())), g.motivoAnulacion),
+    ].join('\n');
+  }
+
+  static const _tachado = TextStyle(decoration: TextDecoration.lineThrough);
 
   @override
   Widget build(BuildContext context) {
@@ -157,22 +190,24 @@ class _RentabilidadEventoState extends ConsumerState<RentabilidadEvento> {
                     key: ValueKey('gasto-${g.id}'),
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(iconoGasto(g.tipo), color: context.colorTexto),
-                    title: Text(_titulo(g)),
-                    subtitle: Text(
-                      '${categoriaDeGasto(context.textos, g.concepto, g.tipo)} · '
-                      '${Fechas.legible(Fechas.fechaClave(g.fecha.toDate()))}',
-                    ),
+                    leading: Icon(g.anulado ? Icons.do_not_disturb_on_outlined : iconoGasto(g.tipo), color: context.colorTexto),
+                    // Anulado: visible y tachado, pero fuera de las sumas.
+                    title: Text(_titulo(g), style: g.anulado ? _tachado : null),
+                    subtitle: Text(_detalle(g)),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(Dinero.formatear(g.montoCentavos)),
-                        if (_editable)
+                        Text(
+                          Dinero.formatear(g.montoCentavos),
+                          key: ValueKey('monto-gasto-${g.id}'),
+                          style: g.anulado ? _tachado : null,
+                        ),
+                        if (_anulable && !g.anulado)
                           IconButton(
-                            key: ValueKey('eliminar-gasto-${g.id}'),
-                            tooltip: context.textos.eliminarGasto,
-                            icon: const Icon(Icons.delete_outline),
-                            onPressed: () => _eliminar(g),
+                            key: ValueKey('anular-gasto-${g.id}'),
+                            tooltip: context.textos.anularGasto,
+                            icon: const Icon(Icons.do_not_disturb_on_outlined),
+                            onPressed: () => _anular(g),
                           ),
                       ],
                     ),
@@ -200,13 +235,91 @@ class _RentabilidadEventoState extends ConsumerState<RentabilidadEvento> {
                 )
               else
                 Text(
-                  gastos.isEmpty ? context.textos.sinGastosEvento : context.textos.gastosCerrados,
+                  gastos.isEmpty
+                      ? context.textos.sinGastosEvento
+                      : _anulable
+                          ? context.textos.gastosFinalizado
+                          : context.textos.gastosCerrados,
+                  key: const ValueKey('gastos-cerrados'),
                   style: textos.bodySmall,
                 ),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+/// Pide el motivo de la anulación (3–120 caracteres, como las reglas) y si se
+/// registrará el gasto corregido.
+class _DialogoAnular extends StatefulWidget {
+  const _DialogoAnular({required this.gasto});
+  final Gasto gasto;
+
+  @override
+  State<_DialogoAnular> createState() => _DialogoAnularState();
+}
+
+class _DialogoAnularState extends State<_DialogoAnular> {
+  final _form = GlobalKey<FormState>();
+  final _motivo = TextEditingController();
+  bool _corregir = true;
+
+  @override
+  void dispose() {
+    _motivo.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.textos;
+    final g = widget.gasto;
+    return AlertDialog(
+      title: Text(t.anularGastoPregunta),
+      content: Form(
+        key: _form,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('${conceptoGasto(t, g.concepto, g.tipo)} — ${Dinero.formatear(g.montoCentavos)}'),
+              const SizedBox(height: 8),
+              Text(t.anularGastoAyuda, style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 12),
+              TextFormField(
+                key: const ValueKey('motivo-anulacion'),
+                controller: _motivo,
+                autofocus: true,
+                maxLength: ValidacionGasto.maxMotivo,
+                decoration: InputDecoration(labelText: t.motivoAnulacion),
+                validator: (v) => validarMotivoAnulacion(t, v ?? ''),
+              ),
+              CheckboxListTile(
+                key: const ValueKey('anular-con-correccion'),
+                contentPadding: EdgeInsets.zero,
+                value: _corregir,
+                onChanged: (v) => setState(() => _corregir = v ?? false),
+                title: Text(t.registrarCorreccion),
+                subtitle: Text(t.registrarCorreccionAyuda),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(t.botonVolver)),
+        TextButton(
+          key: const ValueKey('confirmar-anular-gasto'),
+          onPressed: () {
+            if (_form.currentState?.validate() != true) return;
+            Navigator.pop(context, (motivo: _motivo.text.trim(), corregir: _corregir));
+          },
+          child: Text(t.botonAnular),
+        ),
+      ],
     );
   }
 }

@@ -7,15 +7,18 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/escritorio.dart';
 import '../../../core/tema/colores.dart';
 import '../../../core/utilidades/errores.dart';
+import '../../../core/utilidades/fechas.dart';
 import '../../../datos/modelos/cliente.dart';
 import '../../../datos/modelos/negocio.dart';
 import '../../../datos/repositorios/catalogo_repositorio.dart';
 import '../../../datos/repositorios/clientes_repositorio.dart';
 import '../../../datos/repositorios/perfil_repositorio.dart';
 import '../../../logica/clientes.dart';
+import '../../perfil/widgets/candado.dart';
 import '../../perfil/widgets/estado_perfil.dart';
 import '../widgets/tarjeta_cliente.dart';
 import 'pantalla_cliente.dart';
+import 'pantalla_finanzas_mes.dart';
 import '../../../core/textos_app.dart';
 
 /// Abre un enlace externo (WhatsApp o marcador). Reemplazable en pruebas.
@@ -187,6 +190,24 @@ class _PantallaClientesState extends ConsumerState<PantallaClientes> {
             return ListView(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
               children: [
+                // Finanzas por mes (DERCAS 11, v2.35). El nombre no revela
+                // cifras; con "Proteger Finanzas" se pide la huella al tocar.
+                Card(
+                  child: ListTile(
+                    key: const ValueKey('finanzas-por-mes'),
+                    leading: const Icon(Icons.calendar_month_outlined),
+                    title: Text(context.textos.finanzasPorMes),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => conFinanzasAbiertas(
+                      context,
+                      ref,
+                      () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(builder: (_) => PantallaFinanzasMes(hoy: Fechas.ahora())),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
                 TextField(
                   key: const ValueKey('buscar-cliente'),
                   controller: _busqueda,
