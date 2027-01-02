@@ -3278,7 +3278,7 @@ class TextosEn extends Textos {
   String get maquetaGuardarPlantilla => 'Save template';
 
   @override
-  String get maquetaExportarWhatsapp => 'Export to WhatsApp';
+  String get maquetaExportarWhatsapp => 'Export';
 
   @override
   String get maquetaAnadirCotizacion => 'Add to Quote';
@@ -4675,4 +4675,157 @@ class TextosEn extends Textos {
 
   @override
   String get precioConfirmado => 'Price confirmed.';
+
+  @override
+  String get adornoConLazo => 'With a bow';
+
+  @override
+  String get adornoConLazoAyuda =>
+      'Adds a bow in the second color at the base.';
+
+  @override
+  String get exportarTitulo => 'How do you want to share the mockup?';
+
+  @override
+  String get exportarJpeg => 'Image for WhatsApp';
+
+  @override
+  String get exportarJpegAyuda =>
+      '1080 px JPEG with your logo and business name.';
+
+  @override
+  String get exportarPdf => 'A4 PDF floor plan';
+
+  @override
+  String get exportarPdfAyuda =>
+      'Sheet with quantities, finishes, sizes and placement of each item.';
+
+  @override
+  String get exportarMedidasAyuda =>
+      'Venue size (optional). Without it, the sheet only shows each item\'s area.';
+
+  @override
+  String get exportarAncho => 'Width';
+
+  @override
+  String get exportarFondo => 'Depth';
+
+  @override
+  String get exportarMedidaInvalida =>
+      'Enter meters between 0.5 and 200, for example 6.5.';
+
+  @override
+  String get exportarGenerarPdf => 'Create PDF';
+
+  @override
+  String get maquetaNoGeneraPdf => 'The PDF couldn\'t be created. Try again.';
+
+  @override
+  String get planoTitulo => 'Decoration floor plan';
+
+  @override
+  String planoTituloDocumento(String negocio) {
+    return 'Floor plan · $negocio';
+  }
+
+  @override
+  String get planoSinMedidas => 'No venue size: placement is shown by area.';
+
+  @override
+  String planoMedidas(String medidas) {
+    return 'Venue: $medidas. Approximate sizes, as a visual guide; not a technical drawing.';
+  }
+
+  @override
+  String planoAnchoEspacio(String metros) {
+    return '$metros wide';
+  }
+
+  @override
+  String planoFondoEspacio(String metros) {
+    return '$metros deep';
+  }
+
+  @override
+  String get planoEspacioTitulo => 'Venue mockup';
+
+  @override
+  String get planoAdornosTitulo => 'Decorations (extra layer)';
+
+  @override
+  String get planoSinEspacio => 'There are no venue items in the mockup yet.';
+
+  @override
+  String get planoColElemento => 'Item';
+
+  @override
+  String get planoColCantidad => 'Qty';
+
+  @override
+  String get planoColAcabado => 'Finish';
+
+  @override
+  String get planoColMedida => 'Size';
+
+  @override
+  String get planoColUbicacion => 'Proposed placement';
+
+  @override
+  String get planoColSubtotal => 'Subtotal';
+
+  @override
+  String get planoDelCatalogo => 'From the catalog';
+
+  @override
+  String get planoPiezaPropia => 'Custom piece';
+
+  @override
+  String get planoConLazo => 'with a bow';
+
+  @override
+  String planoAncho(String metros) {
+    return '≈ $metros wide';
+  }
+
+  @override
+  String planoDesdeIzquierda(String metros) {
+    return '$metros from the left';
+  }
+
+  @override
+  String planoDesdeFondo(String metros) {
+    return '$metros from the back';
+  }
+
+  @override
+  String get zonaFondo => 'Back';
+
+  @override
+  String get zonaCentro => 'Center';
+
+  @override
+  String get zonaFrente => 'Front';
+
+  @override
+  String get ladoIzquierda => 'left';
+
+  @override
+  String get ladoDerecha => 'right';
+
+  @override
+  String get planoArticulos => 'Items';
+
+  @override
+  String get planoEnvio => 'Delivery and setup';
+
+  @override
+  String get planoTotal => 'Total';
+
+  @override
+  String get planoPresupuesto => 'Client budget';
+
+  @override
+  String planoNotaEstimado(String etiqueta) {
+    return '($etiqueta): price to be confirmed with the business.';
+  }
 }

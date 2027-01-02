@@ -20,6 +20,7 @@ class Negocio {
     required this.creadoEn,
     required this.actualizadoEn,
     this.resincronizarEn,
+    this.accesoWeb = false,
   });
 
   final String nombre;
@@ -42,6 +43,11 @@ class Negocio {
   /// v2.27: orden de soporte para reconectar y limpiar la caché local. Solo
   /// la escribe el Worker; la app nunca la guarda (no va en [aMapa]).
   final Timestamp? resincronizarEn;
+
+  /// v2.30: plan con App Web. Solo lo cambia el superadministrador; la app
+  /// lo lee (v2.37: sin él, las salidas de la Maqueta llevan "Creado con
+  /// EventaFlex") y nunca lo guarda (no va en [aMapa]).
+  final bool accesoWeb;
 
   Map<String, dynamic> aMapa() => <String, dynamic>{
         'nombre': nombre,
@@ -115,6 +121,7 @@ class Negocio {
         creadoEn: creadoEn,
         actualizadoEn: actualizadoEn,
         resincronizarEn: resincronizarEn,
+        accesoWeb: accesoWeb,
       );
 
   factory Negocio.desdeMapa(Map<String, dynamic> mapa) {
@@ -142,6 +149,7 @@ class Negocio {
       creadoEn: mapa['creadoEn'] as Timestamp? ?? Timestamp.now(),
       actualizadoEn: mapa['actualizadoEn'] as Timestamp? ?? Timestamp.now(),
       resincronizarEn: mapa['resincronizarEn'] as Timestamp?,
+      accesoWeb: mapa['accesoWeb'] == true,
     );
   }
 }

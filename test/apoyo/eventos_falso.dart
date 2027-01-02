@@ -30,6 +30,13 @@ class SalidaPdfFalsa extends SalidaPdf {
 
   @override
   Future<void> previsualizar(Uint8List bytes, String nombre) async => generados.add((nombre, bytes, false));
+
+  /// Archivos de la Maqueta compartidos: (nombre, bytes, tipo, texto).
+  final archivos = <(String, Uint8List, String, String)>[];
+
+  @override
+  Future<void> compartirArchivo(Uint8List bytes, String nombre, String tipo, String texto) async =>
+      archivos.add((nombre, bytes, tipo, texto));
 }
 
 /// Doble en memoria de eventos; si recibe [clientes], aplica el ajuste de
